@@ -2,7 +2,6 @@
 
 namespace Modules\Storefront\Http\Controllers;
 
-use App\Core\Markets\MarketContext;
 use App\Core\Support\Currencies;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,10 +17,7 @@ class CurrencyController extends Controller
     {
         $currency = strtoupper((string) $request->input('currency'));
 
-        // Pri trhoch iba meny aktuálneho trhu.
-        $market = app(MarketContext::class)->current();
-
-        if ($market !== null ? $market->hasCurrency($currency) : $currencies->isEnabled($currency)) {
+        if ($currencies->isEnabled($currency)) {
             $request->session()->put(SetStorefrontLocale::CURRENCY_SESSION, $currency);
         }
 

@@ -90,7 +90,7 @@ class StockAlerts
         $urls = app(LocalizedUrls::class);
 
         return $market !== null
-            ? $urls->inMarket($market, fn () => $product->url(), $alert->locale)
+            ? $urls->inMarket($market, fn () => $product->url())
             : $urls->in($alert->locale, fn () => $product->url());
     }
 

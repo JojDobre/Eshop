@@ -2,7 +2,6 @@
 
 namespace App\Core\Content;
 
-use App\Core\Markets\MarketContext;
 use App\Core\Markets\Markets;
 use App\Models\Market;
 use Closure;
@@ -33,25 +32,14 @@ class AlternateUrls
      */
     public function all(): array
     {
-        if (! $this->locales->isMultilingual()) {
+        if (! $this->locales->isMultilingual() || app(Markets::class)->enabled()) {
             return [];
-        }
-
-        // Pri trhoch iba jazyky aktuálneho trhu (iné trhy sú v prepínači trhu).
-        $locales = $this->locales->enabled();
-
-        if (app(Markets::class)->enabled()) {
-            $locales = app(MarketContext::class)->current()?->localeList() ?? [];
-
-            if (count($locales) < 2) {
-                return [];
-            }
         }
 
         $route = Route::current();
         $urls = [];
 
-        foreach ($locales as $locale) {
+        foreach ($this->locales->enabled() as $locale) {
             try {
                 $url = $this->urls->in($locale, function () use ($locale, $route): ?string {
                     if ($this->resolver !== null) {

@@ -15,9 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $name
  * @property string|null $url_code
  * @property string $locale
- * @property list<string>|null $locales
  * @property string $currency
- * @property list<string>|null $currencies
  * @property list<string>|null $countries
  * @property string|float $price_adjustment
  * @property bool $is_default
@@ -54,8 +52,6 @@ class Market extends Model
     {
         return [
             'countries' => 'array',
-            'locales' => 'array',
-            'currencies' => 'array',
             'price_adjustment' => 'decimal:2',
             'is_default' => 'boolean',
             'is_active' => 'boolean',
@@ -79,39 +75,6 @@ class Market extends Model
     public function countryCodes(): array
     {
         return array_values(array_unique(array_map('strtoupper', array_filter($this->countries ?? [], 'is_string'))));
-    }
-
-    /**
-     * Jazyky trhu, hlavný je prvý.
-     *
-     * @return list<string>
-     */
-    public function localeList(): array
-    {
-        return array_values(array_unique([$this->locale, ...array_filter($this->locales ?? [], fn ($locale) => is_string($locale) && $locale !== '')]));
-    }
-
-    public function hasLocale(string $locale): bool
-    {
-        return in_array($locale, $this->localeList(), true);
-    }
-
-    /**
-     * Meny trhu, hlavná je prvá (iba meny s kurzom – ceny sa musia dať prepočítať).
-     *
-     * @return list<string>
-     */
-    public function currencyList(): array
-    {
-        $currencies = app(Currencies::class);
-        $others = array_filter($this->currencies ?? [], fn ($currency) => is_string($currency) && $currencies->hasRate(strtoupper($currency)));
-
-        return array_values(array_unique([$this->currency, ...array_map('strtoupper', $others)]));
-    }
-
-    public function hasCurrency(string $currency): bool
-    {
-        return in_array(strtoupper($currency), $this->currencyList(), true);
     }
 
     public function hasCountry(?string $country): bool

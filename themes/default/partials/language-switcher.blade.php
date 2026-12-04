@@ -1,8 +1,7 @@
-{{-- Prepínač jazyka obchodu (iba pri viacjazyčnom obchode). Pri zapnutých trhoch prepínač trhu a jazyky trhu. --}}
+{{-- Prepínač jazyka obchodu (iba pri viacjazyčnom obchode), pri zapnutých trhoch prepínač trhu. --}}
 @if (! empty($marketLinks))
     @include('theme::partials.market-switcher')
-@endif
-@if (! empty($alternateUrls) && count($alternateUrls) > 1)
+@elseif (! empty($alternateUrls) && count($alternateUrls) > 1)
     @php($currentLocale = app()->getLocale())
     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
         <button type="button" class="flex items-center gap-1 rounded-md px-2 py-2 text-sm font-medium uppercase text-zinc-700 hover:bg-zinc-100"

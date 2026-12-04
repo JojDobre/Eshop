@@ -2,9 +2,7 @@
 
 namespace Tests\Feature\Shop;
 
-use App\Core\Content\ShopLocales;
 use App\Core\Markets\MarketContext;
-use App\Core\Markets\Markets;
 use App\Core\Markets\MarketSetup;
 use App\Core\Support\Currencies;
 use App\Filament\Resources\Markets\Pages\ManageMarkets;
@@ -157,52 +155,5 @@ class MarketsTest extends ShopTestCase
 
         $this->assertTrue($product->fresh()->hiddenMarkets->contains($this->germany));
         $this->get('/cz/produkt/'.$product->getTranslation('slug', 'sk'))->assertOk()->assertSee('299');
-    }
-
-    public function test_market_offers_other_languages_and_currencies(): void
-    {
-        $this->germany->update(['locales' => ['cs'], 'currencies' => ['CZK']]);
-        $product = $this->product('Prepeličie vajcia', '10.00');
-        $slug = $product->getTranslation('slug', 'sk');
-
-        // Hlavný jazyk trhu bez predpony jazyka, ďalší jazyk s predponou: /de/cz/…
-        $main = $this->get('/de/produkt/'.$slug)->assertOk();
-        $main->assertSee('<html lang="en"', false)->assertSee('href="'.url('/de/cz/produkt/'.$slug).'"', false);
-        $this->get('/de/cz/produkt/'.$slug)->assertOk()->assertSee('<html lang="cs"', false)
-            ->assertSee('href="'.url('/de/cz/kosik').'"', false)->assertSee('12,00');
-
-        // Prepnutie meny v rámci trhu: v CZK bez úpravy trhu (cena trhu platí iba v jeho mene).
-        $this->post('/de/mena', ['currency' => 'CZK'])->assertRedirect();
-        $this->get('/de/produkt/'.$slug)->assertOk()->assertSee('250')->assertSee('Kč');
-
-        // Mena, ktorú trh neponúka, sa nepoužije.
-        $this->post('/cz/mena', ['currency' => 'EUR']);
-        $this->get('/cz/produkt/'.$slug)->assertOk()->assertSee('Kč');
-    }
-
-    public function test_main_market_other_language_has_language_prefix(): void
-    {
-        Market::query()->where('is_default', true)->update(['locales' => json_encode(['en'])]);
-        app(Markets::class)->refresh();
-        app(ShopLocales::class)->refresh();
-        $product = $this->product('Prepeličie vajcia');
-        $slug = $product->getTranslation('slug', 'sk');
-
-        $this->get('/en/produkt/'.$slug)->assertOk()->assertSee('<html lang="en"', false)->assertSee('10.00');
-        $this->get('/produkt/'.$slug)->assertOk()->assertSee('<html lang="sk"', false)->assertSee('href="'.url('/en/produkt/'.$slug).'"', false);
-    }
-
-    public function test_admin_sets_market_languages_and_currencies(): void
-    {
-        $this->actingAs($this->superAdmin());
-
-        Livewire::test(ManageMarkets::class)
-            ->callAction(TestAction::make('edit')->table($this->germany), ['locales' => ['cs'], 'currencies' => ['CZK']])
-            ->assertHasNoActionErrors();
-
-        $this->germany->refresh();
-        $this->assertSame(['cs'], $this->germany->locales);
-        $this->assertSame(['EUR', 'CZK'], $this->germany->currencyList());
-        $this->assertSame(['en', 'cs'], $this->germany->localeList());
     }
 }

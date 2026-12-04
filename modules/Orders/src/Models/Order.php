@@ -270,7 +270,7 @@ class Order extends Model
         $market = $this->market_id !== null ? app(Markets::class)->find($this->market_id) : null;
 
         if ($market !== null) {
-            return app(LocalizedUrls::class)->inMarket($market, fn () => route('orders.show', $this->token), $this->locale);
+            return app(LocalizedUrls::class)->inMarket($market, fn () => route('orders.show', $this->token));
         }
 
         return app(LocalizedUrls::class)->in($this->locale, fn () => route('orders.show', $this->token));

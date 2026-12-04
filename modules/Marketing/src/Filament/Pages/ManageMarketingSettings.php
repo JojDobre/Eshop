@@ -2,13 +2,16 @@
 
 namespace Modules\Marketing\Filament\Pages;
 
+use App\Core\Content\ShopLocales;
 use App\Filament\Forms\FeatureNotice;
 use App\Filament\Pages\Settings\BaseSettingsPage;
 use App\Filament\Pages\Settings\ManageFeatures;
 use BackedEnum;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
@@ -16,6 +19,7 @@ use Filament\Support\Icons\Heroicon;
 use Modules\Marketing\Http\Controllers\FeedController;
 use Modules\Marketing\MarketingSettings;
 use Modules\Marketing\Tracking\TrackingCodes;
+use Modules\Orders\Models\Coupon;
 
 class ManageMarketingSettings extends BaseSettingsPage
 {
@@ -74,6 +78,25 @@ class ManageMarketingSettings extends BaseSettingsPage
                 Toggle::make('feeds_out_of_stock')->label($t('feeds.out_of_stock'))->visible(fn ($get) => (bool) $get('feeds_enabled')),
                 Text::make(fn () => $t('feeds.urls', ['heureka' => route('marketing.feed', 'heureka'), 'google' => route('marketing.feed', 'google'), 'facebook' => route('marketing.feed', 'facebook')]))
                     ->columnSpanFull()->visible(fn ($get) => (bool) $get('feeds_enabled')),
+            ]),
+            Section::make($t('welcome.section'))->description($t('welcome.help'))->columns(2)->schema([
+                Toggle::make('welcome_enabled')->label($t('welcome.enabled'))->live()->columnSpanFull(),
+                Select::make('welcome_coupon')->label($t('welcome.coupon'))->helperText($t('welcome.coupon_help'))
+                    ->options(fn () => Coupon::query()->where('is_active', true)->orderBy('code')->pluck('code', 'code')->all())
+                    ->searchable()->native(false)
+                    ->required(fn ($get) => (bool) $get('welcome_enabled'))
+                    ->visible(fn ($get) => (bool) $get('welcome_enabled') && class_exists(Coupon::class)),
+                TextInput::make('welcome_delay')->label($t('welcome.delay'))->suffix($t('welcome.seconds'))->integer()->minValue(0)->maxValue(120)->required()
+                    ->visible(fn ($get) => (bool) $get('welcome_enabled')),
+                ...collect(app(ShopLocales::class)->enabled())->map(fn (string $locale) => Fieldset::make($t('welcome.texts_for', ['language' => app(ShopLocales::class)->label($locale)]))
+                    ->columnSpanFull()
+                    ->visible(fn ($get) => (bool) $get('welcome_enabled'))
+                    ->schema([
+                        TextInput::make("welcome_texts.{$locale}.title")->label($t('welcome.title'))->maxLength(120)
+                            ->placeholder(__('marketing::shop.welcome.title', [], $locale))->columnSpanFull(),
+                        Textarea::make("welcome_texts.{$locale}.text")->label($t('welcome.text'))->maxLength(400)->rows(2)
+                            ->placeholder(__('marketing::shop.welcome.text', [], $locale))->columnSpanFull(),
+                    ]))->values()->all(),
             ]),
             Section::make($t('tracking.section'))->description($t('tracking.help'))->columns(2)->schema([
                 TextInput::make('ga4_id')->label($t('tracking.ga4'))->placeholder('G-XXXXXXXXXX')->rule($id('ga4_id'))->maxLength(30),

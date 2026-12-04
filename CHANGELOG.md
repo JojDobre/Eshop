@@ -1,5 +1,31 @@
 # Prehľad zmien
 
+## 1.18.0 – Trhy, doprava podľa krajín, strážny pes a zľava na prvý nákup
+
+- **Trhy** (Nastavenia → Trhy): krajina alebo skupina krajín s vlastným jazykom, menou, cenami a adresou
+  (napr. Česko – čeština – CZK – /cz/, Deutschland – angličtina – EUR – /de/). Zákazník si trh vyberie v hlavičke,
+  prepínač ukazuje krajinu a menu, vyhľadávače dostanú hreflang podľa jazyka a krajiny. Trhy sa zapínajú tlačidlom
+  „Zapnúť trhy“ – kým sú vypnuté, obchod funguje ako doteraz.
+  - **Ceny na trhu:** percentuálna úprava cien celého trhu (napr. Nemecko +20 %) a vlastná cena produktu
+    alebo variantu na trhu (pri produkte v časti Ceny na trhoch). Najnižšia cena za 30 dní (Omnibus) sa vedie aj
+    pre ceny trhov.
+  - **Produkty podľa trhu:** pri produkte „Nepredávať na trhoch“ – na vybraných trhoch sa produkt nezobrazí a nedá
+    sa kúpiť.
+  - **Krajiny trhu:** v pokladni sa ponúknu iba krajiny trhu. Objednávka si pamätá trh, odkazy v e-mailoch
+    vedú na správny trh.
+- **Doprava podľa krajín:** spôsob dopravy (aj výdajné miesta kuriérov) sa dá obmedziť na krajiny a mať pre krajiny
+  vlastné ceny a hranicu dopravy zadarmo (napr. PPL Slovensko 3,90 €, Nemecko 9,90 €). Cena v pokladni sa zmení
+  podľa zvolenej krajiny.
+- **Strážny pes:** pri vypredanom produkte (alebo vypredanom variante) si zákazník nechá poslať e-mail, keď bude
+  tovar znova skladom. E-mail odíde sám po naskladnení, text upravíte v E-mailoch. Kto čaká, vidíte pri produkte.
+- **Zľava na prvý nákup:** kupón s voľbou „Iba na prvý nákup“ prijme iba e-mail, ktorý ešte nenakupoval.
+  **Uvítacie okno** (Marketing → Uvítacie okno) ukáže novému návštevníkovi kód na prvý nákup s tlačidlom
+  na skopírovanie, každému iba raz. Texty okna nastavíte pre každý jazyk.
+- **Objednávka na tlač:** e-mail obchodníkovi o novej objednávke má v prílohe objednávku v PDF (kontakt, adresy,
+  doprava, položky s políčkom na odškrtnutie pri balení, sumy a poznámka). V detaile objednávky je
+  „Tlačiť objednávku“.
+- **Automatické testy na GitHube:** opravené spúšťanie testov v prehliadači a testu prehľadu tržieb na MySQL.
+
 ## 1.17.0 – Nástenka, nezaplatené objednávky a automatické testy
 
 - **Nezaplatené objednávky** (Nastavenia → Nezaplatené objednávky): pri platbe prevodom sa zákazníkovi po nastavenom

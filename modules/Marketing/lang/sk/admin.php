@@ -70,4 +70,16 @@ return [
         'sync_failed' => 'Odoslanie zlyhalo',
         'export' => 'Export CSV',
     ],
+    'welcome' => [
+        'section' => 'Uvítacie okno',
+        'help' => 'Okno s kódom na prvý nákup pre nových návštevníkov. Každému sa zobrazí iba raz.',
+        'enabled' => 'Zobrazovať uvítacie okno',
+        'coupon' => 'Zľavový kód',
+        'coupon_help' => 'Odporúčame kupón s voľbou Iba na prvý nákup (Zľavové kódy).',
+        'delay' => 'Zobraziť po',
+        'seconds' => 's',
+        'title' => 'Nadpis',
+        'text' => 'Text',
+        'texts_for' => 'Texty – :language',
+    ],
 ];

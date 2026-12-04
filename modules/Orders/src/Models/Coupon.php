@@ -7,6 +7,7 @@ use App\Core\Support\CurrencyContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Modules\Orders\CouponType;
+use Modules\Orders\OrderStatus;
 
 /**
  * Zľavový kupón na celý nákup.
@@ -45,6 +46,7 @@ class Coupon extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'is_active' => 'boolean',
+            'first_order_only' => 'boolean',
         ];
     }
 
@@ -81,6 +83,23 @@ class Coupon extends Model
             ]),
             default => null,
         };
+    }
+
+    /**
+     * Kupón iba na prvý nákup: e-mail už má objednávku (okrem zrušených)?
+     */
+    public function rejectionReasonFor(string $email): ?string
+    {
+        if (! $this->first_order_only) {
+            return null;
+        }
+
+        $used = Order::query()
+            ->whereRaw('LOWER(email) = ?', [mb_strtolower(trim($email))])
+            ->where('status', '!=', OrderStatus::Cancelled)
+            ->exists();
+
+        return $used ? __('orders::messages.coupon_first_order') : null;
     }
 
     /**

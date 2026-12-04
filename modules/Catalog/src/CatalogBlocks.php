@@ -60,7 +60,7 @@ final class CatalogBlocks
     public static function products(array $data): Collection
     {
         $limit = max(1, min(24, (int) ($data['limit'] ?? 8)));
-        $query = Product::query()->visible()->with(['prices', 'groupPrices', 'variants.prices', 'variants.groupPrices']);
+        $query = Product::query()->visible()->with(['prices', 'marketPrices', 'groupPrices', 'variants.prices', 'variants.marketPrices', 'variants.groupPrices']);
 
         return match ($data['source'] ?? 'latest') {
             'category' => ($category = Category::query()->find($data['category_id'] ?? 0))

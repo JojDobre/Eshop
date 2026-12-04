@@ -342,6 +342,12 @@
                     </form>
                 @endif
 
+                {{-- Strážny pes pri vypredanom tovare alebo vypredaných variantoch. --}}
+                @php($soldOutVariants = $product->hasVariants() ? $product->variants->where('is_active', true)->reject(fn ($soldOut) => $soldOut->setRelation('product', $product)->isAvailable())->values() : collect())
+                @if ($price !== null && Route::has('stock-alerts.store') && ((! $available && ! $product->hasVariants()) || $soldOutVariants->isNotEmpty()))
+                    @include('theme::partials.stock-alert')
+                @endif
+
                 @isset($productReservation)
                     @include('reservations::product-reservation')
                 @endisset

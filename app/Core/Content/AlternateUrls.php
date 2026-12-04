@@ -2,6 +2,8 @@
 
 namespace App\Core\Content;
 
+use App\Core\Markets\Markets;
+use App\Models\Market;
 use Closure;
 use Illuminate\Support\Facades\Route;
 use Throwable;
@@ -30,7 +32,7 @@ class AlternateUrls
      */
     public function all(): array
     {
-        if (! $this->locales->isMultilingual()) {
+        if (! $this->locales->isMultilingual() || app(Markets::class)->enabled()) {
             return [];
         }
 
@@ -56,5 +58,42 @@ class AlternateUrls
         }
 
         return $urls;
+    }
+
+    /**
+     * Adresy aktuálnej stránky na ostatných trhoch (prepínač trhu, hreflang). Prázdne bez trhov.
+     *
+     * @return list<array{market: Market, url: string}>
+     */
+    public function markets(): array
+    {
+        $markets = app(Markets::class);
+
+        if (! $markets->enabled() || $markets->active()->count() < 2) {
+            return [];
+        }
+
+        $route = Route::current();
+        $links = [];
+
+        foreach ($markets->active() as $market) {
+            try {
+                $url = $this->urls->inMarket($market, function () use ($market, $route): ?string {
+                    if ($this->resolver !== null) {
+                        return ($this->resolver)($market->locale);
+                    }
+
+                    return $route?->getName() ? route($route->getName(), $route->parameters()) : null;
+                });
+            } catch (Throwable) {
+                $url = null;
+            }
+
+            // Stránka bez prekladu v jazyku trhu: odkaz na úvodnú stránku trhu.
+            $url ??= $this->urls->inMarket($market, fn () => route('storefront.home'));
+            $links[] = ['market' => $market, 'url' => $url];
+        }
+
+        return $links;
     }
 }

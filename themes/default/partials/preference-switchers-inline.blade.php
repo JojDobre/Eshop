@@ -3,11 +3,26 @@
     mimo obrazovku). Zobrazí sa iba pri viacjazyčnom obchode alebo obchode s viacerými menami.
 --}}
 @php
-    $inlineLocales = ! empty($alternateUrls) && count($alternateUrls) > 1;
-    $inlineCurrencies = isset($shopCurrencies) && $shopCurrencies->isMulticurrency();
+    $inlineMarkets = ! empty($marketLinks);
+    $inlineLocales = ! $inlineMarkets && ! empty($alternateUrls) && count($alternateUrls) > 1;
+    $inlineCurrencies = ! $inlineMarkets && isset($shopCurrencies) && $shopCurrencies->isMulticurrency();
 @endphp
-@if ($inlineLocales || $inlineCurrencies)
+@if ($inlineMarkets || $inlineLocales || $inlineCurrencies)
     <div class="preference-switchers space-y-3 py-4">
+        @if ($inlineMarkets)
+            @php($inlineMarket = app(\App\Core\Markets\MarketContext::class)->current())
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-sm text-zinc-500">{{ __('theme::shop.market') }}</span>
+                <div class="flex flex-wrap justify-end gap-1.5">
+                    @foreach ($marketLinks as $marketLink)
+                        @php($isCurrentMarket = $marketLink['market']->id === $inlineMarket?->id)
+                        <a href="{{ $marketLink['url'] }}" hreflang="{{ $marketLink['market']->hreflang() }}" lang="{{ $marketLink['market']->locale }}"
+                           @class(['preference-option rounded-full border px-3 py-1.5 text-sm font-semibold', 'is-active border-primary bg-primary text-primary-foreground' => $isCurrentMarket, 'border-zinc-200 text-zinc-700' => ! $isCurrentMarket])
+                           @if ($isCurrentMarket) aria-current="true" @endif>{{ $marketLink['market']->name }} · {{ $marketLink['market']->currency }}</a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
         @if ($inlineLocales)
             <div class="flex items-center justify-between gap-3">
                 <span class="text-sm text-zinc-500">{{ __('theme::shop.language') }}</span>

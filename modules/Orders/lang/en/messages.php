@@ -9,6 +9,7 @@ return [
     'coupon_invalid' => 'This discount code is not valid.',
     'coupon_expired' => 'This discount code has expired.',
     'coupon_used_up' => 'This discount code has been used up.',
+    'coupon_first_order' => 'This discount code is valid for your first order only.',
     'coupon_min_order' => 'This discount code applies to orders from :amount.',
     'coupon_applied' => 'Discount code :code has been applied.',
     'coupon_removed' => 'The discount code has been removed.',

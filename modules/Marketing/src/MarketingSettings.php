@@ -36,6 +36,17 @@ class MarketingSettings extends Settings
 
     public ?string $meta_pixel_id;
 
+    /** Uvítacie okno s kódom na prvý nákup. */
+    public bool $welcome_enabled = false;
+
+    public ?string $welcome_coupon = null;
+
+    /** Po koľkých sekundách sa okno zobrazí. */
+    public int $welcome_delay = 3;
+
+    /** Texty podľa jazyka: [jazyk => [title, text]]. */
+    public array $welcome_texts = [];
+
     public static function group(): string
     {
         return 'marketing';

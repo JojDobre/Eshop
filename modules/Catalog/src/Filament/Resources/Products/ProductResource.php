@@ -3,6 +3,7 @@
 namespace Modules\Catalog\Filament\Resources\Products;
 
 use App\Core\Features\FeatureToggles;
+use App\Core\Markets\Markets;
 use App\Core\Support\Currencies;
 use App\Core\Support\CurrencyContext;
 use App\Core\Support\Price;
@@ -223,6 +224,10 @@ class ProductResource extends Resource
             Group::make()->schema([
                 Section::make()->schema([
                     Toggle::make('is_visible')->label($t('is_visible'))->helperText($t('is_visible_help'))->default(true),
+                    Select::make('hiddenMarkets')->label(__('admin.markets.hidden'))->helperText(__('admin.markets.hidden_help'))
+                        ->relationship('hiddenMarkets', 'name', fn (Builder $query) => $query->where('is_default', false)->orderBy('position'))
+                        ->multiple()->preload()
+                        ->visible(fn () => app(Markets::class)->enabled()),
                     Select::make('labels')->label(__('catalog::admin.product_extra.labels'))->helperText(__('catalog::admin.product_extra.labels_help'))
                         ->relationship('labels', 'id')->getOptionLabelFromRecordUsing(fn ($record) => $record->name)->multiple()->preload(),
                     Select::make('product_type_id')->label(__('catalog::admin.product_type.label'))
@@ -402,10 +407,12 @@ class ProductResource extends Resource
         return [
             OptionsRelationManager::class,
             VariantsRelationManager::class,
+            RelationManagers\MarketPricesRelationManager::class,
             RelationManagers\GroupPricesRelationManager::class,
             RelationManagers\QuantityDiscountsRelationManager::class,
             RelationManagers\StockLotsRelationManager::class,
             StockMovementsRelationManager::class,
+            RelationManagers\StockAlertsRelationManager::class,
             ...ProductRelations::all(),
         ];
     }

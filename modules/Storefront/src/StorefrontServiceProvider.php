@@ -7,6 +7,7 @@ use App\Core\Content\LocalizedUrls;
 use App\Core\Content\ShopLocales;
 use App\Core\Features\FeatureToggle;
 use App\Core\Features\FeatureToggles;
+use App\Core\Markets\Markets;
 use App\Core\Modules\ModuleServiceProvider;
 use App\Core\Support\Currencies;
 use App\Settings\BrandingSettings;
@@ -62,6 +63,8 @@ class StorefrontServiceProvider extends ModuleServiceProvider
         View::composer('theme::layouts.app', function (\Illuminate\View\View $view): void {
             // Adresy stránky v ostatných jazykoch (hreflang a prepínač jazyka).
             $view->with('alternateUrls', $this->app->make(AlternateUrls::class)->all());
+            // Adresy stránky na ostatných trhoch (prepínač trhu a hreflang pri zapnutých trhoch).
+            $view->with('marketLinks', $this->app->make(AlternateUrls::class)->markets());
 
             $view->with('cookieConsent', $this->app->make(CookieConsent::class));
         });
@@ -69,6 +72,7 @@ class StorefrontServiceProvider extends ModuleServiceProvider
         View::composer('theme::*', function (\Illuminate\View\View $view): void {
             $view->with('shopLocales', $this->app->make(ShopLocales::class));
             $view->with('shopCurrencies', $this->app->make(Currencies::class));
+            $view->with('shopMarkets', $this->app->make(Markets::class));
 
             $view->with([
                 'shop' => app(GeneralSettings::class),

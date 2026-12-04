@@ -16,9 +16,11 @@
         'discount' => $totals->discount,
         'availability' => $paymentAvailability,
         'shippingPrices' => $shippingPrices,
+        'countryPrices' => $shippingCountryPrices ?? [],
+        'freeLabel' => __('theme::shop.free'),
         'needsAddress' => $shippingMethods->mapWithKeys(fn ($method) => [$method->id => $method->type->requiresShippingAddress()]),
         // Krajiny doručenia (prázdne = všade); doprava do inej krajiny sa skryje.
-        'shippingCountries' => $shippingMethods->mapWithKeys(fn ($method) => [$method->id => $method->type->requiresShippingAddress() ? array_values(array_map('strtoupper', array_filter($method->countries ?? []))) : []]),
+        'shippingCountries' => $shippingMethods->mapWithKeys(fn ($method) => [$method->id => $method->hasCountryRestriction() ? array_values(array_map('strtoupper', array_filter($method->countries ?? []))) : []]),
         'shippingOrder' => $shippingMethods->pluck('id')->values(),
         'country' => '',
         'fees' => $paymentMethods->mapWithKeys(fn ($method) => [$method->id => $method->feeIn($summary->currency)]),
@@ -87,7 +89,7 @@
                             <span class="flex-1">
                                 <span class="flex justify-between gap-4 font-medium">
                                     <span>{{ $method->name }}</span>
-                                    <span>{{ $shippingPrices[$method->id] > 0 ? format_price($shippingPrices[$method->id]) : __('theme::shop.free') }}</span>
+                                    <span x-text="shippingLabel({{ $method->id }})">{{ $shippingPrices[$method->id] > 0 ? format_price($shippingPrices[$method->id]) : __('theme::shop.free') }}</span>
                                 </span>
                                 @if ($method->delivery_time)
                                     <span class="mt-0.5 block text-sm font-medium text-emerald-700">{{ $method->delivery_time }}</span>
@@ -166,7 +168,7 @@
                             <dd>{{ $totals->discount > 0 ? '−'.format_price($totals->discount) : __('theme::shop.free_shipping') }}</dd>
                         </div>
                     @endif
-                    <div class="flex justify-between"><dt>{{ __('theme::shop.shipping') }}</dt><dd x-text="money(shippingPrices[shipping] ?? 0)">—</dd></div>
+                    <div class="flex justify-between"><dt>{{ __('theme::shop.shipping') }}</dt><dd x-text="money(shippingPrice(shipping))">—</dd></div>
                     <div class="flex justify-between" x-show="(fees[payment] ?? 0) > 0" x-cloak><dt>{{ __('theme::shop.payment_fee') }}</dt><dd x-text="money(fees[payment] ?? 0)"></dd></div>
                     <div class="flex justify-between border-t border-zinc-200 pt-3 text-base font-semibold">
                         <dt>{{ __('theme::shop.total') }}</dt>
@@ -243,6 +245,17 @@
                         if (first) this.shipping = first;
                     }
                 },
+                // Cena dopravy pre zvolenú krajinu (vlastná cena krajiny, inak základná).
+                shippingPrice(id) {
+                    const byCountry = this.countryPrices[id] || {};
+
+                    return Object.prototype.hasOwnProperty.call(byCountry, this.country) ? byCountry[this.country] : (this.shippingPrices[id] || 0);
+                },
+                shippingLabel(id) {
+                    const price = this.shippingPrice(id);
+
+                    return price > 0 ? this.money(price) : this.freeLabel;
+                },
                 isPaymentAllowed(id) {
                     return (this.availability[this.shipping] || []).includes(id);
                 },
@@ -252,7 +265,7 @@
                     }
                 },
                 total() {
-                    return this.subtotal - this.discount + (this.shippingPrices[this.shipping] || 0) + (this.fees[this.payment] || 0);
+                    return this.subtotal - this.discount + this.shippingPrice(this.shipping) + (this.fees[this.payment] || 0);
                 },
                 voucherUsed() {
                     return Math.min(this.voucherBalance, this.total());

@@ -178,6 +178,7 @@ return [
     'addon_text' => 'Your text',
     'currency' => 'Currency',
     'language' => 'Language',
+    'market' => 'Country',
     'pay_online' => 'Pay by card',
     'payment_success' => 'Payment received. Thank you!',
     'payment_cancelled' => 'The payment was not completed. You can try again.',

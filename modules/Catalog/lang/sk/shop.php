@@ -44,4 +44,17 @@ return [
     'last_pieces' => 'Posledný kus|Posledné :count ks|Posledných :count ks',
     'new_label' => 'Novinka',
     'price_incl_vat' => 'Cena s DPH',
+    'stock_alert' => [
+        'title' => 'Strážny pes',
+        'text' => 'Tovar je vypredaný. Pošleme vám e-mail, hneď ako bude znova skladom.',
+        'email' => 'Váš e-mail',
+        'variant' => 'Variant',
+        'any_variant' => 'Ktorýkoľvek variant',
+        'submit' => 'Upozorniť ma',
+        'saved' => 'Hotovo. Keď bude tovar skladom, pošleme vám e-mail.',
+        'unsubscribed_title' => 'Upozornenie zrušené',
+        'unsubscribed' => 'Upozornenie na tento tovar sme zrušili.',
+        'back_to_shop' => 'Späť do obchodu',
+        'privacy' => 'E-mail použijeme iba na toto jednorazové upozornenie.',
+    ],
 ];

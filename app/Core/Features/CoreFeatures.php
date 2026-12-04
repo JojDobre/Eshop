@@ -3,6 +3,8 @@
 namespace App\Core\Features;
 
 use App\Core\Content\ShopLocales;
+use App\Core\Markets\Markets;
+use App\Core\Markets\MarketSetup;
 use App\Core\Support\Currencies;
 use App\Settings\CurrencySettings;
 use App\Settings\GeneralSettings;
@@ -35,6 +37,16 @@ final class CoreFeatures
                 app(ShopLocales::class)->refresh();
             },
             settingsUrl: fn () => url('/admin/settings/general'),
+        ));
+
+        $toggles->register(new FeatureToggle(
+            key: 'core.markets',
+            group: 'international',
+            label: fn () => __('admin.markets.feature'),
+            description: fn () => __('admin.markets.feature_help'),
+            isEnabled: fn () => app(Markets::class)->enabled(),
+            set: fn (bool $enabled) => $enabled ? app(MarketSetup::class)->enable() : app(MarketSetup::class)->disable(),
+            settingsUrl: fn () => url('/admin/settings/markets'),
         ));
 
         $toggles->register(new FeatureToggle(

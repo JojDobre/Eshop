@@ -20,6 +20,7 @@ use Modules\Shipping\ShippingType;
  * @property string $currency
  * @property int|null $free_from
  * @property list<array{up_to: int, price: int}>|null $weight_rates
+ * @property list<array{countries: list<string>, currency: string, price: int, free_from: int|null}>|null $country_rates
  * @property string|null $pickup_details
  * @property int $position
  * @property bool $is_active
@@ -64,6 +65,7 @@ class ShippingMethod extends Model
             'free_from' => 'integer',
             'currency_prices' => 'array',
             'weight_rates' => 'array',
+            'country_rates' => 'array',
             'position' => 'integer',
             'is_active' => 'boolean',
             'carrier_options' => 'array',
@@ -90,13 +92,18 @@ class ShippingMethod extends Model
      *
      * @param  int  $weight  Hmotnosť objednávky v gramoch.
      */
-    public function priceFor(int $subtotal, int $weight = 0, ?string $currency = null): int
+    public function priceFor(int $subtotal, int $weight = 0, ?string $currency = null, ?string $country = null): int
     {
         $currency ??= app(CurrencyContext::class)->current();
-        $freeFrom = $this->freeFromIn($currency);
+        $freeFrom = $this->freeFromIn($currency, $country);
 
         if ($freeFrom !== null && $subtotal >= $freeFrom) {
             return 0;
+        }
+
+        // Cena pre krajinu doručenia má prednosť pred základnou cenou aj cenami podľa hmotnosti.
+        if (($rate = $this->countryRateFor($country, $currency)) !== null) {
+            return $this->convertFrom((int) $rate['price'], $rate['currency'], $currency);
         }
 
         foreach ($this->sortedWeightRates() as $rate) {
@@ -108,10 +115,51 @@ class ShippingMethod extends Model
         return $this->amountIn('price', $this->price, $currency);
     }
 
-    /** Hranica dopravy zadarmo v mene (null = doprava zadarmo nie je). */
-    public function freeFromIn(?string $currency = null): ?int
+    /** Hranica dopravy zadarmo v mene (null = doprava zadarmo nie je); pre krajinu podľa jej ceny. */
+    public function freeFromIn(?string $currency = null, ?string $country = null): ?int
     {
-        return $this->free_from === null ? null : $this->amountIn('free_from', $this->free_from, $currency ?? app(CurrencyContext::class)->current());
+        $currency ??= app(CurrencyContext::class)->current();
+
+        if (($rate = $this->countryRateFor($country, $currency)) !== null) {
+            return $rate['free_from'] === null ? null : $this->convertFrom((int) $rate['free_from'], $rate['currency'], $currency);
+        }
+
+        return $this->free_from === null ? null : $this->amountIn('free_from', $this->free_from, $currency);
+    }
+
+    /**
+     * Cena pre krajinu doručenia (prednosť má riadok v mene objednávky), null = základná cena.
+     *
+     * @return array{countries: list<string>, currency: string, price: int, free_from: int|null}|null
+     */
+    public function countryRateFor(?string $country, ?string $currency = null): ?array
+    {
+        if ($country === null || $country === '') {
+            return null;
+        }
+
+        $country = strtoupper($country);
+        $matching = collect($this->country_rates ?? [])
+            ->filter(fn ($rate) => is_array($rate) && in_array($country, array_map('strtoupper', (array) ($rate['countries'] ?? [])), true) && is_numeric($rate['price'] ?? null))
+            ->map(fn (array $rate) => [
+                'countries' => array_values(array_map('strtoupper', (array) $rate['countries'])),
+                'currency' => (string) ($rate['currency'] ?? $this->currency),
+                'price' => (int) $rate['price'],
+                'free_from' => is_numeric($rate['free_from'] ?? null) ? (int) $rate['free_from'] : null,
+            ]);
+
+        return $matching->firstWhere('currency', $currency) ?? $matching->first();
+    }
+
+    /**
+     * Krajiny s vlastnou cenou dopravy.
+     *
+     * @return list<string>
+     */
+    public function pricedCountries(): array
+    {
+        return collect($this->country_rates ?? [])->flatMap(fn ($rate) => (array) ($rate['countries'] ?? []))
+            ->map(fn ($code) => strtoupper((string) $code))->unique()->values()->all();
     }
 
     /**
@@ -126,7 +174,12 @@ class ShippingMethod extends Model
 
     private function convert(int $amount, string $currency): int
     {
-        return $amount === 0 ? 0 : app(Currencies::class)->convert($amount, $this->currency, $currency);
+        return $this->convertFrom($amount, $this->currency, $currency);
+    }
+
+    private function convertFrom(int $amount, string $from, string $currency): int
+    {
+        return $amount === 0 ? 0 : app(Currencies::class)->convert($amount, $from, $currency);
     }
 
     /**
@@ -157,11 +210,12 @@ class ShippingMethod extends Model
     /**
      * Koľko ešte chýba do dopravy zadarmo (null = doprava zadarmo nie je).
      */
-    public function remainingForFreeShipping(int $subtotal, ?string $currency = null): ?int
+    public function remainingForFreeShipping(int $subtotal, ?string $currency = null, ?string $country = null): ?int
     {
-        $freeFrom = $this->freeFromIn($currency);
+        $freeFrom = $this->freeFromIn($currency, $country);
+        $rate = $this->countryRateFor($country, $currency);
 
-        if ($freeFrom === null || $this->price === 0) {
+        if ($freeFrom === null || ($rate === null ? $this->price : $rate['price']) === 0) {
             return null;
         }
 
@@ -172,6 +226,12 @@ class ShippingMethod extends Model
     public function carrierService(): ?ShippingCarrier
     {
         return app(CarrierRegistry::class)->find($this->carrier);
+    }
+
+    /** Obmedzuje sa doprava na krajiny (doručenie na adresu a výdajné miesta kuriérov)? */
+    public function hasCountryRestriction(): bool
+    {
+        return ($this->type->requiresShippingAddress() || $this->type->requiresPickupPoint()) && array_filter($this->countries ?? []) !== [];
     }
 
     /**

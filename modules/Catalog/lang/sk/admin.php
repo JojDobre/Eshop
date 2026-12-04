@@ -465,4 +465,13 @@ return [
         'product_help' => 'Zákazník musí objednať aspoň toľko kusov tohto produktu (všetky varianty spolu). Prázdne = bez obmedzenia.',
         'category_help' => 'Spoločné minimum pre produkty tejto kategórie a jej podkategórií – kusy rôznych produktov sa sčítajú (napr. 3 + 7 = 10). Produkty mimo kategórie (napr. príslušenstvo) sa nerátajú. Prázdne = bez obmedzenia.',
     ],
+    'stock_alerts' => [
+        'title' => 'Strážny pes',
+        'pending' => 'Čakajú na naskladnenie',
+        'help' => 'Žiadosti zákazníkov o upozornenie, keď bude tovar skladom. E-mail sa pošle automaticky.',
+        'email' => 'E-mail',
+        'variant' => 'Variant',
+        'created' => 'Prihlásený',
+        'notified' => 'Upozornený',
+    ],
 ];

@@ -22,6 +22,21 @@ v [HOSTING.md](HOSTING.md).
 jednotlivo. Moduly (kuriéri, blog, rezervácie, hodnotenia, účtovné exporty…) zapnete v
 **Systém → Moduly**. Každá funkcia má vlastné nastavenia na mieste, kam odkazuje.
 
+## Trhy (krajiny s vlastným jazykom, menou a cenami)
+
+**Nastavenia → Trhy → Zapnúť trhy** vytvorí hlavný trh (jazyk a mena obchodu, adresy bez predpony). Ďalší trh
+pridáte tlačidlom **Vytvoriť**: názov pre zákazníka, predpona adresy (napr. „de“ → /de/…), jazyk, mena (musí mať kurz
+v Nastavenia → Meny), krajiny a voliteľne **úprava cien** v percentách. Každý trh je ako samostatný obchod: vlastná
+adresa, jazyk, mena, ceny a krajiny doručenia; obsah, sklad a objednávky sú spoločné.
+
+- **Cena na trhu:** bez vlastnej ceny sa použije bežná cena v mene trhu (zadaná alebo prepočítaná kurzom) upravená
+  o percentá trhu. Vlastnú cenu pre trh (aj pôvodnú cenu pri zľave) zadáte pri produkte v časti **Ceny na trhoch**,
+  pre celý produkt alebo konkrétny variant.
+- **Nepredávať na trhoch:** pri produkte vyberte trhy, kde sa produkt nezobrazí a nedá sa kúpiť.
+- **Jazyky:** pri zapnutých trhoch určujú jazyky obchodu trhy. Texty preložíte ako doteraz (prepínač jazyka pri
+  produkte, hromadný preklad).
+- Vypnutím trhov sa obchod vráti k jazykom a menám z nastavení, trhy a ich ceny ostanú uložené.
+
 ## Produkty a sklad
 
 - **Katalóg → Produkty:** názov, popis, fotky, cena (aj v ďalších menách a pre zákaznícke skupiny),
@@ -39,12 +54,18 @@ jednotlivo. Moduly (kuriéri, blog, rezervácie, hodnotenia, účtovné exporty�
   a do pokladne sa nedá pokračovať. Na stránke produktu sa minimum zobrazí ako upozornenie.
 - **Typy produktov** určujú, či tovar potrebuje dopravu, či je to jedinečný kus alebo digitálny produkt.
 - **Import a export** (Katalóg → Import / Export): CSV a XLSX vrátane variantov a kategórií.
+- **Strážny pes:** pri vypredanom tovare sa na stránke produktu zobrazí formulár „Upozorniť ma“. Po naskladnení
+  dostane zákazník e-mail automaticky (raz). Zoznam čakajúcich je pri produkte v záložke **Strážny pes**.
 
 ## Objednávky
 
 - **Nezaplatené objednávky** (Nastavenia → Nezaplatené objednávky): po koľkých dňoch poslať pripomienku platby
   a po koľkých nezaplatenú objednávku zrušiť (0 = vypnuté). Týka sa nových objednávok s platbou prevodom.
   Funguje cez plánované úlohy – na hostingu nastavte cron (pozri docs/HOSTING.md), inak sa spúšťa pri návštevách.
+- **Objednávka na tlač:** upozornenie na novú objednávku má v prílohe PDF na tlač; v detaile objednávky ho
+  stiahnete cez **Ďalšie akcie → Tlačiť objednávku**.
+- **Doprava podľa krajín** (Nastavenia → Doprava): pri spôsobe dopravy vyberte krajiny, kam doručuje, a v časti
+  **Ceny podľa krajiny** pridajte iné ceny pre vybrané krajiny (aj s vlastnou hranicou dopravy zadarmo).
 - **Detail objednávky:** tlačidlo „Posunúť“ presunie objednávku na ďalší krok (aj s e-mailom zákazníkovi).
   Pri digitálnych produktoch vytvoríte odkazy na stiahnutie a skopírujete ich, alebo ich pošlete e-mailom.
 
@@ -71,6 +92,10 @@ ktorý nahráte v inom obchode cez **Nahrať demo zo súboru**.
 Newsletter s dvojitým potvrdením (Mailchimp, Ecomail), pripomienka opusteného košíka, XML feedy
 (Heureka, Google, Facebook), meracie kódy (GA4, Google Ads, Meta Pixel – až po súhlase s cookies),
 kupóny, darčekové poukážky, hodnotenia produktov a porovnávač.
+
+**Zľava na prvý nákup:** vytvorte kupón (Predaj → Zľavové kódy) so zapnutou voľbou **Iba na prvý nákup** – prijme
+ho iba e-mail, ktorý ešte nemá objednávku. V **Nastavenia → Marketing → Uvítacie okno** ho vyberte, nastavte, po
+koľkých sekundách sa okno ukáže, a texty pre každý jazyk. Okno uvidí každý návštevník iba raz.
 
 ## Zákonné povinnosti
 

@@ -465,4 +465,13 @@ return [
         'product_help' => 'Zákazník musí objednat alespoň tolik kusů tohoto produktu (všechny varianty dohromady). Prázdné = bez omezení.',
         'category_help' => 'Společné minimum pro produkty této kategorie a jejích podkategorií – kusy různých produktů se sčítají (např. 3 + 7 = 10). Produkty mimo kategorii (např. příslušenství) se nepočítají. Prázdné = bez omezení.',
     ],
+    'stock_alerts' => [
+        'title' => 'Hlídací pes',
+        'pending' => 'Čekají na naskladnění',
+        'help' => 'Žádosti zákazníků o upozornění, až bude zboží skladem. E-mail se odešle automaticky.',
+        'email' => 'E-mail',
+        'variant' => 'Varianta',
+        'created' => 'Přihlášen',
+        'notified' => 'Upozorněn',
+    ],
 ];

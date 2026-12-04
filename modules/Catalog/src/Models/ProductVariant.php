@@ -2,10 +2,12 @@
 
 namespace Modules\Catalog\Models;
 
+use App\Core\Markets\MarketContext;
 use App\Core\Pricing\PriceContext;
 use App\Core\Support\Currencies;
 use App\Core\Support\CurrencyContext;
 use App\Models\CustomerGroup;
+use App\Models\Market;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -160,21 +162,56 @@ class ProductVariant extends Model
     public function basePriceIn(?string $currency = null): ?int
     {
         $currency ??= app(CurrencyContext::class)->current();
+        $market = app(MarketContext::class)->pricingFor($currency);
+
+        // Na trhu: vlastná cena variantu na trhu, inak vlastná cena variantu upravená o percentá trhu.
+        if ($market !== null && ($row = $this->marketPriceFor($market)) !== null) {
+            return app(TaxCalculator::class)->grossFromEntered($row->amount, $this->product->vatRate());
+        }
+
+        $own = $this->ownPriceIn($currency);
+
+        if ($own !== null) {
+            return $market !== null ? $market->adjust($own) : $own;
+        }
+
+        // Variant bez vlastnej ceny preberá cenu produktu (aj s cenou trhu).
+        return $this->product->basePriceIn($currency);
+    }
+
+    /**
+     * Vlastná cena variantu (s DPH) v mene: zadaná, inak prepočítaná z predvolenej meny; null = cena produktu.
+     */
+    private function ownPriceIn(string $currency): ?int
+    {
         $entered = $this->enteredPriceIn($currency);
 
         if ($entered !== null) {
             return app(TaxCalculator::class)->grossFromEntered($entered, $this->product->vatRate());
         }
 
-        // Vlastná cena variantu v predvolenej mene sa prepočíta kurzom, inak cena produktu.
         $currencies = app(Currencies::class);
         $default = $currencies->default();
 
         if ($currency !== $default && $this->enteredPriceIn($default) !== null && $currencies->hasRate($currency)) {
-            return $currencies->convert((int) $this->basePriceIn($default), $default, $currency);
+            return $currencies->convert((int) $this->ownPriceIn($default), $default, $currency);
         }
 
-        return $this->product->basePriceIn($currency);
+        return null;
+    }
+
+    /**
+     * @return HasMany<MarketPrice, $this>
+     */
+    public function marketPrices(): HasMany
+    {
+        return $this->hasMany(MarketPrice::class);
+    }
+
+    /** Vlastná cena variantu na trhu (iba v aktuálnej mene trhu). */
+    public function marketPriceFor(Market $market): ?MarketPrice
+    {
+        return $this->marketPrices->first(fn (MarketPrice $price) => $price->market_id === $market->id && $price->currency === $market->currency);
     }
 
     /** Má variant vlastnú cenu (v predvolenej mene)? */

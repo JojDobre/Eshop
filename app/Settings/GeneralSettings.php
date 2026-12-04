@@ -30,6 +30,9 @@ class GeneralSettings extends Settings
     /** Hlavný vypínač ďalších jazykov (vypnutím sa výber jazykov zachová). */
     public bool $locales_enabled;
 
+    /** Trhy: krajiny s vlastným jazykom, menou a cenami (vypnuté = jazyky a meny ako doteraz). */
+    public bool $markets_enabled = false;
+
     /** Predvolená mena (ISO 4217, napr. „EUR"). */
     public string $default_currency;
 

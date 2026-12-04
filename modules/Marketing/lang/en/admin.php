@@ -70,4 +70,16 @@ return [
         'sync_failed' => 'Sending failed',
         'export' => 'Export CSV',
     ],
+    'welcome' => [
+        'section' => 'Welcome popup',
+        'help' => 'A popup with a first-order code for new visitors. Each visitor sees it only once.',
+        'enabled' => 'Show the welcome popup',
+        'coupon' => 'Discount code',
+        'coupon_help' => 'We recommend a coupon with First order only (Discount codes).',
+        'delay' => 'Show after',
+        'seconds' => 's',
+        'title' => 'Heading',
+        'text' => 'Text',
+        'texts_for' => 'Texts – :language',
+    ],
 ];

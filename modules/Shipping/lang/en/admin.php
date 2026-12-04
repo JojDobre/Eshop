@@ -25,6 +25,13 @@ return [
     'weight_rates_help' => 'Optional. Price by order weight; orders heavier than the last band will not see this method. Without bands the base price applies.',
     'up_to' => 'Up to weight',
     'add_weight_rate' => 'Add band',
+    'country_rates' => 'Prices by country',
+    'country_rates_help' => 'Optional. A different price for selected delivery countries (e.g. Germany €9). Takes precedence over the base price and weight bands.',
+    'add_country_rate' => 'Add countries',
+    'rate_countries' => 'Countries',
+    'rate_currency' => 'Currency',
+    'rate_price' => 'Price',
+    'rate_free_from' => 'Free from',
     'position' => 'Order',
     'is_active' => 'Active',
     'carriers' => [

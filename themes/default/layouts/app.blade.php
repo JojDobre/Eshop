@@ -13,6 +13,15 @@
         <meta name="robots" content="noindex, nofollow">
     @endif
     <link rel="canonical" href="{{ trim($__env->yieldContent('canonical')) ?: url()->current() }}">
+    @if (! empty($marketLinks))
+        {{-- Trhy: každý trh má vlastnú adresu (jazyk a krajina). --}}
+        @foreach ($marketLinks as $marketLink)
+            <link rel="alternate" hreflang="{{ $marketLink['market']->hreflang() }}" href="{{ $marketLink['url'] }}">
+            @if ($marketLink['market']->is_default)
+                <link rel="alternate" hreflang="x-default" href="{{ $marketLink['url'] }}">
+            @endif
+        @endforeach
+    @endif
     @if (! empty($alternateUrls))
         @foreach ($alternateUrls as $alternateLocale => $alternateUrl)
             <link rel="alternate" hreflang="{{ $alternateLocale }}" href="{{ $alternateUrl }}">
@@ -73,6 +82,9 @@
     @include('theme::partials.footer')
 
     @include('theme::partials.cookie-bar')
+
+    {{-- Uvítacie okno s kódom na prvý nákup (modul Marketing, ak je zapnutý). --}}
+    @includeIf('marketing::welcome-popup')
 
     @stack('scripts')
 </body>

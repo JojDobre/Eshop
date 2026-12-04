@@ -6,10 +6,13 @@ use App\Core\Blocks\BlockTypes;
 use App\Core\Content\TranslatableModels;
 use App\Core\Events\EshopInstalled;
 use App\Core\Features\FeatureToggles;
+use App\Core\Mail\EmailTemplateDefinition;
+use App\Core\Mail\EmailTemplates;
 use App\Core\Menus\MenuLinkType;
 use App\Core\Menus\MenuLinkTypes;
 use App\Core\Modules\ModuleServiceProvider;
 use App\Core\Themes\ThemeOptions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Modules\Catalog\Comparison\Comparison;
@@ -18,6 +21,7 @@ use Modules\Catalog\Listeners\NotifyAboutLowStock;
 use Modules\Catalog\Listeners\SeedDemoCatalog;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
+use Modules\Catalog\Models\ProductVariant;
 use Modules\Storefront\Sitemap\SitemapRegistry;
 use Modules\Storefront\Sitemap\SitemapUrl;
 
@@ -65,6 +69,24 @@ class CatalogServiceProvider extends ModuleServiceProvider
 
         Event::listen(EshopInstalled::class, SeedDemoCatalog::class);
         Event::listen(StockLow::class, NotifyAboutLowStock::class);
+
+        // Strážny pes: po naskladnení (alebo zverejnení) produktu sa pošlú čakajúce upozornenia.
+        $notifyStockAlerts = fn (Product $product) => DB::afterCommit(fn () => app(StockAlerts::class)->notifyIfAvailable($product->fresh()));
+        Product::updated(function (Product $product) use ($notifyStockAlerts): void {
+            if ($product->wasChanged(['stock_quantity', 'is_visible', 'track_stock'])) {
+                $notifyStockAlerts($product);
+            }
+        });
+        ProductVariant::updated(function (ProductVariant $variant) use ($notifyStockAlerts): void {
+            if ($variant->wasChanged(['stock_quantity', 'is_active']) && $variant->product !== null) {
+                $notifyStockAlerts($variant->product);
+            }
+        });
+        $this->app->make(EmailTemplates::class)->register(new EmailTemplateDefinition(
+            'catalog.stock_available', 'catalog::mail_templates.stock_available',
+            ['product_name', 'product_url', 'unsubscribe_url', 'shop_name'],
+            sample: ['product_name' => 'Prepeličie vajcia (30 ks)', 'product_url' => url('/'), 'unsubscribe_url' => url('/'), 'shop_name' => config('app.name')],
+        ));
 
         // Porovnávač: počet a produkty v ňom (hlavička, tlačidlá „Porovnať“).
         View::composer('theme::*', function (\Illuminate\View\View $view): void {

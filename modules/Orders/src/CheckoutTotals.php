@@ -39,8 +39,9 @@ final class CheckoutTotals
 
     /**
      * @param  Coupon|null  $coupon  Platný kupón (overený cez Coupon::rejectionReason).
+     * @param  string|null  $shippingCountry  Krajina doručenia (cena dopravy podľa krajiny).
      */
-    public static function calculate(CartSummary $cart, ?ShippingMethod $shipping, ?PaymentMethod $payment, ?Coupon $coupon = null, ?TaxContext $tax = null, ?GiftVoucher $voucher = null): self
+    public static function calculate(CartSummary $cart, ?ShippingMethod $shipping, ?PaymentMethod $payment, ?Coupon $coupon = null, ?TaxContext $tax = null, ?GiftVoucher $voucher = null, ?string $shippingCountry = null): self
     {
         $calculator = app(TaxCalculator::class);
         $rules = app(TaxRules::class);
@@ -56,7 +57,7 @@ final class CheckoutTotals
         $subtotal = $tax === null ? $cart->subtotal() : array_sum(array_column($lines, 'total'));
         $discount = $coupon?->discountFor($subtotal, $cart->currency) ?? 0;
         // Doprava zadarmo „od sumy" sa posudzuje podľa sumy po zľave.
-        $shippingPrice = $coupon?->givesFreeShipping() ? 0 : ($shipping?->priceFor($subtotal - $discount, $cart->weight(), $cart->currency) ?? 0);
+        $shippingPrice = $coupon?->givesFreeShipping() ? 0 : ($shipping?->priceFor($subtotal - $discount, $cart->weight(), $cart->currency, $shippingCountry) ?? 0);
         $paymentFee = $payment?->feeIn($cart->currency) ?? 0;
 
         // Doprava a platba sa zdaňujú predvolenou (základnou) sadzbou.

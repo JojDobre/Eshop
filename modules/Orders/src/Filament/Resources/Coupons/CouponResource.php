@@ -79,6 +79,7 @@ class CouponResource extends Resource
                 ->visible(fn (Get $get) => $type($get) === CouponType::Fixed),
             MoneyInput::make('min_order_amount')->label($t('min_order_amount'))->helperText($t('min_order_amount_help')),
             TextInput::make('usage_limit')->label($t('usage_limit'))->helperText($t('usage_limit_help'))->integer()->minValue(1),
+            Toggle::make('first_order_only')->label($t('first_order_only'))->helperText($t('first_order_only_help')),
             DateTimePicker::make('starts_at')->label($t('starts_at'))->seconds(false),
             DateTimePicker::make('ends_at')->label($t('ends_at'))->seconds(false)->after('starts_at'),
             Toggle::make('is_active')->label($t('is_active'))->default(true),

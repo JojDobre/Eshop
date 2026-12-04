@@ -17,6 +17,8 @@ use App\Core\Installer\EnvironmentWriter;
 use App\Core\Installer\Installation;
 use App\Core\Installer\RequirementsChecker;
 use App\Core\Mail\EmailTemplates;
+use App\Core\Markets\MarketContext;
+use App\Core\Markets\Markets;
 use App\Core\Menus\MenuLinkTypes;
 use App\Core\Menus\Menus;
 use App\Core\Modules\ModuleManager;
@@ -84,6 +86,8 @@ class EshopServiceProvider extends ServiceProvider
 
         $this->app->singleton(ContentLocale::class);
         $this->app->scoped(ShopLocales::class);
+        $this->app->scoped(Markets::class);
+        $this->app->scoped(MarketContext::class);
         $this->app->singleton(LocalizedUrls::class);
         $this->app->scoped(AlternateUrls::class);
         $this->app->singleton(TranslatableModels::class);

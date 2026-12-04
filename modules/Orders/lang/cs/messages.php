@@ -9,6 +9,7 @@ return [
     'coupon_invalid' => 'Tento slevový kód neplatí.',
     'coupon_expired' => 'Platnost slevového kódu vypršela.',
     'coupon_used_up' => 'Slevový kód již byl vyčerpán.',
+    'coupon_first_order' => 'Tento slevový kód platí jen na první nákup.',
     'coupon_min_order' => 'Slevový kód platí při nákupu od :amount.',
     'coupon_applied' => 'Slevový kód :code byl uplatněn.',
     'coupon_removed' => 'Slevový kód byl odstraněn.',

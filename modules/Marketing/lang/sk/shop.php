@@ -13,4 +13,14 @@ return [
     'newsletter_unsubscribed' => 'Boli ste odhlásený z odberu noviniek. Ďalšie e-maily vám už nepošleme.',
     'back_to_shop' => 'Späť do obchodu',
     'abandoned_notice' => 'Ak objednávku nedokončíte, môžeme vám raz pripomenúť obsah košíka.',
+    'welcome' => [
+        'title' => 'Vitajte v našom obchode',
+        'text' => 'Zadajte tento kód pri prvom nákupe a získajte zľavu.',
+        'code' => 'Váš kód',
+        'copy' => 'Kopírovať kód',
+        'copied' => 'Skopírované',
+        'shop' => 'Nakupovať',
+        'close' => 'Zavrieť',
+        'hint' => 'Kód zadáte v košíku.',
+    ],
 ];

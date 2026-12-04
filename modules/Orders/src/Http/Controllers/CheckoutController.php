@@ -57,6 +57,12 @@ class CheckoutController extends Controller
             'shippingPrices' => $shippingMethods->mapWithKeys(fn (ShippingMethod $shipping) => [
                 $shipping->id => $coupon?->givesFreeShipping() ? 0 : $shipping->priceFor($afterDiscount, $weight, $summary->currency),
             ]),
+            // Ceny dopravy pre krajiny s vlastnou cenou (prepínajú sa podľa krajiny v prehliadači).
+            'shippingCountryPrices' => $shippingMethods->mapWithKeys(fn (ShippingMethod $shipping) => [
+                $shipping->id => collect($shipping->pricedCountries())->mapWithKeys(fn (string $country) => [
+                    $country => $coupon?->givesFreeShipping() ? 0 : $shipping->priceFor($afterDiscount, $weight, $summary->currency, $country),
+                ])->all(),
+            ]),
             'totals' => CheckoutTotals::calculate($summary, null, null, $coupon),
             'coupon' => $coupon,
             'giftVoucher' => $voucher,

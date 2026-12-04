@@ -26,6 +26,11 @@ class CouponController extends Controller
             return back()->with('error', $reason);
         }
 
+        // Prihlásený zákazník: kupón na prvý nákup sa overí hneď (inak až v pokladni podľa e-mailu).
+        if (($customer = auth('customer')->user()) !== null && ($reason = $coupon->rejectionReasonFor($customer->email))) {
+            return back()->with('error', $reason);
+        }
+
         $this->cart->setCouponCode($coupon->code);
 
         return back()->with('success', __('orders::messages.coupon_applied', ['code' => $coupon->code]));

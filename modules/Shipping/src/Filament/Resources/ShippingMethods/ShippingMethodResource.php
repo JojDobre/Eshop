@@ -99,6 +99,24 @@ class ShippingMethodResource extends Resource
                         MoneyInput::make('price')->label($t('price'))->required(),
                     ])
                     ->columns(2)->defaultItems(0)->addActionLabel($t('add_weight_rate'))->columnSpanFull(),
+                Select::make('countries')->label($t('restrictions.countries'))->helperText($t('restrictions.countries_help'))
+                    ->multiple()->searchable()->columnSpanFull()
+                    ->options(fn () => collect(config('eshop.countries'))->mapWithKeys(fn (string $code) => [$code => __('countries.'.$code)])->all())
+                    ->visible(fn (Get $get) => in_array(self::type($get), [ShippingType::Delivery, ShippingType::PickupPoint], true)),
+                // Ceny podľa krajiny doručenia (každý riadok: krajiny, mena, cena, doprava zadarmo od).
+                Repeater::make('country_rates')->label($t('country_rates'))->helperText($t('country_rates_help'))
+                    ->schema([
+                        Select::make('countries')->label($t('rate_countries'))->required()->multiple()->searchable()->native(false)
+                            ->options(fn () => collect(config('eshop.countries'))->mapWithKeys(fn (string $code) => [$code => __('countries.'.$code)])->all())
+                            ->columnSpanFull(),
+                        Select::make('currency')->label($t('rate_currency'))->required()->live()->native(false)->selectablePlaceholder(false)
+                            ->options(fn () => self::rateCurrencies())
+                            ->default(fn () => app(Currencies::class)->default()),
+                        self::rateMoney('price')->label($t('rate_price'))->required(),
+                        self::rateMoney('free_from')->label($t('rate_free_from')),
+                    ])
+                    ->columns(3)->defaultItems(0)->addActionLabel($t('add_country_rate'))->columnSpanFull()
+                    ->visible(fn (Get $get) => self::type($get) !== ShippingType::None && self::type($get) !== ShippingType::Pickup),
                 // Ceny v ďalších menách (nepovinné, inak prepočet kurzom).
                 Fieldset::make(__('admin.currencies.other_prices'))
                     ->visible(fn () => app(Currencies::class)->isMulticurrency())
@@ -124,10 +142,6 @@ class ShippingMethodResource extends Resource
             ])->visible(fn (Get $get) => self::type($get) !== ShippingType::None),
             Section::make($t('restrictions.section'))->collapsed()->columns(2)->schema([
                 MoneyInput::make('cost')->label($t('restrictions.cost'))->helperText($t('restrictions.cost_help')),
-                Select::make('countries')->label($t('restrictions.countries'))->helperText($t('restrictions.countries_help'))
-                    ->multiple()->searchable()
-                    ->options(fn () => collect(config('eshop.countries'))->mapWithKeys(fn (string $code) => [$code => __('countries.'.$code)])->all())
-                    ->visible(fn (Get $get) => self::type($get) === ShippingType::Delivery),
                 MoneyInput::make('min_order')->label($t('restrictions.min_order'))->helperText($t('restrictions.min_order_help')),
                 MoneyInput::make('max_order')->label($t('restrictions.max_order')),
                 TagsInput::make('zip_prefixes')->label($t('restrictions.zip_prefixes'))->helperText($t('restrictions.zip_prefixes_help'))
@@ -140,6 +154,32 @@ class ShippingMethodResource extends Resource
                         ? Category::query()->with('parent.parent')->get()->mapWithKeys(fn ($category) => [$category->id => $category->pathName()])->sort()->all() : []),
             ]),
         ]);
+    }
+
+    /**
+     * Meny, v ktorých sa dá zadať cena pre krajinu (predvolená a meny s kurzom).
+     *
+     * @return array<string, string>
+     */
+    private static function rateCurrencies(): array
+    {
+        $currencies = app(Currencies::class);
+
+        return collect(config('eshop.currencies'))->keys()
+            ->filter(fn (string $code) => $currencies->hasRate($code))
+            ->mapWithKeys(fn (string $code) => [$code => $code])->all();
+    }
+
+    /** Suma v mene riadku ceny pre krajinu (zobrazí desatinné číslo, uloží najmenšie jednotky). */
+    private static function rateMoney(string $name): TextInput
+    {
+        $currency = fn (Get $get) => (string) ($get('currency') ?: app(Currencies::class)->default());
+
+        return TextInput::make($name)
+            ->rule(MoneyInput::RULE)->inputMode('decimal')
+            ->suffix($currency)
+            ->formatStateUsing(fn ($state, Get $get) => is_numeric($state) ? Price::toDecimal((int) $state, $currency($get)) : $state)
+            ->dehydrateStateUsing(fn ($state, Get $get) => filled($state) ? Price::toMinor((string) $state, $currency($get)) : null);
     }
 
     private static function type(Get $get): ?ShippingType

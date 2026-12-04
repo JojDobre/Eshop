@@ -25,6 +25,13 @@ return [
     'weight_rates_help' => 'Nepovinné. Cena podľa hmotnosti objednávky; ťažšie objednávky ako posledné pásmo túto dopravu neuvidia. Bez pásiem platí základná cena.',
     'up_to' => 'Do hmotnosti',
     'add_weight_rate' => 'Pridať pásmo',
+    'country_rates' => 'Ceny podľa krajiny',
+    'country_rates_help' => 'Nepovinné. Iná cena pre vybrané krajiny doručenia (napr. Nemecko 9 €). Má prednosť pred základnou cenou aj cenami podľa hmotnosti.',
+    'add_country_rate' => 'Pridať krajiny',
+    'rate_countries' => 'Krajiny',
+    'rate_currency' => 'Mena',
+    'rate_price' => 'Cena',
+    'rate_free_from' => 'Zadarmo od',
     'position' => 'Poradie',
     'is_active' => 'Aktívna',
     'carriers' => [

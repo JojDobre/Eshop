@@ -7,6 +7,7 @@ use App\Core\Features\FeatureToggles;
 use App\Core\Installer\Installation;
 use App\Core\Mail\EmailTemplateDefinition;
 use App\Core\Mail\EmailTemplates;
+use App\Core\Markets\MarketContext;
 use App\Core\Modules\ModuleServiceProvider;
 use App\Core\Privacy\DataRetention;
 use App\Core\Privacy\RetentionPolicy;
@@ -147,9 +148,12 @@ class OrdersServiceProvider extends ModuleServiceProvider
         View::composer('theme::templates.cart', function (\Illuminate\View\View $view): void {
             $summary = $view->getData()['summary'] ?? null;
             $currency = $summary->currency ?? app(CurrencyContext::class)->current();
-            // Najnižšia hranica dopravy zadarmo v mene košíka.
-            $threshold = ShippingMethod::query()->active()->whereNotNull('free_from')->where('price', '>', 0)->get()
-                ->map(fn (ShippingMethod $method) => $method->freeFromIn($currency))->filter()->min();
+            // Najnižšia hranica dopravy zadarmo v mene košíka (pri trhu pre jeho prvú krajinu).
+            $country = app(MarketContext::class)->current()?->countryCodes()[0] ?? null;
+            $threshold = ShippingMethod::query()->active()->get()
+                ->filter(fn (ShippingMethod $method) => $method->deliversToCountry($country) || ! $method->hasCountryRestriction())
+                ->map(fn (ShippingMethod $method) => ($method->countryRateFor($country, $currency)['price'] ?? $method->price) > 0 ? $method->freeFromIn($currency, $country) : null)
+                ->filter()->min();
             $coupon = $summary ? app(Coupons::class)->forCart($summary) : null;
             $vouchers = app(GiftVouchers::class);
 

@@ -465,4 +465,13 @@ return [
         'product_help' => 'Customers must order at least this many pieces of the product (all variants together). Empty = no limit.',
         'category_help' => 'Shared minimum for products in this category and its subcategories – pieces of different products add up (e.g. 3 + 7 = 10). Products outside the category (e.g. accessories) do not count. Empty = no limit.',
     ],
+    'stock_alerts' => [
+        'title' => 'Back-in-stock alerts',
+        'pending' => 'Waiting for stock',
+        'help' => 'Customer requests to be notified when the item is back in stock. The e-mail is sent automatically.',
+        'email' => 'E-mail',
+        'variant' => 'Variant',
+        'created' => 'Subscribed',
+        'notified' => 'Notified',
+    ],
 ];

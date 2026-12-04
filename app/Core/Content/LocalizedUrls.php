@@ -2,12 +2,16 @@
 
 namespace App\Core\Content;
 
+use App\Core\Markets\MarketContext;
+use App\Core\Markets\Markets;
+use App\Models\Market;
 use Closure;
 use Illuminate\Routing\Route;
 
 /**
  * Predpona jazyka v odkazoch obchodu. Odkazy na trasy obchodu (označené middlewarom
  * jazyka obchodu) dostanú predponu aktuálneho jazyka, ak nie je predvolený.
+ * Pri zapnutých trhoch je predpona predponou trhu (hlavný trh ju nemá).
  */
 class LocalizedUrls
 {
@@ -15,6 +19,8 @@ class LocalizedUrls
     private array $markers = [];
 
     private ?string $forced = null;
+
+    private ?Market $forcedMarket = null;
 
     public function __construct(private readonly ShopLocales $locales, private readonly ContentLocale $content) {}
 
@@ -31,6 +37,7 @@ class LocalizedUrls
 
     /**
      * Vytvorí odkazy pre iný jazyk (napr. e-mail zákazníkovi v jeho jazyku, prepínač jazyka).
+     * Pri trhoch sa použije aktuálny trh, ak má rovnaký jazyk, inak prvý trh v tomto jazyku.
      *
      * @template T
      *
@@ -39,14 +46,28 @@ class LocalizedUrls
      */
     public function in(string $locale, Closure $callback): mixed
     {
-        $previous = $this->forced;
-        $this->forced = $locale;
+        $market = null;
+        $markets = app(Markets::class);
 
-        try {
-            return $callback();
-        } finally {
-            $this->forced = $previous;
+        if ($markets->enabled()) {
+            $current = $this->forcedMarket ?? app(MarketContext::class)->current();
+            $market = $current !== null && $current->locale === $locale ? $current : $markets->forLocale($locale);
         }
+
+        return $this->with($locale, $market, $callback);
+    }
+
+    /**
+     * Vytvorí odkazy pre konkrétny trh (jeho jazyk a predponu).
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    public function inMarket(Market $market, Closure $callback): mixed
+    {
+        return $this->with($market->locale, $market, $callback);
     }
 
     /**
@@ -58,13 +79,12 @@ class LocalizedUrls
             return $path;
         }
 
-        $locale = $this->current();
+        $prefix = $this->prefix();
 
-        if ($locale === $this->locales->default() || ! $this->locales->isEnabled($locale)) {
+        if ($prefix === null) {
             return $path;
         }
 
-        $prefix = '/'.$this->locales->urlCode($locale);
         // Cesta môže obsahovať základ inštalácie v podadresári (napr. /obchod/produkt/x).
         $base = rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/');
 
@@ -73,6 +93,45 @@ class LocalizedUrls
         }
 
         return $prefix.($path === '/' ? '' : $path);
+    }
+
+    /** Predpona pre práve tvorené odkazy (null = bez predpony). */
+    private function prefix(): ?string
+    {
+        $markets = app(Markets::class);
+
+        if ($markets->enabled()) {
+            $market = $this->forcedMarket ?? app(MarketContext::class)->current() ?? $markets->default();
+
+            return $market === null || $market->is_default || $market->url_code === null ? null : '/'.$market->url_code;
+        }
+
+        $locale = $this->current();
+
+        if ($locale === $this->locales->default() || ! $this->locales->isEnabled($locale)) {
+            return null;
+        }
+
+        return '/'.$this->locales->urlCode($locale);
+    }
+
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    private function with(string $locale, ?Market $market, Closure $callback): mixed
+    {
+        [$previous, $previousMarket] = [$this->forced, $this->forcedMarket];
+        $this->forced = $locale;
+        $this->forcedMarket = $market;
+
+        try {
+            return $callback();
+        } finally {
+            [$this->forced, $this->forcedMarket] = [$previous, $previousMarket];
+        }
     }
 
     private function isLocalizedRoute(Route $route): bool

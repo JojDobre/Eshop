@@ -44,4 +44,17 @@ return [
     'last_pieces' => 'Poslední kus|Poslední :count ks|Posledních :count ks',
     'new_label' => 'Novinka',
     'price_incl_vat' => 'Cena s DPH',
+    'stock_alert' => [
+        'title' => 'Hlídací pes',
+        'text' => 'Zboží je vyprodané. Pošleme vám e-mail, jakmile bude opět skladem.',
+        'email' => 'Váš e-mail',
+        'variant' => 'Varianta',
+        'any_variant' => 'Jakákoli varianta',
+        'submit' => 'Upozornit mě',
+        'saved' => 'Hotovo. Až bude zboží skladem, pošleme vám e-mail.',
+        'unsubscribed_title' => 'Upozornění zrušeno',
+        'unsubscribed' => 'Upozornění na toto zboží jsme zrušili.',
+        'back_to_shop' => 'Zpět do obchodu',
+        'privacy' => 'E-mail použijeme jen pro toto jednorázové upozornění.',
+    ],
 ];

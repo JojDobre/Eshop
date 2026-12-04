@@ -19,6 +19,7 @@ use Modules\Orders\Filament\Resources\Orders\OrderResource;
 use Modules\Orders\Filament\ShipmentActions;
 use Modules\Orders\Models\Order;
 use Modules\Orders\OrderFlow;
+use Modules\Orders\OrderSheetPdf;
 use Modules\Orders\OrderStatus;
 use Modules\Orders\PaymentStatus;
 
@@ -72,6 +73,15 @@ class ViewOrder extends ViewRecord
                 ->visible(fn () => ! $this->order()->isPaid())
                 ->action(fn (SetPaymentStatus $setPaymentStatus) => $this->setPayment($setPaymentStatus, PaymentStatus::Paid)),
             ActionGroup::make([
+                Action::make('printSheet')
+                    ->label(__('orders::admin.sheet.print'))
+                    ->icon(Heroicon::OutlinedPrinter)
+                    ->color('gray')
+                    ->action(function (OrderSheetPdf $pdf) {
+                        $order = $this->order();
+
+                        return response()->streamDownload(fn () => print ($pdf->render($order)), $pdf->filename($order), ['Content-Type' => 'application/pdf']);
+                    }),
                 Action::make('changeStatus')
                     ->label($t('change_status'))
                     ->icon(Heroicon::OutlinedArrowPath)

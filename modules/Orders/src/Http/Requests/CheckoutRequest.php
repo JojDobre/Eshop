@@ -2,11 +2,14 @@
 
 namespace Modules\Orders\Http\Requests;
 
+use App\Core\Markets\Markets;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use Modules\Cart\CartManager;
 use Modules\Orders\CheckoutFields;
+use Modules\Orders\Models\Coupon;
 use Modules\Payments\Models\PaymentMethod;
 use Modules\Shipping\Models\PickupPoint;
 use Modules\Shipping\Models\ShippingMethod;
@@ -36,7 +39,8 @@ class CheckoutRequest extends FormRequest
      */
     public function rules(): array
     {
-        $countries = config('eshop.countries');
+        // Na trhu iba krajiny trhu.
+        $countries = app(Markets::class)->countries();
         $shipping = $this->shippingMethod();
         $needsAddress = $shipping?->type->requiresShippingAddress() ?? false;
         $differentAddress = $needsAddress && $this->boolean('ship_to_different_address');
@@ -103,6 +107,14 @@ class CheckoutRequest extends FormRequest
                 $check($validator, $this);
             }
 
+            // Kupón iba na prvý nákup: e-mail ešte nesmie mať objednávku.
+            $coupon = Coupon::findByCode(app(CartManager::class)->couponCode());
+            $email = $this->input('email');
+
+            if ($coupon !== null && is_string($email) && ($reason = $coupon->rejectionReasonFor($email)) !== null) {
+                $validator->errors()->add('email', $reason);
+            }
+
             if ($shipping === null) {
                 return;
             }
@@ -111,7 +123,7 @@ class CheckoutRequest extends FormRequest
 
             $country = $this->boolean('ship_to_different_address') ? $this->input('shipping_country') : $this->input('billing_country');
 
-            if ($shipping->type->requiresShippingAddress() && ! $shipping->deliversToCountry(is_string($country) ? $country : null)) {
+            if ($shipping->hasCountryRestriction() && ! $shipping->deliversToCountry(is_string($country) ? $country : null)) {
                 $validator->errors()->add('shipping_method_id', __('orders::messages.country_not_served'));
             }
 

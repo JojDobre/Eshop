@@ -2,6 +2,7 @@
 
 namespace Modules\Orders\Actions;
 
+use App\Core\Markets\MarketContext;
 use App\Core\Support\Currencies;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -72,7 +73,9 @@ class PlaceOrder
                 $customer['billing_vat_id'] ?? null,
             );
             $voucher = $this->lockVoucher($voucher, $cart);
-            $totals = CheckoutTotals::calculate($cart, $shipping, $payment, $coupon, $taxContext, $voucher);
+            // Cena dopravy podľa krajiny doručenia (pri výdajnom mieste podľa krajiny miesta).
+            $shippingCountry = $needsAddress ? ($customer['shipping_country'] ?? null) : ($customer['pickup_point']['country'] ?? $customer['shipping_country'] ?? null);
+            $totals = CheckoutTotals::calculate($cart, $shipping, $payment, $coupon, $taxContext, $voucher, $shippingCountry);
             $serviceRate = (float) $totals->serviceRate;
 
             $order = Order::query()->create([
@@ -91,6 +94,7 @@ class PlaceOrder
                 'status' => OrderStatus::New,
                 'payment_status' => PaymentStatus::Unpaid,
                 'locale' => $locale,
+                'market_id' => app(MarketContext::class)->current()?->id,
                 'currency' => $cart->currency,
                 'exchange_rate' => app(Currencies::class)->rate($cart->currency),
                 'shipping_method_id' => $shipping->id,

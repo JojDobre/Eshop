@@ -125,7 +125,7 @@ class CartManager
             return new CartSummary([], $currency);
         }
 
-        $cart->load('items.product.prices', 'items.product.groupPrices', 'items.product.quantityDiscounts', 'items.product.taxRate', 'items.variant.prices', 'items.variant.groupPrices', 'items.variant.values');
+        $cart->load('items.product.prices', 'items.product.marketPrices', 'items.product.hiddenMarkets', 'items.variant.marketPrices', 'items.product.groupPrices', 'items.product.quantityDiscounts', 'items.product.taxRate', 'items.variant.prices', 'items.variant.groupPrices', 'items.variant.values');
         $lines = [];
         $addonIds = $cart->items->flatMap(fn (CartItem $item) => array_keys((array) $item->addons))->unique()->all();
         $addonModels = $addonIds === [] ? collect() : Addon::query()->whereIn('id', $addonIds)->where('is_active', true)->get()->keyBy('id');
@@ -146,6 +146,8 @@ class CartManager
             $available = $variant
                 ? $variant->isAvailable($item->quantity)
                 : ! $product->hasVariants() && $product->isAvailable($item->quantity);
+            // Produkt, ktorý sa na aktuálnom trhu nepredáva, sa nedá objednať.
+            $available = $available && $product->isSoldInMarket();
 
             $lines[] = new CartLine(
                 item: $item,
@@ -214,7 +216,7 @@ class CartManager
     {
         $price = $variant ? $variant->priceIn($this->currency->current()) : $product->priceIn($this->currency->current());
 
-        if (! $product->is_visible || $price === null || ! $product->passesAvailabilityChecks()) {
+        if (! $product->is_visible || ! $product->isSoldInMarket() || $price === null || ! $product->passesAvailabilityChecks()) {
             throw new CartException(__('cart::messages.unavailable', ['product' => $product->name]));
         }
     }

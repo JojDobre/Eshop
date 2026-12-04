@@ -3,11 +3,14 @@
 namespace App\Core\Content;
 
 use App\Core\Installer\Installation;
+use App\Core\Markets\Markets;
+use App\Models\Market;
 use App\Settings\GeneralSettings;
 use Throwable;
 
 /**
  * Jazyky obchodu: predvolený (adresy bez predpony) a ďalšie (adresy s predponou, napr. /en/…).
+ * Pri zapnutých trhoch sú jazyky obchodu jazyky aktívnych trhov.
  */
 class ShopLocales
 {
@@ -90,6 +93,12 @@ class ShopLocales
                 $settings = app(GeneralSettings::class);
                 $default = $settings->default_locale;
                 $others = $settings->locales_enabled ? ($settings->locales ?? []) : [];
+
+                $markets = app(Markets::class);
+
+                if ($markets->enabled()) {
+                    $others = $markets->active()->map(fn (Market $market) => $market->locale)->all();
+                }
             } catch (Throwable) {
                 // Databáza nie je dostupná: iba predvolený jazyk.
             }

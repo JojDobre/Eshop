@@ -30,7 +30,7 @@ trait ProductListing
      */
     private function applySort(Builder $query, string $sort): Builder
     {
-        $query->select('products.*')->with(['prices', 'groupPrices', 'taxRate', 'variants' => fn ($variants) => $variants->where('is_active', true)->with(['prices', 'groupPrices'])]);
+        $query->select('products.*')->with(['prices', 'marketPrices', 'groupPrices', 'taxRate', 'variants' => fn ($variants) => $variants->where('is_active', true)->with(['prices', 'marketPrices', 'groupPrices'])]);
 
         return match ($sort) {
             'price_asc', 'price_desc' => $this->orderByPrice($query, $sort === 'price_asc' ? 'asc' : 'desc'),

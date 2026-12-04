@@ -13,4 +13,14 @@ return [
     'newsletter_unsubscribed' => 'You have been unsubscribed from our newsletter. We will not send you any more e-mails.',
     'back_to_shop' => 'Back to the shop',
     'abandoned_notice' => 'If you do not finish the order, we may remind you of your cart once.',
+    'welcome' => [
+        'title' => 'Welcome to our shop',
+        'text' => 'Enter this code on your first order to get a discount.',
+        'code' => 'Your code',
+        'copy' => 'Copy code',
+        'copied' => 'Copied',
+        'shop' => 'Start shopping',
+        'close' => 'Close',
+        'hint' => 'Enter the code in your cart.',
+    ],
 ];

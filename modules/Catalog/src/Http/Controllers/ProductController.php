@@ -15,7 +15,7 @@ class ProductController extends Controller
     public function __invoke(string $slug): View
     {
         $product = Product::query()->visible()->whereSlug($slug)
-            ->with(['prices', 'groupPrices', 'quantityDiscounts', 'categories', 'taxRate', 'manufacturer', 'options.values', 'variants' => fn ($query) => $query->where('is_active', true)->with(['values', 'prices', 'groupPrices'])])
+            ->with(['prices', 'marketPrices', 'hiddenMarkets', 'groupPrices', 'quantityDiscounts', 'categories', 'taxRate', 'manufacturer', 'options.values', 'variants' => fn ($query) => $query->where('is_active', true)->with(['values', 'prices', 'marketPrices', 'groupPrices'])])
             ->firstOrFail();
         $category = $product->categories->firstWhere('is_visible', true);
         app(AlternateUrls::class)->using(fn () => $product->url());

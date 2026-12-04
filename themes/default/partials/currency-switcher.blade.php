@@ -1,5 +1,5 @@
-{{-- Prepínač meny (iba pri obchode s viacerými menami). --}}
-@if (isset($shopCurrencies) && $shopCurrencies->isMulticurrency())
+{{-- Prepínač meny (iba pri obchode s viacerými menami; pri trhoch určuje menu trh). --}}
+@if (isset($shopCurrencies) && $shopCurrencies->isMulticurrency() && ! (isset($shopMarkets) && $shopMarkets->enabled()))
     @php($currentCurrency = app(\App\Core\Support\CurrencyContext::class)->current())
     <form method="POST" action="{{ route('storefront.currency') }}" class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
         @csrf

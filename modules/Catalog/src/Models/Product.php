@@ -5,10 +5,12 @@ namespace Modules\Catalog\Models;
 use App\Core\Content\HasContentTranslations;
 use App\Core\Content\HasLocalizedSlug;
 use App\Core\Content\LocalizedUrls;
+use App\Core\Markets\MarketContext;
 use App\Core\Pricing\PriceContext;
 use App\Core\Support\Currencies;
 use App\Core\Support\CurrencyContext;
 use App\Models\CustomerGroup;
+use App\Models\Market;
 use App\Settings\CatalogSettings;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -174,6 +176,83 @@ class Product extends Model
     public function prices(): HasMany
     {
         return $this->hasMany(ProductPrice::class)->whereNull('product_variant_id');
+    }
+
+    /**
+     * Vlastné ceny produktu na trhoch (bez cien variantov).
+     *
+     * @return HasMany<MarketPrice, $this>
+     */
+    public function marketPrices(): HasMany
+    {
+        return $this->hasMany(MarketPrice::class)->whereNull('product_variant_id');
+    }
+
+    /**
+     * Všetky ceny na trhoch vrátane variantov (správa v administrácii).
+     *
+     * @return HasMany<MarketPrice, $this>
+     */
+    public function allMarketPrices(): HasMany
+    {
+        return $this->hasMany(MarketPrice::class);
+    }
+
+    /**
+     * Strážny pes: zákazníci čakajúci na naskladnenie.
+     *
+     * @return HasMany<StockAlert, $this>
+     */
+    public function stockAlerts(): HasMany
+    {
+        return $this->hasMany(StockAlert::class);
+    }
+
+    /**
+     * Trhy, na ktorých sa produkt nepredáva.
+     *
+     * @return BelongsToMany<Market, $this>
+     */
+    public function hiddenMarkets(): BelongsToMany
+    {
+        return $this->belongsToMany(Market::class, 'market_hidden_products');
+    }
+
+    /** Predáva sa produkt na trhu? (bez trhu vždy) */
+    public function isSoldInMarket(?Market $market = null): bool
+    {
+        $market ??= app(MarketContext::class)->current();
+
+        return $market === null || ! $this->hiddenMarkets->contains('id', $market->id);
+    }
+
+    /**
+     * Vlastná cena produktu na trhu (iba v aktuálnej mene trhu).
+     */
+    public function marketPriceFor(Market $market): ?MarketPrice
+    {
+        return $this->marketPrices->first(fn (MarketPrice $price) => $price->market_id === $market->id && $price->currency === $market->currency);
+    }
+
+    /**
+     * Uloží vlastnú cenu na trhu (null = cena podľa bežnej ceny a úpravy trhu).
+     */
+    public function setMarketPrice(Market $market, ?int $amount, ?int $compareAt = null): void
+    {
+        $query = MarketPrice::query()->where('product_id', $this->id)->whereNull('product_variant_id')->where('market_id', $market->id);
+
+        if ($amount === null) {
+            $query->delete();
+            $this->unsetRelation('marketPrices');
+
+            return;
+        }
+
+        MarketPrice::query()->updateOrCreate(
+            ['product_id' => $this->id, 'product_variant_id' => null, 'market_id' => $market->id],
+            ['currency' => $market->currency, 'amount' => $amount, 'compare_at_amount' => $compareAt],
+        );
+        $this->unsetRelation('marketPrices');
     }
 
     /**
@@ -352,6 +431,11 @@ class Product extends Model
     public function scopeVisible(Builder $query): void
     {
         $query->where('is_visible', true);
+
+        // Na trhu sa nezobrazia produkty, ktoré sa na ňom nepredávajú.
+        if (($market = app(MarketContext::class)->current()) !== null) {
+            $query->whereDoesntHave('hiddenMarkets', fn (Builder $markets) => $markets->whereKey($market->id));
+        }
     }
 
     /**
@@ -412,6 +496,28 @@ class Product extends Model
     public function basePriceIn(?string $currency = null): ?int
     {
         $currency ??= app(CurrencyContext::class)->current();
+
+        // Na trhu: vlastná cena trhu, inak bežná cena upravená o percentá trhu.
+        if (($market = app(MarketContext::class)->pricingFor($currency)) !== null) {
+            $row = $this->marketPriceFor($market);
+
+            if ($row !== null) {
+                return app(TaxCalculator::class)->grossFromEntered($row->amount, $this->vatRate());
+            }
+
+            $standard = $this->standardBasePriceIn($currency);
+
+            return $standard === null ? null : $market->adjust($standard);
+        }
+
+        return $this->standardBasePriceIn($currency);
+    }
+
+    /**
+     * Bežná cena bez trhu: zadaná v mene, inak prepočítaná z predvolenej meny.
+     */
+    public function standardBasePriceIn(string $currency): ?int
+    {
         $entered = $this->enteredPriceIn($currency);
 
         if ($entered !== null) {
@@ -419,7 +525,7 @@ class Product extends Model
         }
 
         // Cena v mene chýba: prepočet z predvolenej meny kurzom (so zaokrúhlením meny).
-        return $this->convertedFromDefault(fn (string $default) => $this->basePriceIn($default), $currency);
+        return $this->convertedFromDefault(fn (string $default) => $this->standardBasePriceIn($default), $currency);
     }
 
     /**
@@ -519,33 +625,48 @@ class Product extends Model
     public function compareAtPriceIn(?string $currency = null): ?int
     {
         $currency ??= app(CurrencyContext::class)->current();
-        $row = $this->prices->firstWhere('currency', $currency);
         $price = $this->priceIn($currency);
         $regular = $this->regularPriceIn($currency);
+        $compareAt = $this->compareAtGrossIn($currency);
 
         // Pri zľave pre blížiacu sa expiráciu sa prečiarkne bežná cena (ak nie je zadaná vyššia).
         if ($price !== null && $regular !== null && $regular > $price) {
-            $compareAt = $row?->compare_at_amount !== null ? app(TaxCalculator::class)->grossFromEntered($row->compare_at_amount, $this->vatRate()) : null;
-
             return max($regular, $compareAt ?? 0);
         }
 
-        if ($row === null) {
-            // Bez ceny v mene: prepočítaná pôvodná cena z predvolenej meny.
-            $gross = $this->convertedFromDefault(fn (string $default) => $this->compareAtPriceIn($default), $currency);
+        return $compareAt !== null && $price !== null && $compareAt > $price ? $compareAt : null;
+    }
 
-            return $gross !== null && $price !== null && $gross > $price ? $gross : null;
+    /**
+     * Zadaná pôvodná cena s DPH (na trhu jeho pôvodná cena, inak bežná upravená o percentá trhu).
+     */
+    private function compareAtGrossIn(string $currency): ?int
+    {
+        if (($market = app(MarketContext::class)->pricingFor($currency)) !== null) {
+            $row = $this->marketPriceFor($market);
+
+            if ($row !== null) {
+                return $row->compare_at_amount === null ? null : app(TaxCalculator::class)->grossFromEntered($row->compare_at_amount, $this->vatRate());
+            }
+
+            $standard = $this->standardCompareAtGrossIn($currency);
+
+            return $standard === null ? null : $market->adjust($standard);
         }
 
-        $compareAt = $row->compare_at_amount;
+        return $this->standardCompareAtGrossIn($currency);
+    }
 
-        if ($compareAt === null || $price === null) {
-            return null;
+    private function standardCompareAtGrossIn(string $currency): ?int
+    {
+        $row = $this->prices->firstWhere('currency', $currency);
+
+        if ($row !== null) {
+            return $row->compare_at_amount === null ? null : app(TaxCalculator::class)->grossFromEntered($row->compare_at_amount, $this->vatRate());
         }
 
-        $gross = app(TaxCalculator::class)->grossFromEntered($compareAt, $this->vatRate());
-
-        return $gross > $price ? $gross : null;
+        // Bez ceny v mene: prepočítaná pôvodná cena z predvolenej meny.
+        return $this->convertedFromDefault(fn (string $default) => $this->standardCompareAtGrossIn($default), $currency);
     }
 
     /**
@@ -595,18 +716,40 @@ class Product extends Model
     {
         $currency ??= app(CurrencyContext::class)->current();
 
+        // Na trhu: história vlastnej ceny trhu, inak história bežnej ceny upravená o percentá trhu.
+        if (($market = app(MarketContext::class)->pricingFor($currency)) !== null) {
+            if ($this->marketPriceFor($market) !== null) {
+                return $this->lowestFromHistory($currency, $market->id);
+            }
+
+            $standard = $this->standardLowestPriceIn30Days($currency);
+
+            return $standard === null ? null : $market->adjust($standard);
+        }
+
+        return $this->standardLowestPriceIn30Days($currency);
+    }
+
+    private function standardLowestPriceIn30Days(string $currency): ?int
+    {
         // Bez vlastnej ceny v mene sa história prepočíta z predvolenej meny.
         if ($this->prices->firstWhere('currency', $currency) === null) {
-            $converted = $this->convertedFromDefault(fn (string $default) => $this->lowestPriceIn30Days($default), $currency);
+            $converted = $this->convertedFromDefault(fn (string $default) => $this->standardLowestPriceIn30Days($default), $currency);
 
             if ($converted !== null) {
                 return $converted;
             }
         }
 
+        return $this->lowestFromHistory($currency, null);
+    }
+
+    private function lowestFromHistory(string $currency, ?int $marketId): ?int
+    {
         $since = now()->subDays(30);
         $history = DB::table('product_price_history')
-            ->where('product_id', $this->id)->where('currency', $currency);
+            ->where('product_id', $this->id)->where('currency', $currency)
+            ->where(fn ($query) => $marketId === null ? $query->whereNull('market_id') : $query->where('market_id', $marketId));
 
         $amounts = (clone $history)->where('recorded_at', '>=', $since)->pluck('amount')->all();
 

@@ -4,6 +4,8 @@ namespace App\Filament\Pages\Settings;
 
 use App\Core\Content\ContentTranslationFiller;
 use App\Core\Content\ShopLocales;
+use App\Core\Markets\Markets;
+use App\Core\Markets\MarketSetup;
 use App\Core\Themes\ThemeManager;
 use App\Filament\Forms\FeatureNotice;
 use App\Settings\GeneralSettings;
@@ -12,6 +14,7 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -81,6 +84,9 @@ class ManageGeneralSettings extends BaseSettingsPage
                         ->options(collect(config('eshop.countries'))->mapWithKeys(fn ($code) => [$code => __('countries.'.$code)]))
                         ->required()
                         ->native(false),
+                    Text::make(__('admin.markets.locales_managed'))
+                        ->columnSpanFull()
+                        ->visible(fn () => app(Markets::class)->enabled()),
                     FeatureNotice::make('core.locales', 'locales_enabled'),
                     CheckboxList::make('locales')
                         ->label(__('admin.settings.general.locales'))
@@ -88,7 +94,7 @@ class ManageGeneralSettings extends BaseSettingsPage
                         ->options(fn (Get $get) => collect(config('eshop.content_locales'))->except($get('default_locale'))->all())
                         ->columns(['default' => 2, 'lg' => 3])
                         ->columnSpanFull()
-                        ->visible(fn (Get $get) => (bool) $get('locales_enabled'))
+                        ->visible(fn (Get $get) => (bool) $get('locales_enabled') && ! app(Markets::class)->enabled())
                         ->dehydrateStateUsing(fn (?array $state, Get $get) => array_values(array_diff($state ?? [], [$get('default_locale')]))),
                 ]),
         ]);
@@ -106,6 +112,8 @@ class ManageGeneralSettings extends BaseSettingsPage
     {
         app(ThemeManager::class)->flush();
         app(ShopLocales::class)->refresh();
+        // Hlavný trh má vždy predvolený jazyk a menu obchodu.
+        app(MarketSetup::class)->syncDefault();
 
         $locale = app(GeneralSettings::class)->default_locale;
 

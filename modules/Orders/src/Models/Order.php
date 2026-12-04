@@ -3,6 +3,8 @@
 namespace Modules\Orders\Models;
 
 use App\Core\Content\LocalizedUrls;
+use App\Core\Markets\Markets;
+use App\Models\Market;
 use App\Settings\CompanySettings;
 use App\Settings\GeneralSettings;
 use Illuminate\Database\Eloquent\Builder;
@@ -264,8 +266,22 @@ class Order extends Model
 
     public function publicUrl(): string
     {
-        // Odkaz v jazyku objednávky (aj keď ho vytvára administrácia alebo e-mail).
+        // Odkaz na trhu objednávky, inak v jazyku objednávky (aj keď ho vytvára administrácia alebo e-mail).
+        $market = $this->market_id !== null ? app(Markets::class)->find($this->market_id) : null;
+
+        if ($market !== null) {
+            return app(LocalizedUrls::class)->inMarket($market, fn () => route('orders.show', $this->token));
+        }
+
         return app(LocalizedUrls::class)->in($this->locale, fn () => route('orders.show', $this->token));
+    }
+
+    /**
+     * @return BelongsTo<Market, $this>
+     */
+    public function market(): BelongsTo
+    {
+        return $this->belongsTo(Market::class);
     }
 
     public function billingCompanyLine(): ?string

@@ -44,4 +44,17 @@ return [
     'last_pieces' => 'Last piece|Last :count pieces|Last :count pieces',
     'new_label' => 'New',
     'price_incl_vat' => 'Price incl. VAT',
+    'stock_alert' => [
+        'title' => 'Back-in-stock alert',
+        'text' => 'This item is sold out. We will e-mail you as soon as it is back in stock.',
+        'email' => 'Your e-mail',
+        'variant' => 'Variant',
+        'any_variant' => 'Any variant',
+        'submit' => 'Notify me',
+        'saved' => 'Done. We will e-mail you when the item is back in stock.',
+        'unsubscribed_title' => 'Alert cancelled',
+        'unsubscribed' => 'We have cancelled the alert for this item.',
+        'back_to_shop' => 'Back to the shop',
+        'privacy' => 'We will use your e-mail only for this one-time alert.',
+    ],
 ];

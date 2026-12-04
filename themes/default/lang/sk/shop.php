@@ -178,6 +178,7 @@ return [
     'addon_text' => 'Váš text',
     'currency' => 'Mena',
     'language' => 'Jazyk',
+    'market' => 'Krajina',
     'pay_online' => 'Zaplatiť kartou',
     'payment_success' => 'Platba bola prijatá. Ďakujeme!',
     'payment_cancelled' => 'Platba nebola dokončená. Môžete to skúsiť znova.',

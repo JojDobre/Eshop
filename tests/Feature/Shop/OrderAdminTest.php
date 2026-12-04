@@ -3,7 +3,9 @@
 namespace Tests\Feature\Shop;
 
 use App\Filament\Pages\Settings\ManageMailSettings;
+use App\Settings\CompanySettings;
 use App\Settings\MailSettings;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -11,6 +13,7 @@ use Modules\Catalog\Filament\Resources\Products\Pages\CreateProduct;
 use Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
 use Modules\Catalog\Models\Product;
 use Modules\Orders\Filament\Resources\Orders\Pages\ViewOrder;
+use Modules\Orders\Mail\NewOrderNotification;
 use Modules\Orders\Models\Order;
 use Modules\Orders\OrderFlow;
 use Modules\Orders\OrderStatus;
@@ -137,5 +140,26 @@ class OrderAdminTest extends ShopTestCase
         $this->assertSame('tajne-heslo', app(MailSettings::class)->refresh()->password);
         $raw = DB::table('settings')->where('group', 'mail')->where('name', 'password')->value('payload');
         $this->assertStringNotContainsString('tajne-heslo', (string) $raw);
+    }
+
+    public function test_shop_gets_printable_order_pdf(): void
+    {
+        $order = $this->placeOrder($this->product('Prepeličie vajcia'), 3);
+        $order->update(['customer_note' => 'Zvoňte dvakrát']);
+
+        $mail = new NewOrderNotification($order->fresh());
+        $attachments = $mail->attachments();
+        $this->assertCount(1, $attachments);
+        $this->assertStringStartsWith('%PDF', $attachments[0]->attachWith(fn ($path) => file_get_contents($path), fn ($data) => $data()));
+
+        $html = view('orders::pdf.order-sheet', ['order' => $order->fresh(['items']), 'company' => app(CompanySettings::class), 'shopName' => 'Obchod', 'fields' => []])->render();
+        $this->assertStringContainsString('Prepeličie vajcia', $html);
+        $this->assertStringContainsString('Zvoňte dvakrát', $html);
+        $this->assertStringContainsString($order->number, $html);
+
+        $this->actingAs($this->superAdmin());
+        Livewire::test(ViewOrder::class, ['record' => $order->id])
+            ->callAction(TestAction::make('printSheet'))
+            ->assertFileDownloaded('objednavka-'.$order->number.'.pdf');
     }
 }

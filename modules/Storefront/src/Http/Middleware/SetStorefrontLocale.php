@@ -31,11 +31,16 @@ class SetStorefrontLocale
 
         if ($markets->enabled()) {
             $market = $markets->find($request->attributes->get(ResolveLocalePrefix::MARKET_ATTRIBUTE)) ?? $markets->default();
+            $locale = $request->attributes->get(ResolveLocalePrefix::ATTRIBUTE);
+            $locale = is_string($locale) && $market->hasLocale($locale) ? $locale : $market->locale;
             app(MarketContext::class)->set($market);
-            $this->content->set($market->locale);
-            app()->setLocale($market->locale);
+            $this->content->set($locale);
+            app()->setLocale($locale);
             app(Translatable::class)->fallback(fallbackLocale: $this->locales->default(), fallbackAny: true);
-            app(CurrencyContext::class)->set($market->currency);
+
+            // Mena: zvolená zákazníkom, ak ju trh ponúka, inak hlavná mena trhu.
+            $currency = $request->hasSession() ? $request->session()->get(self::CURRENCY_SESSION) : null;
+            app(CurrencyContext::class)->set(is_string($currency) && $market->hasCurrency($currency) ? $currency : $market->currency);
 
             return $next($request);
         }

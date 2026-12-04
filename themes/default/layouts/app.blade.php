@@ -22,7 +22,15 @@
             @endif
         @endforeach
     @endif
-    @if (! empty($alternateUrls))
+    @if (! empty($marketLinks) && ! empty($alternateUrls))
+        {{-- Ďalšie jazyky aktuálneho trhu. --}}
+        @php($hreflangMarket = app(\App\Core\Markets\MarketContext::class)->current())
+        @foreach ($alternateUrls as $alternateLocale => $alternateUrl)
+            @if ($hreflangMarket && $alternateLocale !== $hreflangMarket->locale)
+                <link rel="alternate" hreflang="{{ $alternateLocale }}{{ count($hreflangMarket->countryCodes()) === 1 ? '-'.$hreflangMarket->countryCodes()[0] : '' }}" href="{{ $alternateUrl }}">
+            @endif
+        @endforeach
+    @elseif (! empty($alternateUrls))
         @foreach ($alternateUrls as $alternateLocale => $alternateUrl)
             <link rel="alternate" hreflang="{{ $alternateLocale }}" href="{{ $alternateUrl }}">
         @endforeach

@@ -37,7 +37,7 @@ class LocalizedUrls
 
     /**
      * Vytvorí odkazy pre iný jazyk (napr. e-mail zákazníkovi v jeho jazyku, prepínač jazyka).
-     * Pri trhoch sa použije aktuálny trh, ak má rovnaký jazyk, inak prvý trh v tomto jazyku.
+     * Pri trhoch sa použije aktuálny trh, ak jazyk ponúka, inak prvý trh v tomto jazyku.
      *
      * @template T
      *
@@ -51,23 +51,23 @@ class LocalizedUrls
 
         if ($markets->enabled()) {
             $current = $this->forcedMarket ?? app(MarketContext::class)->current();
-            $market = $current !== null && $current->locale === $locale ? $current : $markets->forLocale($locale);
+            $market = $current !== null && $current->hasLocale($locale) ? $current : $markets->forLocale($locale);
         }
 
         return $this->with($locale, $market, $callback);
     }
 
     /**
-     * Vytvorí odkazy pre konkrétny trh (jeho jazyk a predponu).
+     * Vytvorí odkazy pre konkrétny trh (jeho predponu) v jazyku trhu (predvolene hlavnom).
      *
      * @template T
      *
      * @param  Closure(): T  $callback
      * @return T
      */
-    public function inMarket(Market $market, Closure $callback): mixed
+    public function inMarket(Market $market, Closure $callback, ?string $locale = null): mixed
     {
-        return $this->with($market->locale, $market, $callback);
+        return $this->with($locale !== null && $market->hasLocale($locale) ? $locale : $market->locale, $market, $callback);
     }
 
     /**
@@ -103,7 +103,19 @@ class LocalizedUrls
         if ($markets->enabled()) {
             $market = $this->forcedMarket ?? app(MarketContext::class)->current() ?? $markets->default();
 
-            return $market === null || $market->is_default || $market->url_code === null ? null : '/'.$market->url_code;
+            if ($market === null) {
+                return null;
+            }
+
+            // Predpona trhu (hlavný trh ju nemá) a pri ďalšom jazyku trhu aj predpona jazyka: /de/en/…
+            $prefix = $market->is_default || $market->url_code === null ? '' : '/'.$market->url_code;
+            $locale = $this->current();
+
+            if ($locale !== $market->locale && $market->hasLocale($locale)) {
+                $prefix .= '/'.$this->locales->urlCode($locale);
+            }
+
+            return $prefix === '' ? null : $prefix;
         }
 
         $locale = $this->current();

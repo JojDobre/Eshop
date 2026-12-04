@@ -97,7 +97,7 @@ class ShopLocales
                 $markets = app(Markets::class);
 
                 if ($markets->enabled()) {
-                    $others = $markets->active()->map(fn (Market $market) => $market->locale)->all();
+                    $others = $markets->active()->flatMap(fn (Market $market) => $market->localeList())->all();
                 }
             } catch (Throwable) {
                 // Databáza nie je dostupná: iba predvolený jazyk.

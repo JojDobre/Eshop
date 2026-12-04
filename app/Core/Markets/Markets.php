@@ -75,10 +75,11 @@ class Markets
         return $this->active()->first(fn (Market $market) => ! $market->is_default && $market->url_code === $code);
     }
 
-    /** Prvý trh v danom jazyku. */
+    /** Trh v danom jazyku: najprv trh s týmto hlavným jazykom, potom trh, ktorý jazyk ponúka. */
     public function forLocale(string $locale): ?Market
     {
-        return $this->active()->firstWhere('locale', $locale);
+        return $this->active()->firstWhere('locale', $locale)
+            ?? $this->active()->first(fn (Market $market) => $market->hasLocale($locale));
     }
 
     /** Trh, do ktorého patrí krajina (pre odporúčanie trhu zákazníkovi). */

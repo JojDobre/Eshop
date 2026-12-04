@@ -1,5 +1,12 @@
 # Prehľad zmien
 
+## Pripravované
+
+- **Jazyky a meny v rámci trhu:** trh má okrem hlavného jazyka a meny aj **ďalšie jazyky** a **ďalšie meny**
+  (Nastavenia → Trhy). Zákazník si v hlavičke vyberie trh a v ňom jazyk a menu, ktoré trh ponúka – napr.
+  Deutschland po nemecky aj po anglicky (adresy /de/ a /de/en/…), v EUR aj CZK. Hlavný trh má ďalší jazyk na adrese
+  /en/…. Ceny trhu (vlastné aj úprava v %) platia v hlavnej mene trhu, v ďalšej mene sa použije bežná cena.
+
 ## 1.18.0 – Trhy, doprava podľa krajín, strážny pes a zľava na prvý nákup
 
 - **Trhy** (Nastavenia → Trhy): krajina alebo skupina krajín s vlastným jazykom, menou, cenami a adresou

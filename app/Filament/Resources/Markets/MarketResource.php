@@ -16,6 +16,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -79,12 +80,12 @@ class MarketResource extends Resource
                     ->validationMessages(['regex' => $t('url_code_invalid')])
                     ->unique(ignoreRecord: true)
                     ->dehydrateStateUsing(fn (?string $state) => $state === null ? null : strtolower(trim($state))),
-                Select::make('locale')->label($t('locale'))->required()->native(false)
+                Select::make('locale')->label($t('locale'))->required()->native(false)->live()
                     ->options(config('eshop.content_locales'))
                     ->default(fn () => app(GeneralSettings::class)->default_locale)
                     ->disabled($isDefault)->dehydrated(fn (?Market $record) => ! $isDefault($record))
                     ->helperText(fn (?Market $record) => $isDefault($record) ? $t('default_help') : null),
-                Select::make('currency')->label($t('currency'))->required()->native(false)
+                Select::make('currency')->label($t('currency'))->required()->native(false)->live()
                     ->options(collect(config('eshop.currencies'))->mapWithKeys(fn ($symbol, $code) => [$code => "{$code} ({$symbol})"])->all())
                     ->default(fn () => app(GeneralSettings::class)->default_currency)
                     ->helperText(fn (?Market $record) => $isDefault($record) ? $t('default_help') : $t('currency_help'))
@@ -94,6 +95,17 @@ class MarketResource extends Resource
                             $fail(str_replace(':currency', $value, $t('currency_no_rate')));
                         }
                     }),
+                Select::make('locales')->label($t('locales'))->helperText($t('locales_help'))
+                    ->multiple()->native(false)
+                    ->options(fn (Get $get, ?Market $record) => collect(config('eshop.content_locales'))->except($record?->is_default ? $record->locale : $get('locale'))->all())
+                    ->dehydrateStateUsing(fn (?array $state, Get $get, ?Market $record) => array_values(array_diff($state ?? [], [$record?->is_default ? $record->locale : $get('locale')]))),
+                Select::make('currencies')->label($t('currencies'))->helperText($t('currencies_help'))
+                    ->multiple()->native(false)
+                    ->options(fn (Get $get, ?Market $record) => collect(config('eshop.currencies'))
+                        ->filter(fn ($symbol, $code) => app(Currencies::class)->hasRate($code))
+                        ->except($record?->is_default ? $record->currency : $get('currency'))
+                        ->mapWithKeys(fn ($symbol, $code) => [$code => "{$code} ({$symbol})"])->all())
+                    ->dehydrateStateUsing(fn (?array $state, Get $get, ?Market $record) => array_values(array_diff($state ?? [], [$record?->is_default ? $record->currency : $get('currency')]))),
                 Select::make('countries')->label($t('countries'))->helperText($t('countries_help'))
                     ->multiple()->searchable()->native(false)->columnSpanFull()
                     ->options(fn () => collect(config('eshop.countries'))->mapWithKeys(fn ($code) => [$code => __('countries.'.$code)])->all()),
@@ -121,8 +133,10 @@ class MarketResource extends Resource
                 TextColumn::make('url_code')->label($t('url_code'))
                     ->state(fn (Market $record) => $record->is_default ? $t('no_prefix') : '/'.$record->url_code.'/'),
                 TextColumn::make('locale')->label($t('locale'))
-                    ->formatStateUsing(fn (string $state) => config('eshop.content_locales.'.$state, strtoupper($state))),
-                TextColumn::make('currency')->label($t('currency'))->badge()->color('gray'),
+                    ->state(fn (Market $record) => collect($record->localeList())->map(fn (string $locale) => config('eshop.content_locales.'.$locale, strtoupper($locale)))->implode(', '))
+                    ->wrap(),
+                TextColumn::make('currency')->label($t('currency'))->badge()->color('gray')
+                    ->state(fn (Market $record) => $record->currencyList()),
                 TextColumn::make('countries')->label($t('countries'))
                     ->state(fn (Market $record) => $record->countryCodes() === [] ? $t('all_countries') : implode(', ', $record->countryCodes()))
                     ->wrap(),

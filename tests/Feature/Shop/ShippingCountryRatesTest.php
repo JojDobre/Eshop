@@ -91,7 +91,8 @@ class ShippingCountryRatesTest extends ShopTestCase
 
         $courier->refresh();
         $this->assertSame(['SK', 'CZ', 'DE'], $courier->countries);
-        $this->assertSame([['countries' => ['DE'], 'currency' => 'EUR', 'price' => 990, 'free_from' => 10000]], array_values($courier->country_rates));
+        // MySQL ukladá kľúče JSON v inom poradí – porovnanie bez ohľadu na poradie kľúčov.
+        $this->assertEquals([['countries' => ['DE'], 'currency' => 'EUR', 'price' => 990, 'free_from' => 10000]], array_values($courier->country_rates));
         $this->assertSame(990, $courier->priceFor(5000, 0, 'EUR', 'DE'));
         $this->assertSame(0, $courier->priceFor(10000, 0, 'EUR', 'DE'));
     }

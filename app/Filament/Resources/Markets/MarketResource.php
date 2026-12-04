@@ -80,10 +80,10 @@ class MarketResource extends Resource
                     ->unique(ignoreRecord: true)
                     ->dehydrateStateUsing(fn (?string $state) => $state === null ? null : strtolower(trim($state))),
                 Select::make('locale')->label($t('locale'))->required()->native(false)
-                    ->options(config('eshop.content_locales'))
+                    ->options(fn () => self::shopLanguages())
                     ->default(fn () => app(GeneralSettings::class)->default_locale)
                     ->disabled($isDefault)->dehydrated(fn (?Market $record) => ! $isDefault($record))
-                    ->helperText(fn (?Market $record) => $isDefault($record) ? $t('default_help') : null),
+                    ->helperText(fn (?Market $record) => $isDefault($record) ? $t('default_help') : $t('locale_help')),
                 Select::make('currency')->label($t('currency'))->required()->native(false)
                     ->options(collect(config('eshop.currencies'))->mapWithKeys(fn ($symbol, $code) => [$code => "{$code} ({$symbol})"])->all())
                     ->default(fn () => app(GeneralSettings::class)->default_currency)
@@ -106,6 +106,18 @@ class MarketResource extends Resource
                     ->hidden($isDefault),
             ]),
         ]);
+    }
+
+    /**
+     * Jazyky, v ktorých má obchod preložené rozhranie (tlačidlá, pokladňa, e-maily).
+     *
+     * @return array<string, string>
+     */
+    public static function shopLanguages(): array
+    {
+        return collect(config('eshop.content_locales'))
+            ->filter(fn (string $label, string $code) => is_dir(lang_path($code)))
+            ->all();
     }
 
     public static function table(Table $table): Table

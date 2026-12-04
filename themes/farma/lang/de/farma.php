@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'notice' => 'Hinweis des Shops',
+    'notice_until' => 'gültig bis :date',
+    'notice_more' => 'Mehr',
+    'close' => 'Schließen',
+    'shop' => 'Shop',
+    'new' => 'Neu',
+    'last_pieces' => 'Letzte Stücke',
+    'add_to_cart' => ':name in den Warenkorb',
+    'show_all' => 'Alle anzeigen',
+    'more' => 'Mehr erfahren',
+    'about_more' => 'Mehr über uns',
+    'reviews_title' => 'Was unsere Kunden sagen',
+    'faq_title' => 'Häufige Fragen',
+    'faq_text' => 'Keine Antwort gefunden? Schreiben Sie uns, wir helfen gern.',
+    'benefit_packing' => 'Sorgfältige Verpackung',
+    'benefit_packing_text' => 'jeder Artikel einzeln',
+    'benefit_fresh' => 'Frische Produkte',
+    'benefit_fresh_text' => 'direkt von unserem Hof',
+    'benefit_advice' => 'Gern beraten wir Sie',
+    'benefit_advice_text' => 'Anleitungen und Unterstützung',
+    'benefit_own' => 'Eigene Herstellung',
+    'benefit_own_text' => 'alles erprobt',
+];

@@ -5,6 +5,7 @@ namespace Tests\Feature\Shop;
 use App\Core\Markets\MarketContext;
 use App\Core\Markets\MarketSetup;
 use App\Core\Support\Currencies;
+use App\Filament\Resources\Markets\MarketResource;
 use App\Filament\Resources\Markets\Pages\ManageMarkets;
 use App\Models\Market;
 use App\Settings\CurrencySettings;
@@ -155,5 +156,28 @@ class MarketsTest extends ShopTestCase
 
         $this->assertTrue($product->fresh()->hiddenMarkets->contains($this->germany));
         $this->get('/cz/produkt/'.$product->getTranslation('slug', 'sk'))->assertOk()->assertSee('299');
+    }
+
+    public function test_german_market_shows_shop_in_german(): void
+    {
+        Market::query()->create(['name' => 'Österreich', 'url_code' => 'at', 'locale' => 'de', 'currency' => 'EUR', 'countries' => ['AT']]);
+        $product = $this->product('Prepeličie vajcia');
+        $product->setTranslation('name', 'de', 'Wachteleier')->save();
+        $this->post('/at/kosik', ['product_id' => $product->id, 'quantity' => 1]);
+
+        $this->get('/at/kosik')->assertOk()->assertSee('<html lang="de"', false)
+            ->assertSee('Warenkorb')->assertSee('Zwischensumme')->assertSee('Wachteleier');
+        $this->get('/at/pokladna')->assertOk()->assertSee('Zahlungspflichtig bestellen')->assertSee('Österreich');
+        // Rovnaký obchod na hlavnom trhu po slovensky.
+        $this->get('/kosik')->assertOk()->assertSee('<html lang="sk"', false);
+    }
+
+    public function test_market_language_offers_only_translated_languages(): void
+    {
+        $languages = MarketResource::shopLanguages();
+
+        $this->assertArrayHasKey('de', $languages);
+        $this->assertArrayHasKey('sk', $languages);
+        $this->assertArrayNotHasKey('hu', $languages);
     }
 }

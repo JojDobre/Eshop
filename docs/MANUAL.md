@@ -33,8 +33,10 @@ adresa, jazyk, mena, ceny a krajiny doručenia; obsah, sklad a objednávky sú s
   o percentá trhu. Vlastnú cenu pre trh (aj pôvodnú cenu pri zľave) zadáte pri produkte v časti **Ceny na trhoch**,
   pre celý produkt alebo konkrétny variant.
 - **Nepredávať na trhoch:** pri produkte vyberte trhy, kde sa produkt nezobrazí a nedá sa kúpiť.
-- **Jazyky:** pri zapnutých trhoch určujú jazyky obchodu trhy. Texty preložíte ako doteraz (prepínač jazyka pri
-  produkte, hromadný preklad).
+- **Jazyk trhu:** každý trh má jeden jazyk a jednu menu, zákazník prepína iba trh. Na trhu sa celý obchod zobrazí
+  v jazyku trhu (slovenčina, čeština, angličtina alebo nemčina). Texty produktov, kategórií, stránok, dopravy a platby
+  preložíte ako doteraz (prepínač jazyka pri produkte, hromadný preklad); kým preklad chýba, zobrazí sa text
+  v predvolenom jazyku.
 - Vypnutím trhov sa obchod vráti k jazykom a menám z nastavení, trhy a ich ceny ostanú uložené.
 
 ## Produkty a sklad

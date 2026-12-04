@@ -1066,6 +1066,7 @@ return [
         'url_code_invalid' => 'The prefix can be “de” or “en-de” (lowercase).',
         'no_prefix' => 'no prefix',
         'locale' => 'Language',
+        'locale_help' => 'The whole shop is shown in this language in the market. Translate product, category and page texts on each item (or in bulk via Translation); until a translation exists, the default-language text is shown.',
         'currency' => 'Currency',
         'currency_help' => 'The currency needs a rate in Settings → Currencies (to convert prices without a market price).',
         'currency_no_rate' => 'Currency :currency has no rate. Add it in Settings → Currencies.',

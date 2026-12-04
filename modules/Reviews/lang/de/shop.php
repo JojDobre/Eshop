@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'heading' => 'Kundenbewertungen',
+    'count' => '{1} :count Bewertung|[2,*] :count Bewertungen',
+    'none' => 'Dieses Produkt wurde noch nicht bewertet. Seien Sie der Erste.',
+    'stars' => ':rating von 5 Sternen',
+    'verified' => 'Verifizierter Kauf',
+    'pros' => 'Vorteile',
+    'cons' => 'Nachteile',
+    'reply' => 'Antwort des Shops',
+    'your_rating' => 'Ihre Bewertung',
+    'name' => 'Name',
+    'email' => 'E-Mail (wird nicht veröffentlicht)',
+    'title' => 'Titel',
+    'body' => 'Ihre Erfahrung',
+    'submit' => 'Bewertung senden',
+    'thanks_pending' => 'Vielen Dank! Wir veröffentlichen Ihre Bewertung nach einer Prüfung.',
+    'thanks_published' => 'Vielen Dank für Ihre Bewertung!',
+    'cannot_review' => 'Sie haben dieses Produkt bereits bewertet, oder nur Kunden, die es gekauft haben, können es bewerten.',
+    'only_buyers' => 'Nur Kunden, die das Produkt gekauft haben, können es bewerten.',
+    'anonymous' => 'Kunde',
+    'order_title' => 'Bewerten Sie Ihre Bestellung Nr. :number',
+    'order_intro' => 'Ihre Bewertung hilft anderen Kunden bei der Auswahl. Sie wird als verifizierter Kauf gekennzeichnet.',
+    'already_reviewed' => 'Sie haben dieses Produkt bereits bewertet. Vielen Dank!',
+    'verification_default' => 'Bewertungen mit dem Hinweis „Verifizierter Kauf“ stammen von Kunden, die das Produkt bei uns gekauft haben. Andere Bewertungen sind nicht verifiziert.',
+    'verification_verified_only' => 'Nur Kunden, die das Produkt bei uns gekauft haben, können es bewerten – jede Bewertung wird anhand einer Bestellung geprüft.',
+];

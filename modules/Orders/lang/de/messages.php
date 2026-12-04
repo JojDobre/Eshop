@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'cart_changed' => 'Ihr Warenkorb hat sich inzwischen geändert. Bitte prüfen Sie ihn und bestellen Sie erneut.',
+    'out_of_stock' => '„:product“ ist ausverkauft oder nicht in ausreichender Menge auf Lager.',
+    'payment_start_failed' => 'Die Zahlung konnte nicht gestartet werden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns.',
+    'payment_not_available' => 'Die gewählte Zahlungsart ist für den gewählten Versand nicht verfügbar.',
+    'not_enough_stock_to_restore' => 'Die Bestellung kann nicht wiederhergestellt werden: zu wenig „:product“ auf Lager.',
+    'coupon_invalid' => 'Dieser Rabattcode ist ungültig.',
+    'coupon_expired' => 'Dieser Rabattcode ist abgelaufen.',
+    'coupon_used_up' => 'Dieser Rabattcode ist bereits aufgebraucht.',
+    'coupon_first_order' => 'Dieser Rabattcode gilt nur für Ihre erste Bestellung.',
+    'coupon_min_order' => 'Dieser Rabattcode gilt für Bestellungen ab :amount.',
+    'coupon_applied' => 'Der Rabattcode :code wurde angewendet.',
+    'coupon_removed' => 'Der Rabattcode wurde entfernt.',
+    'preorder' => 'Vorbestellung',
+    'download_unavailable' => 'Die Datei kann nicht mehr heruntergeladen werden (Gültigkeit oder Anzahl der Downloads abgelaufen).',
+    'country_not_served' => 'Diese Versandart liefert nicht in dieses Land. Wählen Sie eine andere.',
+    'shipping_not_available' => 'Diese Versandart ist für Ihre Bestellung nicht verfügbar. Wählen Sie eine andere.',
+    'zip_not_served' => 'Diese Versandart liefert nicht an diese PLZ. Wählen Sie eine andere.',
+    'pickup_point_invalid' => 'Wählen Sie eine Abholstelle aus der Liste.',
+    'voucher_invalid' => 'Ein Geschenkgutschein mit diesem Code existiert nicht.',
+    'voucher_expired' => 'Der Geschenkgutschein ist abgelaufen.',
+    'voucher_used' => 'Der Geschenkgutschein ist aufgebraucht.',
+    'voucher_currency' => 'Der Gutschein kann nur bei Zahlung in :currency verwendet werden.',
+    'voucher_applied' => 'Der Geschenkgutschein wurde angewendet. Guthaben: :balance.',
+    'voucher_removed' => 'Der Geschenkgutschein wurde entfernt.',
+];

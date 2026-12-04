@@ -1066,6 +1066,7 @@ return [
         'url_code_invalid' => 'Předpona může být „de“ nebo „en-de“ (malá písmena).',
         'no_prefix' => 'bez předpony',
         'locale' => 'Jazyk',
+        'locale_help' => 'Celý obchod se na trhu zobrazí v tomto jazyce. Texty produktů, kategorií a stránek přeložíte u nich (nebo hromadně přes Překlad); dokud překlad chybí, zobrazí se text ve výchozím jazyce.',
         'currency' => 'Měna',
         'currency_help' => 'Měna potřebuje kurz v Nastavení → Měny (pro přepočet cen bez vlastní ceny trhu).',
         'currency_no_rate' => 'Měna :currency nemá kurz. Doplňte ho v Nastavení → Měny.',

@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'heading' => 'Vásárlói értékelések',
+    'count' => '{1} :count értékelés|[2,*] :count értékelés',
+    'none' => 'Ezt a terméket még senki sem értékelte. Legyen Ön az első.',
+    'stars' => ':rating / 5 csillag',
+    'verified' => 'Igazolt vásárlás',
+    'pros' => 'Előnyök',
+    'cons' => 'Hátrányok',
+    'reply' => 'A webáruház válasza',
+    'your_rating' => 'Az Ön értékelése',
+    'name' => 'Név',
+    'email' => 'E-mail (nem jelenik meg)',
+    'title' => 'Cím',
+    'body' => 'Az Ön tapasztalata',
+    'submit' => 'Értékelés küldése',
+    'thanks_pending' => 'Köszönjük! Az értékelést ellenőrzés után tesszük közzé.',
+    'thanks_published' => 'Köszönjük az értékelést!',
+    'cannot_review' => 'Ezt a terméket már értékelte, vagy csak azok értékelhetik, akik megvásárolták.',
+    'only_buyers' => 'A terméket csak azok értékelhetik, akik megvásárolták.',
+    'anonymous' => 'Vásárló',
+    'order_title' => 'Értékelje a(z) :number számú rendelését',
+    'order_intro' => 'Értékelése segít más vásárlóknak a választásban. Igazolt vásárlásként jelöljük.',
+    'already_reviewed' => 'Ezt a terméket már értékelte. Köszönjük!',
+    'verification_default' => 'Az „Igazolt vásárlás” jelölésű értékelések olyan vásárlóktól származnak, akik nálunk vették meg a terméket. A többi értékelést nem ellenőrizzük.',
+    'verification_verified_only' => 'A terméket csak azok értékelhetik, akik nálunk vásárolták – minden értékelést rendelés alapján ellenőrzünk.',
+];

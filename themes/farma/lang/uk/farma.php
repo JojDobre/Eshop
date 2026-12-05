@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'notice' => 'Оголошення магазину',
+    'notice_until' => 'дійсне до :date',
+    'notice_more' => 'Більше',
+    'close' => 'Закрити',
+    'shop' => 'Магазин',
+    'new' => 'Новинка',
+    'last_pieces' => 'Останні штуки',
+    'add_to_cart' => 'Додати :name до кошика',
+    'show_all' => 'Показати все',
+    'more' => 'Дізнатися більше',
+    'about_more' => 'Більше про нас',
+    'reviews_title' => 'Що кажуть наші клієнти',
+    'faq_title' => 'Часті запитання',
+    'faq_text' => 'Не знайшли відповіді? Напишіть нам, ми охоче допоможемо.',
+    'benefit_packing' => 'Дбайливе пакування',
+    'benefit_packing_text' => 'кожен товар окремо',
+    'benefit_fresh' => 'Свіжі продукти',
+    'benefit_fresh_text' => 'просто з нашої ферми',
+    'benefit_advice' => 'Охоче порадимо',
+    'benefit_advice_text' => 'інструкції та підтримка',
+    'benefit_own' => 'Власне виробництво',
+    'benefit_own_text' => 'усе перевірено',
+];

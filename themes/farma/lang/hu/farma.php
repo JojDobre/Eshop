@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'notice' => 'A webáruház közleménye',
+    'notice_until' => 'érvényes :date napjáig',
+    'notice_more' => 'Bővebben',
+    'close' => 'Bezárás',
+    'shop' => 'Webáruház',
+    'new' => 'Újdonság',
+    'last_pieces' => 'Utolsó darabok',
+    'add_to_cart' => ':name kosárba',
+    'show_all' => 'Összes megjelenítése',
+    'more' => 'Bővebben',
+    'about_more' => 'Többet rólunk',
+    'reviews_title' => 'Mit mondanak vásárlóink',
+    'faq_title' => 'Gyakori kérdések',
+    'faq_text' => 'Nem találta a választ? Írjon nekünk, szívesen segítünk.',
+    'benefit_packing' => 'Gondos csomagolás',
+    'benefit_packing_text' => 'minden termék külön',
+    'benefit_fresh' => 'Friss termékek',
+    'benefit_fresh_text' => 'egyenesen a gazdaságunkból',
+    'benefit_advice' => 'Szívesen tanácsot adunk',
+    'benefit_advice_text' => 'útmutatók és támogatás',
+    'benefit_own' => 'Saját előállítás',
+    'benefit_own_text' => 'minden kipróbálva',
+];

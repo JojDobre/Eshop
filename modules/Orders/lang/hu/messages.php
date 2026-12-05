@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'cart_changed' => 'A kosara időközben megváltozott. Ellenőrizze, és rendeljen újra.',
+    'out_of_stock' => '„:product” elfogyott, vagy nincs belőle elég raktáron.',
+    'payment_start_failed' => 'A fizetést nem sikerült elindítani. Próbálja újra, vagy vegye fel velünk a kapcsolatot.',
+    'payment_not_available' => 'A kiválasztott fizetési mód nem érhető el a választott szállításhoz.',
+    'not_enough_stock_to_restore' => 'A rendelés nem állítható vissza: „:product” termékből nincs elég raktáron.',
+    'coupon_invalid' => 'Ez a kedvezménykód érvénytelen.',
+    'coupon_expired' => 'Ez a kedvezménykód lejárt.',
+    'coupon_used_up' => 'Ezt a kedvezménykódot már felhasználták.',
+    'coupon_first_order' => 'Ez a kedvezménykód csak az első rendelésre érvényes.',
+    'coupon_min_order' => 'Ez a kedvezménykód :amount feletti rendelésre érvényes.',
+    'coupon_applied' => 'A(z) :code kedvezménykódot alkalmaztuk.',
+    'coupon_removed' => 'A kedvezménykódot eltávolítottuk.',
+    'preorder' => 'előrendelés',
+    'download_unavailable' => 'A fájl már nem tölthető le (lejárt az érvényessége vagy elfogyott a letöltések száma).',
+    'country_not_served' => 'Ez a szállítási mód nem szállít ebbe az országba. Válasszon másikat.',
+    'shipping_not_available' => 'Ez a szállítási mód nem érhető el a rendeléséhez. Válasszon másikat.',
+    'zip_not_served' => 'Ez a szállítási mód nem szállít erre az irányítószámra. Válasszon másikat.',
+    'pickup_point_invalid' => 'Válasszon átvételi pontot a listából.',
+    'voucher_invalid' => 'Ilyen kódú ajándékutalvány nem létezik.',
+    'voucher_expired' => 'Az ajándékutalvány lejárt.',
+    'voucher_used' => 'Az ajándékutalványt már felhasználták.',
+    'voucher_currency' => 'Az utalvány csak :currency pénznemben történő fizetésnél használható.',
+    'voucher_applied' => 'Az ajándékutalványt alkalmaztuk. Egyenleg: :balance.',
+    'voucher_removed' => 'Az ajándékutalványt eltávolítottuk.',
+];

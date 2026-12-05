@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'heading' => 'Opinie klientów',
+    'count' => '{1} :count opinia|[2,4] :count opinie|[5,*] :count opinii',
+    'none' => 'Nikt jeszcze nie ocenił tego produktu. Bądź pierwszy.',
+    'stars' => ':rating z 5 gwiazdek',
+    'verified' => 'Potwierdzony zakup',
+    'pros' => 'Zalety',
+    'cons' => 'Wady',
+    'reply' => 'Odpowiedź sklepu',
+    'your_rating' => 'Twoja ocena',
+    'name' => 'Imię',
+    'email' => 'E-mail (nie będzie publikowany)',
+    'title' => 'Tytuł',
+    'body' => 'Twoje doświadczenia',
+    'submit' => 'Wyślij opinię',
+    'thanks_pending' => 'Dziękujemy! Opinię opublikujemy po sprawdzeniu.',
+    'thanks_published' => 'Dziękujemy za opinię!',
+    'cannot_review' => 'Ten produkt już oceniłeś lub mogą go oceniać tylko klienci, którzy go kupili.',
+    'only_buyers' => 'Produkt mogą oceniać tylko klienci, którzy go kupili.',
+    'anonymous' => 'Klient',
+    'order_title' => 'Oceń zamówienie nr :number',
+    'order_intro' => 'Twoja opinia pomoże innym klientom w wyborze. Zostanie oznaczona jako potwierdzony zakup.',
+    'already_reviewed' => 'Ten produkt już oceniłeś. Dziękujemy!',
+    'verification_default' => 'Opinie oznaczone „Potwierdzony zakup” pochodzą od klientów, którzy kupili produkt u nas. Pozostałe opinie nie są weryfikowane.',
+    'verification_verified_only' => 'Produkt mogą oceniać tylko klienci, którzy kupili go u nas – każdą opinię weryfikujemy na podstawie zamówienia.',
+];

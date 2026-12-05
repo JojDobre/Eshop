@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'cart_changed' => 'Twój koszyk w międzyczasie się zmienił. Sprawdź go i zamów ponownie.',
+    'out_of_stock' => '„:product” został wyprzedany lub jest go za mało na stanie.',
+    'payment_start_failed' => 'Nie udało się rozpocząć płatności. Spróbuj ponownie lub skontaktuj się z nami.',
+    'payment_not_available' => 'Wybrana płatność nie jest dostępna dla wybranej dostawy.',
+    'not_enough_stock_to_restore' => 'Nie można przywrócić zamówienia: za mało „:product” na stanie.',
+    'coupon_invalid' => 'Ten kod rabatowy jest nieprawidłowy.',
+    'coupon_expired' => 'Ten kod rabatowy wygasł.',
+    'coupon_used_up' => 'Ten kod rabatowy został już wykorzystany.',
+    'coupon_first_order' => 'Ten kod rabatowy obowiązuje tylko przy pierwszym zamówieniu.',
+    'coupon_min_order' => 'Ten kod rabatowy obowiązuje dla zamówień od :amount.',
+    'coupon_applied' => 'Zastosowano kod rabatowy :code.',
+    'coupon_removed' => 'Kod rabatowy został usunięty.',
+    'preorder' => 'przedsprzedaż',
+    'download_unavailable' => 'Pliku nie można już pobrać (minęła ważność lub wyczerpano liczbę pobrań).',
+    'country_not_served' => 'Ta forma dostawy nie dostarcza do tego kraju. Wybierz inną.',
+    'shipping_not_available' => 'Ta forma dostawy nie jest dostępna dla Twojego zamówienia. Wybierz inną.',
+    'zip_not_served' => 'Ta forma dostawy nie dostarcza pod ten kod pocztowy. Wybierz inną.',
+    'pickup_point_invalid' => 'Wybierz punkt odbioru z listy.',
+    'voucher_invalid' => 'Bon podarunkowy o tym kodzie nie istnieje.',
+    'voucher_expired' => 'Bon podarunkowy wygasł.',
+    'voucher_used' => 'Bon podarunkowy został wykorzystany.',
+    'voucher_currency' => 'Bon można wykorzystać tylko przy płatności w :currency.',
+    'voucher_applied' => 'Zastosowano bon podarunkowy. Saldo: :balance.',
+    'voucher_removed' => 'Bon podarunkowy został usunięty.',
+];

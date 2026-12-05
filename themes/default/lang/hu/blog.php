@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Blog',
+    'categories' => 'Blog kategóriák',
+    'all_posts' => 'Összes cikk',
+    'pinned' => 'Kitűzve',
+    'read_post' => 'Cikk elolvasása',
+    'featured' => 'Kiemelt cikk',
+    'tags' => 'Címkék',
+    'latest' => 'Legújabb cikkek',
+    'related' => 'Kapcsolódó cikkek',
+    'more_posts' => 'További cikkek',
+    'empty' => 'Még nincsenek cikkek.',
+    'reading_time' => '{1} :count perc olvasás|[2,*] :count perc olvasás',
+    'toc' => 'Tartalom',
+    'recommended_products' => 'Ajánlott termékek',
+    'preview_notice' => 'Cikk előnézete – a vásárlók még nem látják.',
+    'comments' => 'Hozzászólások',
+    'comment_name' => 'Név',
+    'comment_email' => 'E-mail (nem jelenik meg)',
+    'comment_text' => 'Hozzászólás',
+    'comment_submit' => 'Hozzászólás küldése',
+    'comment_privacy' => 'A nevét és a hozzászólását a cikk alatt tesszük közzé, az e-mail címét csak a válaszhoz használjuk.',
+    'comment_pending' => 'Köszönjük, a hozzászólás jóváhagyás után jelenik meg.',
+    'comment_published' => 'Köszönjük a hozzászólást.',
+];

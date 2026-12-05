@@ -48,6 +48,9 @@ class Page extends Model
     ];
 
     /** Stránky, ktorých znenie sa archivuje po verziách (zákazník s nimi súhlasí). */
+    /** Značky v texte vzorových stránok, ktoré treba nahradiť vlastným textom (napr. „[Doplňte…]“). */
+    public const PLACEHOLDER_PATTERN = '/\[(Dopl|Fill|Describe|obchodn|company)/iu';
+
     public const VERSIONED_ROLES = [self::ROLE_TERMS, self::ROLE_PRIVACY];
 
     protected static function booted(): void
@@ -117,5 +120,13 @@ class Page extends Model
     public function url(): string
     {
         return route('pages.show', $this->slugIn(app(LocalizedUrls::class)->current()) ?? $this->slug);
+    }
+
+    /**
+     * Obsahuje text ešte nedoplnené miesta zo vzoru?
+     */
+    public static function containsPlaceholders(?string $content): bool
+    {
+        return $content !== null && preg_match(self::PLACEHOLDER_PATTERN, $content) === 1;
     }
 }

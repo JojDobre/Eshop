@@ -32,6 +32,7 @@ class BlockBuilderActionsTest extends InstalledTestCase
         $this->actingAs($this->superAdmin(['is_active' => true]));
 
         $component = Livewire::test(CreatePage::class)
+            ->set('data.content_mode', 'blocks')
             ->set('data.blocks', ['item-1' => ['type' => 'heading', 'data' => ['title' => 'Do knižnice', 'size' => 'medium', 'align' => 'left', 'visibility' => 'mobile', 'hidden' => false]]])
             ->callAction(TestAction::make('saveToLibrary')->schemaComponent('blocks')->arguments(['item' => 'item-1']), data: ['name' => 'Nadpis', 'replace' => true])
             ->assertHasNoErrors();

@@ -35,6 +35,7 @@ return [
     'section_customer' => 'Zákazník',
     'email' => 'E-mail',
     'phone' => 'Telefón',
+    'same_as_billing' => 'Rovnaká ako fakturačná',
     'company' => 'Firma',
     'company_id' => 'IČO',
     'tax_id' => 'DIČ',

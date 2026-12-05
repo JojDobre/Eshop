@@ -62,11 +62,24 @@ adresa, jazyk, mena, ceny a krajiny doručenia; obsah, sklad a objednávky sú s
 
 ## Produkty a sklad
 
-- **Katalóg → Produkty:** názov, popis, fotky, cena (aj v ďalších menách a pre zákaznícke skupiny),
-  sklad, varianty (veľkosť, farba), doplnkové voľby, vlastné polia, údaje o výrobcovi (GPSR) a SEO.
-  Varianty: v záložke **Možnosti variantov** pridajte možnosť (napr. Farba) s hodnotami – po uložení sa varianty
-  vytvoria samé a v záložke **Varianty** im upravíte cenu a sklad.
-- **Kategórie** môžu mať obrázok, popis a vlastné bloky. Pri zmene adresy sa stará adresa presmeruje.
+- **Katalóg → Produkty:** formulár produktu má päť záložiek:
+  - **Základ** – názov, fotky, popis, cena, zaradenie do kategórií a viditeľnosť (pre bežný produkt stačí táto záložka),
+  - **Varianty** – možnosti (napr. Veľkosť: S, M, L) a varianty s vlastnou cenou a skladom,
+  - **Sklad a doprava** – sklad, kód (SKU, EAN), hmotnosť, predpredaj, digitálne súbory, balíčky, história skladu
+    a strážny pes,
+  - **Ceny a zľavy** – DPH, doplnkové voľby, ceny v ďalších menách, množstevné zľavy a ceny pre skupiny a trhy,
+  - **Viac** – SEO, údaje o výrobcovi (GPSR), obaly (EPR) a hodnotenia.
+  Vysvetlivky k poliam sú pod ikonou „i“. Tlačidlo **Uložiť** je stále na spodku obrazovky a pri odchode
+  s neuloženými zmenami sa administrácia spýta, či ich chcete zahodiť.
+- **Varianty už pri vytvorení:** pri novom produkte v záložke **Varianty** zadajte možnosti a hodnoty
+  (napr. Veľkosť: S, M, L a Farba: biela, čierna). Po uložení sa vytvorí variant pre každú kombináciu
+  a otvorí sa záložka Varianty, kde doplníte ceny a sklad. Neskôr pridáte možnosť v tej istej záložke.
+- **Rýchle úpravy v zozname produktov:** kliknutím na cenu alebo sklad zmeníte cenu a počet kusov bez otvorenia
+  produktu (zmena skladu sa zapíše do histórie). Po označení viacerých produktov ich môžete **zaradiť do kategórií**
+  (pridať alebo nahradiť), **zmeniť cenu o %** (napr. -20 pre výpredaj, s možnosťou zobraziť pôvodnú cenu
+  prečiarknutú) a zobraziť alebo skryť.
+- **Kategórie** môžu mať obrázok, popis a vlastné bloky. Adresu (slug) nájdete v sekcii Vyhľadávače (SEO);
+  pri jej zmene sa stará adresa presmeruje.
   V sekcii **Vzhľad** pri kategórii zvolíte nadpis, banner s nadpisom alebo len obrázok (banner bez nadpisu),
   banner môže byť na celú šírku alebo v šírke stránky so zaoblenými rohmi,
   vypnete odkazy na podkategórie a navigáciu a určíte, či sú bloky kategórie nad produktmi alebo pod nimi.
@@ -89,12 +102,23 @@ adresa, jazyk, mena, ceny a krajiny doručenia; obsah, sklad a objednávky sú s
   stiahnete cez **Ďalšie akcie → Tlačiť objednávku**.
 - **Doprava podľa krajín** (Nastavenia → Doprava): pri spôsobe dopravy vyberte krajiny, kam doručuje, a v časti
   **Ceny podľa krajiny** pridajte iné ceny pre vybrané krajiny (aj s vlastnou hranicou dopravy zadarmo).
-- **Detail objednávky:** tlačidlo „Posunúť“ presunie objednávku na ďalší krok (aj s e-mailom zákazníkovi).
+- **Detail objednávky:** položky sú v tabuľke so súčtami ako na doklade (na mobile ako prehľadné karty).
+  Tlačidlo „Posunúť“ presunie objednávku na ďalší krok (aj s e-mailom zákazníkovi).
   Pri digitálnych produktoch vytvoríte odkazy na stiahnutie a skopírujete ich, alebo ich pošlete e-mailom.
 
 V **Predaj → Objednávky** meníte stav, vystavujete faktúry a dobropisy, tlačíte štítky zásielok
 a posielate zákazníkovi e-maily. Texty e-mailov upravíte v **Obsah → E-mailové šablóny**.
 Reklamácie a odstúpenia sú v **Predaj → Reklamácie** (protokol v PDF, dobropis jedným klikom).
+
+## Stránky
+
+- **Obsah → Stránky:** pri stránke prepnete **Obsah** medzi **Text** (bežný editor) a **Bloky** (sekcie ako
+  na úvodnej stránke – banner, výhody, časté otázky). Ak má stránka oboje, text sa zobrazí nad blokmi.
+- **Účel stránky** určuje, kde ju obchod použije sám – napr. obchodné podmienky ako odkaz v pokladni
+  a v e-maile s objednávkou. Každý účel môže mať iba jedna stránka. Bežná stránka účel nemá.
+- **Odkaz v päte webu:** zapnite, ak má byť stránka v zozname odkazov v päte; poradie určuje číslo (nižšie = vyššie).
+- Vzorové stránky obsahujú miesta v hranatých zátvorkách, napr. *[Doplňte.]*. Kým ich nenahradíte, stránka
+  zobrazí žlté upozornenie a kontrolný zoznam na nástenke ich bude pripomínať.
 
 ## Vzhľad obchodu
 

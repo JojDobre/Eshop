@@ -15,6 +15,11 @@ class ProductReviewsRelationManager extends RelationManager
 {
     protected static string $relationship = 'reviews';
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('reviews::admin.label');
+    }
+
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('reviews::admin.plural');

@@ -70,18 +70,18 @@ class CategoryResource extends Resource
     {
         $t = fn (string $key) => __('catalog::admin.category.'.$key);
 
-        return $schema->columns(3)->components([
-            Group::make()->columnSpan(2)->schema([
+        return $schema->columns(['default' => 1, 'lg' => 3])->components([
+            Group::make()->columnSpan(['lg' => 2])->schema([
                 Section::make()->schema([
                     TextInput::make('name')->label($t('name'))->required()->maxLength(160),
-                    TextInput::make('slug')->label($t('slug'))->helperText(__('catalog::admin.slug_help'))->maxLength(180)
-                        ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
                     RichText::make('description', 'categories')->label($t('description')),
                 ]),
                 CustomFieldsSection::make(CustomField::CATEGORY),
                 DisplayOptions::section(category: true),
                 BlockBuilder::section(__('admin.blocks.category_help')),
                 Section::make(__('catalog::admin.seo'))->collapsed()->schema([
+                    TextInput::make('slug')->label($t('slug'))->hintIcon(Heroicon::OutlinedInformationCircle, __('catalog::admin.slug_help'))->maxLength(180)
+                        ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
                     TextInput::make('meta_title')->label(__('catalog::admin.meta_title'))->maxLength(70),
                     Textarea::make('meta_description')->label(__('catalog::admin.meta_description'))->rows(2)->maxLength(170),
                 ]),
@@ -89,6 +89,10 @@ class CategoryResource extends Resource
             Group::make()->schema([
                 Section::make()->schema([
                     Toggle::make('is_visible')->label($t('is_visible'))->default(true),
+                    FileUpload::make('image')->label($t('image'))
+                        ->disk('public')->directory('categories')->visibility('public')
+                        ->image()->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                        ->maxSize(4096)->imageResizeTargetWidth('1600')->imageResizeMode('contain'),
                     Select::make('parent_id')
                         ->label($t('parent'))
                         ->placeholder($t('no_parent'))
@@ -102,12 +106,8 @@ class CategoryResource extends Resource
                     TextInput::make('position')->label($t('position'))->numeric()->default(0)->minValue(0),
                     // Spoločné minimum pre všetky produkty kategórie a jej podkategórií (druhy sa dajú kombinovať).
                     TextInput::make('min_quantity')->label(__('catalog::admin.min_quantity.label'))
-                        ->helperText(__('catalog::admin.min_quantity.category_help'))
+                        ->hintIcon(Heroicon::OutlinedInformationCircle, __('catalog::admin.min_quantity.category_help'))
                         ->integer()->minValue(1)->maxValue(9999)->suffix(__('catalog::admin.min_quantity.suffix')),
-                    FileUpload::make('image')->label($t('image'))
-                        ->disk('public')->directory('categories')->visibility('public')
-                        ->image()->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
-                        ->maxSize(4096)->imageResizeTargetWidth('1600')->imageResizeMode('contain'),
                 ]),
             ]),
         ]);

@@ -6,12 +6,14 @@ use App\Core\Installer\Installation;
 use App\Core\Modules\ModuleManager;
 use App\Filament\AdminGroup;
 use App\Filament\BrandPalette;
+use App\Filament\NewRecordTitle;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Http\Controllers\Admin\GoogleDriveCallbackController;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\SetAdminLocale;
 use App\Settings\BrandingSettings;
 use App\Settings\GeneralSettings;
+use Filament\Actions\CreateAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -19,6 +21,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Pages\BasePage;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -41,6 +44,16 @@ class AdminPanelProvider extends PanelProvider
         $panel->default()->id('admin');
 
         $this->discoverModuleComponents($panel);
+
+        // Tlačidlo Uložiť zostáva pri dlhých formulároch stále na dosah (aj na mobile).
+        BasePage::stickyFormActions();
+
+        // Tlačidlo a okno pre nový záznam s prirodzeným textom („Nový produkt“), ak je preložený.
+        CreateAction::configureUsing(function (CreateAction $action): void {
+            $action
+                ->label(fn () => NewRecordTitle::for($action->getModel()) ?? __('filament-actions::create.single.label'))
+                ->modalHeading(fn () => NewRecordTitle::for($action->getModel()) ?? __('filament-actions::create.single.modal.heading', ['label' => $action->getTitleCaseModelLabel()]));
+        });
 
         return $panel
             ->path('admin')
@@ -70,6 +83,8 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('17rem')
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth('7xl')
+            // Upozornenie pred odchodom zo stránky s neuloženými zmenami vo formulári.
+            ->unsavedChangesAlerts()
             ->navigationGroups(collect(AdminGroup::cases())->mapWithKeys(fn (AdminGroup $group) => [
                 $group->name => NavigationGroup::make()->label(fn () => $group->label()),
             ])->all())

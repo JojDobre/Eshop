@@ -140,6 +140,9 @@ class CustomerResource extends Resource
                 TernaryFilter::make('is_blocked')->label($t('is_blocked')),
             ])
             ->defaultSort('created_at', 'desc')
+            ->emptyStateHeading(__('customers::admin.empty'))
+            ->emptyStateDescription(__('customers::admin.empty_help'))
+            ->emptyStateIcon(Heroicon::OutlinedUsers)
             ->recordActions([EditAction::make()]);
     }
 

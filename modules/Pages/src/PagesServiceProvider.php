@@ -85,7 +85,7 @@ class PagesServiceProvider extends ModuleServiceProvider
         }
 
         foreach ($page->getTranslations('content') as $content) {
-            if (preg_match('/\[(Dopl|Fill|Describe|obchodn|company)/iu', (string) $content)) {
+            if (Page::containsPlaceholders((string) $content)) {
                 return false;
             }
         }

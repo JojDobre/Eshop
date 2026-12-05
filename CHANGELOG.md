@@ -1,5 +1,24 @@
 # Prehľad zmien
 
+## Pripravované
+
+- **Produkt v záložkách:** Základ (názov, fotky hneď pod ním, popis, cena, kategórie), Varianty, Sklad a doprava,
+  Ceny a zľavy a Viac (SEO, GPSR, obaly, hodnotenia). Varianty, zľavy, história skladu a hodnotenia sú priamo
+  v záložkách, nie v dlhom zozname pod formulárom. Vysvetlivky sú pod ikonou „i“.
+- **Varianty už pri vytvorení produktu:** zadáte možnosti a hodnoty (napr. Veľkosť: S, M, L) a po uložení
+  sa vytvoria všetky kombinácie.
+- **Zoznam produktov:** zástupný obrázok pri produkte bez fotky, rýchla úprava ceny a skladu kliknutím
+  v zozname, hromadné zaradenie do kategórií a hromadná zmena ceny o percentá (aj s prečiarknutou pôvodnou cenou).
+- **Všetky formuláre:** tlačidlo Uložiť je stále na dosah (aj na mobile), upozornenie pri odchode s neuloženými
+  zmenami a prirodzené nadpisy a tlačidlá – „Nový produkt“, „Nová stránka“ namiesto „Nový záznam – Produkt“.
+- **Stránky:** jedno pole Obsah s prepínačom Text / Bloky, samostatná časť Odkaz v päte webu s poradím, jasnejší
+  Účel stránky a žlté upozornenie, kým vzorová stránka obsahuje nedoplnené miesta *[Doplňte…]*.
+- **Detail objednávky:** položky v tabuľke so súčtami ako na doklade, prázdne údaje zákazníka sa nezobrazujú.
+- **Kategórie a zákazníci:** obrázok kategórie vyššie, adresa (slug) v sekcii SEO, zrozumiteľný prázdny zoznam
+  zákazníkov.
+- **Mobil:** záložky sa posúvajú v jednom riadku, tlačidlá v hlavičke sa zmestia do riadku, karty v zoznamoch
+  majú obrázok vedľa názvu a hodnoty zarovnané vpravo. Okná pri variantoch a cenách majú slovenské nadpisy.
+
 ## 1.19.0 – Prehľadnejšia administrácia: nastavenia na jednom mieste a spustenie obchodu
 
 - **Nastavenia na jednom mieste:** v menu je jediná položka Nastavenia. Otvorí prehľad s dlaždicami rozdelenými

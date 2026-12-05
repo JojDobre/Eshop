@@ -2,12 +2,15 @@
 
 namespace Modules\Blog\Filament\Resources\Posts\Pages;
 
+use App\Filament\Concerns\HasNewRecordTitle;
 use Filament\Resources\Pages\CreateRecord;
 use Modules\Blog\Filament\Resources\Posts\PostResource;
 use Modules\Blog\Models\Post;
 
 class CreatePost extends CreateRecord
 {
+    use HasNewRecordTitle;
+
     protected static string $resource = PostResource::class;
 
     /**

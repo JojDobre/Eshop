@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'empty' => 'Zatiaľ žiadni registrovaní zákazníci',
+    'empty_help' => 'Zákazník sa tu objaví, keď si v obchode vytvorí účet (napr. pri objednávke). Objednávky bez registrácie nájdete v Objednávkach.',
     'label' => 'zákazník',
     'plural' => 'Zákazníci',
     'name' => 'Meno',

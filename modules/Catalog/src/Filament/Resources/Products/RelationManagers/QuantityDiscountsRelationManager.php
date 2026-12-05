@@ -22,6 +22,11 @@ class QuantityDiscountsRelationManager extends RelationManager
 {
     protected static string $relationship = 'quantityDiscounts';
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('catalog::admin.quantity_discounts.label');
+    }
+
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('catalog::admin.quantity_discounts.title');
@@ -53,8 +58,8 @@ class QuantityDiscountsRelationManager extends RelationManager
                     ->visible(fn () => PriceContext::groupsEnabled()),
             ])
             ->description($t('help'))
-            ->headerActions([CreateAction::make()])
-            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->headerActions([CreateAction::make()->label(__('catalog::admin.quantity_discounts.add'))->modalHeading(__('catalog::admin.quantity_discounts.add'))])
+            ->recordActions([EditAction::make()->modalHeading(__('catalog::admin.quantity_discounts.edit')), DeleteAction::make()])
             ->paginated(false);
     }
 }

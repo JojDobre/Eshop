@@ -24,14 +24,20 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -62,6 +68,7 @@ use Modules\Catalog\Models\Product;
 use Modules\Catalog\Models\ProductFile;
 use Modules\Catalog\Models\ProductType;
 use Modules\Catalog\Models\ProductVariant;
+use Modules\Catalog\ProductBulkEditor;
 use Modules\Catalog\StockLots;
 use Modules\Catalog\StockService;
 use Modules\Tax\Models\TaxRate;
@@ -116,194 +123,340 @@ class ProductResource extends Resource
     public static function form(Schema $schema): Schema
     {
         $t = fn (string $key) => __('catalog::admin.product.'.$key);
+
+        // Záložky: najdôležitejšie (názov, fotky, cena) hneď v prvej, zriedkavé nastavenia ďalej.
+        // Pri úprave sú v záložkách aj zoznamy (varianty, zľavy, pohyby skladu), nie pod formulárom.
+        return $schema->columns(1)->components([
+            Tabs::make('product')
+                ->key('productTabs', isInheritable: false)
+                ->persistTabInQueryString('tab')
+                ->contained(false)
+                ->tabs([
+                    'basic' => Tab::make($t('tab_basic'))->key('basic', isInheritable: false)->icon(Heroicon::OutlinedPencilSquare)->schema(self::basicTab()),
+                    'variants' => Tab::make($t('tab_variants'))->key('variants', isInheritable: false)->icon(Heroicon::OutlinedSquare2Stack)
+                        ->badge(fn (?Product $record) => $record?->variants()->count() ?: null)
+                        ->schema(fn ($livewire) => self::variantsTab($livewire)),
+                    'stock' => Tab::make($t('tab_stock'))->key('stock', isInheritable: false)->icon(Heroicon::OutlinedArchiveBox)
+                        ->schema(fn ($livewire) => self::stockTab($livewire)),
+                    'prices' => Tab::make($t('tab_prices'))->key('prices', isInheritable: false)->icon(Heroicon::OutlinedBanknotes)
+                        ->schema(fn ($livewire) => self::pricesTab($livewire)),
+                    'more' => Tab::make($t('tab_more'))->key('more', isInheritable: false)->icon(Heroicon::OutlinedEllipsisHorizontalCircle)
+                        ->schema(fn ($livewire) => self::moreTab($livewire)),
+                ]),
+        ]);
+    }
+
+    /** Ikona „i“ s vysvetlením namiesto dlhého textu pod poľom. */
+    private static function hint(string $text): array
+    {
+        return [Heroicon::OutlinedInformationCircle, $text];
+    }
+
+    /**
+     * @return list<Component>
+     */
+    private static function basicTab(): array
+    {
+        $t = fn (string $key) => __('catalog::admin.product.'.$key);
         $currency = app(CurrencyContext::class)->current();
 
-        return $schema->columns(3)->components([
-            Group::make()->columnSpan(2)->schema([
-                Section::make()->schema([
-                    TextInput::make('name')->label($t('name'))->required()->maxLength(200),
-                    TextInput::make('slug')->label($t('slug'))->helperText(__('catalog::admin.slug_help'))->maxLength(220)
-                        ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
-                    RichText::compact('short_description')->label($t('short_description'))->helperText($t('short_description_help'))
-                        ->maxLength(3000),
-                    RichText::make('description', 'products')->label($t('description')),
-                ]),
-                Section::make(__('catalog::admin.custom_fields.plural'))
-                    // Pri zapnutých typoch produktov sa zobrazia iba polia typu (typ bez polí = všetky polia).
-                    ->schema(fn () => CustomFieldsForm::components(CustomField::PRODUCT, fn (CustomField $field) => function (Get $get) use ($field): bool {
-                        $type = CatalogFeatures::enabled('product_types') && $get('product_type_id') ? ProductType::query()->with('customFields')->find($get('product_type_id')) : null;
+        return [
+            Grid::make(['default' => 1, 'lg' => 3])->schema([
+                Group::make()->columnSpan(['lg' => 2])->schema([
+                    Section::make()->schema([
+                        TextInput::make('name')->label($t('name'))->required()->maxLength(200),
+                        FileUpload::make('images')->label($t('images'))
+                            ->helperText($t('images_help'))
+                            ->disk('public')->directory('products')->visibility('public')
+                            ->image()->multiple()->reorderable()->appendFiles()->panelLayout('grid')
+                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                            ->maxFiles(20)->maxSize(8192)
+                            // Zmenšenie už v prehliadači: rýchlejšie nahrávanie a menej miesta na hostingu.
+                            ->imageResizeTargetWidth('2000')->imageResizeTargetHeight('2000')->imageResizeMode('contain')
+                            ->imageResizeUpscale(false),
+                        RichText::compact('short_description')->label($t('short_description'))
+                            ->hintIcon(...self::hint($t('short_description_help')))
+                            ->maxLength(3000),
+                        RichText::make('description', 'products')->label($t('description')),
+                    ]),
+                    Section::make(__('catalog::admin.custom_fields.plural'))
+                        // Pri zapnutých typoch produktov sa zobrazia iba polia typu (typ bez polí = všetky polia).
+                        ->schema(fn () => CustomFieldsForm::components(CustomField::PRODUCT, fn (CustomField $field) => function (Get $get) use ($field): bool {
+                            $type = CatalogFeatures::enabled('product_types') && $get('product_type_id') ? ProductType::query()->with('customFields')->find($get('product_type_id')) : null;
 
-                        return $type === null || $type->customFields->isEmpty() || $type->customFields->contains('id', $field->id);
-                    }))
-                    ->columns(2)
-                    ->visible(fn () => CustomField::query()->forEntity(CustomField::PRODUCT)->exists()),
-                Section::make($t('images'))->schema([
-                    FileUpload::make('images')->hiddenLabel()
-                        ->helperText($t('images_help'))
-                        ->disk('public')->directory('products')->visibility('public')
-                        ->image()->multiple()->reorderable()->appendFiles()->panelLayout('grid')
-                        ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
-                        ->maxFiles(20)->maxSize(8192)
-                        // Zmenšenie už v prehliadači: rýchlejšie nahrávanie a menej miesta na hostingu.
-                        ->imageResizeTargetWidth('2000')->imageResizeTargetHeight('2000')->imageResizeMode('contain')
-                        ->imageResizeUpscale(false),
+                            return $type === null || $type->customFields->isEmpty() || $type->customFields->contains('id', $field->id);
+                        }))
+                        ->columns(['default' => 1, 'sm' => 2])
+                        ->visible(fn () => CustomField::query()->forEntity(CustomField::PRODUCT)->exists()),
                 ]),
-                Section::make(__('catalog::admin.addon.plural'))
-                    ->description(__('catalog::admin.addon.product_help'))
-                    ->visible(fn () => CatalogFeatures::enabled('addons'))
-                    ->collapsed()
-                    ->schema([
-                        Select::make('addons')->hiddenLabel()
-                            ->relationship('addons', 'id')
-                            ->getOptionLabelFromRecordUsing(fn (Addon $record) => $record->name.' (+'.Price::format($record->price, $record->currency).')')
-                            ->multiple()->preload(),
+                Group::make()->schema([
+                    Section::make()->schema([
+                        Toggle::make('is_visible')->label($t('is_visible'))->hintIcon(...self::hint($t('is_visible_help')))->default(true),
+                        Select::make('hiddenMarkets')->label(__('admin.markets.hidden'))->hintIcon(...self::hint(__('admin.markets.hidden_help')))
+                            ->relationship('hiddenMarkets', 'name', fn (Builder $query) => $query->where('is_default', false)->orderBy('position'))
+                            ->multiple()->preload()
+                            ->visible(fn () => app(Markets::class)->enabled()),
                     ]),
-                Section::make(__('catalog::admin.digital.title'))
-                    ->description(__('catalog::admin.digital.help'))
-                    ->visible(fn () => CatalogFeatures::enabled('digital'))
-                    ->collapsed(fn (?Product $record) => ! $record?->is_digital)
-                    ->schema([
-                        Toggle::make('is_digital')->label(__('catalog::admin.digital.is_digital'))->helperText(__('catalog::admin.digital.is_digital_help'))->live(),
-                        Repeater::make('files')->hiddenLabel()
-                            ->relationship('files')
-                            ->visible(fn (Get $get) => (bool) $get('is_digital'))
-                            ->orderColumn('position')
-                            ->columns(2)
-                            ->addActionLabel(__('catalog::admin.digital.add_file'))
-                            ->schema([
-                                FileUpload::make('path')->label(__('catalog::admin.digital.file'))
-                                    // Súkromný disk: súbor sa dá stiahnuť iba cez odkaz z objednávky.
-                                    ->disk(ProductFile::DISK)->directory(ProductFile::DIRECTORY)->visibility('private')
-                                    ->storeFileNamesIn('name')->maxSize(512000)->required()->downloadable(),
-                                TextInput::make('name')->label(__('catalog::admin.digital.name'))->helperText(__('catalog::admin.digital.name_help'))->maxLength(255),
-                            ]),
+                    Section::make($t('section_price'))->schema([
+                        TextInput::make('price')->label($t('price'))
+                            ->helperText(fn () => app(TaxSettings::class)->vat_payer && ! app(TaxSettings::class)->prices_include_vat ? $t('price_help_net') : $t('price_help'))
+                            ->required()->rule(MoneyInput::RULE)->inputMode('decimal')->suffix($currency),
+                        TextInput::make('compare_at_price')->label($t('compare_at_price'))->hintIcon(...self::hint($t('compare_at_price_help')))
+                            ->rule(MoneyInput::RULE)->inputMode('decimal')->suffix($currency),
                     ]),
-                Section::make(__('catalog::admin.bundle.title'))
-                    ->description(__('catalog::admin.bundle.help'))
-                    ->visible(fn () => CatalogFeatures::enabled('bundles'))
-                    ->collapsed(fn (?Product $record) => ! $record?->is_bundle)
-                    ->schema([
-                        Toggle::make('is_bundle')->label(__('catalog::admin.bundle.is_bundle'))->live(),
-                        Repeater::make('bundleItems')->hiddenLabel()
-                            ->relationship('bundleItems')
-                            ->visible(fn (Get $get) => (bool) $get('is_bundle'))
-                            ->orderColumn('position')
-                            ->columns(3)
-                            ->addActionLabel(__('catalog::admin.bundle.add_item'))
-                            ->schema([
-                                Select::make('product_id')->label(__('catalog::admin.bundle.product'))
-                                    // Balíček nemôže obsahovať seba ani iný balíček.
-                                    ->options(fn ($livewire) => Product::query()
-                                        ->where('is_bundle', false)
-                                        ->when(($livewire->record ?? null) instanceof Product, fn ($query) => $query->whereKeyNot($livewire->record->id))
-                                        ->orderBy('id')->get()->mapWithKeys(fn (Product $product) => [$product->id => $product->name])->all())
-                                    ->searchable()->required()->live()
-                                    ->afterStateUpdated(fn (Set $set) => $set('product_variant_id', null)),
-                                Select::make('product_variant_id')->label(__('catalog::admin.bundle.variant'))
-                                    ->options(fn (Get $get) => ProductVariant::query()
-                                        ->where('product_id', $get('product_id'))->get()
-                                        ->mapWithKeys(fn ($variant) => [$variant->id => $variant->name()])->all())
-                                    ->visible(fn (Get $get) => filled($get('product_id')) && ProductVariant::query()->where('product_id', $get('product_id'))->exists())
-                                    ->required(fn (Get $get) => filled($get('product_id')) && ProductVariant::query()->where('product_id', $get('product_id'))->exists()),
-                                TextInput::make('quantity')->label(__('catalog::admin.bundle.quantity'))->numeric()->integer()->minValue(1)->default(1)->required(),
-                            ]),
+                    Section::make($t('section_organize'))->schema([
+                        Select::make('categories')->label($t('categories'))
+                            ->relationship('categories', 'id')
+                            ->getOptionLabelFromRecordUsing(fn (Category $record) => $record->pathName())
+                            ->multiple()->preload()->searchable(),
+                        Select::make('labels')->label(__('catalog::admin.product_extra.labels'))->hintIcon(...self::hint(__('catalog::admin.product_extra.labels_help')))
+                            ->relationship('labels', 'id')->getOptionLabelFromRecordUsing(fn ($record) => $record->name)->multiple()->preload(),
+                        Select::make('product_type_id')->label(__('catalog::admin.product_type.label'))
+                            ->options(fn () => ProductType::query()->ordered()->get()->mapWithKeys(fn (ProductType $type) => [$type->id => $type->name])->all())
+                            ->placeholder(__('catalog::admin.product_type.none'))
+                            ->live()->native(false)
+                            ->visible(fn () => CatalogFeatures::enabled('product_types')),
+                        TextInput::make('unit_amount')->label(__('catalog::admin.product_type.unit_amount'))
+                            ->hintIcon(...self::hint(__('catalog::admin.product_type.unit_amount_help')))
+                            ->numeric()->minValue(0.0001)
+                            ->suffix(fn (Get $get) => ($type = $get('product_type_id') ? ProductType::find($get('product_type_id')) : null) ? __('catalog::admin.product_type.units.'.$type->unit) : null)
+                            ->visible(fn (Get $get) => CatalogFeatures::enabled('product_types') && $get('product_type_id') && ProductType::find($get('product_type_id'))?->hasUnitPrice()),
                     ]),
-                Section::make($t('section_safety'))->description($t('section_safety_help'))->collapsed()->schema([
-                    Select::make('manufacturer_id')->label($t('manufacturer'))
-                        ->relationship('manufacturer', 'name')
-                        ->searchable()->preload()
-                        ->createOptionForm(ManufacturerResource::formFields()),
-                    Textarea::make('safety_info')->label($t('safety_info'))->helperText($t('safety_info_help'))->rows(3)->maxLength(5000),
                 ]),
-                Section::make(__('catalog::admin.seo'))->collapsed()->schema([
-                    TextInput::make('meta_title')->label(__('catalog::admin.meta_title'))->maxLength(70),
-                    Textarea::make('meta_description')->label(__('catalog::admin.meta_description'))->rows(2)->maxLength(170),
-                ]),
-                ...array_values(array_map(fn (\Closure $section) => $section(), self::$extraSections)),
             ]),
-            Group::make()->schema([
-                Section::make()->schema([
-                    Toggle::make('is_visible')->label($t('is_visible'))->helperText($t('is_visible_help'))->default(true),
-                    Select::make('hiddenMarkets')->label(__('admin.markets.hidden'))->helperText(__('admin.markets.hidden_help'))
-                        ->relationship('hiddenMarkets', 'name', fn (Builder $query) => $query->where('is_default', false)->orderBy('position'))
-                        ->multiple()->preload()
-                        ->visible(fn () => app(Markets::class)->enabled()),
-                    Select::make('labels')->label(__('catalog::admin.product_extra.labels'))->helperText(__('catalog::admin.product_extra.labels_help'))
-                        ->relationship('labels', 'id')->getOptionLabelFromRecordUsing(fn ($record) => $record->name)->multiple()->preload(),
-                    Select::make('product_type_id')->label(__('catalog::admin.product_type.label'))
-                        ->options(fn () => ProductType::query()->ordered()->get()->mapWithKeys(fn (ProductType $type) => [$type->id => $type->name])->all())
-                        ->placeholder(__('catalog::admin.product_type.none'))
-                        ->live()->native(false)
-                        ->visible(fn () => CatalogFeatures::enabled('product_types')),
-                    TextInput::make('unit_amount')->label(__('catalog::admin.product_type.unit_amount'))
-                        ->helperText(__('catalog::admin.product_type.unit_amount_help'))
-                        ->numeric()->minValue(0.0001)
-                        ->suffix(fn (Get $get) => ($type = $get('product_type_id') ? ProductType::find($get('product_type_id')) : null) ? __('catalog::admin.product_type.units.'.$type->unit) : null)
-                        ->visible(fn (Get $get) => CatalogFeatures::enabled('product_types') && $get('product_type_id') && ProductType::find($get('product_type_id'))?->hasUnitPrice()),
-                    Select::make('categories')->label($t('categories'))
-                        ->relationship('categories', 'id')
-                        ->getOptionLabelFromRecordUsing(fn (Category $record) => $record->pathName())
-                        ->multiple()->preload()->searchable(),
+        ];
+    }
+
+    /**
+     * Varianty: pri novom produkte stačí zadať možnosti (napr. Veľkosť: S, M, L) – varianty sa vytvoria po uložení.
+     * Pri úprave sú tu zoznamy možností a variantov.
+     *
+     * @return list<Component>
+     */
+    private static function variantsTab(mixed $livewire): array
+    {
+        $t = fn (string $key) => __('catalog::admin.variants.'.$key);
+
+        if (! $livewire instanceof EditProduct) {
+            return [
+                Section::make($t('create_title'))->description($t('create_help'))->schema([
+                    Repeater::make('variant_options')->hiddenLabel()
+                        ->schema([
+                            TextInput::make('name')->label($t('option_name'))->placeholder($t('option_name_placeholder'))->required()->maxLength(60),
+                            TagsInput::make('values')->label($t('values'))->placeholder($t('values_placeholder'))->required()->splitKeys([',', 'Enter']),
+                        ])
+                        ->columns(['default' => 1, 'sm' => 2])
+                        ->defaultItems(0)
+                        ->maxItems(3)
+                        ->addActionLabel($t('add_option')),
                 ]),
-                Section::make($t('section_price'))->schema([
-                    TextInput::make('price')->label($t('price'))
-                        ->helperText(fn () => app(TaxSettings::class)->vat_payer && ! app(TaxSettings::class)->prices_include_vat ? $t('price_help_net') : $t('price_help'))
-                        ->required()->rule(MoneyInput::RULE)->inputMode('decimal')->suffix($currency),
-                    TextInput::make('compare_at_price')->label($t('compare_at_price'))->helperText($t('compare_at_price_help'))
-                        ->rule(MoneyInput::RULE)->inputMode('decimal')->suffix($currency),
-                    Select::make('tax_rate_id')->label($t('tax_rate'))
-                        ->relationship('taxRate', 'id')
-                        ->getOptionLabelFromRecordUsing(fn (TaxRate $record) => $record->label())
-                        ->placeholder(fn () => ($default = TaxRate::default()) ? $t('tax_rate_default').': '.$default->label() : null)
-                        ->visible(fn () => app(TaxSettings::class)->vat_payer),
-                    TextInput::make('sku')->label($t('sku'))->maxLength(64)->unique(ignoreRecord: true),
-                    TextInput::make('ean')->label($t('ean'))->helperText($t('ean_help'))->rule('regex:/^\d{8,14}$/')->maxLength(14),
-                    // Predajom vznikne darčeková poukážka (funkcia modulu objednávok).
-                    Toggle::make('is_gift_voucher')->label($t('is_gift_voucher'))->helperText($t('is_gift_voucher_help'))
-                        ->visible(fn () => (bool) (($toggle = app(FeatureToggles::class)->find('orders.gift_vouchers')) && ($toggle->isEnabled)())),
-                ]),
-                // Ceny v ďalších menách: nepovinné, inak sa prepočítajú kurzom.
-                Section::make(__('admin.currencies.other_prices'))
-                    ->visible(fn () => app(Currencies::class)->isMulticurrency())
-                    ->collapsible()
-                    ->schema(fn () => collect(app(Currencies::class)->enabled())->skip(1)->map(fn (string $code) => Grid::make(2)->schema([
-                        TextInput::make("other_prices.{$code}.price")->label(__('admin.currencies.price_in', ['currency' => $code]))
-                            ->rule(MoneyInput::RULE)->inputMode('decimal')->suffix($code)
-                            ->placeholder(fn (?Product $record) => ($converted = $record?->priceIn($code)) !== null ? Price::toDecimal($converted, $code) : null)
-                            ->helperText(__('admin.currencies.other_prices_help')),
-                        TextInput::make("other_prices.{$code}.compare_at")->label(__('admin.currencies.compare_at_in', ['currency' => $code]))
-                            ->rule(MoneyInput::RULE)->inputMode('decimal')->suffix($code),
-                    ]))->values()->all()),
+            ];
+        }
+
+        return self::relationManagers($livewire, [OptionsRelationManager::class, VariantsRelationManager::class]);
+    }
+
+    /**
+     * @return list<Component>
+     */
+    private static function stockTab(mixed $livewire): array
+    {
+        $t = fn (string $key) => __('catalog::admin.product.'.$key);
+
+        return [
+            Grid::make(['default' => 1, 'lg' => 2])->schema([
                 Section::make($t('section_stock'))->schema([
-                    Select::make('availability_status_id')->label(__('catalog::admin.product_extra.availability_status'))
-                        ->helperText(__('catalog::admin.product_extra.availability_status_help'))
-                        ->relationship('availabilityStatus', 'name')->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
-                        ->placeholder(__('catalog::admin.product_extra.availability_auto'))->preload(),
-                    Toggle::make('track_stock')->label($t('track_stock'))->helperText($t('track_stock_help'))->default(true)->live(),
-                    TextInput::make('stock_quantity')->label($t('stock_quantity'))->integer()->default(0)
+                    Toggle::make('track_stock')->label($t('track_stock'))->hintIcon(...self::hint($t('track_stock_help')))->default(true)->live(),
+                    TextInput::make('stock_quantity')->label($t('stock_quantity'))->integer()->default(0)->suffix(__('catalog::admin.pieces'))
                         // Pri skladoch a šaržiach sa sklad mení príjmom a inventúrou v časti „Zásoby“.
                         ->disabled(fn (?Product $record) => $record !== null && app(StockLots::class)->enabled())
                         ->helperText(fn (?Product $record) => $record !== null && app(StockLots::class)->enabled() ? __('catalog::admin.lots.managed_in_lots') : null)
                         ->visible(fn (Get $get, ?Product $record) => (bool) $get('track_stock') && ! $record?->hasVariants()),
                     Text::make(__('catalog::admin.variants.stock_on_variants'))
                         ->visible(fn (Get $get, ?Product $record) => (bool) $get('track_stock') && (bool) $record?->hasVariants()),
-                    TextInput::make('low_stock_threshold')->label($t('low_stock_threshold'))->helperText($t('low_stock_threshold_help'))
-                        ->integer()->minValue(0)->visible(fn (Get $get) => (bool) $get('track_stock')),
-                    // Minimálne množstvo: všetky kusy produktu v košíku spolu (aj rôzne varianty).
-                    TextInput::make('min_quantity')->label(__('catalog::admin.min_quantity.label'))
-                        ->helperText(__('catalog::admin.min_quantity.product_help'))
-                        ->integer()->minValue(1)->maxValue(9999)->suffix(__('catalog::admin.min_quantity.suffix')),
-                    Toggle::make('preorder_enabled')->label(__('catalog::admin.preorder.enabled'))->helperText(__('catalog::admin.preorder.enabled_help'))->live()
+                    TextInput::make('low_stock_threshold')->label($t('low_stock_threshold'))->hintIcon(...self::hint($t('low_stock_threshold_help')))
+                        ->integer()->minValue(0)->suffix(__('catalog::admin.pieces'))->visible(fn (Get $get) => (bool) $get('track_stock')),
+                    Select::make('availability_status_id')->label(__('catalog::admin.product_extra.availability_status'))
+                        ->hintIcon(...self::hint(__('catalog::admin.product_extra.availability_status_help')))
+                        ->relationship('availabilityStatus', 'name')->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
+                        ->placeholder(__('catalog::admin.product_extra.availability_auto'))->preload(),
+                    Toggle::make('preorder_enabled')->label(__('catalog::admin.preorder.enabled'))->hintIcon(...self::hint(__('catalog::admin.preorder.enabled_help')))->live()
                         ->visible(fn (Get $get) => (bool) $get('track_stock') && CatalogFeatures::enabled('preorders')),
-                    DatePicker::make('preorder_available_at')->label(__('catalog::admin.preorder.available_at'))->helperText(__('catalog::admin.preorder.available_at_help'))
+                    DatePicker::make('preorder_available_at')->label(__('catalog::admin.preorder.available_at'))->hintIcon(...self::hint(__('catalog::admin.preorder.available_at_help')))
                         ->visible(fn (Get $get) => (bool) $get('track_stock') && (bool) $get('preorder_enabled') && CatalogFeatures::enabled('preorders')),
-                    TextInput::make('preorder_limit')->label(__('catalog::admin.preorder.limit'))->helperText(__('catalog::admin.preorder.limit_help'))
+                    TextInput::make('preorder_limit')->label(__('catalog::admin.preorder.limit'))->hintIcon(...self::hint(__('catalog::admin.preorder.limit_help')))
                         ->integer()->minValue(1)->suffix(__('catalog::admin.pieces'))
                         ->visible(fn (Get $get) => (bool) $get('track_stock') && (bool) $get('preorder_enabled') && CatalogFeatures::enabled('preorders')),
+                ]),
+                Section::make($t('section_identification'))->schema([
+                    TextInput::make('sku')->label($t('sku'))->maxLength(64)->unique(ignoreRecord: true),
+                    TextInput::make('ean')->label($t('ean'))->hintIcon(...self::hint($t('ean_help')))->rule('regex:/^\d{8,14}$/')->maxLength(14)->inputMode('numeric'),
                     TextInput::make('weight')->label($t('weight'))->integer()->minValue(0)->suffix('g'),
+                    // Minimálne množstvo: všetky kusy produktu v košíku spolu (aj rôzne varianty).
+                    TextInput::make('min_quantity')->label(__('catalog::admin.min_quantity.label'))
+                        ->hintIcon(...self::hint(__('catalog::admin.min_quantity.product_help')))
+                        ->integer()->minValue(1)->maxValue(9999)->suffix(__('catalog::admin.min_quantity.suffix')),
                 ]),
             ]),
-        ]);
+            Section::make(__('catalog::admin.digital.title'))
+                ->description(__('catalog::admin.digital.help'))
+                ->visible(fn () => CatalogFeatures::enabled('digital'))
+                ->collapsed(fn (?Product $record) => ! $record?->is_digital)
+                ->schema([
+                    Toggle::make('is_digital')->label(__('catalog::admin.digital.is_digital'))->helperText(__('catalog::admin.digital.is_digital_help'))->live(),
+                    Repeater::make('files')->hiddenLabel()
+                        ->relationship('files')
+                        ->visible(fn (Get $get) => (bool) $get('is_digital'))
+                        ->orderColumn('position')
+                        ->columns(['default' => 1, 'sm' => 2])
+                        ->addActionLabel(__('catalog::admin.digital.add_file'))
+                        ->schema([
+                            FileUpload::make('path')->label(__('catalog::admin.digital.file'))
+                                // Súkromný disk: súbor sa dá stiahnuť iba cez odkaz z objednávky.
+                                ->disk(ProductFile::DISK)->directory(ProductFile::DIRECTORY)->visibility('private')
+                                ->storeFileNamesIn('name')->maxSize(512000)->required()->downloadable(),
+                            TextInput::make('name')->label(__('catalog::admin.digital.name'))->helperText(__('catalog::admin.digital.name_help'))->maxLength(255),
+                        ]),
+                ]),
+            Section::make(__('catalog::admin.bundle.title'))
+                ->description(__('catalog::admin.bundle.help'))
+                ->visible(fn () => CatalogFeatures::enabled('bundles'))
+                ->collapsed(fn (?Product $record) => ! $record?->is_bundle)
+                ->schema([
+                    Toggle::make('is_bundle')->label(__('catalog::admin.bundle.is_bundle'))->live(),
+                    Repeater::make('bundleItems')->hiddenLabel()
+                        ->relationship('bundleItems')
+                        ->visible(fn (Get $get) => (bool) $get('is_bundle'))
+                        ->orderColumn('position')
+                        ->columns(['default' => 1, 'sm' => 3])
+                        ->addActionLabel(__('catalog::admin.bundle.add_item'))
+                        ->schema([
+                            Select::make('product_id')->label(__('catalog::admin.bundle.product'))
+                                // Balíček nemôže obsahovať seba ani iný balíček.
+                                ->options(fn ($livewire) => Product::query()
+                                    ->where('is_bundle', false)
+                                    ->when(($livewire->record ?? null) instanceof Product, fn ($query) => $query->whereKeyNot($livewire->record->id))
+                                    ->orderBy('id')->get()->mapWithKeys(fn (Product $product) => [$product->id => $product->name])->all())
+                                ->searchable()->required()->live()
+                                ->afterStateUpdated(fn (Set $set) => $set('product_variant_id', null)),
+                            Select::make('product_variant_id')->label(__('catalog::admin.bundle.variant'))
+                                ->options(fn (Get $get) => ProductVariant::query()
+                                    ->where('product_id', $get('product_id'))->get()
+                                    ->mapWithKeys(fn ($variant) => [$variant->id => $variant->name()])->all())
+                                ->visible(fn (Get $get) => filled($get('product_id')) && ProductVariant::query()->where('product_id', $get('product_id'))->exists())
+                                ->required(fn (Get $get) => filled($get('product_id')) && ProductVariant::query()->where('product_id', $get('product_id'))->exists()),
+                            TextInput::make('quantity')->label(__('catalog::admin.bundle.quantity'))->numeric()->integer()->minValue(1)->default(1)->required(),
+                        ]),
+                ]),
+            ...self::relationManagers($livewire, [
+                RelationManagers\StockLotsRelationManager::class,
+                StockMovementsRelationManager::class,
+                RelationManagers\StockAlertsRelationManager::class,
+            ]),
+        ];
+    }
+
+    /**
+     * @return list<Component>
+     */
+    private static function pricesTab(mixed $livewire): array
+    {
+        $t = fn (string $key) => __('catalog::admin.product.'.$key);
+
+        return [
+            Grid::make(['default' => 1, 'lg' => 2])->schema([
+                Section::make($t('section_tax'))->schema([
+                    Select::make('tax_rate_id')->label($t('tax_rate'))
+                        ->relationship('taxRate', 'id')
+                        ->getOptionLabelFromRecordUsing(fn (TaxRate $record) => $record->label())
+                        ->placeholder(fn () => ($default = TaxRate::default()) ? $t('tax_rate_default').': '.$default->label() : null)
+                        ->visible(fn () => app(TaxSettings::class)->vat_payer),
+                    // Predajom vznikne darčeková poukážka (funkcia modulu objednávok).
+                    Toggle::make('is_gift_voucher')->label($t('is_gift_voucher'))->hintIcon(...self::hint($t('is_gift_voucher_help')))
+                        ->visible(fn () => (bool) (($toggle = app(FeatureToggles::class)->find('orders.gift_vouchers')) && ($toggle->isEnabled)())),
+                    Text::make($t('tax_none'))->visible(fn () => ! app(TaxSettings::class)->vat_payer),
+                ]),
+                Section::make(__('catalog::admin.addon.plural'))
+                    ->description(__('catalog::admin.addon.product_help'))
+                    ->visible(fn () => CatalogFeatures::enabled('addons'))
+                    ->schema([
+                        Select::make('addons')->hiddenLabel()
+                            ->relationship('addons', 'id')
+                            ->getOptionLabelFromRecordUsing(fn (Addon $record) => $record->name.' (+'.Price::format($record->price, $record->currency).')')
+                            ->multiple()->preload(),
+                    ]),
+            ]),
+            // Ceny v ďalších menách: nepovinné, inak sa prepočítajú kurzom.
+            Section::make(__('admin.currencies.other_prices'))
+                ->description(__('admin.currencies.other_prices_help'))
+                ->visible(fn () => app(Currencies::class)->isMulticurrency())
+                ->schema(fn () => collect(app(Currencies::class)->enabled())->skip(1)->map(fn (string $code) => Grid::make(['default' => 1, 'sm' => 2])->schema([
+                    TextInput::make("other_prices.{$code}.price")->label(__('admin.currencies.price_in', ['currency' => $code]))
+                        ->rule(MoneyInput::RULE)->inputMode('decimal')->suffix($code)
+                        ->placeholder(fn (?Product $record) => ($converted = $record?->priceIn($code)) !== null ? Price::toDecimal($converted, $code) : null),
+                    TextInput::make("other_prices.{$code}.compare_at")->label(__('admin.currencies.compare_at_in', ['currency' => $code]))
+                        ->rule(MoneyInput::RULE)->inputMode('decimal')->suffix($code),
+                ]))->values()->all()),
+            ...self::relationManagers($livewire, [
+                RelationManagers\QuantityDiscountsRelationManager::class,
+                RelationManagers\GroupPricesRelationManager::class,
+                RelationManagers\MarketPricesRelationManager::class,
+            ]),
+        ];
+    }
+
+    /**
+     * @return list<Component>
+     */
+    private static function moreTab(mixed $livewire): array
+    {
+        $t = fn (string $key) => __('catalog::admin.product.'.$key);
+
+        return [
+            Section::make(__('catalog::admin.seo'))->description($t('seo_help'))->schema([
+                TextInput::make('slug')->label($t('slug'))->hintIcon(...self::hint(__('catalog::admin.slug_help')))->maxLength(220)
+                    ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
+                TextInput::make('meta_title')->label(__('catalog::admin.meta_title'))->maxLength(70),
+                Textarea::make('meta_description')->label(__('catalog::admin.meta_description'))->rows(2)->maxLength(170),
+            ]),
+            Section::make($t('section_safety'))->description($t('section_safety_help'))->schema([
+                Select::make('manufacturer_id')->label($t('manufacturer'))
+                    ->relationship('manufacturer', 'name')
+                    ->searchable()->preload()
+                    ->createOptionForm(ManufacturerResource::formFields()),
+                Textarea::make('safety_info')->label($t('safety_info'))->hintIcon(...self::hint($t('safety_info_help')))->rows(3)->maxLength(5000),
+            ]),
+            ...array_values(array_map(fn (\Closure $section) => $section(), self::$extraSections)),
+            ...self::relationManagers($livewire, ProductRelations::all()),
+        ];
+    }
+
+    /**
+     * Zoznamy naviazané na produkt (relation managers) priamo v záložke formulára – iba pri úprave
+     * a iba tie, ktoré sa pre produkt dajú zobraziť (zapnutá funkcia, oprávnenie).
+     *
+     * @param  array<class-string<RelationManager>>  $managers
+     * @return list<Component>
+     */
+    private static function relationManagers(mixed $livewire, array $managers): array
+    {
+        if (! $livewire instanceof EditProduct) {
+            return [];
+        }
+
+        $record = $livewire->getRecord();
+        $components = [];
+
+        foreach ($managers as $manager) {
+            if (! $manager::canViewForRecord($record, EditProduct::class)) {
+                continue;
+            }
+
+            $components[] = Livewire::make($manager, ['ownerRecord' => $record, 'pageClass' => EditProduct::class, ...$manager::getDefaultProperties()])
+                ->key('product-relation-'.class_basename($manager));
+        }
+
+        return $components;
     }
 
     public static function table(Table $table): Table
@@ -313,7 +466,9 @@ class ProductResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['prices', 'categories'])->withCount('variants')->withSum('variants', 'stock_quantity'))
             ->columns([
-                ImageColumn::make('images')->label('')->disk('public')->limit(1)->square()->imageSize(44),
+                ImageColumn::make('images')->label('')->disk('public')->limit(1)->square()->imageSize(44)
+                    // Produkt bez fotky: neutrálny zástupný obrázok, aby riadky v zozname neposkakovali.
+                    ->defaultImageUrl(self::PLACEHOLDER_IMAGE),
                 TextColumn::make('name')->label($t('name'))
                     // Pod názvom: SKU alebo počet variantov.
                     ->description(fn (Product $record) => $record->variants_count > 0
@@ -330,11 +485,13 @@ class ProductResource extends Resource
                 TextColumn::make('price')->label($t('price'))
                     ->state(fn (Product $record) => $record->priceIn())
                     ->formatStateUsing(fn (?int $state) => $state === null ? '—' : Price::format($state, app(CurrencyContext::class)->current()))
-                    ->weight('semibold')->alignEnd(),
+                    ->weight('semibold')->alignEnd()
+                    ->action(self::quickEditAction('quickEditPrice')),
                 TextColumn::make('stock_quantity')->label($t('stock'))
                     ->state(fn (Product $record) => self::stockState($record)['label'])
                     ->formatStateUsing(fn (string $state, Product $record) => '<span class="admin-dot admin-dot-'.e(self::stockState($record)['tone']).'">'.e($state).'</span>')
                     ->html()
+                    ->action(self::quickEditAction('quickEditStock'))
                     ->sortable(),
                 TextColumn::make('is_visible')->label($t('status'))
                     ->badge()
@@ -355,6 +512,7 @@ class ProductResource extends Resource
             ->recordActions([
                 // Akcie v menu „…“: upraviť, zobraziť/skryť, otvoriť v obchode, zmazať.
                 ActionGroup::make([
+                    self::quickEditAction(),
                     EditAction::make(),
                     Action::make('toggleVisibility')
                         ->label(fn (Product $record) => $record->is_visible ? $t('bulk_hide') : $t('bulk_show'))
@@ -375,9 +533,84 @@ class ProductResource extends Resource
                     BulkAction::make('hide')->label($t('bulk_hide'))->icon(Heroicon::OutlinedEyeSlash)
                         ->action(fn (Collection $records) => $records->each->update(['is_visible' => false]))
                         ->deselectRecordsAfterCompletion(),
+                    BulkAction::make('categories')->label($t('bulk_categories'))->icon(Heroicon::OutlinedFolder)
+                        ->modalWidth('lg')
+                        ->schema([
+                            Select::make('categories')->label($t('categories'))
+                                ->options(fn () => Category::query()->get()->mapWithKeys(fn (Category $category) => [$category->id => $category->pathName()])->sort()->all())
+                                ->multiple()->searchable()->required(),
+                            Toggle::make('replace')->label($t('bulk_categories_replace'))->hintIcon(...self::hint($t('bulk_categories_replace_help'))),
+                        ])
+                        ->action(function (Collection $records, array $data, ProductBulkEditor $editor) use ($t): void {
+                            $editor->assignCategories($records, array_map('intval', $data['categories']), (bool) ($data['replace'] ?? false));
+                            Notification::make()->success()->title($t('bulk_done'))->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
+                    BulkAction::make('changePrice')->label($t('bulk_price'))->icon(Heroicon::OutlinedReceiptPercent)
+                        ->modalWidth('lg')
+                        ->modalDescription($t('bulk_price_help'))
+                        ->schema([
+                            TextInput::make('percent')->label($t('bulk_price_percent'))
+                                ->helperText($t('bulk_price_percent_help'))
+                                ->numeric()->required()->minValue(-90)->maxValue(500)->notIn(['0'])->suffix('%')->live(onBlur: true),
+                            Toggle::make('keep_compare_at')->label($t('bulk_price_keep'))->hintIcon(...self::hint($t('bulk_price_keep_help')))
+                                ->visible(fn (Get $get) => (float) $get('percent') < 0),
+                        ])
+                        ->action(function (Collection $records, array $data, ProductBulkEditor $editor) use ($t): void {
+                            $editor->changePrices($records, (float) $data['percent'], (bool) ($data['keep_compare_at'] ?? false));
+                            Notification::make()->success()->title($t('bulk_done'))->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /** Zástupný obrázok produktu bez fotky (sivý rámik s ikonou fotky). */
+    private const PLACEHOLDER_IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 44 44%27%3E%3Crect width=%2744%27 height=%2744%27 rx=%2710%27 fill=%27%23f1f1f4%27/%3E%3Cpath d=%27M15 27l4-5 3 3.5 2.5-3L29 27z%27 fill=%27%23b4b4bd%27/%3E%3Ccircle cx=%2718%27 cy=%2718%27 r=%272%27 fill=%27%23b4b4bd%27/%3E%3C/svg%3E';
+
+    /**
+     * Rýchla úprava ceny a skladu priamo zo zoznamu (kliknutím na cenu alebo sklad).
+     */
+    private static function quickEditAction(string $name = 'quickEdit'): Action
+    {
+        $t = fn (string $key) => __('catalog::admin.product.'.$key);
+
+        return Action::make($name)->label($t('quick_edit'))->icon(Heroicon::OutlinedBolt)
+            ->modalHeading(fn (Product $record) => $record->name)
+            ->modalWidth('md')
+            ->modalSubmitActionLabel(__('filament-actions::edit.single.modal.actions.save.label'))
+            ->fillForm(function (Product $record): array {
+                $currency = app(CurrencyContext::class)->current();
+                $price = $record->enteredPriceIn($currency);
+                $compareAt = $record->enteredCompareAtPriceIn($currency);
+
+                return [
+                    'price' => $price === null ? null : Price::toDecimal($price, $currency),
+                    'compare_at_price' => $compareAt === null ? null : Price::toDecimal($compareAt, $currency),
+                    'stock_quantity' => $record->stock_quantity,
+                ];
+            })
+            ->schema(fn (Product $record) => [
+                TextInput::make('price')->label($t('price'))->required()->rule(MoneyInput::RULE)->inputMode('decimal')
+                    ->suffix(app(CurrencyContext::class)->current())->autofocus(),
+                TextInput::make('compare_at_price')->label($t('compare_at_price'))->hintIcon(...self::hint($t('compare_at_price_help')))
+                    ->rule(MoneyInput::RULE)->inputMode('decimal')->suffix(app(CurrencyContext::class)->current()),
+                app(ProductBulkEditor::class)->canEditStock($record)
+                    ? TextInput::make('stock_quantity')->label($t('stock_quantity'))->integer()->required()->suffix(__('catalog::admin.pieces'))
+                    : Text::make($record->hasVariants() ? __('catalog::admin.variants.stock_on_variants') : ($record->track_stock ? __('catalog::admin.lots.managed_in_lots') : $t('stock_unlimited'))),
+            ])
+            ->action(function (Product $record, array $data, ProductBulkEditor $editor): void {
+                $currency = app(CurrencyContext::class)->current();
+                $editor->quickUpdate(
+                    $record,
+                    $currency,
+                    Price::toMinor((string) $data['price'], $currency),
+                    filled($data['compare_at_price'] ?? null) ? Price::toMinor((string) $data['compare_at_price'], $currency) : null,
+                    isset($data['stock_quantity']) ? (int) $data['stock_quantity'] : null,
+                );
+                Notification::make()->success()->title(__('filament-actions::edit.single.notifications.saved.title'))->send();
+            });
     }
 
     /**

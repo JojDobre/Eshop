@@ -33,6 +33,11 @@ class VariantsRelationManager extends RelationManager
 {
     protected static string $relationship = 'variants';
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('catalog::admin.variants.variant');
+    }
+
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('catalog::admin.variants.title');
@@ -94,7 +99,7 @@ class VariantsRelationManager extends RelationManager
                     }),
             ])
             ->recordActions([
-                EditAction::make()
+                EditAction::make()->modalHeading(fn (ProductVariant $record) => __('catalog::admin.variants.edit', ['name' => $record->name()]))
                     ->mutateRecordDataUsing(function (array $data, ProductVariant $record) use ($currency): array {
                         $price = $record->enteredPriceIn($currency);
                         $data['price'] = $price === null ? null : Price::toDecimal($price, $currency);

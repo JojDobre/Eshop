@@ -30,6 +30,11 @@ class GroupPricesRelationManager extends RelationManager
 {
     protected static string $relationship = 'allGroupPrices';
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('catalog::admin.group_prices.label');
+    }
+
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('catalog::admin.group_prices.title');
@@ -83,8 +88,8 @@ class GroupPricesRelationManager extends RelationManager
                     ->formatStateUsing(fn (int $state, ProductGroupPrice $record) => Price::format($state, $record->currency)),
             ])
             ->description($t('help'))
-            ->headerActions([CreateAction::make()])
-            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->headerActions([CreateAction::make()->label(__('catalog::admin.group_prices.add'))->modalHeading(__('catalog::admin.group_prices.add'))])
+            ->recordActions([EditAction::make()->modalHeading(__('catalog::admin.group_prices.edit')), DeleteAction::make()])
             ->paginated(false);
     }
 }

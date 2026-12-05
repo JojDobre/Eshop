@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'empty' => 'No registered customers yet',
+    'empty_help' => 'Customers appear here once they create an account in the shop (e.g. when ordering). Guest orders are listed under Orders.',
     'label' => 'customer',
     'plural' => 'Customers',
     'name' => 'Name',

@@ -2,6 +2,7 @@
 
 namespace Modules\Catalog\Filament\Resources\Categories\Pages;
 
+use App\Filament\Concerns\HasNewRecordTitle;
 use Filament\Resources\Pages\CreateRecord;
 use Modules\Catalog\CustomFields\CustomField;
 use Modules\Catalog\CustomFields\HandlesCustomFields;
@@ -9,7 +10,7 @@ use Modules\Catalog\Filament\Resources\Categories\CategoryResource;
 
 class CreateCategory extends CreateRecord
 {
-    use HandlesCustomFields;
+    use HandlesCustomFields, HasNewRecordTitle;
 
     protected static string $resource = CategoryResource::class;
 

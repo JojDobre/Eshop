@@ -35,6 +35,7 @@ return [
     'section_customer' => 'Customer',
     'email' => 'E-mail',
     'phone' => 'Phone',
+    'same_as_billing' => 'Same as billing',
     'company' => 'Company',
     'company_id' => 'Company ID',
     'tax_id' => 'Tax ID',

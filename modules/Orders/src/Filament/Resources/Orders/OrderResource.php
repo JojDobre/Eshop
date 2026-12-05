@@ -13,7 +13,6 @@ use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View;
@@ -193,24 +192,28 @@ class OrderResource extends Resource
                             TextEntry::make('name')->label($t('item_name'))->formatStateUsing(fn ($state, $record) => $record->fullName())
                                 ->helperText(fn ($record) => ($batches = $record->batchesLabel()) ? __('orders::admin.batches', ['batches' => $batches]) : null),
                             TextEntry::make('sku')->label($t('item_sku'))->placeholder('—'),
-                            TextEntry::make('quantity')->label($t('item_quantity')),
-                            TextEntry::make('unit_price')->label($t('item_unit_price'))->formatStateUsing(fn ($state, $record) => Price::format((int) $state, $record->order->currency)),
-                            TextEntry::make('total')->label($t('item_total'))->formatStateUsing(fn ($state, $record) => Price::format((int) $state, $record->order->currency)),
+                            TextEntry::make('quantity')->label($t('item_quantity'))->alignCenter(),
+                            TextEntry::make('unit_price')->label($t('item_unit_price'))->alignEnd()->formatStateUsing(fn ($state, $record) => Price::format((int) $state, $record->order->currency)),
+                            TextEntry::make('total')->label($t('item_total'))->alignEnd()->formatStateUsing(fn ($state, $record) => Price::format((int) $state, $record->order->currency)),
                         ]),
-                    Grid::make(5)->schema([
-                        TextEntry::make('subtotal')->label($t('subtotal'))->formatStateUsing(fn (Order $record) => $money($record, $record->subtotal)),
-                        TextEntry::make('discount')->label($t('discount'))
-                            ->formatStateUsing(fn (Order $record) => $record->discount > 0 ? '−'.$money($record, $record->discount).' ('.$record->coupon_code.')' : '—'),
-                        TextEntry::make('shipping_price')->label($t('shipping'))->formatStateUsing(fn (Order $record) => $money($record, $record->shipping_price)),
-                        TextEntry::make('payment_fee')->label($t('payment_fee'))->formatStateUsing(fn (Order $record) => $money($record, $record->payment_fee)),
-                        TextEntry::make('total')->label($t('total'))->weight('bold')->formatStateUsing(fn (Order $record) => $money($record, $record->total)),
+                    // Súčty ako na doklade: popis vľavo, suma vpravo, nulové riadky sa nezobrazujú.
+                    Group::make()->extraAttributes(['class' => 'admin-order-totals'])->schema([
+                        TextEntry::make('subtotal')->label($t('subtotal'))->inlineLabel()->alignEnd()->formatStateUsing(fn (Order $record) => $money($record, $record->subtotal)),
+                        TextEntry::make('discount')->label($t('discount'))->inlineLabel()->alignEnd()
+                            ->formatStateUsing(fn (Order $record) => '−'.$money($record, $record->discount).($record->coupon_code ? ' ('.$record->coupon_code.')' : ''))
+                            ->visible(fn (Order $record) => $record->discount > 0),
+                        TextEntry::make('shipping_price')->label($t('shipping'))->inlineLabel()->alignEnd()->formatStateUsing(fn (Order $record) => $money($record, $record->shipping_price)),
+                        TextEntry::make('payment_fee')->label($t('payment_fee'))->inlineLabel()->alignEnd()->formatStateUsing(fn (Order $record) => $money($record, $record->payment_fee))
+                            ->visible(fn (Order $record) => $record->payment_fee > 0),
+                        TextEntry::make('total')->label($t('total'))->inlineLabel()->alignEnd()->weight('bold')->formatStateUsing(fn (Order $record) => $money($record, $record->total)),
                     ]),
                 ]),
-                Section::make($t('section_customer'))->columns(2)->schema([
+                Section::make($t('section_customer'))->columns(['default' => 1, 'sm' => 2])->schema([
                     TextEntry::make('billing_name')->label($t('customer')),
                     TextEntry::make('email')->label($t('email'))->copyable()->url(fn (Order $record) => 'mailto:'.$record->email),
                     TextEntry::make('phone')->label($t('phone'))->placeholder('—')->url(fn (Order $record) => $record->phone ? 'tel:'.preg_replace('/\s+/', '', $record->phone) : null),
-                    TextEntry::make('billing_company')->label($t('company'))->placeholder('—')
+                    TextEntry::make('billing_company')->label($t('company'))
+                        ->visible(fn (Order $record) => filled($record->billing_company) || filled($record->billing_company_id))
                         ->formatStateUsing(fn (Order $record) => collect([
                             $record->billing_company,
                             $record->billing_company_id ? $t('company_id').': '.$record->billing_company_id : null,
@@ -219,9 +222,10 @@ class OrderResource extends Resource
                         ])->filter()->implode(', ')),
                     TextEntry::make('billing_street')->label($t('billing_address'))
                         ->formatStateUsing(fn (Order $record) => implode(', ', array_filter([$record->billing_street, trim($record->billing_zip.' '.$record->billing_city), $record->billing_country]))),
-                    TextEntry::make('shipping_street')->label($t('shipping_address'))->placeholder('—')
+                    TextEntry::make('shipping_street')->label($t('shipping_address'))->placeholder($t('same_as_billing'))
                         ->formatStateUsing(fn (Order $record) => implode(', ', array_filter([$record->shipping_name, $record->shipping_street, trim($record->shipping_zip.' '.$record->shipping_city), $record->shipping_country]))),
-                    TextEntry::make('customer_note')->label($t('customer_note'))->placeholder('—')->columnSpanFull(),
+                    TextEntry::make('customer_note')->label($t('customer_note'))->columnSpanFull()
+                        ->visible(fn (Order $record) => filled($record->customer_note)),
                     TextEntry::make('order_fields')->label(__('orders::admin.additional_details'))
                         ->state(fn (Order $record) => collect(CheckoutFields::display($record->id))->map(fn ($value, $label) => $label.': '.$value)->values()->all() ?: null)
                         ->listWithLineBreaks()->columnSpanFull()

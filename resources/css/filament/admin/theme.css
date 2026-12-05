@@ -146,8 +146,9 @@
     transform: translateY(1px);
 }
 
-/* Hlavné tlačidlá vždy vo farbe značky s bielym textom (nie bledý odtieň s tmavým textom). */
-.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-ac-btn-group *) {
+/* Hlavné tlačidlá vždy vo farbe značky s bielym textom (nie bledý odtieň s tmavým textom).
+   Nevybraná voľba prepínača (ToggleButtons) zostáva sivá. */
+.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-ac-btn-group *):not([aria-pressed='false']):not(input:not(:checked) + .fi-btn) {
     --bg: var(--primary-600);
     --hover-bg: var(--primary-700);
     --text: white;
@@ -156,11 +157,11 @@
     color: white;
 }
 
-.fi-btn.fi-color-primary:not(.fi-outlined):hover {
+.fi-btn.fi-color-primary:not(.fi-outlined):not([aria-pressed='false']):not(input:not(:checked) + .fi-btn):hover {
     background-color: var(--primary-700);
 }
 
-.fi-btn.fi-color-primary:not(.fi-outlined) .fi-icon {
+.fi-btn.fi-color-primary:not(.fi-outlined):not([aria-pressed='false']):not(input:not(:checked) + .fi-btn) .fi-icon {
     color: white;
 }
 
@@ -178,7 +179,8 @@
     overflow-wrap: anywhere;
 }
 
-/* Záložky formulárov sa na úzkych obrazovkách zalomia do ďalšieho riadku (bez posúvania do strany). */
+/* Záložky: na počítači v jednom riadku (zalomia sa, ak sa nezmestia), na mobile jeden riadok
+   s posúvaním prstom do strany – bez ikon, aby sa zmestilo čo najviac záložiek. */
 .fi-tabs {
     max-width: 100%;
     flex-wrap: wrap;
@@ -188,6 +190,34 @@
 
 .fi-tabs-item {
     flex-shrink: 0;
+}
+
+@media (max-width: 39.99rem) {
+    .fi-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        width: 100%;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .fi-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .fi-tabs-item .fi-icon {
+        display: none;
+    }
+
+    /* Tlačidlá v hlavičke stránky bez ikon (okrem tlačidla „…“), aby sa zmestili do riadku. */
+    .fi-header-actions-ctn .fi-btn:not([aria-label]) > .fi-icon {
+        display: none;
+    }
+
+    .fi-header-actions-ctn .fi-btn {
+        padding-inline: 0.75rem;
+    }
 }
 
 /* ---------- Tabuľky ---------- */
@@ -2085,4 +2115,196 @@ a.admin-rank-name:hover {
     flex-shrink: 0;
     font-size: 0.8125rem;
     color: var(--success-600);
+}
+
+/* ---------- Opakované položky v detaile (napr. položky objednávky) ---------- */
+/* Na mobile kompaktná karta (názov cez celú šírku, ostatné údaje v dvoch stĺpcoch). */
+.fi-in-table-repeatable > table > tbody > tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    padding: 1rem;
+}
+
+.fi-in-table-repeatable > table > tbody > tr > td:first-child {
+    grid-column: 1 / -1;
+}
+
+/* Tabuľka už od šírky 28rem (Filament ju zapína až od 36rem, čo je v stĺpci detailu priúzke). */
+@container (min-width: 28rem) {
+    .fi-in-table-repeatable > table {
+        display: table;
+    }
+
+    .fi-in-table-repeatable > table > thead {
+        display: table-header-group;
+    }
+
+    .fi-in-table-repeatable > table > tbody {
+        display: table-row-group;
+    }
+
+    .fi-in-table-repeatable > table > tbody > tr {
+        display: table-row;
+        padding: 0;
+    }
+
+    .fi-in-table-repeatable > table > tbody > tr > td {
+        display: table-cell;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .fi-in-table-repeatable > table > tbody > tr > td .fi-in-entry {
+        row-gap: 0;
+    }
+
+    .fi-in-table-repeatable > table > tbody > tr > td .fi-in-entry-label {
+        display: none;
+    }
+}
+
+/* Súčty objednávky ako na doklade: vpravo, popis a suma v jednom riadku. */
+.admin-order-totals {
+    margin-inline-start: auto;
+    width: 100%;
+    max-width: 22rem;
+    row-gap: 0.25rem;
+}
+
+.admin-order-totals .fi-in-entry {
+    row-gap: 0;
+}
+
+.admin-order-totals > .fi-sc {
+    row-gap: 0.5rem;
+}
+
+/* Popis a suma v jednom riadku aj na mobile. */
+.admin-order-totals .fi-in-entry-has-inline-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* Položka ako karta (úzky priestor): údaje zarovnané doľava, nie podľa stĺpca tabuľky. */
+.fi-in-table-repeatable > table > tbody > tr > td .fi-in-entry-content,
+.fi-in-table-repeatable > table > tbody > tr > td .fi-in-text {
+    text-align: start;
+    justify-content: flex-start;
+}
+
+@container (min-width: 28rem) {
+    .fi-in-table-repeatable > table > tbody > tr > td .fi-in-entry-content.fi-align-end,
+    .fi-in-table-repeatable > table > tbody > tr > td .fi-in-text.fi-align-end {
+        text-align: end;
+        justify-content: flex-end;
+    }
+
+    .fi-in-table-repeatable > table > tbody > tr > td .fi-in-entry-content.fi-align-center,
+    .fi-in-table-repeatable > table > tbody > tr > td .fi-in-text.fi-align-center {
+        text-align: center;
+        justify-content: center;
+    }
+}
+
+/* Karty tabuliek: obrázok vedľa názvu. */
+@container admin-table (max-width: 46rem) {
+    /* Obrázok v karte vľavo vedľa nadpisu (nie na samostatnom riadku). */
+    .fi-ta-table tr.fi-ta-row:has(> td.admin-image-cell) {
+        grid-template-columns: 2.5rem minmax(0, 1fr);
+        column-gap: 0.75rem;
+    }
+
+    .fi-ta-table tr.fi-ta-row:has(> td.admin-image-cell) > td {
+        grid-column: 1 / -1;
+    }
+
+    .fi-ta-table tr.fi-ta-row:has(> td.admin-image-cell) > td.fi-ta-selection-cell {
+        grid-column: auto;
+    }
+
+    .fi-ta-table tr.fi-ta-row > td.admin-image-cell {
+        grid-column: 1;
+        grid-row: 1;
+        justify-content: flex-start;
+    }
+
+    .fi-ta-table tr.fi-ta-row > td.admin-image-cell::before {
+        display: none;
+    }
+
+    .fi-ta-table tr.fi-ta-row > td.admin-image-cell .fi-ta-col,
+    .fi-ta-table tr.fi-ta-row > td.admin-image-cell .fi-ta-image {
+        padding: 0;
+    }
+
+    .fi-ta-table tr.fi-ta-row:has(> td.admin-image-cell) > td.admin-primary-cell {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+@media (max-width: 49rem) {
+    /* Obrázok v karte vľavo vedľa nadpisu (nie na samostatnom riadku). */
+    .fi-ta-table tr.fi-ta-row:has(> td.admin-image-cell) {
+        grid-template-columns: 2.5rem minmax(0, 1fr);
+        column-gap: 0.75rem;
+    }
+
+    .fi-ta-table tr.fi-ta-row:has(> td.admin-image-cell) > td {
+        grid-column: 1 / -1;
+    }
+
+    .fi-ta-table tr.fi-ta-row:has(> td.admin-image-cell) > td.fi-ta-selection-cell {
+        grid-column: auto;
+    }
+
+    .fi-ta-table tr.fi-ta-row > td.admin-image-cell {
+        grid-column: 1;
+        grid-row: 1;
+        justify-content: flex-start;
+    }
+
+    .fi-ta-table tr.fi-ta-row > td.admin-image-cell::before {
+        display: none;
+    }
+
+    .fi-ta-table tr.fi-ta-row > td.admin-image-cell .fi-ta-col,
+    .fi-ta-table tr.fi-ta-row > td.admin-image-cell .fi-ta-image {
+        padding: 0;
+    }
+
+    .fi-ta-table tr.fi-ta-row:has(> td.admin-image-cell) > td.admin-primary-cell {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+/* Karty tabuliek: zarovnanie hodnôt. */
+@container admin-table (max-width: 46rem) {
+    /* Hodnota (ikona, prepínač) vždy vpravo a bez zbytočného odsadenia. */
+    .fi-ta-table tr.fi-ta-row > td:not(.admin-primary-cell):not(.admin-image-cell):not(.fi-ta-selection-cell):not(.admin-actions-cell) > :last-child {
+        margin-inline-start: auto;
+    }
+
+    .fi-ta-table tr.fi-ta-row > td .fi-ta-icon,
+    .fi-ta-table tr.fi-ta-row > td .fi-ta-toggle {
+        padding: 0;
+        justify-content: flex-end;
+        margin-inline-start: auto;
+    }
+}
+
+@media (max-width: 49rem) {
+    /* Hodnota (ikona, prepínač) vždy vpravo a bez zbytočného odsadenia. */
+    .fi-ta-table tr.fi-ta-row > td:not(.admin-primary-cell):not(.admin-image-cell):not(.fi-ta-selection-cell):not(.admin-actions-cell) > :last-child {
+        margin-inline-start: auto;
+    }
+
+    .fi-ta-table tr.fi-ta-row > td .fi-ta-icon,
+    .fi-ta-table tr.fi-ta-row > td .fi-ta-toggle {
+        padding: 0;
+        justify-content: flex-end;
+        margin-inline-start: auto;
+    }
 }

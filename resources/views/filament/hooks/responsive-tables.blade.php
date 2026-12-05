@@ -22,9 +22,10 @@
                         cell.classList.toggle('admin-primary-cell', i === primary);
                         cell.classList.toggle('admin-actions-cell', cell.querySelector(':scope > .fi-ta-actions') !== null);
                         const isImageColumn = /image|avatar/.test(headers[i]?.className ?? '');
+                        cell.classList.toggle('admin-image-cell', isImageColumn && cell.querySelector('img') !== null);
                         cell.classList.toggle('admin-empty-cell', isImageColumn
                             ? ! cell.querySelector('img')
-                            : cell.innerText.trim() === '' && ! cell.querySelector('img, input, button, a, svg, [role=switch]'));
+                            : cell.innerText.trim() === '' && ! cell.querySelector('img, input, button, svg, [role=switch]'));
                     });
 
                     row.querySelectorAll('.fi-ta-actions .fi-link').forEach((action) => {

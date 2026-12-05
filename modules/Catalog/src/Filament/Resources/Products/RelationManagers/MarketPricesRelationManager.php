@@ -30,6 +30,11 @@ class MarketPricesRelationManager extends RelationManager
 {
     protected static string $relationship = 'allMarketPrices';
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('admin.markets.price_label');
+    }
+
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('admin.markets.prices_title');
@@ -91,8 +96,8 @@ class MarketPricesRelationManager extends RelationManager
                     ->formatStateUsing(fn (?int $state, MarketPrice $record) => $state === null ? null : Price::format($state, $record->currency)),
             ])
             ->description($t('prices_help'))
-            ->headerActions([CreateAction::make()->mutateDataUsing($withCurrency)])
-            ->recordActions([EditAction::make()->mutateDataUsing($withCurrency), DeleteAction::make()])
+            ->headerActions([CreateAction::make()->label(__('admin.markets.price_add'))->modalHeading(__('admin.markets.price_add'))->mutateDataUsing($withCurrency)])
+            ->recordActions([EditAction::make()->modalHeading(__('admin.markets.price_edit'))->mutateDataUsing($withCurrency), DeleteAction::make()])
             ->paginated(false);
     }
 }

@@ -8,6 +8,7 @@ use App\Models\BlockLayout;
 use Illuminate\Support\Facades\Crypt;
 use Livewire\Livewire;
 use Modules\Blog\BlogSettings;
+use Modules\Blog\Filament\ProductPostsRelationManager;
 use Modules\Blog\Filament\Resources\Posts\Pages\CreatePost;
 use Modules\Blog\Filament\Resources\Posts\Pages\EditPost;
 use Modules\Blog\Models\Post;
@@ -129,8 +130,8 @@ class BlogTest extends ShopTestCase
         Livewire::test(EditPost::class, ['record' => $post->id])->callAction('versions', ['version' => $first->id]);
         $this->assertStringContainsString('Prvá verzia', $post->fresh()->blocks[0]['data']['content']);
 
-        // Súvisiace články pri produkte v administrácii.
-        $this->get('/admin/products/'.$coffee->id.'/edit')->assertOk()->assertSee('Súvisiace články');
+        // Súvisiace články pri produkte v administrácii (zoznam v záložke „Viac“, načíta sa po zobrazení).
+        $this->get('/admin/products/'.$coffee->id.'/edit')->assertOk()->assertSeeLivewire(ProductPostsRelationManager::class);
     }
 
     public function test_latest_posts_block_on_home_page(): void

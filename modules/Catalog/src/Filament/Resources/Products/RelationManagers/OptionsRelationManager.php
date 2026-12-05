@@ -33,6 +33,11 @@ class OptionsRelationManager extends RelationManager
         return __('catalog::admin.variants.options');
     }
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('catalog::admin.variants.option_name');
+    }
+
     public function form(Schema $schema): Schema
     {
         $t = fn (string $key) => __('catalog::admin.variants.'.$key);
@@ -76,6 +81,8 @@ class OptionsRelationManager extends RelationManager
                     ->after(fn () => $this->generateVariants()),
                 DeleteAction::make(),
             ])
+            ->emptyStateHeading($t('options_empty'))
+            ->emptyStateDescription($t('options_empty_help'))
             ->paginated(false);
     }
 

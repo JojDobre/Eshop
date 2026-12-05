@@ -6,10 +6,12 @@ use App\Core\Support\CurrencyContext;
 use App\Core\Support\Price;
 use App\Filament\Concerns\FillsContentTranslations;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\CustomFields\CustomField;
@@ -24,6 +26,20 @@ class EditProduct extends EditRecord
     use FillsContentTranslations, HandlesProductPrice;
 
     protected static string $resource = ProductResource::class;
+
+    /**
+     * Zoznamy produktu (varianty, zľavy, sklad) sú priamo v záložkách formulára. Vnorené formuláre
+     * HTML nedovoľuje, preto formulár produktu nie je obalený značkou <form> a ukladá sa cez Livewire.
+     */
+    public function hasFormWrapper(): bool
+    {
+        return false;
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([$this->getFormContentComponent()]);
+    }
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
@@ -89,7 +105,8 @@ class EditProduct extends EditRecord
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
                 ->url(fn () => $product->url(), shouldOpenInNewTab: true)
                 ->visible(fn () => $product->is_visible),
-            DeleteAction::make(),
+            // Zriedkavé a nebezpečné akcie v menu „…“, aby sa hlavička zmestila aj na mobil.
+            ActionGroup::make([DeleteAction::make()])->color('gray')->button()->hiddenLabel()->icon(Heroicon::OutlinedEllipsisHorizontal),
         ];
     }
 }

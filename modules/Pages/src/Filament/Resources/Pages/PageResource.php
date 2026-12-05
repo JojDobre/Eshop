@@ -15,9 +15,13 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -78,17 +82,39 @@ class PageResource extends Resource
     {
         $t = fn (string $key) => __('pages::admin.'.$key);
 
-        return $schema->columns(3)->components([
-            Group::make()->columnSpan(2)->schema([
+        return $schema->columns(['default' => 1, 'lg' => 3])->components([
+            // Vzorová stránka (napr. obchodné podmienky) s miestami, ktoré ešte treba doplniť.
+            Callout::make($t('placeholders_title'))
+                ->description($t('placeholders_help'))
+                ->warning()
+                ->columnSpanFull()
+                ->visible(fn (Get $get) => Page::containsPlaceholders(is_string($get('content')) ? $get('content') : null)),
+            Group::make()->columnSpan(['lg' => 2])->schema([
                 Section::make()->schema([
                     TextInput::make('name')->label($t('name'))->required()->maxLength(160),
-                    TextInput::make('slug')->label($t('slug'))->helperText(__('catalog::admin.slug_help'))->maxLength(180)
-                        ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
-                    RichText::make('content', 'pages')->label($t('content')),
+                    // Text (editor) alebo bloky (sekcie ako na úvodnej stránke). Iba prepínač zobrazenia, neukladá sa.
+                    ToggleButtons::make('content_mode')->label($t('content'))
+                        ->options(['text' => $t('content_mode_text'), 'blocks' => $t('content_mode_blocks')])
+                        ->icons(['text' => Heroicon::OutlinedDocumentText, 'blocks' => Heroicon::OutlinedSquares2x2])
+                        ->inline()->grouped()->live()->dehydrated(false)
+                        ->default('text')
+                        ->afterStateHydrated(function (ToggleButtons $component, Get $get): void {
+                            $hasText = filled(strip_tags((string) $get('content')));
+                            $component->state(! $hasText && filled($get('blocks')) ? 'blocks' : 'text');
+                        }),
+                    RichText::make('content', 'pages')->hiddenLabel()
+                        ->visible(fn (Get $get) => $get('content_mode') !== 'blocks'),
+                    Text::make($t('content_mode_blocks_kept'))
+                        ->visible(fn (Get $get) => $get('content_mode') !== 'blocks' && filled($get('blocks'))),
+                    Text::make($t('content_mode_text_kept'))
+                        ->visible(fn (Get $get) => $get('content_mode') === 'blocks' && filled(strip_tags((string) $get('content')))),
+                    BlockBuilder::make()
+                        ->visible(fn (Get $get) => $get('content_mode') === 'blocks'),
                 ]),
                 DisplayOptions::section(),
-                BlockBuilder::section(__('admin.blocks.page_help')),
                 Section::make($t('seo'))->collapsed()->schema([
+                    TextInput::make('slug')->label($t('slug'))->hintIcon(Heroicon::OutlinedInformationCircle, __('catalog::admin.slug_help'))->maxLength(180)
+                        ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
                     TextInput::make('meta_title')->label($t('meta_title'))->maxLength(70),
                     Textarea::make('meta_description')->label($t('meta_description'))->rows(2)->maxLength(170),
                 ]),
@@ -96,12 +122,17 @@ class PageResource extends Resource
             Group::make()->schema([
                 Section::make()->schema([
                     Toggle::make('is_visible')->label($t('is_visible'))->default(true),
-                    Toggle::make('show_in_footer')->label($t('show_in_footer'))->default(true),
                     Select::make('role')->label($t('role'))->helperText($t('role_help'))
                         ->options(self::roleOptions())
+                        ->placeholder($t('role_none'))
                         ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule)
                         ->native(false),
-                    TextInput::make('position')->label($t('position'))->integer()->default(0)->minValue(0),
+                ]),
+                Section::make($t('footer_link'))->schema([
+                    Toggle::make('show_in_footer')->label($t('show_in_footer_toggle'))->default(true)->live(),
+                    TextInput::make('position')->label($t('position'))->hintIcon(Heroicon::OutlinedInformationCircle, $t('position_help'))
+                        ->integer()->default(0)->minValue(0)
+                        ->visible(fn (Get $get) => (bool) $get('show_in_footer')),
                 ]),
             ]),
         ]);

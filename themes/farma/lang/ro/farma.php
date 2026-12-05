@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'notice' => 'Anunțul magazinului',
+    'notice_until' => 'valabil până la :date',
+    'notice_more' => 'Mai mult',
+    'close' => 'Închide',
+    'shop' => 'Magazin',
+    'new' => 'Nou',
+    'last_pieces' => 'Ultimele bucăți',
+    'add_to_cart' => 'Adaugă :name în coș',
+    'show_all' => 'Vezi tot',
+    'more' => 'Află mai multe',
+    'about_more' => 'Mai multe despre noi',
+    'reviews_title' => 'Ce spun clienții noștri',
+    'faq_title' => 'Întrebări frecvente',
+    'faq_text' => 'Nu ați găsit răspunsul? Scrieți-ne, vă ajutăm cu plăcere.',
+    'benefit_packing' => 'Ambalare atentă',
+    'benefit_packing_text' => 'fiecare produs separat',
+    'benefit_fresh' => 'Produse proaspete',
+    'benefit_fresh_text' => 'direct de la ferma noastră',
+    'benefit_advice' => 'Vă sfătuim cu plăcere',
+    'benefit_advice_text' => 'ghiduri și asistență',
+    'benefit_own' => 'Producție proprie',
+    'benefit_own_text' => 'totul testat',
+];

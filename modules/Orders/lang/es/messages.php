@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'cart_changed' => 'Tu carrito ha cambiado mientras tanto. Revísalo y vuelve a hacer el pedido.',
+    'out_of_stock' => '«:product» se ha agotado o no hay suficiente stock.',
+    'payment_start_failed' => 'No se ha podido iniciar el pago. Inténtalo de nuevo o contacta con nosotros.',
+    'payment_not_available' => 'La forma de pago elegida no está disponible para el envío seleccionado.',
+    'not_enough_stock_to_restore' => 'No se puede restaurar el pedido: no hay suficiente stock de «:product».',
+    'coupon_invalid' => 'Este código de descuento no es válido.',
+    'coupon_expired' => 'Este código de descuento ha caducado.',
+    'coupon_used_up' => 'Este código de descuento ya se ha agotado.',
+    'coupon_first_order' => 'Este código de descuento solo es válido para tu primer pedido.',
+    'coupon_min_order' => 'Este código de descuento se aplica a pedidos desde :amount.',
+    'coupon_applied' => 'Se ha aplicado el código de descuento :code.',
+    'coupon_removed' => 'Se ha quitado el código de descuento.',
+    'preorder' => 'reserva',
+    'download_unavailable' => 'El archivo ya no se puede descargar (ha caducado o se ha agotado el número de descargas).',
+    'country_not_served' => 'Este método de envío no entrega en este país. Elige otro.',
+    'shipping_not_available' => 'Este método de envío no está disponible para tu pedido. Elige otro.',
+    'zip_not_served' => 'Este método de envío no entrega en este código postal. Elige otro.',
+    'pickup_point_invalid' => 'Elige un punto de recogida de la lista.',
+    'voucher_invalid' => 'No existe ninguna tarjeta regalo con este código.',
+    'voucher_expired' => 'La tarjeta regalo ha caducado.',
+    'voucher_used' => 'La tarjeta regalo ya se ha agotado.',
+    'voucher_currency' => 'La tarjeta solo se puede usar al pagar en :currency.',
+    'voucher_applied' => 'Se ha aplicado la tarjeta regalo. Saldo: :balance.',
+    'voucher_removed' => 'Se ha quitado la tarjeta regalo.',
+];

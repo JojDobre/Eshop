@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'heading' => 'Recenziile clienților',
+    'count' => '{1} :count recenzie|[2,19] :count recenzii|[20,*] :count de recenzii',
+    'none' => 'Nimeni nu a evaluat încă acest produs. Fiți primul.',
+    'stars' => ':rating din 5 stele',
+    'verified' => 'Cumpărare verificată',
+    'pros' => 'Avantaje',
+    'cons' => 'Dezavantaje',
+    'reply' => 'Răspunsul magazinului',
+    'your_rating' => 'Evaluarea dvs.',
+    'name' => 'Nume',
+    'email' => 'E-mail (nu se publică)',
+    'title' => 'Titlu',
+    'body' => 'Experiența dvs.',
+    'submit' => 'Trimite recenzia',
+    'thanks_pending' => 'Mulțumim! Vom publica recenzia după verificare.',
+    'thanks_published' => 'Mulțumim pentru recenzie!',
+    'cannot_review' => 'Ați evaluat deja acest produs sau îl pot evalua doar clienții care l-au cumpărat.',
+    'only_buyers' => 'Doar clienții care au cumpărat produsul îl pot evalua.',
+    'anonymous' => 'Client',
+    'order_title' => 'Evaluați comanda nr. :number',
+    'order_intro' => 'Recenzia dvs. îi ajută pe ceilalți clienți să aleagă. Va fi marcată drept cumpărare verificată.',
+    'already_reviewed' => 'Ați evaluat deja acest produs. Mulțumim!',
+    'verification_default' => 'Recenziile marcate „Cumpărare verificată” provin de la clienți care au cumpărat produsul de la noi. Celelalte recenzii nu sunt verificate.',
+    'verification_verified_only' => 'Doar clienții care au cumpărat produsul de la noi îl pot evalua – fiecare recenzie este verificată pe baza unei comenzi.',
+];

@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'heading' => 'Opiniones de clientes',
+    'count' => '{1} :count opinión|[2,*] :count opiniones',
+    'none' => 'Nadie ha valorado todavía este producto. Sé el primero.',
+    'stars' => ':rating de 5 estrellas',
+    'verified' => 'Compra verificada',
+    'pros' => 'Ventajas',
+    'cons' => 'Inconvenientes',
+    'reply' => 'Respuesta de la tienda',
+    'your_rating' => 'Tu valoración',
+    'name' => 'Nombre',
+    'email' => 'E-mail (no se publica)',
+    'title' => 'Título',
+    'body' => 'Tu experiencia',
+    'submit' => 'Enviar opinión',
+    'thanks_pending' => '¡Gracias! Publicaremos tu opinión tras revisarla.',
+    'thanks_published' => '¡Gracias por tu opinión!',
+    'cannot_review' => 'Ya has valorado este producto, o solo pueden valorarlo los clientes que lo han comprado.',
+    'only_buyers' => 'Solo los clientes que han comprado el producto pueden valorarlo.',
+    'anonymous' => 'Cliente',
+    'order_title' => 'Valora tu pedido n.º :number',
+    'order_intro' => 'Tu opinión ayuda a otros clientes a elegir. Se marcará como compra verificada.',
+    'already_reviewed' => 'Ya has valorado este producto. ¡Gracias!',
+    'verification_default' => 'Las opiniones marcadas como «Compra verificada» son de clientes que compraron el producto en nuestra tienda. Las demás no están verificadas.',
+    'verification_verified_only' => 'Solo los clientes que compraron el producto en nuestra tienda pueden valorarlo: cada opinión se verifica con un pedido.',
+];

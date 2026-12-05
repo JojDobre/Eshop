@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'cart_changed' => 'Coșul s-a modificat între timp. Verificați-l și comandați din nou.',
+    'out_of_stock' => '„:product” s-a epuizat sau nu este suficient în stoc.',
+    'payment_start_failed' => 'Plata nu a putut fi inițiată. Încercați din nou sau contactați-ne.',
+    'payment_not_available' => 'Metoda de plată aleasă nu este disponibilă pentru livrarea selectată.',
+    'not_enough_stock_to_restore' => 'Comanda nu poate fi restabilită: nu este suficient „:product” în stoc.',
+    'coupon_invalid' => 'Acest cod de reducere nu este valid.',
+    'coupon_expired' => 'Acest cod de reducere a expirat.',
+    'coupon_used_up' => 'Acest cod de reducere a fost deja folosit.',
+    'coupon_first_order' => 'Acest cod de reducere este valabil doar pentru prima comandă.',
+    'coupon_min_order' => 'Acest cod de reducere se aplică comenzilor de la :amount.',
+    'coupon_applied' => 'Codul de reducere :code a fost aplicat.',
+    'coupon_removed' => 'Codul de reducere a fost eliminat.',
+    'preorder' => 'precomandă',
+    'download_unavailable' => 'Fișierul nu mai poate fi descărcat (valabilitatea sau numărul de descărcări s-a epuizat).',
+    'country_not_served' => 'Această metodă de livrare nu livrează în această țară. Alegeți alta.',
+    'shipping_not_available' => 'Această metodă de livrare nu este disponibilă pentru comanda dvs. Alegeți alta.',
+    'zip_not_served' => 'Această metodă de livrare nu livrează la acest cod poștal. Alegeți alta.',
+    'pickup_point_invalid' => 'Alegeți un punct de ridicare din listă.',
+    'voucher_invalid' => 'Nu există niciun voucher cadou cu acest cod.',
+    'voucher_expired' => 'Voucherul cadou a expirat.',
+    'voucher_used' => 'Voucherul cadou a fost folosit integral.',
+    'voucher_currency' => 'Voucherul poate fi folosit doar la plata în :currency.',
+    'voucher_applied' => 'Voucherul cadou a fost aplicat. Sold: :balance.',
+    'voucher_removed' => 'Voucherul cadou a fost eliminat.',
+];

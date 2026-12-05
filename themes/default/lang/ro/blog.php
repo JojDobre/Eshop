@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Blog',
+    'categories' => 'Categorii blog',
+    'all_posts' => 'Toate articolele',
+    'pinned' => 'Fixat',
+    'read_post' => 'Citește articolul',
+    'featured' => 'Articol recomandat',
+    'tags' => 'Etichete',
+    'latest' => 'Cele mai noi articole',
+    'related' => 'Articole similare',
+    'more_posts' => 'Mai multe articole',
+    'empty' => 'Nu există încă articole.',
+    'reading_time' => '{1} :count minut de citit|[2,19] :count minute de citit|[20,*] :count de minute de citit',
+    'toc' => 'Cuprins',
+    'recommended_products' => 'Produse recomandate',
+    'preview_notice' => 'Previzualizare articol – clienții nu îl văd încă.',
+    'comments' => 'Comentarii',
+    'comment_name' => 'Nume',
+    'comment_email' => 'E-mail (nu se publică)',
+    'comment_text' => 'Comentariu',
+    'comment_submit' => 'Trimite comentariul',
+    'comment_privacy' => 'Numele și comentariul se publică sub articol, e-mailul îl folosim doar pentru răspuns.',
+    'comment_pending' => 'Mulțumim, comentariul va apărea după aprobare.',
+    'comment_published' => 'Mulțumim pentru comentariu.',
+];

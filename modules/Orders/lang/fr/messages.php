@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'cart_changed' => 'Votre panier a changé entre-temps. Vérifiez-le et commandez à nouveau.',
+    'out_of_stock' => '« :product » est épuisé ou n\'est pas disponible en quantité suffisante.',
+    'payment_start_failed' => 'Le paiement n\'a pas pu démarrer. Réessayez ou contactez-nous.',
+    'payment_not_available' => 'Le mode de paiement choisi n\'est pas disponible pour la livraison sélectionnée.',
+    'not_enough_stock_to_restore' => 'Impossible de rétablir la commande : stock insuffisant de « :product ».',
+    'coupon_invalid' => 'Ce code promo n\'est pas valide.',
+    'coupon_expired' => 'Ce code promo a expiré.',
+    'coupon_used_up' => 'Ce code promo a déjà été utilisé.',
+    'coupon_first_order' => 'Ce code promo n\'est valable que pour votre première commande.',
+    'coupon_min_order' => 'Ce code promo s\'applique aux commandes à partir de :amount.',
+    'coupon_applied' => 'Le code promo :code a été appliqué.',
+    'coupon_removed' => 'Le code promo a été retiré.',
+    'preorder' => 'précommande',
+    'download_unavailable' => 'Le fichier ne peut plus être téléchargé (validité ou nombre de téléchargements dépassé).',
+    'country_not_served' => 'Ce mode de livraison ne livre pas dans ce pays. Choisissez-en un autre.',
+    'shipping_not_available' => 'Ce mode de livraison n\'est pas disponible pour votre commande. Choisissez-en un autre.',
+    'zip_not_served' => 'Ce mode de livraison ne livre pas à ce code postal. Choisissez-en un autre.',
+    'pickup_point_invalid' => 'Choisissez un point relais dans la liste.',
+    'voucher_invalid' => 'Aucune carte cadeau n\'existe avec ce code.',
+    'voucher_expired' => 'La carte cadeau a expiré.',
+    'voucher_used' => 'La carte cadeau a été entièrement utilisée.',
+    'voucher_currency' => 'La carte cadeau ne peut être utilisée que pour un paiement en :currency.',
+    'voucher_applied' => 'La carte cadeau a été appliquée. Solde : :balance.',
+    'voucher_removed' => 'La carte cadeau a été retirée.',
+];

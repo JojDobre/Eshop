@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'heading' => 'Recensioni dei clienti',
+    'count' => '{1} :count recensione|[2,*] :count recensioni',
+    'none' => 'Nessuno ha ancora recensito questo prodotto. Sii il primo.',
+    'stars' => ':rating su 5 stelle',
+    'verified' => 'Acquisto verificato',
+    'pros' => 'Pro',
+    'cons' => 'Contro',
+    'reply' => 'Risposta del negozio',
+    'your_rating' => 'La tua valutazione',
+    'name' => 'Nome',
+    'email' => 'E-mail (non pubblicata)',
+    'title' => 'Titolo',
+    'body' => 'La tua esperienza',
+    'submit' => 'Invia recensione',
+    'thanks_pending' => 'Grazie! Pubblicheremo la recensione dopo averla controllata.',
+    'thanks_published' => 'Grazie per la recensione!',
+    'cannot_review' => 'Hai già recensito questo prodotto, oppure possono recensirlo solo i clienti che l\'hanno acquistato.',
+    'only_buyers' => 'Solo i clienti che hanno acquistato il prodotto possono recensirlo.',
+    'anonymous' => 'Cliente',
+    'order_title' => 'Recensisci il tuo ordine n. :number',
+    'order_intro' => 'La tua recensione aiuta gli altri clienti a scegliere. Sarà contrassegnata come acquisto verificato.',
+    'already_reviewed' => 'Hai già recensito questo prodotto. Grazie!',
+    'verification_default' => 'Le recensioni contrassegnate come «Acquisto verificato» provengono da clienti che hanno acquistato il prodotto da noi. Le altre recensioni non sono verificate.',
+    'verification_verified_only' => 'Solo i clienti che hanno acquistato il prodotto da noi possono recensirlo – ogni recensione è verificata tramite un ordine.',
+];

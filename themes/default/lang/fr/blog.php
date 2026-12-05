@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Blog',
+    'categories' => 'Catégories du blog',
+    'all_posts' => 'Tous les articles',
+    'pinned' => 'Épinglé',
+    'read_post' => 'Lire l\'article',
+    'featured' => 'Article à la une',
+    'tags' => 'Mots-clés',
+    'latest' => 'Derniers articles',
+    'related' => 'Articles similaires',
+    'more_posts' => 'Plus d\'articles',
+    'empty' => 'Il n\'y a pas encore d\'articles.',
+    'reading_time' => '{1} :count minute de lecture|[2,*] :count minutes de lecture',
+    'toc' => 'Sommaire',
+    'recommended_products' => 'Produits recommandés',
+    'preview_notice' => 'Aperçu de l\'article – les clients ne le voient pas encore.',
+    'comments' => 'Commentaires',
+    'comment_name' => 'Nom',
+    'comment_email' => 'E-mail (non publié)',
+    'comment_text' => 'Commentaire',
+    'comment_submit' => 'Publier le commentaire',
+    'comment_privacy' => 'Votre nom et votre commentaire sont publiés sous l\'article ; votre e-mail ne sert qu\'à vous répondre.',
+    'comment_pending' => 'Merci, votre commentaire apparaîtra après validation.',
+    'comment_published' => 'Merci pour votre commentaire.',
+];

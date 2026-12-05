@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'heading' => 'Avis clients',
+    'count' => '{1} :count avis|[2,*] :count avis',
+    'none' => 'Personne n\'a encore évalué ce produit. Soyez le premier.',
+    'stars' => ':rating sur 5 étoiles',
+    'verified' => 'Achat vérifié',
+    'pros' => 'Points forts',
+    'cons' => 'Points faibles',
+    'reply' => 'Réponse de la boutique',
+    'your_rating' => 'Votre note',
+    'name' => 'Nom',
+    'email' => 'E-mail (non publié)',
+    'title' => 'Titre',
+    'body' => 'Votre expérience',
+    'submit' => 'Envoyer l\'avis',
+    'thanks_pending' => 'Merci ! Nous publierons votre avis après vérification.',
+    'thanks_published' => 'Merci pour votre avis !',
+    'cannot_review' => 'Vous avez déjà évalué ce produit, ou seuls les clients qui l\'ont acheté peuvent l\'évaluer.',
+    'only_buyers' => 'Seuls les clients qui ont acheté le produit peuvent l\'évaluer.',
+    'anonymous' => 'Client',
+    'order_title' => 'Évaluez votre commande n° :number',
+    'order_intro' => 'Votre avis aide les autres clients à choisir. Il sera marqué comme achat vérifié.',
+    'already_reviewed' => 'Vous avez déjà évalué ce produit. Merci !',
+    'verification_default' => 'Les avis marqués « Achat vérifié » proviennent de clients ayant acheté le produit chez nous. Les autres avis ne sont pas vérifiés.',
+    'verification_verified_only' => 'Seuls les clients ayant acheté le produit chez nous peuvent l\'évaluer – chaque avis est vérifié à partir d\'une commande.',
+];

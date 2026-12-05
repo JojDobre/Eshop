@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'notice' => 'Avviso del negozio',
+    'notice_until' => 'valido fino al :date',
+    'notice_more' => 'Di più',
+    'close' => 'Chiudi',
+    'shop' => 'Negozio',
+    'new' => 'Novità',
+    'last_pieces' => 'Ultimi pezzi',
+    'add_to_cart' => 'Aggiungi :name al carrello',
+    'show_all' => 'Mostra tutto',
+    'more' => 'Scopri di più',
+    'about_more' => 'Di più su di noi',
+    'reviews_title' => 'Cosa dicono i nostri clienti',
+    'faq_title' => 'Domande frequenti',
+    'faq_text' => 'Non hai trovato la risposta? Scrivici, ti aiutiamo volentieri.',
+    'benefit_packing' => 'Imballaggio accurato',
+    'benefit_packing_text' => 'ogni prodotto separatamente',
+    'benefit_fresh' => 'Prodotti freschi',
+    'benefit_fresh_text' => 'direttamente dalla nostra fattoria',
+    'benefit_advice' => 'Ti consigliamo volentieri',
+    'benefit_advice_text' => 'guide e assistenza',
+    'benefit_own' => 'Produzione propria',
+    'benefit_own_text' => 'tutto collaudato',
+];

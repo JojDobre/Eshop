@@ -1,6 +1,6 @@
 # Prehľad zmien
 
-## Pripravované
+## 1.19.0 – Prehľadnejšia administrácia: nastavenia na jednom mieste a spustenie obchodu
 
 - **Nastavenia na jednom mieste:** v menu je jediná položka Nastavenia. Otvorí prehľad s dlaždicami rozdelenými
   do skupín (Obchod, Predaj, Zákazníci a komunikácia, Právne a súkromie, Prepojenia, Pokročilé). Namiesto

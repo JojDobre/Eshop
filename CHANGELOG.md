@@ -1,6 +1,6 @@
 # Prehľad zmien
 
-## Pripravované
+## 1.19.2 – Preklady všetkých textov v administrácii
 
 - **Preklady všetkých textov v administrácii:** štítky, stavy dostupnosti, položky menu, typy produktov, sklady,
   skupiny zákazníkov, sadzby DPH, doplnky, kategórie blogu, služby rezervácií, informácie o bezpečnosti

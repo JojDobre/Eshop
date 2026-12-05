@@ -37,4 +37,11 @@ return [
     'days' => 'dní',
     'verification_info' => 'Ako overujete hodnotenia',
     'verification_info_help' => 'Zobrazí sa pri hodnoteniach (smernica Omnibus). Prázdne = predvolený text podľa nastavení.',
+
+    'settings_tiles' => [
+        'reviews' => [
+            'description' => 'Kto môže hodnotiť, schvaľovanie a žiadosti o hodnotenie.',
+            'keywords' => 'hodnotenie recenzia schvaľovanie omnibus',
+        ],
+    ],
 ];

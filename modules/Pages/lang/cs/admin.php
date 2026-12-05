@@ -23,4 +23,9 @@ return [
     'position' => 'Pořadí',
     'updated_at' => 'Upravena',
     'view' => 'Zobrazit na webu',
+
+    'setup_step' => [
+        'label' => 'Doplňte obchodní podmínky',
+        'help' => 'Vzor obsahuje místa označená [Doplňte.] – nahraďte je vlastním textem.',
+    ],
 ];

@@ -5,6 +5,10 @@ namespace App\Filament\Resources\Markets;
 use App\Core\Support\Currencies;
 use App\Filament\AdminGroup;
 use App\Filament\Resources\Markets\Pages\ManageMarkets;
+use App\Filament\Settings\InSettingsHub;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsStatus;
+use App\Filament\Settings\SettingsTile;
 use App\Models\Market;
 use App\Settings\GeneralSettings;
 use BackedEnum;
@@ -26,8 +30,10 @@ use UnitEnum;
 /**
  * Trhy: krajiny s vlastným jazykom, menou, cenami a adresou.
  */
-class MarketResource extends Resource
+class MarketResource extends Resource implements SettingsTile
 {
+    use InSettingsHub;
+
     protected static ?string $model = Market::class;
 
     protected static bool $hasTitleCaseModelLabel = false;
@@ -154,5 +160,24 @@ class MarketResource extends Resource
         return [
             'index' => ManageMarkets::route('/'),
         ];
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Shop;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.markets';
+    }
+
+    public static function settingsStatus(): ?SettingsStatus
+    {
+        if (! app(GeneralSettings::class)->markets_enabled) {
+            return SettingsStatus::off();
+        }
+
+        return SettingsStatus::ok(trans_choice('admin.settings_hub.status.active_count', $count = Market::query()->count(), ['count' => $count]));
     }
 }

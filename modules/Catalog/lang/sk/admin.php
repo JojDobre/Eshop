@@ -474,4 +474,16 @@ return [
         'created' => 'Prihlásený',
         'notified' => 'Upozornený',
     ],
+
+    'settings_tiles' => [
+        'catalog' => [
+            'description' => 'Zobrazenie produktov, sklad, porovnávanie a strážny pes.',
+            'keywords' => 'sklad zásoby porovnanie strážny pes produkty',
+        ],
+    ],
+
+    'setup_step' => [
+        'label' => 'Pridajte prvý produkt',
+        'help' => 'Názov, cena, fotka a popis. Ďalšie môžete pridať neskôr alebo naimportovať.',
+    ],
 ];

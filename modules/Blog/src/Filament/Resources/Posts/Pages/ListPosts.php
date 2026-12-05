@@ -3,8 +3,10 @@
 namespace Modules\Blog\Filament\Resources\Posts\Pages;
 
 use App\Filament\Concerns\HasStatusTabs;
+use App\Filament\Settings\SettingsLinkAction;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Modules\Blog\Filament\Pages\ManageBlogSettings;
 use Modules\Blog\Filament\Resources\Posts\PostResource;
 use Modules\Blog\Models\Post;
 
@@ -16,7 +18,7 @@ class ListPosts extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()];
+        return [SettingsLinkAction::make(ManageBlogSettings::class), CreateAction::make()];
     }
 
     protected function statusTabs(): array

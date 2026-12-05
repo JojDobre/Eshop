@@ -39,4 +39,11 @@ return [
         'idle' => 'No translation is running.',
         'not_configured' => 'First set up the translation service in Settings → Machine translation.',
     ],
+
+    'settings_tiles' => [
+        'translator' => [
+            'description' => 'Machine translation of content into other languages.',
+            'keywords' => 'translation deepl machine language',
+        ],
+    ],
 ];

@@ -4,6 +4,9 @@ namespace App\Filament\Pages\Settings;
 
 use App\Filament\AdminGroup;
 use App\Filament\Navigation\EshopNavigationManager;
+use App\Filament\Settings\InSettingsHub;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsTile;
 use App\Settings\GeneralSettings;
 use BackedEnum;
 use Filament\Forms\Components\CheckboxList;
@@ -23,8 +26,9 @@ use UnitEnum;
  *
  * @property-read Schema $form
  */
-class ManageAdminMenu extends Page implements HasSchemas
+class ManageAdminMenu extends Page implements HasSchemas, SettingsTile
 {
+    use InSettingsHub;
     use InteractsWithSchemas;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBars3;
@@ -133,5 +137,15 @@ class ManageAdminMenu extends Page implements HasSchemas
 
         Notification::make()->success()->title(__('admin.admin_menu.saved'))->send();
         $this->redirect(self::getUrl());
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Advanced;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.admin_menu';
     }
 }

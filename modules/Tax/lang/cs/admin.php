@@ -32,4 +32,15 @@ return [
         'is_default' => 'Výchozí',
         'is_default_help' => 'Použije se pro produkty bez vybrané sazby a pro dopravu a platbu.',
     ],
+
+    'settings_tiles' => [
+        'tax' => [
+            'description' => 'Plátce DPH, ceny s DPH nebo bez a prodej do EU.',
+            'keywords' => 'dph plátce oss reverse charge vies',
+        ],
+        'tax_rates' => [
+            'description' => 'Sazby DPH pro jednotlivé země.',
+            'keywords' => 'sazba dph procento země',
+        ],
+    ],
 ];

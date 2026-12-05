@@ -5,6 +5,9 @@ namespace App\Filament\Resources\Redirects;
 use App\Filament\AdminGroup;
 use App\Filament\Pages\Settings\ManageGeneralSettings;
 use App\Filament\Resources\Redirects\Pages\ManageRedirects;
+use App\Filament\Settings\InSettingsHub;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsTile;
 use App\Models\Redirect;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
@@ -23,8 +26,10 @@ use Filament\Tables\Table;
 use Illuminate\Validation\Rules\Unique;
 use UnitEnum;
 
-class RedirectResource extends Resource
+class RedirectResource extends Resource implements SettingsTile
 {
+    use InSettingsHub;
+
     protected static ?string $model = Redirect::class;
 
     protected static bool $hasTitleCaseModelLabel = false;
@@ -102,5 +107,15 @@ class RedirectResource extends Resource
     public static function getNavigationParentItem(): ?string
     {
         return ManageGeneralSettings::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Advanced;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.redirects';
     }
 }

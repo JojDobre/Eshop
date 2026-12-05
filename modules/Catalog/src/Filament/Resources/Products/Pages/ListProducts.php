@@ -2,11 +2,13 @@
 
 namespace Modules\Catalog\Filament\Resources\Products\Pages;
 
+use App\Filament\Settings\SettingsLinkAction;
 use App\Settings\CatalogSettings;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Catalog\Filament\Pages\ManageCatalogSettings;
 use Modules\Catalog\Filament\Resources\Products\ProductResource;
 use Modules\Catalog\Models\Product;
 use Throwable;
@@ -20,7 +22,7 @@ class ListProducts extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label(__('catalog::admin.product.new'))->icon('heroicon-m-plus')];
+        return [SettingsLinkAction::make(ManageCatalogSettings::class), CreateAction::make()->label(__('catalog::admin.product.new'))->icon('heroicon-m-plus')];
     }
 
     /** Prehľad pod nadpisom: počet produktov, koľko je v obchode a koľko je vypredaných. */

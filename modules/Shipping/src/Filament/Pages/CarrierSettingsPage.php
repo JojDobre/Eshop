@@ -3,7 +3,10 @@
 namespace Modules\Shipping\Filament\Pages;
 
 use App\Filament\Pages\Settings\BaseSettingsPage;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsStatus;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Modules\Shipping\Carriers\CarrierRegistry;
@@ -28,6 +31,26 @@ abstract class CarrierSettingsPage extends BaseSettingsPage
     public function getTitle(): string
     {
         return static::getNavigationLabel();
+    }
+
+    /**
+     * Stránka nastavení daného kuriéra, ak je jeho modul zapnutý.
+     *
+     * @return class-string<CarrierSettingsPage>|null
+     */
+    public static function forCarrier(?string $key): ?string
+    {
+        if (blank($key)) {
+            return null;
+        }
+
+        foreach (Filament::getCurrentOrDefaultPanel()->getPages() as $page) {
+            if (is_subclass_of($page, self::class) && ! (new \ReflectionClass($page))->isAbstract() && $page::carrierKey() === $key) {
+                return $page;
+            }
+        }
+
+        return null;
     }
 
     protected static function carrier(): ?ShippingCarrier
@@ -72,5 +95,20 @@ abstract class CarrierSettingsPage extends BaseSettingsPage
     protected static function pickupPointCount(): int
     {
         return PickupPoint::query()->where('carrier', static::carrierKey())->where('is_active', true)->count();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Integrations;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'shipping::admin.settings_tiles.carrier';
+    }
+
+    public static function settingsStatus(): ?SettingsStatus
+    {
+        return static::carrier()?->isConfigured() ? SettingsStatus::ok(__('admin.settings_hub.status.connected')) : SettingsStatus::off(__('admin.settings_hub.status.not_connected'));
     }
 }

@@ -82,4 +82,11 @@ return [
         'text' => 'Text',
         'texts_for' => 'Texty – :language',
     ],
+
+    'settings_tiles' => [
+        'marketing' => [
+            'description' => 'Newsletter, opuštěný košík a uvítací okno se slevou.',
+            'keywords' => 'newsletter opuštěný košík sleva uvítací okno popup',
+        ],
+    ],
 ];

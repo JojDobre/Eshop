@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Settings\SettingsSection;
 use App\Settings\SeoSettings;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
@@ -54,5 +55,15 @@ class ManageSeoSettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageGeneralSettings::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Advanced;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.seo';
     }
 }

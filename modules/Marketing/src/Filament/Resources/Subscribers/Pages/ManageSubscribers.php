@@ -3,10 +3,12 @@
 namespace Modules\Marketing\Filament\Resources\Subscribers\Pages;
 
 use App\Filament\Concerns\HasStatusTabs;
+use App\Filament\Settings\SettingsLinkAction;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Support\Icons\Heroicon;
+use Modules\Marketing\Filament\Pages\ManageMarketingSettings;
 use Modules\Marketing\Filament\Resources\Subscribers\SubscriberResource;
 use Modules\Marketing\Models\Subscriber;
 use Modules\Marketing\Newsletter\Newsletter;
@@ -24,6 +26,7 @@ class ManageSubscribers extends ManageRecords
         $t = fn (string $key, array $replace = []) => __('marketing::admin.subscribers.'.$key, $replace);
 
         return [
+            SettingsLinkAction::make(ManageMarketingSettings::class),
             // Export prihlásených odberateľov do CSV (UTF-8 s BOM pre Excel).
             Action::make('export')->label($t('export'))->icon(Heroicon::OutlinedArrowDownTray)->color('gray')
                 ->action(fn (): StreamedResponse => response()->streamDownload(function (): void {

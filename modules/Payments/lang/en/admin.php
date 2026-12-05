@@ -22,4 +22,16 @@ return [
     'shipping_methods_help' => 'If nothing is selected, the payment is available with every shipping method.',
     'all_shipping' => 'All',
     'is_active' => 'Active',
+
+    'settings_tiles' => [
+        'payments' => [
+            'description' => 'Payment methods: transfer, cash on delivery, card, fees.',
+            'keywords' => 'payment transfer cash on delivery card fee qr iban',
+        ],
+    ],
+
+    'setup_step' => [
+        'label' => 'Enable at least one payment method',
+        'help' => 'Bank transfer, cash on delivery or card payment.',
+    ],
 ];

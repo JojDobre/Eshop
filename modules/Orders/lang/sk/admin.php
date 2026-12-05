@@ -245,4 +245,21 @@ return [
         'print' => 'Tlačiť objednávku',
         'packed' => 'Zabalené',
     ],
+
+    'settings_tiles' => [
+        'unpaid_orders' => [
+            'description' => 'Pripomienky platby a automatické zrušenie nezaplatených objednávok.',
+            'keywords' => 'nezaplatené pripomienka zrušenie splatnosť',
+        ],
+        'gift_vouchers' => [
+            'description' => 'Darčekové poukážky: platnosť a hodnoty na výber.',
+            'keywords' => 'poukážka darček platnosť',
+        ],
+    ],
+
+    'setup_step' => [
+        'action' => 'Otvoriť obchod',
+        'label' => 'Urobte skúšobnú objednávku',
+        'help' => 'Nakúpte v obchode ako zákazník, skontrolujte e-maily a objednávku potom zrušte.',
+    ],
 ];

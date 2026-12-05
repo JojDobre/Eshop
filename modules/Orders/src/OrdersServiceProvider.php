@@ -11,6 +11,8 @@ use App\Core\Markets\MarketContext;
 use App\Core\Modules\ModuleServiceProvider;
 use App\Core\Privacy\DataRetention;
 use App\Core\Privacy\RetentionPolicy;
+use App\Core\Setup\SetupChecklist;
+use App\Core\Setup\SetupStep;
 use App\Core\Support\CurrencyContext;
 use App\Settings\GeneralSettings;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -166,6 +168,17 @@ class OrdersServiceProvider extends ModuleServiceProvider
                 'giftVoucher' => $summary ? $vouchers->forCart($summary) : null,
             ]);
         });
+
+        // Krok kontrolného zoznamu „Spustenie obchodu“ na nástenke.
+        $this->app->make(SetupChecklist::class)->register(new SetupStep(
+            key: 'test_order',
+            label: fn () => __('orders::admin.setup_step.label'),
+            help: fn () => __('orders::admin.setup_step.help'),
+            isDone: fn (): bool => Order::query()->exists(),
+            url: fn (): ?string => url('/'),
+            sort: 80,
+            action: fn () => __('orders::admin.setup_step.action'),
+        ));
     }
 
     private function registerEmailTemplates(): void

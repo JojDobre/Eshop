@@ -5,6 +5,7 @@ namespace Modules\Reservations\Filament\Pages;
 use App\Filament\Forms\MoneyInput;
 use App\Filament\Pages\Settings\BaseSettingsPage;
 use App\Filament\Pages\Settings\ManageFeatures;
+use App\Filament\Settings\SettingsSection;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -73,5 +74,15 @@ class ManageReservationSettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageFeatures::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Sales;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'reservations::admin.settings_tiles.reservations';
     }
 }

@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\EmailTemplates\Pages;
 
 use App\Core\Mail\EmailTemplates;
+use App\Filament\Pages\Settings\ManageMailSettings;
 use App\Filament\Resources\EmailTemplates\EmailTemplateResource;
+use App\Filament\Settings\SettingsLinkAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListEmailTemplates extends ListRecords
@@ -16,5 +18,10 @@ class ListEmailTemplates extends ListRecords
         app(EmailTemplates::class)->syncRecords();
 
         parent::mount();
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [SettingsLinkAction::make(ManageMailSettings::class)];
     }
 }

@@ -1,5 +1,20 @@
 # Prehľad zmien
 
+## Pripravované
+
+- **Nastavenia na jednom mieste:** v menu je jediná položka Nastavenia. Otvorí prehľad s dlaždicami rozdelenými
+  do skupín (Obchod, Predaj, Zákazníci a komunikácia, Právne a súkromie, Prepojenia, Pokročilé). Namiesto
+  takmer 40 položiek menu tak vidíte, čo kde je. Na dlaždiciach je stav (*chýba IBAN*, *chýba logo*,
+  *3 aktívne*, *neprepojené*) a hore vyhľadávanie aj podľa názvov polí. Staré adresy fungujú ďalej.
+- **Spustenie obchodu:** kontrolný zoznam na nástenke (firma, logo, doprava, platba, obchodné podmienky,
+  e-maily, prvý produkt, skúšobná objednávka). Stav sa zisťuje z údajov a zoznam zmizne, keď je všetko hotové.
+- **Funkcie obchodu** sú jediné miesto na zapínanie funkcií a modulov. Systém → Moduly je iba prehľad verzií.
+- **Nastavenia priamo v zoznamoch:** tlačidlo s ozubeným kolieskom v Objednávkach, Recenziách, Dokladoch, Blogu,
+  Rezerváciách, Darčekových poukážkach, Odberateľoch, Produktoch, Sadzbách DPH a Textoch e-mailov.
+  Pri spôsobe dopravy cez kuriéra je odkaz na nastavenia dopravcu.
+- **Prehľady:** Účtovné exporty a Evidencia obalov sú v novej skupine menu Prehľady (predtým boli skryté
+  pod Objednávkami). Používatelia sú v Nastaveniach → Pokročilé.
+
 ## 1.18.1 – Obchod v 13 jazykoch
 
 - **Preklady obchodu:** okrem slovenčiny, češtiny a angličtiny má obchod kompletné texty aj v nemčine, poľštine,

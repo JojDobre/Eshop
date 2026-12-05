@@ -9,6 +9,7 @@ enum AdminGroup
 {
     case Catalog;
     case Sales;
+    case Reports;
     case Content;
     case Settings;
     case System;

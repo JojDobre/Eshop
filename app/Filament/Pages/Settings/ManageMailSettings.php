@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsStatus;
 use App\Settings\GeneralSettings;
 use App\Settings\MailSettings;
 use BackedEnum;
@@ -123,5 +125,20 @@ class ManageMailSettings extends BaseSettingsPage
                     Notification::make()->success()->title(__('admin.settings.mail.test_sent', ['email' => $data['email']]))->send();
                 }),
         ];
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Customers;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.mail';
+    }
+
+    public static function settingsStatus(): ?SettingsStatus
+    {
+        return app(MailSettings::class)->mailer === 'log' ? SettingsStatus::missing(__('admin.settings_hub.status.mail_not_sending')) : SettingsStatus::ok();
     }
 }

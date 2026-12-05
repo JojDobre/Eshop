@@ -3,6 +3,8 @@
 namespace Modules\Stripe\Filament\Pages;
 
 use App\Filament\Pages\Settings\BaseSettingsPage;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsStatus;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -100,5 +102,20 @@ class ManageStripeSettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return PaymentMethodResource::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Integrations;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'stripe::admin.settings_tiles.stripe';
+    }
+
+    public static function settingsStatus(): ?SettingsStatus
+    {
+        return app(StripeSettings::class)->isConfigured() ? SettingsStatus::ok(__('admin.settings_hub.status.connected')) : SettingsStatus::off(__('admin.settings_hub.status.not_connected'));
     }
 }

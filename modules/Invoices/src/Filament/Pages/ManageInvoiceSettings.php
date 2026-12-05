@@ -3,6 +3,7 @@
 namespace Modules\Invoices\Filament\Pages;
 
 use App\Filament\Pages\Settings\BaseSettingsPage;
+use App\Filament\Settings\SettingsSection;
 use App\Settings\InvoiceSettings;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
@@ -57,5 +58,15 @@ class ManageInvoiceSettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageTaxSettings::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Sales;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'invoices::admin.settings_tiles.invoices';
     }
 }

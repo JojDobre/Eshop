@@ -18,4 +18,11 @@ return [
     'verify_ok' => 'The connection works (:mode).',
     'mode_test' => 'test mode',
     'mode_live' => 'live mode',
+
+    'settings_tiles' => [
+        'stripe' => [
+            'description' => 'Card payments via Stripe: keys and mode.',
+            'keywords' => 'stripe card payment gateway key',
+        ],
+    ],
 ];

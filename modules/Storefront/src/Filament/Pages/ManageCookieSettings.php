@@ -5,6 +5,7 @@ namespace Modules\Storefront\Filament\Pages;
 use App\Filament\Forms\FeatureNotice;
 use App\Filament\Pages\Settings\BaseSettingsPage;
 use App\Filament\Pages\Settings\ManageGeneralSettings;
+use App\Filament\Settings\SettingsSection;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Section;
@@ -53,5 +54,15 @@ class ManageCookieSettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageGeneralSettings::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Legal;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'storefront::admin.settings_tiles.cookies';
     }
 }

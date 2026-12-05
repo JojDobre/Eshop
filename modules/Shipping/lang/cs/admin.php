@@ -35,6 +35,7 @@ return [
     'position' => 'Pořadí',
     'is_active' => 'Aktivní',
     'carriers' => [
+        'settings_link' => 'Nastavení dopravce :carrier',
         'section' => 'Dopravce',
         'section_help' => 'Napojení na dopravce: zásilky, štítky, sledování a výdejní místa.',
         'carrier' => 'Dopravce',
@@ -91,5 +92,25 @@ return [
         'help' => 'Vaše prodejny a partnerská výdejní místa. Nabídnete je u způsobu dopravy typu Výdejní místo s dopravcem „Vlastní výdejní místa“.',
         'offered' => 'Nabízená místa',
         'offered_help' => 'Nevybráno = všechna aktivní vlastní výdejní místa.',
+    ],
+
+    'settings_tiles' => [
+        'shipping' => [
+            'description' => 'Způsoby dopravy, ceny podle zemí a doprava zdarma.',
+            'keywords' => 'doprava kurýr cena země zdarma osobní odběr',
+        ],
+        'own_pickup_points' => [
+            'description' => 'Vlastní výdejní místa, kde si zákazník vyzvedne objednávku.',
+            'keywords' => 'výdejní místo prodejna odběr',
+        ],
+        'carrier' => [
+            'description' => 'Přístupové údaje, tisk štítků a sledování zásilek.',
+            'keywords' => 'dopravce api štítek sledování zásilka',
+        ],
+    ],
+
+    'setup_step' => [
+        'label' => 'Přidejte alespoň jednu dopravu',
+        'help' => 'Například kurýra, výdejní místo nebo osobní odběr, s cenou pro vaše země.',
     ],
 ];

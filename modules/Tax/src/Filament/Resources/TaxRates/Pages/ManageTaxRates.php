@@ -2,8 +2,10 @@
 
 namespace Modules\Tax\Filament\Resources\TaxRates\Pages;
 
+use App\Filament\Settings\SettingsLinkAction;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
+use Modules\Tax\Filament\Pages\ManageTaxSettings;
 use Modules\Tax\Filament\Resources\TaxRates\TaxRateResource;
 
 class ManageTaxRates extends ManageRecords
@@ -12,6 +14,6 @@ class ManageTaxRates extends ManageRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()];
+        return [SettingsLinkAction::make(ManageTaxSettings::class), CreateAction::make()];
     }
 }

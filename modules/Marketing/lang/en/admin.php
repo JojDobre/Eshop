@@ -82,4 +82,11 @@ return [
         'text' => 'Text',
         'texts_for' => 'Texts – :language',
     ],
+
+    'settings_tiles' => [
+        'marketing' => [
+            'description' => 'Newsletter, abandoned cart and welcome pop-up with discount.',
+            'keywords' => 'newsletter abandoned cart discount welcome popup',
+        ],
+    ],
 ];

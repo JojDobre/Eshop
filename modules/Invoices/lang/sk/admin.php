@@ -33,4 +33,11 @@ return [
         'footer' => 'Text v päte dokladov',
         'footer_help' => 'Napr. poďakovanie alebo informácia o zápise v registri.',
     ],
+
+    'settings_tiles' => [
+        'invoices' => [
+            'description' => 'Číslovanie faktúr, splatnosť a kedy sa faktúra vystaví.',
+            'keywords' => 'faktúra číslovanie splatnosť zálohová dobropis',
+        ],
+    ],
 ];

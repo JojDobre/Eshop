@@ -37,4 +37,11 @@ return [
     'days' => 'days',
     'verification_info' => 'How you verify reviews',
     'verification_info_help' => 'Shown with reviews (Omnibus directive). Empty = default text based on the settings.',
+
+    'settings_tiles' => [
+        'reviews' => [
+            'description' => 'Who can review, approval and review requests.',
+            'keywords' => 'review rating approval omnibus',
+        ],
+    ],
 ];

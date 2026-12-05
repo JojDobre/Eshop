@@ -33,4 +33,11 @@ return [
         'footer' => 'Document footer text',
         'footer_help' => 'E.g. a thank you note or business register details.',
     ],
+
+    'settings_tiles' => [
+        'invoices' => [
+            'description' => 'Invoice numbering, due date and when invoices are issued.',
+            'keywords' => 'invoice numbering due date proforma credit note',
+        ],
+    ],
 ];

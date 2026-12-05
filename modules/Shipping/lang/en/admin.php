@@ -35,6 +35,7 @@ return [
     'position' => 'Order',
     'is_active' => 'Active',
     'carriers' => [
+        'settings_link' => ':carrier settings',
         'section' => 'Carrier',
         'section_help' => 'Carrier integration: shipments, labels, tracking and pickup points.',
         'carrier' => 'Carrier',
@@ -91,5 +92,25 @@ return [
         'help' => 'Your stores and partner pickup points. Offer them with a Pickup point shipping method using the “Own pickup points” carrier.',
         'offered' => 'Offered points',
         'offered_help' => 'None selected = all active own pickup points.',
+    ],
+
+    'settings_tiles' => [
+        'shipping' => [
+            'description' => 'Shipping methods, prices by country and free shipping.',
+            'keywords' => 'shipping courier price country free pickup',
+        ],
+        'own_pickup_points' => [
+            'description' => 'Your own pickup points where customers collect orders.',
+            'keywords' => 'pickup point store collection',
+        ],
+        'carrier' => [
+            'description' => 'Credentials, label printing and parcel tracking.',
+            'keywords' => 'carrier api label tracking parcel',
+        ],
+    ],
+
+    'setup_step' => [
+        'label' => 'Add at least one shipping method',
+        'help' => 'For example a courier, pickup point or in-store pickup, priced for your countries.',
     ],
 ];

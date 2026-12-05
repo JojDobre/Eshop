@@ -137,16 +137,17 @@ class AdminPanelTest extends InstalledTestCase
         $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageAdminMenu::class)
-            ->assertSee(__('admin.users.plural'))
-            ->set('data.hidden.'.md5(AdminGroup::System->label()), ['users'])
+            ->assertSee(__('catalog::admin.manufacturer.plural'))
+            ->set('data.hidden.'.md5(AdminGroup::Catalog->label()), ['manufacturers'])
             ->call('save');
 
-        $this->assertSame(['users'], app(GeneralSettings::class)->admin_hidden_navigation);
+        $this->assertSame(['manufacturers'], app(GeneralSettings::class)->admin_hidden_navigation);
         $menu = $this->get('/admin/settings/general')->assertOk()->getContent();
-        $this->assertStringNotContainsString('href="'.url('/admin/users').'"', $menu);
-        // Skrytá stránka je dostupná priamo, podpoložky „Obchod“ sú v menu pod ním.
-        $this->get('/admin/users')->assertOk();
-        $this->assertStringContainsString('href="'.url('/admin/settings/branding').'"', $menu);
+        $this->assertStringNotContainsString('href="'.url('/admin/manufacturers').'"', $menu);
+        // Skrytá stránka je dostupná priamo; jednotlivé nastavenia sú dlaždice na stránke Nastavenia, nie v menu.
+        $this->get('/admin/manufacturers')->assertOk();
+        $this->assertStringContainsString('href="'.url('/admin/settings').'"', $menu);
+        $this->assertStringNotContainsString('href="'.url('/admin/settings/branding').'"', $menu);
     }
 
     public function test_company_account_is_validated_and_saved_as_iban(): void

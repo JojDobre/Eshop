@@ -26,6 +26,8 @@ use App\Core\Modules\ModuleStateStore;
 use App\Core\Pricing\PriceContext;
 use App\Core\Privacy\CorePolicies;
 use App\Core\Privacy\DataRetention;
+use App\Core\Setup\CoreSetupSteps;
+use App\Core\Setup\SetupChecklist;
 use App\Core\Support\Currencies;
 use App\Core\Support\CurrencyContext;
 use App\Core\Themes\ThemeFiles;
@@ -91,6 +93,12 @@ class EshopServiceProvider extends ServiceProvider
         $this->app->singleton(LocalizedUrls::class);
         $this->app->scoped(AlternateUrls::class);
         $this->app->singleton(TranslatableModels::class);
+        $this->app->singleton(SetupChecklist::class, function () {
+            $checklist = new SetupChecklist;
+            CoreSetupSteps::register($checklist);
+
+            return $checklist;
+        });
         $this->app->singleton(FeatureToggles::class, function () {
             $toggles = new FeatureToggles;
             CoreFeatures::register($toggles);

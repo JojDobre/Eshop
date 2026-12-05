@@ -3,6 +3,7 @@
 namespace Modules\Orders\Filament\Pages;
 
 use App\Filament\Pages\Settings\BaseSettingsPage;
+use App\Filament\Settings\SettingsSection;
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -55,5 +56,15 @@ class ManageUnpaidOrderSettings extends BaseSettingsPage
                 Text::make($t('info'))->columnSpanFull(),
             ]),
         ]);
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Sales;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'orders::admin.settings_tiles.unpaid_orders';
     }
 }

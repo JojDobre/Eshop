@@ -6,6 +6,10 @@ use App\Core\Support\Currencies;
 use App\Core\Support\Price;
 use App\Filament\AdminGroup;
 use App\Filament\Forms\MoneyInput;
+use App\Filament\Settings\InSettingsHub;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsStatus;
+use App\Filament\Settings\SettingsTile;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -31,8 +35,10 @@ use Modules\Payments\PaymentType;
 use Modules\Shipping\Models\ShippingMethod;
 use UnitEnum;
 
-class PaymentMethodResource extends Resource
+class PaymentMethodResource extends Resource implements SettingsTile
 {
+    use InSettingsHub;
+
     protected static ?string $model = PaymentMethod::class;
 
     // Slovenčina a čeština nepíšu názvy veľkými začiatočnými písmenami každého slova.
@@ -133,5 +139,22 @@ class PaymentMethodResource extends Resource
             'create' => CreatePaymentMethod::route('/create'),
             'edit' => EditPaymentMethod::route('/{record}/edit'),
         ];
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Sales;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'payments::admin.settings_tiles.payments';
+    }
+
+    public static function settingsStatus(): ?SettingsStatus
+    {
+        $count = PaymentMethod::query()->where('is_active', true)->count();
+
+        return $count === 0 ? SettingsStatus::missing(__('admin.settings_hub.status.none_active')) : SettingsStatus::ok(trans_choice('admin.settings_hub.status.active_count', $count, ['count' => $count]));
     }
 }

@@ -2,6 +2,7 @@
 
 return [
     'navigation' => [
+        'reports' => 'Reports',
         'catalog' => 'Catalogue',
         'sales' => 'Sales',
         'content' => 'Content',
@@ -126,6 +127,8 @@ return [
     ],
 
     'modules' => [
+        'manage_in_features' => 'Turn modules on or off',
+        'subheading' => 'Technical overview of modules and their versions. Turn features and modules on or off in Settings → Shop features.',
         'title' => 'Modules',
         'module' => 'Module',
         'version' => 'Version',
@@ -1094,5 +1097,107 @@ return [
         'compare_at' => 'Original price',
         'whole_product' => 'Whole product',
         'duplicate' => 'A price for this market and variant already exists.',
+    ],
+
+    'settings_hub' => [
+        'title' => 'Settings',
+        'intro' => 'Everything in one place. Start with anything marked as missing.',
+        'search' => 'Search settings, e.g. IBAN, logo, shipping…',
+        'no_results' => 'Nothing found. Try another word.',
+        'settings_link' => 'Settings',
+        'sections' => [
+            'shop' => 'Shop',
+            'shop_help' => 'Basic details, company, branding, currencies and markets.',
+            'sales' => 'Sales',
+            'sales_help' => 'Shipping, payments, taxes, invoices and orders.',
+            'customers' => 'Customers and communication',
+            'customers_help' => 'Emails, newsletter and reviews.',
+            'legal' => 'Legal and privacy',
+            'legal_help' => 'Cookies and personal data protection.',
+            'integrations' => 'Integrations',
+            'integrations_help' => 'Carriers, payment gateway and other services.',
+            'advanced' => 'Advanced',
+            'advanced_help' => 'SEO, redirects, admin menu and users.',
+        ],
+        'status' => [
+            'ok' => 'set up',
+            'off' => 'off',
+            'missing_address' => 'company address missing',
+            'missing_iban' => 'IBAN missing',
+            'missing_logo' => 'logo missing',
+            'mail_not_sending' => 'emails are not sent',
+            'none_active' => 'none active',
+            'active_count' => '{1} :count active|[2,*] :count active',
+            'connected' => 'connected',
+            'not_connected' => 'not connected',
+        ],
+        'tiles' => [
+            'general' => [
+                'description' => 'Shop name, contact details, languages, country and maintenance.',
+                'keywords' => 'name email phone language country shop size',
+            ],
+            'company' => [
+                'description' => 'Company billing details: address, company ID, tax and VAT ID, bank account.',
+                'keywords' => 'company id tax vat iban swift bank account address registration',
+            ],
+            'branding' => [
+                'description' => 'Logo, favicon and the main colour of the shop and admin.',
+                'keywords' => 'logo favicon icon colour color',
+            ],
+            'currencies' => [
+                'description' => 'Currencies, exchange rates and price rounding.',
+                'keywords' => 'currency exchange rate euro rounding',
+            ],
+            'mail' => [
+                'description' => 'Sending email: server, sender and notification address.',
+                'keywords' => 'smtp server sender notifications test email',
+            ],
+            'privacy' => [
+                'description' => 'Privacy, consents and deleting customer data.',
+                'keywords' => 'gdpr consent personal data anonymisation',
+            ],
+            'seo' => [
+                'description' => 'Search engine titles and descriptions, sitemap and analytics.',
+                'keywords' => 'google title description sitemap analytics meta',
+            ],
+            'admin_menu' => [
+                'description' => 'Hide admin menu items you do not use.',
+                'keywords' => 'menu hide items',
+            ],
+            'markets' => [
+                'description' => 'Countries with their own language, currency and prices.',
+                'keywords' => 'market country language currency prices',
+            ],
+            'email_templates' => [
+                'description' => 'Texts of customer emails: order confirmation, shipping and more.',
+                'keywords' => 'template email text order',
+            ],
+            'redirects' => [
+                'description' => 'Redirect old addresses to new ones (301).',
+                'keywords' => '301 redirect address url',
+            ],
+            'users' => [
+                'description' => 'Who can access the admin and with which permissions.',
+                'keywords' => 'user role permission access admin',
+            ],
+        ],
+    ],
+
+    'setup' => [
+        'title' => 'Launch your shop',
+        'intro' => 'A few steps before your shop starts selling. Progress is checked automatically.',
+        'progress' => ':done of :total done',
+        'go' => 'Set up',
+        'done' => 'Done',
+        'dismiss' => 'Hide list',
+        'dismissed' => 'The list is hidden. You can find these steps in Settings.',
+        'steps' => [
+            'company' => 'Fill in company details',
+            'company_help' => 'The name and address appear on invoices, in the footer and in the terms.',
+            'branding' => 'Upload your logo',
+            'branding_help' => 'The logo appears in the shop, in emails and in the admin.',
+            'mail' => 'Set up sending emails',
+            'mail_help' => 'Without it customers will not get order confirmations. Set the server and sender address.',
+        ],
     ],
 ];

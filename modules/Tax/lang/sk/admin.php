@@ -32,4 +32,15 @@ return [
         'is_default' => 'Predvolená',
         'is_default_help' => 'Použije sa pre produkty bez vybranej sadzby a pre dopravu a platbu.',
     ],
+
+    'settings_tiles' => [
+        'tax' => [
+            'description' => 'Platiteľ DPH, ceny s DPH alebo bez a predaj do EÚ.',
+            'keywords' => 'dph platiteľ oss reverse charge vies',
+        ],
+        'tax_rates' => [
+            'description' => 'Sadzby DPH pre jednotlivé krajiny.',
+            'keywords' => 'sadzba dph percento krajina',
+        ],
+    ],
 ];

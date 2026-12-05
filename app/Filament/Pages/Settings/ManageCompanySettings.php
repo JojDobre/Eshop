@@ -3,6 +3,8 @@
 namespace App\Filament\Pages\Settings;
 
 use App\Core\Banking\BankAccount;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsStatus;
 use App\Settings\CompanySettings;
 use BackedEnum;
 use Closure;
@@ -89,5 +91,26 @@ class ManageCompanySettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageGeneralSettings::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Shop;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.company';
+    }
+
+    public static function settingsStatus(): ?SettingsStatus
+    {
+        $company = app(CompanySettings::class);
+
+        if (blank($company->company_name) || ! $company->hasAddress()) {
+            return SettingsStatus::missing(__('admin.settings_hub.status.missing_address'));
+        }
+
+        return blank($company->iban) ? SettingsStatus::missing(__('admin.settings_hub.status.missing_iban')) : SettingsStatus::ok();
     }
 }

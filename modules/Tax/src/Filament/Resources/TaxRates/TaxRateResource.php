@@ -3,6 +3,9 @@
 namespace Modules\Tax\Filament\Resources\TaxRates;
 
 use App\Filament\AdminGroup;
+use App\Filament\Settings\InSettingsHub;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsTile;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -23,8 +26,10 @@ use Modules\Tax\Filament\Resources\TaxRates\Pages\ManageTaxRates;
 use Modules\Tax\Models\TaxRate;
 use UnitEnum;
 
-class TaxRateResource extends Resource
+class TaxRateResource extends Resource implements SettingsTile
 {
+    use InSettingsHub;
+
     protected static ?string $model = TaxRate::class;
 
     // Slovenčina a čeština nepíšu názvy veľkými začiatočnými písmenami každého slova.
@@ -116,5 +121,15 @@ class TaxRateResource extends Resource
     public static function getNavigationParentItem(): ?string
     {
         return ManageTaxSettings::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Sales;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'tax::admin.settings_tiles.tax_rates';
     }
 }

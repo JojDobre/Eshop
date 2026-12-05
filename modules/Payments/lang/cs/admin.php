@@ -22,4 +22,16 @@ return [
     'shipping_methods_help' => 'Pokud nevyberete nic, platba je dostupná u každé dopravy.',
     'all_shipping' => 'Všechny',
     'is_active' => 'Aktivní',
+
+    'settings_tiles' => [
+        'payments' => [
+            'description' => 'Způsoby platby: převod, dobírka, karta, poplatky.',
+            'keywords' => 'platba převod dobírka karta poplatek qr iban',
+        ],
+    ],
+
+    'setup_step' => [
+        'label' => 'Zapněte alespoň jednu platbu',
+        'help' => 'Převod na účet, dobírku nebo platbu kartou.',
+    ],
 ];

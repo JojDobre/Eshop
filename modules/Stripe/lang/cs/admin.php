@@ -18,4 +18,11 @@ return [
     'verify_ok' => 'Připojení funguje (:mode).',
     'mode_test' => 'testovací režim',
     'mode_live' => 'ostrý režim',
+
+    'settings_tiles' => [
+        'stripe' => [
+            'description' => 'Platby kartou přes Stripe: klíče a režim.',
+            'keywords' => 'stripe karta platební brána klíč',
+        ],
+    ],
 ];

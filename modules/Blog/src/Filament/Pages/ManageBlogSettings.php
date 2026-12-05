@@ -3,6 +3,7 @@
 namespace Modules\Blog\Filament\Pages;
 
 use App\Filament\Pages\Settings\BaseSettingsPage;
+use App\Filament\Settings\SettingsSection;
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -42,5 +43,15 @@ class ManageBlogSettings extends BaseSettingsPage
                 TextInput::make('posts_per_page')->label($t('posts_per_page'))->integer()->minValue(1)->maxValue(60)->required(),
             ]),
         ]);
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Shop;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'blog::admin.settings_tiles.blog';
     }
 }

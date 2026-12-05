@@ -1898,3 +1898,191 @@ a.admin-rank-name:hover {
         font-size: 0.75rem;
     }
 }
+
+/* Stránka Nastavenia: dlaždice zoskupené podľa oblasti */
+.admin-settings-hub {
+    display: grid;
+    gap: 2rem;
+}
+
+.admin-settings-search {
+    max-width: 32rem;
+}
+
+.admin-settings-section {
+    display: grid;
+    gap: 0.875rem;
+}
+
+.admin-settings-section-head h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray-950);
+}
+
+.dark .admin-settings-section-head h2 {
+    color: white;
+}
+
+.admin-settings-section-head p {
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+.admin-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 0.75rem;
+}
+
+.admin-settings-tile {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    min-width: 0;
+    padding: 1rem;
+    border-radius: var(--admin-radius);
+    background: white;
+    box-shadow: var(--admin-shadow), 0 0 0 1px var(--admin-ring);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.dark .admin-settings-tile {
+    background: var(--gray-900);
+}
+
+.admin-settings-tile:hover,
+.admin-settings-tile:focus-visible {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.06), 0 0 0 1px color-mix(in oklab, var(--primary-600) 35%, transparent);
+    outline: none;
+}
+
+.admin-settings-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.125rem;
+    flex-shrink: 0;
+    color: var(--primary-600);
+}
+
+.admin-settings-body {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.admin-settings-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+.dark .admin-settings-label {
+    color: var(--gray-100);
+}
+
+.admin-settings-desc {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--gray-500);
+}
+
+.admin-settings-status {
+    justify-self: start;
+    margin-top: 0.25rem;
+}
+
+.admin-settings-empty {
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+/* Nástenka: kontrolný zoznam „Spustenie obchodu“ */
+.admin-setup {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.admin-setup-progress {
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: var(--gray-100);
+}
+
+.dark .admin-setup-progress {
+    background: var(--gray-800);
+}
+
+.admin-setup-progress-bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary-600);
+    transition: width 0.3s ease;
+}
+
+.admin-setup-count {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.admin-setup-steps {
+    display: grid;
+}
+
+.admin-setup-step {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--admin-ring);
+}
+
+.admin-setup-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    color: var(--gray-400);
+}
+
+.admin-setup-step.is-done .admin-setup-icon {
+    color: var(--success-600);
+}
+
+.admin-setup-text {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.admin-setup-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+.dark .admin-setup-label {
+    color: var(--gray-100);
+}
+
+.admin-setup-step.is-done .admin-setup-label {
+    font-weight: 500;
+    color: var(--gray-500);
+}
+
+.admin-setup-help {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--gray-500);
+}
+
+.admin-setup-done {
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    color: var(--success-600);
+}

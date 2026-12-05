@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsStatus;
 use App\Settings\BrandingSettings;
 use BackedEnum;
 use Filament\Forms\Components\ColorPicker;
@@ -81,5 +83,20 @@ class ManageBrandingSettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageGeneralSettings::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Shop;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.branding';
+    }
+
+    public static function settingsStatus(): ?SettingsStatus
+    {
+        return blank(app(BrandingSettings::class)->logo) ? SettingsStatus::missing(__('admin.settings_hub.status.missing_logo')) : SettingsStatus::ok();
     }
 }

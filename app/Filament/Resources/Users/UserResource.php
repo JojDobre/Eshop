@@ -8,6 +8,9 @@ use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Filament\Resources\Users\Tables\UsersTable;
+use App\Filament\Settings\InSettingsHub;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsTile;
 use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -16,8 +19,10 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use UnitEnum;
 
-class UserResource extends Resource
+class UserResource extends Resource implements SettingsTile
 {
+    use InSettingsHub;
+
     protected static ?string $model = User::class;
 
     // Slovenčina a čeština nepíšu názvy veľkými začiatočnými písmenami každého slova.
@@ -61,5 +66,15 @@ class UserResource extends Resource
             'create' => CreateUser::route('/create'),
             'edit' => EditUser::route('/{record}/edit'),
         ];
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Advanced;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.users';
     }
 }

@@ -6,11 +6,14 @@ use App\Core\Content\TranslatableModels;
 use App\Core\Events\EshopInstalled;
 use App\Core\Installer\Installation;
 use App\Core\Modules\ModuleServiceProvider;
+use App\Core\Setup\SetupChecklist;
+use App\Core\Setup\SetupStep;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Modules\Shipping\Carriers\CarrierRegistry;
 use Modules\Shipping\Carriers\ManualCarrier;
 use Modules\Shipping\Carriers\OwnPointsCarrier;
+use Modules\Shipping\Filament\Resources\ShippingMethods\ShippingMethodResource;
 use Modules\Shipping\Listeners\CreateDefaultShippingMethods;
 use Modules\Shipping\Models\ShippingMethod;
 
@@ -51,5 +54,15 @@ class ShippingServiceProvider extends ModuleServiceProvider
         $this->app->make(TranslatableModels::class)->register(ShippingMethod::class, fn () => __('shipping::admin.plural'));
 
         Event::listen(EshopInstalled::class, CreateDefaultShippingMethods::class);
+
+        // Krok kontrolného zoznamu „Spustenie obchodu“ na nástenke.
+        $this->app->make(SetupChecklist::class)->register(new SetupStep(
+            key: 'shipping',
+            label: fn () => __('shipping::admin.setup_step.label'),
+            help: fn () => __('shipping::admin.setup_step.help'),
+            isDone: fn (): bool => ShippingMethod::query()->where('is_active', true)->exists(),
+            url: fn (): ?string => ShippingMethodResource::canAccess() ? ShippingMethodResource::getUrl() : null,
+            sort: 30,
+        ));
     }
 }

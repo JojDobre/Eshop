@@ -14,7 +14,7 @@ use Throwable;
 class EshopNavigationManager extends NavigationManager
 {
     /** Položky, ktoré sa nedajú skryť (inak by sa nedalo vrátiť späť). */
-    public const ALWAYS_VISIBLE = ['', 'settings/admin-menu'];
+    public const ALWAYS_VISIBLE = ['', 'settings'];
 
     /**
      * @return array<NavigationItem>

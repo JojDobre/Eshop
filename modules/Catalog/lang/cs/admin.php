@@ -474,4 +474,16 @@ return [
         'created' => 'Přihlášen',
         'notified' => 'Upozorněn',
     ],
+
+    'settings_tiles' => [
+        'catalog' => [
+            'description' => 'Zobrazení produktů, sklad, porovnávání a hlídací pes.',
+            'keywords' => 'sklad zásoby porovnání hlídací pes produkty',
+        ],
+    ],
+
+    'setup_step' => [
+        'label' => 'Přidejte první produkt',
+        'help' => 'Název, cena, fotka a popis. Další můžete přidat později nebo naimportovat.',
+    ],
 ];

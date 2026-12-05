@@ -32,4 +32,15 @@ return [
         'is_default' => 'Default',
         'is_default_help' => 'Used for products without a selected rate and for shipping and payment.',
     ],
+
+    'settings_tiles' => [
+        'tax' => [
+            'description' => 'VAT payer, prices with or without VAT and EU sales.',
+            'keywords' => 'vat payer oss reverse charge vies',
+        ],
+        'tax_rates' => [
+            'description' => 'VAT rates for each country.',
+            'keywords' => 'vat rate percent country',
+        ],
+    ],
 ];

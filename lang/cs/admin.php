@@ -2,6 +2,7 @@
 
 return [
     'navigation' => [
+        'reports' => 'Přehledy',
         'catalog' => 'Katalog',
         'sales' => 'Prodej',
         'content' => 'Obsah',
@@ -126,6 +127,8 @@ return [
     ],
 
     'modules' => [
+        'manage_in_features' => 'Zapnout nebo vypnout moduly',
+        'subheading' => 'Technický přehled modulů a jejich verzí. Funkce a moduly zapínáte v Nastavení → Funkce obchodu.',
         'title' => 'Moduly',
         'module' => 'Modul',
         'version' => 'Verze',
@@ -1094,5 +1097,107 @@ return [
         'compare_at' => 'Původní cena',
         'whole_product' => 'Celý produkt',
         'duplicate' => 'Pro tento trh a variantu už cena existuje.',
+    ],
+
+    'settings_hub' => [
+        'title' => 'Nastavení',
+        'intro' => 'Vše na jednom místě. Začněte tím, co je označené jako chybějící.',
+        'search' => 'Hledat v nastavení, např. IBAN, logo, doprava…',
+        'no_results' => 'Nic jsme nenašli. Zkuste jiné slovo.',
+        'settings_link' => 'Nastavení',
+        'sections' => [
+            'shop' => 'Obchod',
+            'shop_help' => 'Základní údaje, firma, vzhled, měny a trhy.',
+            'sales' => 'Prodej',
+            'sales_help' => 'Doprava, platby, daně, faktury a objednávky.',
+            'customers' => 'Zákazníci a komunikace',
+            'customers_help' => 'E-maily, newsletter a hodnocení.',
+            'legal' => 'Právní a soukromí',
+            'legal_help' => 'Cookies a ochrana osobních údajů.',
+            'integrations' => 'Propojení',
+            'integrations_help' => 'Dopravci, platební brána a další služby.',
+            'advanced' => 'Pokročilé',
+            'advanced_help' => 'SEO, přesměrování, menu administrace a uživatelé.',
+        ],
+        'status' => [
+            'ok' => 'nastaveno',
+            'off' => 'vypnuto',
+            'missing_address' => 'chybí adresa firmy',
+            'missing_iban' => 'chybí IBAN',
+            'missing_logo' => 'chybí logo',
+            'mail_not_sending' => 'e-maily se neodesílají',
+            'none_active' => 'žádná aktivní',
+            'active_count' => '{1} :count aktivní|[2,4] :count aktivní|[5,*] :count aktivních',
+            'connected' => 'propojeno',
+            'not_connected' => 'nepropojeno',
+        ],
+        'tiles' => [
+            'general' => [
+                'description' => 'Název obchodu, kontakt, jazyky, země a údržba.',
+                'keywords' => 'název e-mail telefon jazyk země velikost obchodu',
+            ],
+            'company' => [
+                'description' => 'Fakturační údaje firmy: adresa, IČO, DIČ a bankovní účet.',
+                'keywords' => 'ičo dič iban swift bankovní účet adresa sídlo rejstřík',
+            ],
+            'branding' => [
+                'description' => 'Logo, ikona stránky a hlavní barva obchodu i administrace.',
+                'keywords' => 'logo favicon ikona barva',
+            ],
+            'currencies' => [
+                'description' => 'Měny, kurzy a zaokrouhlování cen.',
+                'keywords' => 'měna kurz euro koruna zaokrouhlení',
+            ],
+            'mail' => [
+                'description' => 'Odesílání e-mailů: server, odesílatel a adresa pro upozornění.',
+                'keywords' => 'smtp server odesílatel notifikace test e-mailu',
+            ],
+            'privacy' => [
+                'description' => 'Ochrana osobních údajů, souhlasy a mazání údajů zákazníků.',
+                'keywords' => 'gdpr souhlas osobní údaje anonymizace',
+            ],
+            'seo' => [
+                'description' => 'Titulky a popisy pro vyhledávače, sitemap a analytika.',
+                'keywords' => 'google titulek popis sitemap analytics meta',
+            ],
+            'admin_menu' => [
+                'description' => 'Skryjte položky menu administrace, které nepoužíváte.',
+                'keywords' => 'menu skrýt položky',
+            ],
+            'markets' => [
+                'description' => 'Země s vlastním jazykem, měnou a cenami.',
+                'keywords' => 'trh země jazyk měna ceny',
+            ],
+            'email_templates' => [
+                'description' => 'Texty e-mailů zákazníkům: potvrzení objednávky, odeslání a další.',
+                'keywords' => 'šablona e-mail text objednávka',
+            ],
+            'redirects' => [
+                'description' => 'Přesměrování starých adres na nové (301).',
+                'keywords' => '301 přesměrování adresa url',
+            ],
+            'users' => [
+                'description' => 'Kdo má přístup do administrace a s jakými oprávněními.',
+                'keywords' => 'uživatel role oprávnění přístup správce',
+            ],
+        ],
+    ],
+
+    'setup' => [
+        'title' => 'Spuštění obchodu',
+        'intro' => 'Pár kroků, než obchod začne prodávat. Stav se kontroluje automaticky.',
+        'progress' => ':done z :total hotových',
+        'go' => 'Nastavit',
+        'done' => 'Hotovo',
+        'dismiss' => 'Skrýt seznam',
+        'dismissed' => 'Seznam je skrytý. Kroky najdete i v Nastavení.',
+        'steps' => [
+            'company' => 'Vyplňte údaje o firmě',
+            'company_help' => 'Název a adresa se zobrazí na fakturách, v patičce a v obchodních podmínkách.',
+            'branding' => 'Nahrajte logo',
+            'branding_help' => 'Logo se zobrazí v obchodě, v e-mailech i v administraci.',
+            'mail' => 'Nastavte odesílání e-mailů',
+            'mail_help' => 'Bez toho zákazníci nedostanou potvrzení objednávky. Nastavte server a adresu odesílatele.',
+        ],
     ],
 ];

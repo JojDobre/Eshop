@@ -3,6 +3,7 @@
 namespace Modules\Reservations\Filament\Resources\Bookings\Pages;
 
 use App\Filament\Concerns\HasStatusTabs;
+use App\Filament\Settings\SettingsLinkAction;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -15,6 +16,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
 use Modules\Reservations\Availability;
 use Modules\Reservations\Bookings;
+use Modules\Reservations\Filament\Pages\ManageReservationSettings;
 use Modules\Reservations\Filament\Pages\ReservationCalendar;
 use Modules\Reservations\Filament\Resources\Bookings\BookingResource;
 use Modules\Reservations\Models\Booking;
@@ -33,6 +35,7 @@ class ListBookings extends ListRecords
         $t = fn (string $key) => __('reservations::admin.'.$key);
 
         return [
+            SettingsLinkAction::make(ManageReservationSettings::class),
             Action::make('calendar')->label($t('calendar'))->icon(Heroicon::OutlinedCalendar)->color('gray')->url(ReservationCalendar::getUrl()),
             // Ručná rezervácia (telefonická, osobná) – termín sa vyberá z voľných.
             Action::make('book')->label($t('book'))->icon(Heroicon::OutlinedPlus)

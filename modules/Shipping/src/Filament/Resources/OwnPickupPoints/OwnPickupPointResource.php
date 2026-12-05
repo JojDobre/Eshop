@@ -3,6 +3,9 @@
 namespace Modules\Shipping\Filament\Resources\OwnPickupPoints;
 
 use App\Filament\AdminGroup;
+use App\Filament\Settings\InSettingsHub;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsTile;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -28,8 +31,10 @@ use UnitEnum;
  * Vlastné výdajné miesta obchodu: predajne, sklady, partnerské výdajné miesta. Ponúkajú sa v pokladni
  * pri spôsobe dopravy „Výdajné miesto“ s kuriérom „Vlastné výdajné miesta“.
  */
-class OwnPickupPointResource extends Resource
+class OwnPickupPointResource extends Resource implements SettingsTile
 {
+    use InSettingsHub;
+
     protected static ?string $model = PickupPoint::class;
 
     protected static bool $hasTitleCaseModelLabel = false;
@@ -113,5 +118,15 @@ class OwnPickupPointResource extends Resource
     public static function getNavigationParentItem(): ?string
     {
         return ShippingMethodResource::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Sales;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'shipping::admin.settings_tiles.own_pickup_points';
     }
 }

@@ -5,22 +5,43 @@ v [HOSTING.md](HOSTING.md).
 
 ## Prvé kroky po inštalácii
 
-1. **Nastavenia → Všeobecné:** názov obchodu, kontaktný e-mail a telefón, jazyky a meny.
-2. **Nastavenia → Firma:** obchodné meno, adresa, IČO, DIČ, IČ DPH a bankový účet (zobrazia sa na
+Na **nástenke** je kontrolný zoznam **Spustenie obchodu**. Ukazuje, čo ešte chýba, aby obchod mohol
+predávať, a pri každom kroku má tlačidlo, ktoré otvorí správne miesto. Stav sa zisťuje automaticky
+z vyplnených údajov, nič sa neodkliká ručne. Keď je všetko hotové, zoznam zmizne. Skryť ho môžete aj
+skôr („Skryť zoznam“).
+
+1. **Nastavenia → Obchod:** názov obchodu, kontaktný e-mail a telefón, jazyky a meny.
+2. **Nastavenia → Firemné údaje:** obchodné meno, adresa, IČO, DIČ, IČ DPH a bankový účet (zobrazia sa na
    faktúrach, v pätičke a pri platbe prevodom).
 3. **Nastavenia → Značka:** logo, ikona a hlavná farba obchodu.
 4. **Nastavenia → E-maily:** odosielanie cez SMTP (bez neho e-maily neodchádzajú).
 5. **Obsah → Stránky:** doplňte obchodné podmienky, ochranu osobných údajov, dopravu a platbu,
    kontakt a vyhlásenie o prístupnosti. Vzorové texty treba prispôsobiť a dať skontrolovať právnikovi.
-6. **Predaj → Doprava a Platby:** zapnite spôsoby dopravy (kuriéri, výdajné miesta, osobný odber)
+6. **Nastavenia → Doprava a Platby:** zapnite spôsoby dopravy (kuriéri, výdajné miesta, osobný odber)
    a platby (prevod s QR kódom, dobierka, karta cez Stripe).
 7. **Systém → Stav systému:** skontrolujte, či beží cron a či je všetko zelené.
 
+## Nastavenia
+
+V menu je jediná položka **Nastavenia**. Otvorí prehľad, v ktorom sú všetky nastavenia ako dlaždice
+rozdelené do skupín: Obchod, Predaj, Zákazníci a komunikácia, Právne a súkromie, Prepojenia (dopravcovia,
+Stripe, strojový preklad) a Pokročilé (SEO, presmerovania, menu administrácie, používatelia).
+
+- Na dlaždici je stav, napríklad *chýba IBAN*, *chýba logo*, *3 aktívne* alebo *neprepojené*. Začnite
+  tým, čo je označené oranžovo.
+- Vyhľadávanie hore hľadá v názvoch, popisoch aj názvoch polí, napríklad „IBAN“, „logo“ alebo „SMTP“.
+- V zoznamoch je tlačidlo **Nastavenia** s ozubeným kolieskom, ktoré otvorí súvisiace nastavenia
+  (Objednávky → nezaplatené objednávky, Recenzie, Doklady, Blog, Rezervácie, Produkty a ďalšie).
+- Pri spôsobe dopravy cez kuriéra je tlačidlo **Nastavenia dopravcu** (prístupové údaje, štítky).
+
+Staré adresy jednotlivých nastavení (napr. /admin/settings/company) fungujú ďalej.
+
 ## Veľkosť obchodu a funkcie
 
-**Nastavenia → Funkcie obchodu** zapína funkcie podľa veľkosti obchodu (malý, stredný, veľký) alebo
-jednotlivo. Moduly (kuriéri, blog, rezervácie, hodnotenia, účtovné exporty…) zapnete v
-**Systém → Moduly**. Každá funkcia má vlastné nastavenia na mieste, kam odkazuje.
+**Nastavenia → Funkcie obchodu** je jediné miesto, kde sa funkcie a moduly zapínajú a vypínajú: podľa
+veľkosti obchodu (malý, stredný, veľký) alebo jednotlivo, vrátane modulov (kuriéri, blog, rezervácie,
+hodnotenia, účtovné exporty…). Pri zapnutej funkcii je odkaz na jej nastavenia. **Systém → Moduly** je
+už iba technický prehľad verzií modulov.
 
 ## Trhy (krajiny s vlastným jazykom, menou a cenami)
 

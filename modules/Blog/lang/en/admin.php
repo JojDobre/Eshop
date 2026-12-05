@@ -60,4 +60,11 @@ return [
         'selected' => 'Hand-picked',
         'limit' => 'Number of articles',
     ],
+
+    'settings_tiles' => [
+        'blog' => [
+            'description' => 'Blog display, comments and posts per page.',
+            'keywords' => 'blog posts comments',
+        ],
+    ],
 ];

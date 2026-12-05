@@ -23,4 +23,9 @@ return [
     'position' => 'Order',
     'updated_at' => 'Updated',
     'view' => 'View on the website',
+
+    'setup_step' => [
+        'label' => 'Complete your terms and conditions',
+        'help' => 'The template contains places marked [Fill in.] – replace them with your own text.',
+    ],
 ];

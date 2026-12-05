@@ -11,12 +11,15 @@ use App\Core\Mail\EmailTemplates;
 use App\Core\Menus\MenuLinkType;
 use App\Core\Menus\MenuLinkTypes;
 use App\Core\Modules\ModuleServiceProvider;
+use App\Core\Setup\SetupChecklist;
+use App\Core\Setup\SetupStep;
 use App\Core\Themes\ThemeOptions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Modules\Catalog\Comparison\Comparison;
 use Modules\Catalog\Events\StockLow;
+use Modules\Catalog\Filament\Resources\Products\ProductResource;
 use Modules\Catalog\Listeners\NotifyAboutLowStock;
 use Modules\Catalog\Listeners\SeedDemoCatalog;
 use Modules\Catalog\Models\Category;
@@ -125,5 +128,15 @@ class CatalogServiceProvider extends ModuleServiceProvider
                 yield new SitemapUrl($product->url(), $product->updated_at);
             }
         });
+
+        // Krok kontrolného zoznamu „Spustenie obchodu“ na nástenke.
+        $this->app->make(SetupChecklist::class)->register(new SetupStep(
+            key: 'product',
+            label: fn () => __('catalog::admin.setup_step.label'),
+            help: fn () => __('catalog::admin.setup_step.help'),
+            isDone: fn (): bool => Product::query()->exists(),
+            url: fn (): ?string => ProductResource::canCreate() ? ProductResource::getUrl('create') : null,
+            sort: 70,
+        ));
     }
 }

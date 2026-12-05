@@ -11,4 +11,11 @@ return [
         'marketing_code' => 'Marketingový kód',
         'marketing_code_help' => 'Např. Meta Pixel nebo Google Ads. Načte se pouze po souhlasu s marketingovými cookies.',
     ],
+
+    'settings_tiles' => [
+        'cookies' => [
+            'description' => 'Lišta se souhlasem s cookies a kategorie cookies.',
+            'keywords' => 'cookies souhlas lišta',
+        ],
+    ],
 ];

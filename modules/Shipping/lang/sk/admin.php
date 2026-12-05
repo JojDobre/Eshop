@@ -35,6 +35,7 @@ return [
     'position' => 'Poradie',
     'is_active' => 'Aktívna',
     'carriers' => [
+        'settings_link' => 'Nastavenia dopravcu :carrier',
         'section' => 'Kuriér',
         'section_help' => 'Napojenie na kuriéra: zásielky, štítky, sledovanie a výdajné miesta.',
         'carrier' => 'Kuriér',
@@ -91,5 +92,25 @@ return [
         'help' => 'Vaše predajne a partnerské výdajné miesta. Ponúknete ich pri spôsobe dopravy typu Výdajné miesto s kuriérom „Vlastné výdajné miesta“.',
         'offered' => 'Ponúkané miesta',
         'offered_help' => 'Nevybrané = všetky aktívne vlastné výdajné miesta.',
+    ],
+
+    'settings_tiles' => [
+        'shipping' => [
+            'description' => 'Spôsoby dopravy, ceny podľa krajín a doprava zadarmo.',
+            'keywords' => 'doprava kuriér cena krajina zadarmo osobný odber',
+        ],
+        'own_pickup_points' => [
+            'description' => 'Vlastné výdajné miesta, kde si zákazník vyzdvihne objednávku.',
+            'keywords' => 'výdajné miesto predajňa odber',
+        ],
+        'carrier' => [
+            'description' => 'Prístupové údaje, tlač štítkov a sledovanie zásielok.',
+            'keywords' => 'dopravca api štítok sledovanie zásielka',
+        ],
+    ],
+
+    'setup_step' => [
+        'label' => 'Pridajte aspoň jednu dopravu',
+        'help' => 'Napríklad kuriéra, výdajné miesto alebo osobný odber, s cenou pre vaše krajiny.',
     ],
 ];

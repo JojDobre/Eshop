@@ -6,6 +6,7 @@ use App\Core\Modules\Exceptions\ModuleException;
 use App\Core\Modules\Module;
 use App\Core\Modules\ModuleManager;
 use App\Filament\AdminGroup;
+use App\Filament\Pages\Settings\ManageFeatures;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -53,6 +54,22 @@ class Modules extends Page implements HasTable
         return auth()->user()?->can('modules.manage') ?? false;
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('features')
+                ->label(__('admin.modules.manage_in_features'))
+                ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
+                ->visible(fn (): bool => ManageFeatures::canAccess())
+                ->url(fn (): string => ManageFeatures::getUrl()),
+        ];
+    }
+
+    public function getSubheading(): ?string
+    {
+        return __('admin.modules.subheading');
+    }
+
     public function isSafeMode(): bool
     {
         return app(ModuleManager::class)->isSafeMode();
@@ -93,15 +110,17 @@ class Modules extends Page implements HasTable
                 ActionGroup::make([
                     Action::make('enable')
                         ->label(__('admin.modules.enable'))
-                        ->visible(fn (array $record) => ! $record['core'] && ! $record['enabled'])
+                        ->visible(fn (array $record) => $this->isSafeMode() && ! $record['core'] && ! $record['enabled'])
                         ->action(fn (array $record) => $this->toggle($record['key'], true)),
                     Action::make('disable')
                         ->label(__('admin.modules.disable'))
                         ->color('danger')
                         ->requiresConfirmation()
-                        ->visible(fn (array $record) => ! $record['core'] && $record['enabled'])
+                        ->visible(fn (array $record) => $this->isSafeMode() && ! $record['core'] && $record['enabled'])
                         ->action(fn (array $record) => $this->toggle($record['key'], false)),
-                ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
+                ])->icon(Heroicon::EllipsisHorizontal)->color('gray')
+                    // Bežne sa moduly zapínajú v Nastavenia → Funkcie; tu iba v núdzovom režime (po chybe modulu).
+                    ->visible(fn () => $this->isSafeMode()),
             ])
             ->paginated(false);
     }

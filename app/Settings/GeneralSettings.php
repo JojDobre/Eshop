@@ -33,6 +33,9 @@ class GeneralSettings extends Settings
     /** Trhy: krajiny s vlastným jazykom, menou a cenami (vypnuté = jazyky a meny ako doteraz). */
     public bool $markets_enabled = false;
 
+    /** Obchodník skryl kontrolný zoznam „Spustenie obchodu“ na nástenke. */
+    public bool $setup_checklist_dismissed = false;
+
     /** Predvolená mena (ISO 4217, napr. „EUR"). */
     public string $default_currency;
 

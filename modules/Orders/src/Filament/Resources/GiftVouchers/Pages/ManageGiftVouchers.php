@@ -2,10 +2,12 @@
 
 namespace Modules\Orders\Filament\Resources\GiftVouchers\Pages;
 
+use App\Filament\Settings\SettingsLinkAction;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Support\Icons\Heroicon;
+use Modules\Orders\Filament\Pages\ManageGiftVoucherSettings;
 use Modules\Orders\Filament\Resources\GiftVouchers\GiftVoucherResource;
 use Modules\Orders\GiftVouchers;
 
@@ -18,6 +20,7 @@ class ManageGiftVouchers extends ManageRecords
         $t = fn (string $key, array $replace = []) => __('orders::admin.vouchers.'.$key, $replace);
 
         return [
+            SettingsLinkAction::make(ManageGiftVoucherSettings::class),
             Action::make('issue')->label($t('issue'))->icon(Heroicon::OutlinedPlus)
                 ->schema(GiftVoucherResource::issueFields())->modalWidth('lg')
                 ->action(function (array $data) use ($t): void {

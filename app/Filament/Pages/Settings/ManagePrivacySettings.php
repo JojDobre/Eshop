@@ -3,6 +3,7 @@
 namespace App\Filament\Pages\Settings;
 
 use App\Core\Privacy\DataRetention;
+use App\Filament\Settings\SettingsSection;
 use App\Settings\PrivacySettings;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -86,5 +87,15 @@ class ManagePrivacySettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageGeneralSettings::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Legal;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.privacy';
     }
 }

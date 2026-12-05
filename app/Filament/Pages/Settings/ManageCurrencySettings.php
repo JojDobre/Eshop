@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Settings;
 use App\Core\Support\Currencies;
 use App\Core\Support\EcbRates;
 use App\Filament\Forms\FeatureNotice;
+use App\Filament\Settings\SettingsSection;
 use App\Settings\CurrencySettings;
 use App\Settings\GeneralSettings;
 use BackedEnum;
@@ -124,5 +125,15 @@ class ManageCurrencySettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageGeneralSettings::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Shop;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.currencies';
     }
 }

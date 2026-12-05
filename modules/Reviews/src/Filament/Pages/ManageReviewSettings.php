@@ -5,6 +5,7 @@ namespace Modules\Reviews\Filament\Pages;
 use App\Filament\Forms\FeatureNotice;
 use App\Filament\Pages\Settings\BaseSettingsPage;
 use App\Filament\Pages\Settings\ManageFeatures;
+use App\Filament\Settings\SettingsSection;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -56,5 +57,15 @@ class ManageReviewSettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageFeatures::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Customers;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'reviews::admin.settings_tiles.reviews';
     }
 }

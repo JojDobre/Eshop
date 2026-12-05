@@ -11,4 +11,11 @@ return [
         'marketing_code' => 'Marketing code',
         'marketing_code_help' => 'E.g. Meta Pixel or Google Ads. Loads only after consent to marketing cookies.',
     ],
+
+    'settings_tiles' => [
+        'cookies' => [
+            'description' => 'Cookie consent banner and cookie categories.',
+            'keywords' => 'cookies consent banner',
+        ],
+    ],
 ];

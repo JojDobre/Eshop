@@ -8,6 +8,7 @@ use App\Core\Markets\Markets;
 use App\Core\Markets\MarketSetup;
 use App\Core\Themes\ThemeManager;
 use App\Filament\Forms\FeatureNotice;
+use App\Filament\Settings\SettingsSection;
 use App\Settings\GeneralSettings;
 use BackedEnum;
 use Filament\Forms\Components\CheckboxList;
@@ -122,5 +123,15 @@ class ManageGeneralSettings extends BaseSettingsPage
         if ($this->previousLocale !== null && $this->previousLocale !== $locale) {
             app(ContentTranslationFiller::class)->fill($locale, $this->previousLocale);
         }
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Shop;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.general';
     }
 }

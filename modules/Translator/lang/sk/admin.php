@@ -39,4 +39,11 @@ return [
         'idle' => 'Žiadny preklad neprebieha.',
         'not_configured' => 'Najprv nastavte službu prekladu v Nastavenia → Strojový preklad.',
     ],
+
+    'settings_tiles' => [
+        'translator' => [
+            'description' => 'Strojový preklad obsahu do ďalších jazykov.',
+            'keywords' => 'preklad deepl strojový jazyk',
+        ],
+    ],
 ];

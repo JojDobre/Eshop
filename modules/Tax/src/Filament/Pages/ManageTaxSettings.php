@@ -4,6 +4,7 @@ namespace Modules\Tax\Filament\Pages;
 
 use App\Filament\Forms\FeatureNotice;
 use App\Filament\Pages\Settings\BaseSettingsPage;
+use App\Filament\Settings\SettingsSection;
 use App\Settings\TaxSettings;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -71,5 +72,15 @@ class ManageTaxSettings extends BaseSettingsPage
                     Notification::make()->success()->title(__('tax::admin.settings.fill_eu_rates_done', ['count' => $count]))->send();
                 }),
         ];
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Sales;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'tax::admin.settings_tiles.tax';
     }
 }

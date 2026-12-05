@@ -245,4 +245,21 @@ return [
         'print' => 'Print order',
         'packed' => 'Packed',
     ],
+
+    'settings_tiles' => [
+        'unpaid_orders' => [
+            'description' => 'Payment reminders and automatic cancellation of unpaid orders.',
+            'keywords' => 'unpaid reminder cancel due',
+        ],
+        'gift_vouchers' => [
+            'description' => 'Gift vouchers: validity and amounts to choose from.',
+            'keywords' => 'voucher gift validity',
+        ],
+    ],
+
+    'setup_step' => [
+        'action' => 'Open the shop',
+        'label' => 'Place a test order',
+        'help' => 'Shop as a customer, check the emails, then cancel the order.',
+    ],
 ];

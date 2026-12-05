@@ -33,4 +33,11 @@ return [
         'footer' => 'Text v patičce dokladů',
         'footer_help' => 'Např. poděkování nebo informace o zápisu v rejstříku.',
     ],
+
+    'settings_tiles' => [
+        'invoices' => [
+            'description' => 'Číslování faktur, splatnost a kdy se faktura vystaví.',
+            'keywords' => 'faktura číslování splatnost zálohová dobropis',
+        ],
+    ],
 ];

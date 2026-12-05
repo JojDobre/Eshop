@@ -100,4 +100,11 @@ return [
         'days' => 'days',
         'hours' => 'h',
     ],
+
+    'settings_tiles' => [
+        'reservations' => [
+            'description' => 'Bookings: cancellation, reminders and deposit.',
+            'keywords' => 'booking appointment cancellation deposit reminder',
+        ],
+    ],
 ];

@@ -4,6 +4,7 @@ namespace Modules\Catalog\Filament\Pages;
 
 use App\Filament\Pages\Settings\BaseSettingsPage;
 use App\Filament\Pages\Settings\ManageFeatures;
+use App\Filament\Settings\SettingsSection;
 use App\Settings\CatalogSettings;
 use BackedEnum;
 use Filament\Forms\Components\Select;
@@ -92,5 +93,15 @@ class ManageCatalogSettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageFeatures::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Shop;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'catalog::admin.settings_tiles.catalog';
     }
 }

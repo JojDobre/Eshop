@@ -60,4 +60,11 @@ return [
         'selected' => 'Vybrané ručně',
         'limit' => 'Počet článků',
     ],
+
+    'settings_tiles' => [
+        'blog' => [
+            'description' => 'Zobrazení blogu, komentáře a počet článků na stránku.',
+            'keywords' => 'blog články komentáře',
+        ],
+    ],
 ];

@@ -5,6 +5,8 @@ namespace Modules\Translator\Filament\Pages;
 use App\Core\Content\ShopLocales;
 use App\Filament\Pages\Settings\BaseSettingsPage;
 use App\Filament\Pages\Settings\ManageFeatures;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsStatus;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\KeyValue;
@@ -104,5 +106,20 @@ class ManageTranslatorSettings extends BaseSettingsPage
     public static function getNavigationParentItem(): ?string
     {
         return ManageFeatures::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Integrations;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'translator::admin.settings_tiles.translator';
+    }
+
+    public static function settingsStatus(): ?SettingsStatus
+    {
+        return app(MachineTranslationService::class)->isConfigured() ? SettingsStatus::ok(__('admin.settings_hub.status.connected')) : SettingsStatus::off(__('admin.settings_hub.status.not_connected'));
     }
 }

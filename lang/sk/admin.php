@@ -2,6 +2,7 @@
 
 return [
     'navigation' => [
+        'reports' => 'Prehľady',
         'catalog' => 'Katalóg',
         'sales' => 'Predaj',
         'content' => 'Obsah',
@@ -126,6 +127,8 @@ return [
     ],
 
     'modules' => [
+        'manage_in_features' => 'Zapnúť alebo vypnúť moduly',
+        'subheading' => 'Technický prehľad modulov a ich verzií. Funkcie a moduly zapínate v Nastavenia → Funkcie obchodu.',
         'title' => 'Moduly',
         'module' => 'Modul',
         'version' => 'Verzia',
@@ -1094,5 +1097,107 @@ return [
         'compare_at' => 'Pôvodná cena',
         'whole_product' => 'Celý produkt',
         'duplicate' => 'Pre tento trh a variant už cena existuje.',
+    ],
+
+    'settings_hub' => [
+        'title' => 'Nastavenia',
+        'intro' => 'Všetko na jednom mieste. Začnite tým, čo je označené ako chýbajúce.',
+        'search' => 'Hľadať v nastaveniach, napr. IBAN, logo, doprava…',
+        'no_results' => 'Nič sme nenašli. Skúste iné slovo.',
+        'settings_link' => 'Nastavenia',
+        'sections' => [
+            'shop' => 'Obchod',
+            'shop_help' => 'Základné údaje, firma, vzhľad, meny a trhy.',
+            'sales' => 'Predaj',
+            'sales_help' => 'Doprava, platby, dane, faktúry a objednávky.',
+            'customers' => 'Zákazníci a komunikácia',
+            'customers_help' => 'E-maily, newsletter a hodnotenia.',
+            'legal' => 'Právne a súkromie',
+            'legal_help' => 'Cookies a ochrana osobných údajov.',
+            'integrations' => 'Prepojenia',
+            'integrations_help' => 'Dopravcovia, platobná brána a ďalšie služby.',
+            'advanced' => 'Pokročilé',
+            'advanced_help' => 'SEO, presmerovania, menu administrácie a používatelia.',
+        ],
+        'status' => [
+            'ok' => 'nastavené',
+            'off' => 'vypnuté',
+            'missing_address' => 'chýba adresa firmy',
+            'missing_iban' => 'chýba IBAN',
+            'missing_logo' => 'chýba logo',
+            'mail_not_sending' => 'e-maily sa neodosielajú',
+            'none_active' => 'žiadna aktívna',
+            'active_count' => '{1} :count aktívna|[2,4] :count aktívne|[5,*] :count aktívnych',
+            'connected' => 'prepojené',
+            'not_connected' => 'neprepojené',
+        ],
+        'tiles' => [
+            'general' => [
+                'description' => 'Názov obchodu, kontakt, jazyky, krajina a údržba.',
+                'keywords' => 'názov e-mail telefón jazyk krajina veľkosť obchodu',
+            ],
+            'company' => [
+                'description' => 'Fakturačné údaje firmy: adresa, IČO, DIČ, IČ DPH a bankový účet.',
+                'keywords' => 'ičo dič ič dph iban swift bankový účet adresa sídlo register',
+            ],
+            'branding' => [
+                'description' => 'Logo, ikona stránky a hlavná farba obchodu aj administrácie.',
+                'keywords' => 'logo favicon ikona farba',
+            ],
+            'currencies' => [
+                'description' => 'Meny, kurzy a zaokrúhľovanie cien.',
+                'keywords' => 'mena kurz euro koruna zaokrúhlenie',
+            ],
+            'mail' => [
+                'description' => 'Odosielanie e-mailov: server, odosielateľ a adresa pre upozornenia.',
+                'keywords' => 'smtp server odosielateľ notifikácie test e-mailu',
+            ],
+            'privacy' => [
+                'description' => 'Ochrana osobných údajov, súhlasy a mazanie údajov zákazníkov.',
+                'keywords' => 'gdpr súhlas osobné údaje anonymizácia',
+            ],
+            'seo' => [
+                'description' => 'Titulky a popisy pre vyhľadávače, sitemap a analytika.',
+                'keywords' => 'google titulok popis sitemap analytics meta',
+            ],
+            'admin_menu' => [
+                'description' => 'Skryte položky menu administrácie, ktoré nepoužívate.',
+                'keywords' => 'menu skryť položky',
+            ],
+            'markets' => [
+                'description' => 'Krajiny s vlastným jazykom, menou a cenami.',
+                'keywords' => 'trh krajina jazyk mena ceny',
+            ],
+            'email_templates' => [
+                'description' => 'Texty e-mailov zákazníkom: potvrdenie objednávky, odoslanie a ďalšie.',
+                'keywords' => 'šablóna e-mail text objednávka',
+            ],
+            'redirects' => [
+                'description' => 'Presmerovanie starých adries na nové (301).',
+                'keywords' => '301 presmerovanie adresa url',
+            ],
+            'users' => [
+                'description' => 'Kto má prístup do administrácie a s akými oprávneniami.',
+                'keywords' => 'používateľ rola oprávnenie prístup správca',
+            ],
+        ],
+    ],
+
+    'setup' => [
+        'title' => 'Spustenie obchodu',
+        'intro' => 'Pár krokov, kým obchod začne predávať. Stav sa kontroluje automaticky.',
+        'progress' => ':done z :total hotových',
+        'go' => 'Nastaviť',
+        'done' => 'Hotové',
+        'dismiss' => 'Skryť zoznam',
+        'dismissed' => 'Zoznam je skrytý. Kroky nájdete aj v Nastaveniach.',
+        'steps' => [
+            'company' => 'Vyplňte údaje o firme',
+            'company_help' => 'Názov a adresa sa zobrazia na faktúrach, v pätičke a v obchodných podmienkach.',
+            'branding' => 'Nahrajte logo',
+            'branding_help' => 'Logo sa zobrazí v obchode, v e-mailoch aj v administrácii.',
+            'mail' => 'Nastavte odosielanie e-mailov',
+            'mail_help' => 'Bez toho zákazníci nedostanú potvrdenie objednávky. Nastavte server a adresu odosielateľa.',
+        ],
     ],
 ];

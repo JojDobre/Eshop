@@ -7,6 +7,9 @@ use App\Filament\AdminGroup;
 use App\Filament\Pages\Settings\ManageMailSettings;
 use App\Filament\Resources\EmailTemplates\Pages\EditEmailTemplate;
 use App\Filament\Resources\EmailTemplates\Pages\ListEmailTemplates;
+use App\Filament\Settings\InSettingsHub;
+use App\Filament\Settings\SettingsSection;
+use App\Filament\Settings\SettingsTile;
 use App\Models\EmailTemplate;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -30,8 +33,10 @@ use UnitEnum;
 /**
  * Úprava textov e-mailov, ktoré posiela obchod (potvrdenie objednávky, zmena stavu, doklady…).
  */
-class EmailTemplateResource extends Resource
+class EmailTemplateResource extends Resource implements SettingsTile
 {
+    use InSettingsHub;
+
     protected static ?string $model = EmailTemplate::class;
 
     // Slovenčina a čeština nepíšu názvy veľkými začiatočnými písmenami každého slova.
@@ -169,5 +174,15 @@ class EmailTemplateResource extends Resource
     public static function getNavigationParentItem(): ?string
     {
         return ManageMailSettings::getNavigationLabel();
+    }
+
+    public static function settingsSection(): SettingsSection
+    {
+        return SettingsSection::Customers;
+    }
+
+    protected static function settingsLangKey(): string
+    {
+        return 'admin.settings_hub.tiles.email_templates';
     }
 }

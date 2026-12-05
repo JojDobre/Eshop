@@ -100,4 +100,11 @@ return [
         'days' => 'dní',
         'hours' => 'hod.',
     ],
+
+    'settings_tiles' => [
+        'reservations' => [
+            'description' => 'Rezervácie termínov: storno, pripomienky a záloha.',
+            'keywords' => 'rezervácia termín storno záloha pripomienka',
+        ],
+    ],
 ];

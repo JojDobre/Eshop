@@ -7,8 +7,11 @@ use App\Core\Events\EshopInstalled;
 use App\Core\Menus\MenuLinkType;
 use App\Core\Menus\MenuLinkTypes;
 use App\Core\Modules\ModuleServiceProvider;
+use App\Core\Setup\SetupChecklist;
+use App\Core\Setup\SetupStep;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
+use Modules\Pages\Filament\Resources\Pages\PageResource;
 use Modules\Pages\Listeners\CreateDefaultPages;
 use Modules\Pages\Models\Page;
 use Modules\Storefront\Pages\LegalDocument;
@@ -60,6 +63,45 @@ class PagesServiceProvider extends ModuleServiceProvider
                 yield new SitemapUrl($page->url(), $page->updated_at);
             }
         });
+
+        // Krok kontrolného zoznamu „Spustenie obchodu“ na nástenke.
+        $this->app->make(SetupChecklist::class)->register(new SetupStep(
+            key: 'terms',
+            label: fn () => __('pages::admin.setup_step.label'),
+            help: fn () => __('pages::admin.setup_step.help'),
+            isDone: fn (): bool => self::termsAreFilledIn(),
+            url: fn (): ?string => self::termsUrl(),
+            sort: 50,
+        ));
+    }
+
+    /** Obchodné podmienky existujú, sú zverejnené a neobsahujú zástupné texty zo vzoru („[Doplňte.]“). */
+    private static function termsAreFilledIn(): bool
+    {
+        $page = Page::query()->where('role', Page::ROLE_TERMS)->where('is_visible', true)->first();
+
+        if ($page === null) {
+            return false;
+        }
+
+        foreach ($page->getTranslations('content') as $content) {
+            if (preg_match('/\[(Dopl|Fill|Describe|obchodn|company)/iu', (string) $content)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function termsUrl(): ?string
+    {
+        if (! PageResource::canAccess()) {
+            return null;
+        }
+
+        $page = Page::query()->where('role', Page::ROLE_TERMS)->first();
+
+        return $page === null ? PageResource::getUrl() : PageResource::getUrl('edit', ['record' => $page]);
     }
 
     private function urlForRole(string $role): ?string

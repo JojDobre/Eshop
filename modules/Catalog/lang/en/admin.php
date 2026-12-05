@@ -474,4 +474,16 @@ return [
         'created' => 'Subscribed',
         'notified' => 'Notified',
     ],
+
+    'settings_tiles' => [
+        'catalog' => [
+            'description' => 'Product display, stock, comparison and back-in-stock alerts.',
+            'keywords' => 'stock inventory compare alert products',
+        ],
+    ],
+
+    'setup_step' => [
+        'label' => 'Add your first product',
+        'help' => 'Name, price, photo and description. Add more later or import them.',
+    ],
 ];

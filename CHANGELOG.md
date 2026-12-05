@@ -1,6 +1,6 @@
 # Prehľad zmien
 
-## Pripravované
+## 1.18.1 – Obchod v 13 jazykoch
 
 - **Preklady obchodu:** okrem slovenčiny, češtiny a angličtiny má obchod kompletné texty aj v nemčine, poľštine,
   maďarčine, ukrajinčine, taliančine, francúzštine, španielčine, rumunčine, chorvátčine a slovinčine.

@@ -2,12 +2,14 @@
 
 ## Pripravované
 
-- **Nemčina:** obchod má kompletné nemecké texty – košík, pokladňa, zákaznícky účet, chybové hlášky, e-maily
+- **Preklady obchodu:** okrem slovenčiny, češtiny a angličtiny má obchod kompletné texty aj v nemčine, poľštine,
+  maďarčine, ukrajinčine, taliančine, francúzštine, španielčine, rumunčine, chorvátčine a slovinčine.
+- **Nemčina (a ostatné jazyky):** obchod má kompletné nemecké texty – košík, pokladňa, zákaznícky účet, chybové hlášky, e-maily
   zákazníkom, faktúry a texty všetkých šablón. Trh s jazykom Deutsch (napr. Deutschland, Österreich) sa celý zobrazí
   po nemecky. Názvy a popisy produktov, kategórií, stránok, dopravy a platby preložíte pri nich alebo hromadne
   (Obsah → Hromadný preklad); kým preklad chýba, zobrazí sa text v predvolenom jazyku.
-- **Trhy:** jazyk trhu sa vyberá iba z jazykov, v ktorých má obchod preložené rozhranie (slovenčina, čeština,
-  angličtina, nemčina). Každý trh má jeden jazyk a jednu menu, zákazník prepína iba trh.
+- **Trhy:** jazyk trhu sa vyberá iba z jazykov, v ktorých má obchod preložené rozhranie (všetkých 13
+  jazykov). Každý trh má jeden jazyk a jednu menu, zákazník prepína iba trh.
 
 ## 1.18.0 – Trhy, doprava podľa krajín, strážny pes a zľava na prvý nákup
 

@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'cart_changed' => 'Vaša košarica se je medtem spremenila. Preverite jo in naročite znova.',
+    'out_of_stock' => '»:product« je razprodan ali ga ni dovolj na zalogi.',
+    'payment_start_failed' => 'Plačila ni bilo mogoče začeti. Poskusite znova ali se obrnite na nas.',
+    'payment_not_available' => 'Izbrani način plačila ni na voljo za izbrano dostavo.',
+    'not_enough_stock_to_restore' => 'Naročila ni mogoče obnoviti: izdelka »:product« ni dovolj na zalogi.',
+    'coupon_invalid' => 'Ta koda za popust ni veljavna.',
+    'coupon_expired' => 'Ta koda za popust je potekla.',
+    'coupon_used_up' => 'Ta koda za popust je že porabljena.',
+    'coupon_first_order' => 'Ta koda za popust velja le za prvo naročilo.',
+    'coupon_min_order' => 'Ta koda za popust velja za naročila od :amount.',
+    'coupon_applied' => 'Koda za popust :code je uporabljena.',
+    'coupon_removed' => 'Koda za popust je odstranjena.',
+    'preorder' => 'prednaročilo',
+    'download_unavailable' => 'Datoteke ni več mogoče prenesti (veljavnost ali število prenosov je poteklo).',
+    'country_not_served' => 'Ta način dostave ne dostavlja v to državo. Izberite drugega.',
+    'shipping_not_available' => 'Ta način dostave ni na voljo za vaše naročilo. Izberite drugega.',
+    'zip_not_served' => 'Ta način dostave ne dostavlja na to poštno številko. Izberite drugega.',
+    'pickup_point_invalid' => 'Izberite prevzemno mesto s seznama.',
+    'voucher_invalid' => 'Darilni bon s to kodo ne obstaja.',
+    'voucher_expired' => 'Darilni bon je potekel.',
+    'voucher_used' => 'Darilni bon je porabljen.',
+    'voucher_currency' => 'Bon lahko uporabite le pri plačilu v valuti :currency.',
+    'voucher_applied' => 'Darilni bon je uporabljen. Stanje: :balance.',
+    'voucher_removed' => 'Darilni bon je odstranjen.',
+];

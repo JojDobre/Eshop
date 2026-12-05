@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'heading' => 'Ocene kupcev',
+    'count' => '{1} :count ocena|[2] :count oceni|[3,4] :count ocene|[5,*] :count ocen',
+    'none' => 'Tega izdelka še nihče ni ocenil. Bodite prvi.',
+    'stars' => ':rating od 5 zvezdic',
+    'verified' => 'Preverjen nakup',
+    'pros' => 'Prednosti',
+    'cons' => 'Slabosti',
+    'reply' => 'Odgovor trgovine',
+    'your_rating' => 'Vaša ocena',
+    'name' => 'Ime',
+    'email' => 'E-naslov (ne bo objavljen)',
+    'title' => 'Naslov',
+    'body' => 'Vaše izkušnje',
+    'submit' => 'Pošlji oceno',
+    'thanks_pending' => 'Hvala! Oceno bomo objavili po preverjanju.',
+    'thanks_published' => 'Hvala za oceno!',
+    'cannot_review' => 'Ta izdelek ste že ocenili ali pa ga lahko ocenijo le kupci, ki so ga kupili.',
+    'only_buyers' => 'Izdelek lahko ocenijo le kupci, ki so ga kupili.',
+    'anonymous' => 'Kupec',
+    'order_title' => 'Ocenite naročilo št. :number',
+    'order_intro' => 'Vaša ocena drugim kupcem pomaga pri izbiri. Označena bo kot preverjen nakup.',
+    'already_reviewed' => 'Ta izdelek ste že ocenili. Hvala!',
+    'verification_default' => 'Ocene z oznako »Preverjen nakup« so od kupcev, ki so izdelek kupili pri nas. Druge ocene niso preverjene.',
+    'verification_verified_only' => 'Izdelek lahko ocenijo le kupci, ki so ga kupili pri nas – vsako oceno preverimo glede na naročilo.',
+];

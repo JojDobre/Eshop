@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'notice' => 'Obvestilo trgovine',
+    'notice_until' => 'velja do :date',
+    'notice_more' => 'Več',
+    'close' => 'Zapri',
+    'shop' => 'Trgovina',
+    'new' => 'Novo',
+    'last_pieces' => 'Zadnji kosi',
+    'add_to_cart' => 'Dodaj :name v košarico',
+    'show_all' => 'Prikaži vse',
+    'more' => 'Več o tem',
+    'about_more' => 'Več o nas',
+    'reviews_title' => 'Kaj pravijo naši kupci',
+    'faq_title' => 'Pogosta vprašanja',
+    'faq_text' => 'Niste našli odgovora? Pišite nam, z veseljem pomagamo.',
+    'benefit_packing' => 'Skrbno pakiranje',
+    'benefit_packing_text' => 'vsak izdelek posebej',
+    'benefit_fresh' => 'Sveži izdelki',
+    'benefit_fresh_text' => 'naravnost z naše kmetije',
+    'benefit_advice' => 'Z veseljem svetujemo',
+    'benefit_advice_text' => 'navodila in podpora',
+    'benefit_own' => 'Lastna pridelava',
+    'benefit_own_text' => 'vse preizkušeno',
+];

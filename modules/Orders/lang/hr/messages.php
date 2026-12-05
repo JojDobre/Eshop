@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'cart_changed' => 'Vaša se košarica u međuvremenu promijenila. Provjerite je i naručite ponovno.',
+    'out_of_stock' => '„:product” je rasprodan ili ga nema dovoljno na zalihi.',
+    'payment_start_failed' => 'Plaćanje nije moguće pokrenuti. Pokušajte ponovno ili nam se obratite.',
+    'payment_not_available' => 'Odabrani način plaćanja nije dostupan za odabranu dostavu.',
+    'not_enough_stock_to_restore' => 'Narudžbu nije moguće vratiti: nema dovoljno „:product” na zalihi.',
+    'coupon_invalid' => 'Ovaj kod za popust nije valjan.',
+    'coupon_expired' => 'Ovaj kod za popust je istekao.',
+    'coupon_used_up' => 'Ovaj kod za popust je već iskorišten.',
+    'coupon_first_order' => 'Ovaj kod za popust vrijedi samo za prvu narudžbu.',
+    'coupon_min_order' => 'Ovaj kod za popust vrijedi za narudžbe od :amount.',
+    'coupon_applied' => 'Kod za popust :code je primijenjen.',
+    'coupon_removed' => 'Kod za popust je uklonjen.',
+    'preorder' => 'prednarudžba',
+    'download_unavailable' => 'Datoteku više nije moguće preuzeti (istekla je valjanost ili broj preuzimanja).',
+    'country_not_served' => 'Ovaj način dostave ne dostavlja u ovu državu. Odaberite drugi.',
+    'shipping_not_available' => 'Ovaj način dostave nije dostupan za vašu narudžbu. Odaberite drugi.',
+    'zip_not_served' => 'Ovaj način dostave ne dostavlja na ovaj poštanski broj. Odaberite drugi.',
+    'pickup_point_invalid' => 'Odaberite mjesto preuzimanja s popisa.',
+    'voucher_invalid' => 'Poklon-bon s ovim kodom ne postoji.',
+    'voucher_expired' => 'Poklon-bon je istekao.',
+    'voucher_used' => 'Poklon-bon je iskorišten.',
+    'voucher_currency' => 'Bon se može koristiti samo pri plaćanju u valuti :currency.',
+    'voucher_applied' => 'Poklon-bon je primijenjen. Stanje: :balance.',
+    'voucher_removed' => 'Poklon-bon je uklonjen.',
+];

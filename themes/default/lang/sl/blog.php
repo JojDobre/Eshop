@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Blog',
+    'categories' => 'Kategorije bloga',
+    'all_posts' => 'Vsi članki',
+    'pinned' => 'Pripeto',
+    'read_post' => 'Preberi članek',
+    'featured' => 'Izpostavljeni članek',
+    'tags' => 'Oznake',
+    'latest' => 'Najnovejši članki',
+    'related' => 'Podobni članki',
+    'more_posts' => 'Več člankov',
+    'empty' => 'Člankov še ni.',
+    'reading_time' => '{1} :count minuta branja|[2] :count minuti branja|[3,4] :count minute branja|[5,*] :count minut branja',
+    'toc' => 'Vsebina',
+    'recommended_products' => 'Priporočeni izdelki',
+    'preview_notice' => 'Predogled članka – kupci ga še ne vidijo.',
+    'comments' => 'Komentarji',
+    'comment_name' => 'Ime',
+    'comment_email' => 'E-naslov (ne bo objavljen)',
+    'comment_text' => 'Komentar',
+    'comment_submit' => 'Objavi komentar',
+    'comment_privacy' => 'Ime in komentar sta objavljena pod člankom, e-naslov uporabimo le za odgovor.',
+    'comment_pending' => 'Hvala, komentar bo prikazan po odobritvi.',
+    'comment_published' => 'Hvala za komentar.',
+];

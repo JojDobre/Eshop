@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'heading' => 'Recenzije kupaca',
+    'count' => '{1} :count recenzija|[2,4] :count recenzije|[5,*] :count recenzija',
+    'none' => 'Ovaj proizvod još nitko nije ocijenio. Budite prvi.',
+    'stars' => ':rating od 5 zvjezdica',
+    'verified' => 'Provjerena kupnja',
+    'pros' => 'Prednosti',
+    'cons' => 'Nedostaci',
+    'reply' => 'Odgovor trgovine',
+    'your_rating' => 'Vaša ocjena',
+    'name' => 'Ime',
+    'email' => 'E-mail (ne objavljuje se)',
+    'title' => 'Naslov',
+    'body' => 'Vaše iskustvo',
+    'submit' => 'Pošalji recenziju',
+    'thanks_pending' => 'Hvala! Recenziju ćemo objaviti nakon provjere.',
+    'thanks_published' => 'Hvala na recenziji!',
+    'cannot_review' => 'Ovaj ste proizvod već ocijenili ili ga mogu ocjenjivati samo kupci koji su ga kupili.',
+    'only_buyers' => 'Proizvod mogu ocjenjivati samo kupci koji su ga kupili.',
+    'anonymous' => 'Kupac',
+    'order_title' => 'Ocijenite narudžbu br. :number',
+    'order_intro' => 'Vaša recenzija pomaže drugim kupcima pri odabiru. Bit će označena kao provjerena kupnja.',
+    'already_reviewed' => 'Ovaj ste proizvod već ocijenili. Hvala!',
+    'verification_default' => 'Recenzije označene „Provjerena kupnja” potječu od kupaca koji su proizvod kupili kod nas. Ostale recenzije nisu provjerene.',
+    'verification_verified_only' => 'Proizvod mogu ocjenjivati samo kupci koji su ga kupili kod nas – svaku recenziju provjeravamo prema narudžbi.',
+];

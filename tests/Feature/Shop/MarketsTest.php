@@ -174,10 +174,13 @@ class MarketsTest extends ShopTestCase
 
     public function test_market_language_offers_only_translated_languages(): void
     {
+        // Jazyk bez preložených súborov sa v ponuke neobjaví.
+        config(['eshop.content_locales' => config('eshop.content_locales') + ['xx' => 'Test']]);
         $languages = MarketResource::shopLanguages();
 
-        $this->assertArrayHasKey('de', $languages);
-        $this->assertArrayHasKey('sk', $languages);
-        $this->assertArrayNotHasKey('hu', $languages);
+        foreach (['sk', 'cs', 'en', 'de', 'pl', 'hu', 'uk', 'it', 'fr', 'es', 'ro', 'hr', 'sl'] as $code) {
+            $this->assertArrayHasKey($code, $languages);
+        }
+        $this->assertArrayNotHasKey('xx', $languages);
     }
 }

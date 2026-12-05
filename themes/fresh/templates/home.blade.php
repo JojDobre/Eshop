@@ -20,8 +20,8 @@
         <section class="container-shop grid gap-6 py-8 lg:grid-cols-3">
             <div class="flex flex-col justify-center rounded-3xl bg-accent p-8 text-white sm:p-12 lg:col-span-2">
                 <h1 class="text-3xl font-bold tracking-tight sm:text-5xl">{{ $shop->shop_name }}</h1>
-                @if ($shop->tagline)
-                    <p class="mt-4 text-lg text-white/90">{{ $shop->tagline }}</p>
+                @if ($shop->localized('tagline'))
+                    <p class="mt-4 text-lg text-white/90">{{ $shop->localized('tagline') }}</p>
                 @endif
                 @if (! empty($homeCategories) && $homeCategories->isNotEmpty())
                     <a href="{{ $homeCategories->first()->url() }}" class="btn mt-8 self-start bg-white text-zinc-900 hover:bg-zinc-100">{{ __('theme::shop.shop_now') }}</a>

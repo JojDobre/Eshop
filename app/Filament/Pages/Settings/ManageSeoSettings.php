@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Forms\TranslationFields;
 use App\Filament\Settings\SettingsSection;
 use App\Settings\SeoSettings;
 use BackedEnum;
@@ -42,6 +43,12 @@ class ManageSeoSettings extends BaseSettingsPage
                 TextInput::make('product_description')->label($t('product_description'))->maxLength(300),
                 TextInput::make('category_title')->label($t('category_title'))->required()->maxLength(160),
                 TextInput::make('category_description')->label($t('category_description'))->maxLength(300),
+                TranslationFields::settings([
+                    'product_title' => fn (string $name) => TextInput::make($name)->label($t('product_title'))->maxLength(160),
+                    'product_description' => fn (string $name) => TextInput::make($name)->label($t('product_description'))->maxLength(300),
+                    'category_title' => fn (string $name) => TextInput::make($name)->label($t('category_title'))->maxLength(160),
+                    'category_description' => fn (string $name) => TextInput::make($name)->label($t('category_description'))->maxLength(300),
+                ]),
             ]),
             Section::make($t('indexing'))->columns(2)->schema([
                 Toggle::make('auto_redirects')->label($t('auto_redirects'))->helperText($t('auto_redirects_help')),

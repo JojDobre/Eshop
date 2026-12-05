@@ -4,6 +4,7 @@ namespace Modules\Blog\Filament\Resources\PostCategories;
 
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
+use App\Filament\Forms\TranslationFields;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -60,6 +61,10 @@ class PostCategoryResource extends Resource
             TextInput::make('name')->label($t('name'))->required()->maxLength(120),
             TextInput::make('slug')->label($t('slug'))->maxLength(140)->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
             Textarea::make('description')->label($t('description'))->rows(3)->maxLength(1000),
+            TranslationFields::section([
+                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(120),
+                'description' => fn (string $name) => Textarea::make($name)->label($t('description'))->rows(3)->maxLength(1000),
+            ]),
         ]);
     }
 

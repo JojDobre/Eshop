@@ -64,8 +64,10 @@ class Reviews
 
     public function verificationInfo(): string
     {
-        return filled($this->settings->verification_info)
-            ? (string) $this->settings->verification_info
+        $info = $this->settings->localized('verification_info');
+
+        return filled($info)
+            ? (string) $info
             : __($this->settings->verified_only ? 'reviews::shop.verification_verified_only' : 'reviews::shop.verification_default');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Modules\Invoices\Filament\Pages;
 
+use App\Filament\Forms\TranslationFields;
 use App\Filament\Pages\Settings\BaseSettingsPage;
 use App\Filament\Settings\SettingsSection;
 use App\Settings\InvoiceSettings;
@@ -50,6 +51,9 @@ class ManageInvoiceSettings extends BaseSettingsPage
                 Toggle::make('issue_invoice_when_paid')->label($t('issue_invoice_when_paid')),
                 TextInput::make('due_days')->label($t('due_days'))->integer()->minValue(0)->maxValue(365)->required(),
                 Textarea::make('footer')->label($t('footer'))->helperText($t('footer_help'))->rows(2)->maxLength(500),
+                TranslationFields::settings([
+                    'footer' => fn (string $name) => Textarea::make($name)->label($t('footer'))->rows(2)->maxLength(500),
+                ]),
             ]),
         ]);
     }

@@ -33,8 +33,8 @@
         'price' => $price !== null ? format_price($price) : null, 'manufacturer' => $manufacturer?->name];
 @endphp
 
-@section('title', $product->meta_title ?: (\App\Settings\SeoSettings::render($seo?->product_title, $seoVariables) ?? $product->name))
-@section('meta_description', $product->meta_description ?: (\App\Settings\SeoSettings::render($seo?->product_description, $seoVariables) ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->short_description), 160) ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 160)))
+@section('title', $product->meta_title ?: (\App\Settings\SeoSettings::render($seo?->localized('product_title'), $seoVariables) ?? $product->name))
+@section('meta_description', $product->meta_description ?: (\App\Settings\SeoSettings::render($seo?->localized('product_description'), $seoVariables) ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->short_description), 160) ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 160)))
 @section('canonical', $product->url())
 @if ($images)
     @section('og_image', $images[0])

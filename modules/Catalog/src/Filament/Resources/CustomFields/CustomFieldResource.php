@@ -85,6 +85,7 @@ class CustomFieldResource extends Resource
                     $record->useContentLocale($state);
                     $set('name', $record->getTranslation('name', $state, false) ?: null);
                     $set('help', $record->getTranslation('help', $state, false) ?: null);
+                    $set('group', $record->getTranslation('group', $state, false) ?: null);
                     $set('options', self::fillOptions([], $record)['options']);
                     $record->useContentLocale(null);
                 })

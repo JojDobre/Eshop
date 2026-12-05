@@ -3,6 +3,7 @@
 namespace Modules\Catalog\Filament\Resources\Manufacturers;
 
 use App\Filament\AdminGroup;
+use App\Filament\Forms\TranslationFields;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -70,6 +71,7 @@ class ManufacturerResource extends Resource
             TextInput::make('website')->label($t('website'))->url()->maxLength(255),
             Textarea::make('eu_responsible_person')->label($t('eu_responsible_person'))->helperText($t('eu_responsible_person_help'))->rows(3)->maxLength(1000),
             Textarea::make('safety_info')->label($t('safety_info'))->helperText($t('safety_info_help'))->rows(3)->maxLength(5000),
+            TranslationFields::section(['safety_info' => fn (string $name) => Textarea::make($name)->label($t('safety_info'))->rows(3)->maxLength(5000)]),
         ];
     }
 

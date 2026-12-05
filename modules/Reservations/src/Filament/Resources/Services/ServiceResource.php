@@ -4,6 +4,7 @@ namespace Modules\Reservations\Filament\Resources\Services;
 
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Forms\MoneyInput;
+use App\Filament\Forms\TranslationFields;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -68,6 +69,11 @@ class ServiceResource extends Resource
                 ->options(collect(['on_site', 'deposit', 'prepay'])->mapWithKeys(fn ($m) => [$m => $t('payment_modes.'.$m)])->all()),
             MoneyInput::make('deposit')->label($t('deposit'))->visible(fn ($get) => $get('payment_mode') === 'deposit'),
             Toggle::make('is_active')->label($t('is_active'))->default(true),
+            TranslationFields::section([
+                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(120),
+                'description' => fn (string $name) => Textarea::make($name)->label($t('description'))->rows(2)->maxLength(1000),
+                'category' => fn (string $name) => TextInput::make($name)->label($t('category'))->maxLength(60),
+            ]),
         ]);
     }
 

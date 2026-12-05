@@ -2,6 +2,7 @@
 
 namespace App\Settings;
 
+use App\Settings\Concerns\HasTranslatedTexts;
 use Spatie\LaravelSettings\Settings;
 
 /**
@@ -9,6 +10,8 @@ use Spatie\LaravelSettings\Settings;
  */
 class InvoiceSettings extends Settings
 {
+    use HasTranslatedTexts;
+
     /** Predpona čísla faktúry, napr. „FA" → FA202600001. Môže byť prázdna. */
     public string $invoice_prefix;
 

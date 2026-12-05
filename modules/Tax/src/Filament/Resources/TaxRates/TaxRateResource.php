@@ -3,6 +3,7 @@
 namespace Modules\Tax\Filament\Resources\TaxRates;
 
 use App\Filament\AdminGroup;
+use App\Filament\Forms\TranslationFields;
 use App\Filament\Settings\InSettingsHub;
 use App\Filament\Settings\SettingsSection;
 use App\Filament\Settings\SettingsTile;
@@ -87,6 +88,9 @@ class TaxRateResource extends Resource implements SettingsTile
                         ->mapWithKeys(fn ($rate, $country) => [strtoupper(trim((string) $country)) => (float) str_replace(',', '.', (string) $rate)])
                         ->filter(fn ($rate, $country) => EuVat::isMember($country))
                         ->all()),
+            ]),
+            TranslationFields::section([
+                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(80),
             ]),
         ]);
     }

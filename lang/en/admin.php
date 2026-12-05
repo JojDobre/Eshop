@@ -523,6 +523,8 @@ return [
     ],
 
     'translations' => [
+        'section' => 'Translations',
+        'section_help' => 'Texts in the other shop languages. Leave empty to show the text in the default language.',
         'language_short' => 'Language',
         'translate_from' => 'Translate from :language',
         'translate_confirm' => 'Texts in this language will be replaced with a machine translation. Please review it afterwards.',

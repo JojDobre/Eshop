@@ -11,8 +11,8 @@
     @else
         <section @class(['mt-4 bg-cream px-6 py-14 text-center sm:mt-6 sm:py-24', 'rounded-[28px]' => $layout !== 'full'])>
             <h1 class="text-3xl font-black tracking-tight sm:text-5xl">{{ $shop->shop_name }}</h1>
-            @if ($shop->tagline)
-                <p class="mx-auto mt-4 max-w-xl text-lg text-zinc-600">{{ $shop->tagline }}</p>
+            @if ($shop->localized('tagline'))
+                <p class="mx-auto mt-4 max-w-xl text-lg text-zinc-600">{{ $shop->localized('tagline') }}</p>
             @endif
         </section>
     @endif

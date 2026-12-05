@@ -2,6 +2,7 @@
 
 namespace App\Settings;
 
+use App\Settings\Concerns\HasTranslatedTexts;
 use Spatie\LaravelSettings\Settings;
 
 /**
@@ -9,6 +10,8 @@ use Spatie\LaravelSettings\Settings;
  */
 class GeneralSettings extends Settings
 {
+    use HasTranslatedTexts;
+
     public string $shop_name;
 
     public ?string $tagline;

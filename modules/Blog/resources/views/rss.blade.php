@@ -3,7 +3,7 @@
     <channel>
         <title>{{ $shop->shop_name }} – {{ __('theme::blog.title') }}</title>
         <link>{{ route('blog.index') }}</link>
-        <description>{{ $shop->tagline ?: __('theme::blog.title') }}</description>
+        <description>{{ $shop->localized('tagline') ?: __('theme::blog.title') }}</description>
         <language>{{ app()->getLocale() }}</language>
         <atom:link href="{{ route('blog.rss') }}" rel="self" type="application/rss+xml" />
         @foreach ($posts as $post)

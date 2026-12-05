@@ -1,5 +1,14 @@
 # Prehľad zmien
 
+## Pripravované
+
+- **Preklady všetkých textov v administrácii:** štítky, stavy dostupnosti, položky menu, typy produktov, sklady,
+  skupiny zákazníkov, sadzby DPH, doplnky, kategórie blogu, služby rezervácií, informácie o bezpečnosti
+  od výrobcu, názvy možností a hodnoty variantov majú v okne sekciu „Preklady“ pre každý zapnutý jazyk.
+- **Preklady textov v nastaveniach:** slogan obchodu, šablóny SEO titulku a popisu, pätička faktúr (podľa jazyka
+  objednávky) a text o overovaní recenzií. Šablóny vzhľadu zobrazujú slogan v jazyku návštevníka.
+- Vlastné parametre: prepínač jazyka prekladá aj názov skupiny.
+
 ## 1.19.1 – Jednoduchšie formuláre: produkt v záložkách, rýchle úpravy a lepší mobil
 
 - **Produkt v záložkách:** Základ (názov, fotky hneď pod ním, popis, cena, kategórie), Varianty, Sklad a doprava,

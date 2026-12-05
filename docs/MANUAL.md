@@ -60,6 +60,21 @@ adresa, jazyk, mena, ceny a krajiny doručenia; obsah, sklad a objednávky sú s
   v predvolenom jazyku.
 - Vypnutím trhov sa obchod vráti k jazykom a menám z nastavení, trhy a ich ceny ostanú uložené.
 
+## Preklady textov
+
+Pri viacjazyčnom obchode (aj pri trhoch) sa dá preložiť každý text, ktorý vidí zákazník:
+
+- **Produkty, kategórie, stránky, články, doprava a platba:** prepínač jazyka hore na stránke úpravy.
+- **Záznamy upravované v okne** (štítky, stavy dostupnosti, položky menu, typy produktov, sklady, skupiny
+  zákazníkov, sadzby DPH, doplnky, kategórie blogu, služby rezervácií, výrobcovia): v okne rozbaľte sekciu
+  **Preklady** a vyplňte text pre každý ďalší zapnutý jazyk. Hodnoty variantov (napr. Modrá → Blue) preložíte
+  priamo pod hodnotou v okne možnosti produktu. Vlastné parametre majú v okne prepínač jazyka.
+- **Texty v nastaveniach:** slogan obchodu (Nastavenia → Obchod), šablóny SEO, pätička faktúr (faktúra sa
+  vystaví v jazyku objednávky) a text o overovaní recenzií majú tiež sekciu **Preklady**. Texty uvítacieho okna
+  sa zadávajú pre každý jazyk v nastaveniach marketingu.
+
+Prázdny preklad znamená, že sa v danom jazyku zobrazí text v predvolenom jazyku.
+
 ## Produkty a sklad
 
 - **Katalóg → Produkty:** formulár produktu má päť záložiek:

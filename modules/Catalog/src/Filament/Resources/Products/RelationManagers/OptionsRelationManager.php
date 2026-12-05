@@ -3,6 +3,7 @@
 namespace Modules\Catalog\Filament\Resources\Products\RelationManagers;
 
 use App\Filament\Concerns\FillsContentTranslations;
+use App\Filament\Forms\TranslationFields;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -52,12 +53,14 @@ class OptionsRelationManager extends RelationManager
                 ))
                 ->schema([
                     TextInput::make('value')->label($t('value'))->required()->maxLength(60),
+                    ...TranslationFields::inline('value', fn (string $name) => TextInput::make($name)->label($t('value'))->maxLength(60)),
                     ColorPicker::make('color')->label($t('color'))->helperText($t('color_help'))->hex()->regex('/^#[0-9a-fA-F]{6}$/'),
                 ])
                 ->columns(2)
                 ->minItems(1)
                 ->addActionLabel($t('add_value'))
                 ->defaultItems(1),
+            TranslationFields::section(['name' => fn (string $name) => TextInput::make($name)->label($t('option_name'))->maxLength(60)]),
         ]);
     }
 

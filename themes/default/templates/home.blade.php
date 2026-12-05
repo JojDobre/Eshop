@@ -21,8 +21,8 @@
         <div class="container-shop py-20 sm:py-28">
             <div class="max-w-2xl">
                 <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{{ $shop->shop_name }}</h1>
-                @if ($shop->tagline)
-                    <p class="mt-5 text-lg text-zinc-600">{{ $shop->tagline }}</p>
+                @if ($shop->localized('tagline'))
+                    <p class="mt-5 text-lg text-zinc-600">{{ $shop->localized('tagline') }}</p>
                 @endif
                 @if (! empty($homeCategories) && $homeCategories->isNotEmpty())
                     <a href="{{ $homeCategories->first()->url() }}" class="btn btn-primary mt-8">{{ __('theme::shop.shop_now') }}</a>

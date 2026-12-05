@@ -4,6 +4,7 @@ namespace Modules\Customers\Filament\Resources\CustomerGroups;
 
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
+use App\Filament\Forms\TranslationFields;
 use App\Models\CustomerGroup;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
@@ -69,6 +70,9 @@ class CustomerGroupResource extends Resource
                 ->numeric()->minValue(0)->maxValue(100)->step(0.01)->suffix('%')->default(0),
             Toggle::make('prices_without_vat')->label($t('prices_without_vat'))->helperText($t('prices_without_vat_help')),
             Toggle::make('is_default')->label($t('is_default'))->helperText($t('is_default_help')),
+            TranslationFields::section([
+                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(120),
+            ]),
         ]);
     }
 

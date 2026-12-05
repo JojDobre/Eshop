@@ -6,6 +6,7 @@ use App\Core\Support\Price;
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Forms\MoneyInput;
+use App\Filament\Forms\TranslationFields;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -79,6 +80,11 @@ class AddonResource extends Resource
                 ->multiple()->searchable()->preload()->columnSpanFull(),
             TextInput::make('position')->label($t('position'))->integer()->default(0),
             Toggle::make('is_active')->label($t('is_active'))->default(true)->inline(false),
+            TranslationFields::section([
+                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(120),
+                'description' => fn (string $name) => TextInput::make($name)->label($t('description'))->maxLength(255),
+                'text_label' => fn (string $name) => TextInput::make($name)->label($t('text_label'))->maxLength(80),
+            ]),
         ]);
     }
 

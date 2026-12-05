@@ -523,6 +523,8 @@ return [
     ],
 
     'translations' => [
+        'section' => 'Překlady',
+        'section_help' => 'Texty v dalších jazycích obchodu. Prázdné pole = zobrazí se text ve výchozím jazyce.',
         'language_short' => 'Jazyk',
         'translate_from' => 'Přeložit z jazyka :language',
         'translate_confirm' => 'Texty v tomto jazyce se nahradí strojovým překladem. Překlad poté zkontrolujte.',

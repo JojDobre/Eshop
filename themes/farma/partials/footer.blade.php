@@ -11,8 +11,8 @@
         <div class="grid gap-8 py-12 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div class="sm:col-span-2 lg:col-span-1">
                 <p class="text-xl font-extrabold text-white">{{ $shop->shop_name }}</p>
-                @if (filled($shop->tagline))
-                    <p class="mt-3 max-w-xs">{{ $shop->tagline }}</p>
+                @if (filled($shop->localized('tagline')))
+                    <p class="mt-3 max-w-xs">{{ $shop->localized('tagline') }}</p>
                 @endif
             </div>
 

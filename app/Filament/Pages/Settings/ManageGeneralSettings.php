@@ -8,6 +8,7 @@ use App\Core\Markets\Markets;
 use App\Core\Markets\MarketSetup;
 use App\Core\Themes\ThemeManager;
 use App\Filament\Forms\FeatureNotice;
+use App\Filament\Forms\TranslationFields;
 use App\Filament\Settings\SettingsSection;
 use App\Settings\GeneralSettings;
 use BackedEnum;
@@ -63,6 +64,9 @@ class ManageGeneralSettings extends BaseSettingsPage
                         ->label(__('admin.settings.general.contact_phone'))
                         ->tel()
                         ->maxLength(40),
+                    TranslationFields::settings([
+                        'tagline' => fn (string $name) => TextInput::make($name)->label(__('admin.settings.general.tagline'))->maxLength(200),
+                    ]),
                 ]),
             Section::make(__('admin.settings.general.section_regional'))
                 ->columns(['default' => 1, 'sm' => 2])

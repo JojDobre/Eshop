@@ -4,6 +4,7 @@ namespace Modules\Catalog\Filament\Resources\ProductLabels;
 
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
+use App\Filament\Forms\TranslationFields;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -70,6 +71,9 @@ class ProductLabelResource extends Resource
             TextInput::make('name')->label($t('name'))->required()->maxLength(40),
             ColorPicker::make('color')->label($t('color'))->required()->rule('regex:/^#[0-9a-fA-F]{6}$/')->default('#e8772a'),
             ColorPicker::make('text_color')->label($t('text_color'))->required()->rule('regex:/^#[0-9a-fA-F]{6}$/')->default('#ffffff'),
+            TranslationFields::section([
+                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(40),
+            ]),
         ]);
     }
 

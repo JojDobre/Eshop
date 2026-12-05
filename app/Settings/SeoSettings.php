@@ -2,10 +2,13 @@
 
 namespace App\Settings;
 
+use App\Settings\Concerns\HasTranslatedTexts;
 use Spatie\LaravelSettings\Settings;
 
 class SeoSettings extends Settings
 {
+    use HasTranslatedTexts;
+
     public string $product_title;
 
     public ?string $product_description;

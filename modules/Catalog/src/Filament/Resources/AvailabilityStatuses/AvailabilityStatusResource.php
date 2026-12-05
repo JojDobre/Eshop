@@ -4,6 +4,7 @@ namespace Modules\Catalog\Filament\Resources\AvailabilityStatuses;
 
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
+use App\Filament\Forms\TranslationFields;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -72,6 +73,9 @@ class AvailabilityStatusResource extends Resource
             TextInput::make('name')->label($t('name'))->required()->maxLength(60),
             ColorPicker::make('color')->label($t('color'))->required()->rule('regex:/^#[0-9a-fA-F]{6}$/')->default('#43a047'),
             Toggle::make('is_purchasable')->label($t('is_purchasable'))->helperText($t('is_purchasable_help'))->default(true)->columnSpanFull(),
+            TranslationFields::section([
+                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(60),
+            ]),
         ]);
     }
 

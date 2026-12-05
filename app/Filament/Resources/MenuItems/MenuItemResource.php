@@ -7,6 +7,7 @@ use App\Core\Themes\Theme;
 use App\Core\Themes\ThemeManager;
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
+use App\Filament\Forms\TranslationFields;
 use App\Filament\Pages\Themes;
 use App\Filament\Resources\MenuItems\Pages\ManageMenuItems;
 use App\Models\MenuItem;
@@ -106,6 +107,9 @@ class MenuItemResource extends Resource
             TextInput::make('label')->label($t('label_field'))->helperText($t('label_help'))->maxLength(120)
                 ->required(fn (Get $get) => $get('type') === 'url'),
             Toggle::make('new_window')->label($t('new_window')),
+            TranslationFields::section([
+                'label' => fn (string $name) => TextInput::make($name)->label($t('label_field'))->maxLength(120),
+            ]),
         ]);
     }
 

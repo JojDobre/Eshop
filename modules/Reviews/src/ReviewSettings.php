@@ -2,10 +2,13 @@
 
 namespace Modules\Reviews;
 
+use App\Settings\Concerns\HasTranslatedTexts;
 use Spatie\LaravelSettings\Settings;
 
 class ReviewSettings extends Settings
 {
+    use HasTranslatedTexts;
+
     public bool $enabled;
 
     public bool $require_approval;

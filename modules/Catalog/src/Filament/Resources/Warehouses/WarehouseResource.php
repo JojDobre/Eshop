@@ -4,6 +4,7 @@ namespace Modules\Catalog\Filament\Resources\Warehouses;
 
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
+use App\Filament\Forms\TranslationFields;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -63,6 +64,9 @@ class WarehouseResource extends Resource
             TextInput::make('code')->label($t('code'))->maxLength(32),
             Textarea::make('address')->label($t('address'))->rows(2)->maxLength(500)->columnSpanFull(),
             Toggle::make('is_active')->label($t('is_active'))->helperText($t('is_active_help'))->default(true),
+            TranslationFields::section([
+                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(120),
+            ]),
         ]);
     }
 

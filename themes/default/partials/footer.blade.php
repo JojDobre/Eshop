@@ -2,8 +2,8 @@
     <div class="container-shop grid gap-10 py-12 text-sm text-zinc-600 sm:grid-cols-3">
         <div>
             <p class="font-semibold text-zinc-900">{{ $company->company_name ?: $shop->shop_name }}</p>
-            @if ($themeOptions->get('show_tagline', true) && filled($shop->tagline))
-                <p class="mt-1">{{ $shop->tagline }}</p>
+            @if ($themeOptions->get('show_tagline', true) && filled($shop->localized('tagline')))
+                <p class="mt-1">{{ $shop->localized('tagline') }}</p>
             @endif
             @if ($company->hasAddress())
                 <address class="mt-2 not-italic">

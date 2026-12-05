@@ -86,7 +86,7 @@ class IssueInvoice
             'vat_breakdown' => array_map(fn (array $row) => [...$row, 'net' => -$row['net'], 'vat' => -$row['vat'], 'gross' => -$row['gross']], $invoice->vat_breakdown),
             'total' => -$invoice->total,
             'locale' => $invoice->locale,
-            'note' => $this->settings->footer,
+            'note' => $this->settings->localized('footer', $invoice->locale),
         ]));
     }
 
@@ -184,7 +184,7 @@ class IssueInvoice
     {
         $notes = array_filter([
             $order->isReverseCharge() ? __('invoices::invoices.reverse_charge', [], $order->locale) : null,
-            $this->settings->footer,
+            $this->settings->localized('footer', $order->locale),
         ]);
 
         return $notes === [] ? null : implode("\n", $notes);

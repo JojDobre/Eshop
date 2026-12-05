@@ -3,6 +3,7 @@
 namespace Modules\Catalog\Filament\Resources\ProductTypes;
 
 use App\Filament\AdminGroup;
+use App\Filament\Forms\TranslationFields;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -71,6 +72,9 @@ class ProductTypeResource extends Resource
                 ->getOptionLabelFromRecordUsing(fn (CustomField $record) => $record->name)
                 ->multiple()->preload()->columnSpanFull(),
             TextInput::make('position')->label($t('position'))->integer()->default(0),
+            TranslationFields::section([
+                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(120),
+            ]),
         ]);
     }
 

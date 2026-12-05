@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php($pageTitle = trim($__env->yieldContent('title')))
-    <title>{{ $pageTitle !== '' ? $pageTitle.' · '.$shop->shop_name : $shop->shop_name.($shop->tagline ? ' · '.$shop->tagline : '') }}</title>
-    @php($metaDescription = trim($__env->yieldContent('meta_description')) ?: $shop->tagline)
+    <title>{{ $pageTitle !== '' ? $pageTitle.' · '.$shop->shop_name : $shop->shop_name.($shop->localized('tagline') ? ' · '.$shop->localized('tagline') : '') }}</title>
+    @php($metaDescription = trim($__env->yieldContent('meta_description')) ?: $shop->localized('tagline'))
     @if ($metaDescription)
         <meta name="description" content="{{ $metaDescription }}">
     @endif

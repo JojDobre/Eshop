@@ -3,6 +3,7 @@
 namespace Modules\Reviews\Filament\Pages;
 
 use App\Filament\Forms\FeatureNotice;
+use App\Filament\Forms\TranslationFields;
 use App\Filament\Pages\Settings\BaseSettingsPage;
 use App\Filament\Pages\Settings\ManageFeatures;
 use App\Filament\Settings\SettingsSection;
@@ -49,6 +50,9 @@ class ManageReviewSettings extends BaseSettingsPage
                     ->visible(fn ($get) => (bool) $get('request_enabled')),
                 Textarea::make('verification_info')->label($t('verification_info'))->helperText($t('verification_info_help'))
                     ->rows(3)->maxLength(1000)->columnSpanFull(),
+                TranslationFields::settings([
+                    'verification_info' => fn (string $name) => Textarea::make($name)->label($t('verification_info'))->rows(3)->maxLength(1000),
+                ]),
             ]),
         ]);
     }

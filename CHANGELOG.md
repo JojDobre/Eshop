@@ -1,6 +1,6 @@
 # Prehľad zmien
 
-## Pripravované
+## 1.19.1 – Jednoduchšie formuláre: produkt v záložkách, rýchle úpravy a lepší mobil
 
 - **Produkt v záložkách:** Základ (názov, fotky hneď pod ním, popis, cena, kategórie), Varianty, Sklad a doprava,
   Ceny a zľavy a Viac (SEO, GPSR, obaly, hodnotenia). Varianty, zľavy, história skladu a hodnotenia sú priamo

@@ -179,7 +179,7 @@ class Bookings
             'booking_number' => $booking->number,
             'booking_title' => $booking->title(),
             'booking_date' => $booking->product_id ? $booking->ends_at->format($format) : $booking->starts_at->format($format),
-            'booking_resource' => (string) $booking->resource?->name,
+            'booking_resource' => (string) $booking->resource?->localized('name', $booking->locale ?: null),
             'amount_due' => $booking->amount_due > 0 && ! $booking->is_paid ? format_price($booking->amount_due, $booking->currency) : '',
             'booking_url' => $booking->url(),
         ];

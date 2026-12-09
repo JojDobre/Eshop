@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Shop;
 
+use App\Core\Content\ShopLocales;
 use App\Core\Events\EshopInstalled;
 use App\Core\Support\Price;
+use App\Settings\GeneralSettings;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
 use Modules\Payments\Models\PaymentMethod;
@@ -42,6 +44,25 @@ abstract class ShopTestCase extends InstalledTestCase
     protected function category(string $name, ?Category $parent = null): Category
     {
         return Category::query()->create(['name' => $name, 'parent_id' => $parent?->id]);
+    }
+
+    /**
+     * Zapne ďalšie jazyky obchodu (predvolený ostáva slovenčina, ak nie je zadaný iný).
+     *
+     * @param  list<string>  $locales
+     */
+    protected function useShopLocales(array $locales, ?string $default = null): void
+    {
+        $settings = app(GeneralSettings::class);
+        $settings->locales_enabled = true;
+        $settings->locales = $locales;
+
+        if ($default !== null) {
+            $settings->default_locale = $default;
+        }
+
+        $settings->save();
+        app(ShopLocales::class)->refresh();
     }
 
     protected function pickup(): ShippingMethod

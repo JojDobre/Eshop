@@ -10,7 +10,8 @@ use Illuminate\Routing\Route;
 
 /**
  * Predpona jazyka v odkazoch obchodu. Odkazy na trasy obchodu (označené middlewarom
- * jazyka obchodu) dostanú predponu aktuálneho jazyka, ak nie je predvolený.
+ * jazyka obchodu) dostanú predponu aktuálneho jazyka, ak nie je predvolený, a preložené
+ * časti adresy (lang/{jazyk}/urls.php, napr. /en/cart namiesto /en/kosik).
  * Pri zapnutých trhoch je predpona predponou trhu (hlavný trh ju nemá).
  */
 class LocalizedUrls
@@ -22,7 +23,11 @@ class LocalizedUrls
 
     private ?Market $forcedMarket = null;
 
-    public function __construct(private readonly ShopLocales $locales, private readonly ContentLocale $content) {}
+    public function __construct(
+        private readonly ShopLocales $locales,
+        private readonly ContentLocale $content,
+        private readonly LocalizedSegments $segments,
+    ) {}
 
     public function markRoutesWith(string $middleware): void
     {
@@ -71,7 +76,8 @@ class LocalizedUrls
     }
 
     /**
-     * Úprava cesty pri tvorbe odkazu (URL::formatPathUsing).
+     * Úprava cesty pri tvorbe odkazu (URL::formatPathUsing): preložené časti adresy (/kosik → /cart)
+     * a predpona jazyka.
      */
     public function formatPath(string $path, ?Route $route): string
     {
@@ -79,20 +85,60 @@ class LocalizedUrls
             return $path;
         }
 
-        $prefix = $this->prefix();
-
-        if ($prefix === null) {
-            return $path;
-        }
-
         // Cesta môže obsahovať základ inštalácie v podadresári (napr. /obchod/produkt/x).
         $base = rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/');
+        $relative = $base !== '' && str_starts_with($path, $base) ? substr($path, strlen($base)) : $path;
+        $relative = $this->segments->localize($route->uri(), $relative === '' ? '/' : $relative, $this->localeForLinks());
 
-        if ($base !== '' && str_starts_with($path, $base)) {
-            return $base.$prefix.(substr($path, strlen($base)) === '/' ? '' : substr($path, strlen($base)));
+        $prefix = $this->prefix();
+
+        if ($prefix !== null) {
+            $relative = $prefix.($relative === '/' ? '' : $relative);
         }
 
-        return $prefix.($path === '/' ? '' : $path);
+        return $base.$relative;
+    }
+
+    /**
+     * Interná (slovenská) cesta pre adresu v danom jazyku, napr. /cart → /kosik; null = adresa nie je preložená.
+     */
+    public function internalPath(string $path, string $locale): ?string
+    {
+        return $this->segments->delocalize($path, $locale, fn (Route $route) => $this->isLocalizedRoute($route));
+    }
+
+    /** Jazyk, v ktorom sa tvoria časti adresy (pri trhoch jazyk trhu). */
+    private function localeForLinks(): string
+    {
+        $markets = app(Markets::class);
+
+        if ($markets->enabled()) {
+            $market = $this->forcedMarket ?? app(MarketContext::class)->current() ?? $markets->default();
+
+            if ($market !== null) {
+                return $market->locale;
+            }
+        }
+
+        return $this->current();
+    }
+
+    /**
+     * Adresa aktuálnej stránky v jej jazyku (bez parametrov dopytu), napr. /en/category/coffee.
+     * Na rozdiel od url()->current() zachová predponu jazyka aj preložené časti adresy.
+     */
+    public function currentUrl(): string
+    {
+        $request = app('request');
+        $route = $request->route();
+
+        if ($route instanceof Route && $this->isLocalizedRoute($route)) {
+            $path = $this->formatPath('/'.ltrim($request->getPathInfo(), '/'), $route);
+
+            return rtrim($request->getSchemeAndHttpHost().rtrim($request->getBaseUrl(), '/').$path, '/');
+        }
+
+        return url()->current();
     }
 
     /** Predpona pre práve tvorené odkazy (null = bez predpony). */

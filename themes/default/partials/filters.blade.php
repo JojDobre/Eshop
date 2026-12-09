@@ -43,6 +43,6 @@
     <noscript><button type="submit" class="btn btn-secondary w-full">{{ __('catalog::shop.apply') }}</button></noscript>
 
     @if (! empty($selectedFilters))
-        <a href="{{ url()->current() }}{{ request('sort') ? '?sort='.urlencode(request('sort')) : '' }}" class="inline-block text-zinc-600 underline underline-offset-2 hover:text-zinc-900">{{ __('catalog::shop.reset_filters') }}</a>
+        <a href="{{ shop_current_url() }}{{ request('sort') ? '?sort='.urlencode(request('sort')) : '' }}" class="inline-block text-zinc-600 underline underline-offset-2 hover:text-zinc-900">{{ __('catalog::shop.reset_filters') }}</a>
     @endif
 </form>

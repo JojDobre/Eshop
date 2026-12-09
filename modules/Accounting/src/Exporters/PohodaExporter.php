@@ -99,8 +99,8 @@ class PohodaExporter implements AccountingExporter
         $xml->writeElement('inv:dateTax', ($invoice->supplied_at ?? $invoice->issued_at)->toDateString());
         $xml->writeElement('inv:dateAccounting', $invoice->issued_at->toDateString());
         $this->optional($xml, 'inv:dateDue', $invoice->due_at?->toDateString());
-        $xml->writeElement('inv:text', ($invoice->type === InvoiceType::CreditNote ? 'Dobropis ' : 'Faktúra ').$invoice->number
-            .(filled($invoice->customer['order_number'] ?? null) ? ' – objednávka '.$invoice->customer['order_number'] : ''));
+        $xml->writeElement('inv:text', __($invoice->type === InvoiceType::CreditNote ? 'accounting::export.credit_note' : 'accounting::export.invoice', ['number' => $invoice->number])
+            .(filled($invoice->customer['order_number'] ?? null) ? __('accounting::export.for_order', ['number' => $invoice->customer['order_number']]) : ''));
         $this->partner($xml, 'inv:partnerIdentity', $invoice->customer);
         $this->optional($xml, 'inv:numberOrder', $invoice->customer['order_number'] ?? null);
 
@@ -162,7 +162,7 @@ class PohodaExporter implements AccountingExporter
         $xml->endElement();
         $xml->writeElement('ord:numberOrder', $order->number);
         $xml->writeElement('ord:date', $order->created_at->toDateString());
-        $xml->writeElement('ord:text', 'Objednávka '.$order->number);
+        $xml->writeElement('ord:text', __('accounting::export.order', ['number' => $order->number]));
         $this->partner($xml, 'ord:partnerIdentity', [
             'name' => $order->billing_name, 'company' => $order->billing_company, 'street' => $order->billing_street, 'city' => $order->billing_city,
             'zip' => $order->billing_zip, 'country' => $order->billing_country, 'company_id' => $order->billing_company_id,
@@ -179,7 +179,7 @@ class PohodaExporter implements AccountingExporter
         }
 
         if ($order->discount > 0) {
-            $lines[] = ['name' => 'Zľava '.$order->coupon_code, 'code' => null, 'quantity' => 1, 'unit' => -$order->discount, 'rate' => (float) ($order->items->first()?->tax_rate ?? 0)];
+            $lines[] = ['name' => __('accounting::export.discount', ['code' => (string) $order->coupon_code]), 'code' => null, 'quantity' => 1, 'unit' => -$order->discount, 'rate' => (float) ($order->items->first()?->tax_rate ?? 0)];
         }
 
         foreach ($lines as $line) {

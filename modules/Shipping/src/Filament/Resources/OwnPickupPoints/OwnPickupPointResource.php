@@ -3,6 +3,7 @@
 namespace Modules\Shipping\Filament\Resources\OwnPickupPoints;
 
 use App\Filament\AdminGroup;
+use App\Filament\Forms\TranslationFields;
 use App\Filament\Settings\InSettingsHub;
 use App\Filament\Settings\SettingsSection;
 use App\Filament\Settings\SettingsTile;
@@ -85,6 +86,10 @@ class OwnPickupPointResource extends Resource implements SettingsTile
             TextInput::make('latitude')->label($t('latitude'))->numeric()->minValue(-90)->maxValue(90),
             TextInput::make('longitude')->label($t('longitude'))->numeric()->minValue(-180)->maxValue(180),
             Toggle::make('is_active')->label($t('is_active'))->default(true),
+            TranslationFields::section([
+                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(255),
+                'opening_hours' => fn (string $name) => Textarea::make($name)->label($t('opening_hours'))->rows(2)->maxLength(500),
+            ]),
         ]);
     }
 

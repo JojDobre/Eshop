@@ -2,6 +2,7 @@
 
 namespace Modules\Reservations\Models;
 
+use App\Core\Content\HasTranslationsColumn;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -10,19 +11,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  *
  * @property int $id
  * @property string $name
+ * @property array<string, array<string, string>>|null $translations
  * @property string $type staff, room
  * @property array<string, list<array{0: string, 1: string}>>|null $schedule
  * @property bool $is_active
  */
 class BookingResource extends Model
 {
+    use HasTranslationsColumn;
+
     protected $guarded = [];
 
     protected $attributes = ['type' => 'staff', 'is_active' => true, 'position' => 0];
 
     protected function casts(): array
     {
-        return ['schedule' => 'array', 'is_active' => 'boolean'];
+        return ['schedule' => 'array', 'is_active' => 'boolean', 'translations' => 'array'];
     }
 
     /**

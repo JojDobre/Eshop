@@ -49,14 +49,16 @@ class MultilingualTest extends ShopTestCase
 
         $this->get('/produkt/etiopia-zrnkova')->assertOk()
             ->assertSee('Etiópia zrnková')->assertSee('Do košíka')
-            ->assertSee('hreflang="en" href="'.url('/en/produkt/ethiopia-beans').'"', false)
+            ->assertSee('hreflang="en" href="'.url('/en/product/ethiopia-beans').'"', false)
             ->assertSee('hreflang="x-default"', false);
 
-        $this->get('/en/produkt/ethiopia-beans')->assertOk()
+        // Adresy v angličtine majú preložené časti (/en/product/…); staré slovenské adresy fungujú ďalej.
+        $this->get('/en/product/ethiopia-beans')->assertOk()
             ->assertSee('<html lang="en">', false)
             ->assertSee('Ethiopia beans')->assertSee('Add to cart')
-            ->assertSee(url('/en/kategoria/coffee'), false)
-            ->assertSee(url('/en/kosik'), false);
+            ->assertSee(url('/en/category/coffee'), false)
+            ->assertSee(url('/en/cart'), false);
+        $this->get('/en/produkt/ethiopia-beans')->assertOk()->assertSee('Ethiopia beans');
 
         // Čeština bez prekladu: obsah v predvolenom jazyku, adresa s predponou /cz/.
         $this->get('/cz/produkt/etiopia-zrnkova')->assertOk()->assertSee('Etiópia zrnková')->assertSee('<html lang="cs">', false);
@@ -73,7 +75,7 @@ class MultilingualTest extends ShopTestCase
 
         $this->get('/sitemap.xml')->assertOk()
             ->assertSee(url('/produkt/etiopia-zrnkova'), false)
-            ->assertSee(url('/en/produkt/ethiopia-beans'), false)
+            ->assertSee(url('/en/product/ethiopia-beans'), false)
             ->assertSee(url('/en'), false);
     }
 
@@ -87,7 +89,7 @@ class MultilingualTest extends ShopTestCase
 
         $order = Order::query()->firstOrFail();
         $this->assertSame('en', $order->locale);
-        $this->assertStringContainsString('/en/objednavka/', $order->publicUrl());
+        $this->assertStringContainsString('/en/order/', $order->publicUrl());
         $response->assertRedirect($order->publicUrl());
         $this->get($order->publicUrl())->assertOk()->assertSee('Ethiopia beans');
         $this->assertSame('Ethiopia beans', $order->items->first()->name);
@@ -96,7 +98,7 @@ class MultilingualTest extends ShopTestCase
         app()->setLocale('sk');
         $mail = new OrderConfirmation($order);
         $this->assertSame('Order confirmation no. '.$order->number, $mail->envelope()->subject);
-        $this->assertStringContainsString('/en/objednavka/', $mail->render());
+        $this->assertStringContainsString('/en/order/', $mail->render());
     }
 
     public function test_admin_edits_translations_with_language_switcher(): void

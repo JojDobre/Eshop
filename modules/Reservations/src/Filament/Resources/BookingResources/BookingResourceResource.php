@@ -2,6 +2,7 @@
 
 namespace Modules\Reservations\Filament\Resources\BookingResources;
 
+use App\Filament\Forms\TranslationFields;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -64,6 +65,7 @@ class BookingResourceResource extends Resource
                 ->options(['staff' => $t('types.staff'), 'room' => $t('types.room')]),
             Toggle::make('is_active')->label($t('is_active'))->default(true),
             Section::make($t('schedule'))->description($t('schedule_help'))->columns(2)->columnSpanFull()->schema($days),
+            TranslationFields::section(['name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(120)]),
         ]);
     }
 

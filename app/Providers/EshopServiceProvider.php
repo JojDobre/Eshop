@@ -6,6 +6,7 @@ use App\Core\Blocks\BlockTypes;
 use App\Core\Blocks\CoreBlocks;
 use App\Core\Content\AlternateUrls;
 use App\Core\Content\ContentLocale;
+use App\Core\Content\LocalizedSegments;
 use App\Core\Content\LocalizedUrls;
 use App\Core\Content\ShopLocales;
 use App\Core\Content\TranslatableModels;
@@ -43,6 +44,7 @@ use Composer\Autoload\ClassLoader;
 use Filament\Navigation\NavigationManager;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -91,6 +93,7 @@ class EshopServiceProvider extends ServiceProvider
         $this->app->scoped(Markets::class);
         $this->app->scoped(MarketContext::class);
         $this->app->singleton(LocalizedUrls::class);
+        $this->app->singleton(LocalizedSegments::class);
         $this->app->scoped(AlternateUrls::class);
         $this->app->singleton(TranslatableModels::class);
         $this->app->singleton(SetupChecklist::class, function () {
@@ -187,6 +190,8 @@ class EshopServiceProvider extends ServiceProvider
         URL::formatPathUsing(
             fn (string $path, $route = null) => $this->app->make(LocalizedUrls::class)->formatPath($path, $route),
         );
+        // Stránkovanie: odkazy na ďalšie strany v jazyku a s adresou aktuálnej stránky (/en/category/x?page=2).
+        Paginator::currentPathResolver(fn () => $this->app->make(LocalizedUrls::class)->currentUrl());
 
         $themes = $this->app->make(ThemeManager::class);
 

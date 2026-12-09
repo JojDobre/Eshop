@@ -37,10 +37,10 @@ class PickupPointController extends Controller
             ->get()
             ->map(fn (PickupPoint $point) => [
                 'code' => $point->code,
-                'name' => $point->name,
+                'name' => $point->localized('name'),
                 'address' => $point->address(),
                 'type' => $point->type,
-                'opening_hours' => $point->opening_hours,
+                'opening_hours' => $point->localized('opening_hours'),
             ]);
 
         return response()->json(['points' => $points]);

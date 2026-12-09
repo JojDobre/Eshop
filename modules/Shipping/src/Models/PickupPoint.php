@@ -2,6 +2,7 @@
 
 namespace Modules\Shipping\Models;
 
+use App\Core\Content\HasTranslationsColumn;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,17 +19,20 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $country
  * @property string|null $type
  * @property string|null $opening_hours
+ * @property array<string, array<string, string>>|null $translations preklady vlastného miesta
  * @property bool $is_active
  */
 class PickupPoint extends Model
 {
+    use HasTranslationsColumn;
+
     public $timestamps = false;
 
     protected $guarded = [];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'latitude' => 'float', 'longitude' => 'float', 'synced_at' => 'datetime'];
+        return ['is_active' => 'boolean', 'latitude' => 'float', 'longitude' => 'float', 'synced_at' => 'datetime', 'translations' => 'array'];
     }
 
     /**
@@ -61,7 +65,7 @@ class PickupPoint extends Model
      */
     public function toOrderData(): array
     {
-        return ['code' => $this->code, 'name' => $this->name, 'street' => $this->street, 'city' => $this->city, 'zip' => $this->zip, 'country' => $this->country];
+        return ['code' => $this->code, 'name' => (string) $this->localized('name'), 'street' => $this->street, 'city' => $this->city, 'zip' => $this->zip, 'country' => $this->country];
     }
 
     /**

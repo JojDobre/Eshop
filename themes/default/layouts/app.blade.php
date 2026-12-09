@@ -12,7 +12,7 @@
     @hasSection('noindex')
         <meta name="robots" content="noindex, nofollow">
     @endif
-    <link rel="canonical" href="{{ trim($__env->yieldContent('canonical')) ?: url()->current() }}">
+    <link rel="canonical" href="{{ trim($__env->yieldContent('canonical')) ?: shop_current_url() }}">
     @if (! empty($marketLinks))
         {{-- Trhy: každý trh má vlastnú adresu (jazyk a krajina). --}}
         @foreach ($marketLinks as $marketLink)

@@ -2,11 +2,14 @@
 
 namespace Modules\Ppl;
 
+use App\Core\Content\ShopLocales;
 use App\Settings\CompanySettings;
 use App\Settings\GeneralSettings;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use Modules\Shipping\Carriers\CarrierException;
 use Modules\Shipping\Carriers\ShipmentRequest;
 use Modules\Shipping\Carriers\ShipmentResult;
@@ -332,7 +335,15 @@ class PplCarrier implements ShippingCarrier
      */
     private static function openingHours(array $hours): ?string
     {
-        $days = [1 => 'Po', 2 => 'Ut', 3 => 'St', 4 => 'Št', 5 => 'Pi', 6 => 'So', 7 => 'Ne', 0 => 'Ne'];
+        // Skratky dní v predvolenom jazyku obchodu (Po, Ut… / Mo, Di…).
+        $locale = rescue(fn () => app(ShopLocales::class)->default(), app()->getLocale(), false);
+        $days = [];
+
+        foreach (range(1, 7) as $day) {
+            $days[$day] = Str::ucfirst(Carbon::create(2024, 1, 1)->addDays($day - 1)->locale($locale)->minDayName);
+        }
+
+        $days[0] = $days[7];
         $byDay = [];
 
         foreach ($hours as $row) {

@@ -59,6 +59,75 @@ class TranslationFilesTest extends TestCase
         $this->assertSame([], array_values(array_unique($problems)), implode("\n", array_unique($problems)));
     }
 
+    /**
+     * Texty pre zákazníkov (obchod, e-maily, chybové hlásenia) sú vo všetkých jazykoch obchodu.
+     * Administrácia a inštalátor sú iba v sk, cs a en.
+     */
+    public function test_shop_texts_exist_in_all_shop_languages(): void
+    {
+        $problems = [];
+        $locales = array_keys(config('eshop.content_locales'));
+        $directories = [base_path('lang'), ...glob(base_path('modules/*/lang'), GLOB_ONLYDIR), ...glob(base_path('themes/*/lang'), GLOB_ONLYDIR)];
+
+        foreach ($directories as $directory) {
+            // Moduly iba s textami administrácie majú len sk, cs a en.
+            if (! is_dir($directory.'/de')) {
+                continue;
+            }
+
+            foreach (glob($directory.'/sk/*.php') as $skFile) {
+                $file = basename($skFile);
+
+                if (in_array($file, ['admin.php', 'installer.php'], true)) {
+                    continue;
+                }
+
+                $reference = $this->flatten(require $skFile);
+
+                foreach ($locales as $locale) {
+                    $path = $directory.'/'.$locale.'/'.$file;
+                    $relative = str_replace(base_path().'/', '', $path);
+
+                    if (! is_file($path)) {
+                        $problems[] = 'chýba súbor '.$relative;
+
+                        continue;
+                    }
+
+                    $keys = $this->flatten(require $path);
+
+                    foreach (array_keys(array_diff_key($reference, $keys)) as $key) {
+                        // Vzorové pravidlo z Laravelu a anglické názvy polí netreba.
+                        if ($file === 'validation.php' && (str_starts_with($key, 'custom.') || ($locale === 'en' && str_starts_with($key, 'attributes.')))) {
+                            continue;
+                        }
+
+                        $problems[] = 'chýba '.$relative.': '.$key;
+                    }
+                }
+            }
+        }
+
+        $this->assertSame([], $problems, implode("\n", $problems));
+    }
+
+    /** Časti adries obchodu: v každom jazyku všetky, iba malé písmená bez diakritiky, žiadne dve rovnaké. */
+    public function test_url_segments_are_translated_in_every_language(): void
+    {
+        $reference = require base_path('lang/sk/urls.php');
+
+        foreach (array_keys(config('eshop.content_locales')) as $locale) {
+            $segments = require base_path('lang/'.$locale.'/urls.php');
+
+            $this->assertSame(array_keys($reference), array_keys($segments), 'lang/'.$locale.'/urls.php');
+            $this->assertSame(array_values($segments), array_values(array_unique($segments)), 'lang/'.$locale.'/urls.php: rovnaké preklady');
+
+            foreach ($segments as $key => $segment) {
+                $this->assertMatchesRegularExpression('/^[a-z0-9]+(?:[-.][a-z0-9]+)*$/', $segment, 'lang/'.$locale.'/urls.php: '.$key);
+            }
+        }
+    }
+
     public function test_theme_and_module_settings_have_labels_in_every_language(): void
     {
         $problems = [];

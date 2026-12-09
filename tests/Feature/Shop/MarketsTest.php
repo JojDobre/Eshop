@@ -93,7 +93,7 @@ class MarketsTest extends ShopTestCase
         $slug = $product->getTranslation('slug', 'sk');
 
         $response = $this->get('/de/produkt/'.$slug)->assertOk();
-        $response->assertSee('href="'.url('/de/kosik').'"', false);
+        $response->assertSee('href="'.url('/de/cart').'"', false);
         $response->assertSee('hreflang="en"', false);
         $response->assertSee('hreflang="cs-CZ"', false)->assertSee('hreflang="x-default"', false);
         $response->assertSee('Deutschland')->assertSee('Česko');

@@ -74,7 +74,7 @@ class ShippingCountryRatesTest extends ShopTestCase
         $this->assertSame(1290, $order->shipping_price);
         $this->assertSame('en', $order->locale);
         $this->assertNotNull($order->market_id);
-        $this->assertStringContainsString('/de/objednavka/', $order->publicUrl());
+        $this->assertStringContainsString('/de/order/', $order->publicUrl());
     }
 
     public function test_admin_saves_country_rates(): void

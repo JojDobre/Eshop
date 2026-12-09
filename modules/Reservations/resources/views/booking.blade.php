@@ -10,7 +10,7 @@
             <div class="flex justify-between gap-4"><dt class="text-zinc-500">{{ __('reservations::shop.what') }}</dt><dd class="font-medium">{{ $booking->title() }}</dd></div>
             <div class="flex justify-between gap-4"><dt class="text-zinc-500">{{ $booking->product_id ? __('reservations::shop.reserved_until') : __('reservations::shop.when') }}</dt>
                 <dd>{{ ($booking->product_id ? $booking->ends_at : $booking->starts_at)->format('j. n. Y H:i') }}</dd></div>
-            @if ($booking->resource)<div class="flex justify-between gap-4"><dt class="text-zinc-500">{{ __('reservations::shop.with') }}</dt><dd>{{ $booking->resource->name }}</dd></div>@endif
+            @if ($booking->resource)<div class="flex justify-between gap-4"><dt class="text-zinc-500">{{ __('reservations::shop.with') }}</dt><dd>{{ $booking->resource->localized('name') }}</dd></div>@endif
             <div class="flex justify-between gap-4"><dt class="text-zinc-500">{{ __('reservations::shop.status') }}</dt><dd>{{ __('reservations::admin.statuses.'.$booking->status) }}</dd></div>
             @if ($booking->amount_due > 0)
                 <div class="flex justify-between gap-4"><dt class="text-zinc-500">{{ __('reservations::shop.to_pay') }}</dt><dd class="font-medium">{{ format_price($booking->amount_due, $booking->currency) }} @if ($booking->is_paid)({{ __('reservations::shop.paid') }})@endif</dd></div>

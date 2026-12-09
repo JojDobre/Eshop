@@ -1,5 +1,17 @@
 # Prehľad zmien
 
+## Pripravované
+
+- **Preložené adresy obchodu:** v ďalších jazykoch majú adresy preložené časti, napr. /en/cart, /en/product/…,
+  /de/warenkorb (13 jazykov). Staré adresy so slovenskými časťami fungujú ďalej, takže odkazy a záložky
+  sa nepokazia. Ak je predvolený iný jazyk ako slovenčina, aj adresy bez predpony sú v tomto jazyku.
+- **Opravené:** stránkovanie v kategórii, odkaz „Zrušiť filtre“ a kanonická adresa vo vyhľadávaní
+  zachovávajú jazyk (predtým viedli na stránku v predvolenom jazyku).
+- **Preklady vlastných výdajných miest** (názov a otváracie hodiny) a **zamestnancov a miestností rezervácií**.
+- Chybové hlásenia formulárov sú kompletne preložené do všetkých 13 jazykov obchodu.
+- Otváracie hodiny výdajných miest PPL sú v jazyku obchodu, texty v exporte pre Pohodu a Money S3 v jazyku
+  administrácie.
+
 ## 1.19.2 – Preklady všetkých textov v administrácii
 
 - **Preklady všetkých textov v administrácii:** štítky, stavy dostupnosti, položky menu, typy produktov, sklady,

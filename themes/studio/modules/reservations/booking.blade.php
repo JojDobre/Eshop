@@ -41,7 +41,7 @@
             </div>
             <dl class="mt-6 grid gap-4 border-t border-line pt-6 text-sm sm:grid-cols-3">
                 @if ($booking->resource)
-                    <div><dt class="text-muted">{{ __('reservations::shop.with') }}</dt><dd class="mt-1 font-semibold">{{ $booking->resource->name }}</dd></div>
+                    <div><dt class="text-muted">{{ __('reservations::shop.with') }}</dt><dd class="mt-1 font-semibold">{{ $booking->resource->localized('name') }}</dd></div>
                 @endif
                 @if ($address !== '')
                     <div><dt class="text-muted">{{ __('theme::studio.where') }}</dt><dd class="mt-1 font-semibold">{{ $address }}</dd></div>

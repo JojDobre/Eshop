@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Blocks\BlockTypes;
+use App\Core\Content\LocalizedUrls;
 use App\Core\Media\ResponsiveImage;
 use App\Core\Support\CurrencyContext;
 use App\Core\Support\Price;
@@ -19,6 +20,17 @@ if (! function_exists('format_price')) {
     function format_price(int $amount, ?string $currency = null): string
     {
         return Price::format($amount, $currency ?? app(CurrencyContext::class)->current());
+    }
+}
+
+if (! function_exists('shop_current_url')) {
+    /**
+     * Adresa aktuálnej stránky obchodu v jej jazyku (s predponou a preloženými časťami, bez dopytu).
+     * V šablónach namiesto url()->current(), ktoré vráti internú slovenskú adresu bez predpony jazyka.
+     */
+    function shop_current_url(): string
+    {
+        return app(LocalizedUrls::class)->currentUrl();
     }
 }
 

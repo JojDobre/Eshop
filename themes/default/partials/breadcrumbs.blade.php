@@ -14,7 +14,7 @@
         @endforeach
     </ol>
 </nav>
-@php($crumbs = [[__('theme::shop.home'), route('storefront.home')], ...array_map(fn ($item) => [$item[0], $item[1] ?? url()->current()], $items)])
+@php($crumbs = [[__('theme::shop.home'), route('storefront.home')], ...array_map(fn ($item) => [$item[0], $item[1] ?? shop_current_url()], $items)])
 <script type="application/ld+json">{!! json_encode([
     '@'.'context' => 'https://schema.org',
     '@type' => 'BreadcrumbList',

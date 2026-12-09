@@ -57,7 +57,7 @@ class MoneyS3Exporter implements AccountingExporter
 
             $xml->startElement('FaktVyd');
             $xml->writeElement('Doklad', $invoice->number);
-            $xml->writeElement('Popis', ($creditNote ? 'Dobropis ' : 'Faktúra ').$invoice->number);
+            $xml->writeElement('Popis', __($creditNote ? 'accounting::export.credit_note' : 'accounting::export.invoice', ['number' => $invoice->number]));
             $xml->writeElement('Vystaveno', $invoice->issued_at->toDateString());
             $xml->writeElement('DatUcPr', $invoice->issued_at->toDateString());
             $xml->writeElement('PlnenoDPH', ($invoice->supplied_at ?? $invoice->issued_at)->toDateString());

@@ -23,6 +23,9 @@ class FakeCarrier implements ShippingCarrier
 
     public bool $failing = false;
 
+    /** Počet stiahnutých výdajných miest, alebo výnimka pri výpadku API. */
+    public int|\Throwable $pickupPoints = 0;
+
     public function __construct(private readonly string $key = 'fake', private readonly bool $widget = false) {}
 
     public function key(): string
@@ -90,6 +93,10 @@ class FakeCarrier implements ShippingCarrier
 
     public function syncPickupPoints(): int
     {
-        return 0;
+        if ($this->pickupPoints instanceof \Throwable) {
+            throw $this->pickupPoints;
+        }
+
+        return $this->pickupPoints;
     }
 }

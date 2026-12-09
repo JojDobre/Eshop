@@ -5,11 +5,16 @@ namespace Tests\Feature\Shop;
 use App\Core\Demo\DemoException;
 use App\Core\Demo\DemoExporter;
 use App\Core\Demo\DemoImporter;
+use App\Core\Themes\ThemeManager;
+use App\Filament\Pages\Themes;
 use App\Models\BlockLayout;
 use App\Models\MenuItem;
 use App\Models\SavedBlock;
+use App\Settings\GeneralSettings;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Modules\Blog\Models\Post;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
@@ -149,6 +154,40 @@ class DemoPackageTest extends ShopTestCase
         } finally {
             File::delete($bad);
         }
+    }
+
+    public function test_admin_exports_demo_and_imports_it_from_file_or_theme(): void
+    {
+        $this->seedShop();
+        $this->actingAs($this->superAdmin());
+
+        Livewire::test(Themes::class)->callAction('exportDemo', ['title' => 'Keramika'])->assertFileDownloaded('demo-keramika.zip');
+
+        $zip = app(DemoExporter::class)->exportZip(['sk' => 'Keramika']);
+        $products = Product::query()->count();
+        Storage::fake('local');
+        Livewire::test(Themes::class)
+            ->callAction('importDemoFile', ['zip' => UploadedFile::fake()->createWithContent('demo.zip', (string) file_get_contents($zip)), 'mode' => 'add', 'activate' => false])
+            ->assertHasNoActionErrors()
+            ->assertNotified(__('admin.demo.imported'))
+            ->assertRedirect(Themes::getUrl());
+        $this->assertSame(2 * $products, Product::query()->count());
+        $this->assertSame([], Storage::disk('local')->allFiles('demo-uploads'));
+
+        // Poškodený balík: chyba sa ukáže a obchod ostane bez zmeny.
+        Livewire::test(Themes::class)
+            ->callAction('importDemoFile', ['zip' => UploadedFile::fake()->createWithContent('demo.zip', 'nie je zip'), 'mode' => 'add'])
+            ->assertNotified(__('admin.demo.failed'));
+        $this->assertSame(2 * $products, Product::query()->count());
+
+        // Ukážkový obsah šablóny (Dielňa) sa pridá k existujúcemu obsahu a šablóna sa zapne.
+        $this->assertNotNull(app(ThemeManager::class)->find('dielna')->demoPath());
+        Livewire::test(Themes::class)
+            ->callAction('importThemeDemo', ['mode' => 'add', 'activate' => true], arguments: ['theme' => 'dielna'])
+            ->assertHasNoActionErrors()
+            ->assertNotified(__('admin.demo.imported'));
+        $this->assertSame('dielna', app(GeneralSettings::class)->refresh()->theme);
+        $this->assertGreaterThan(2 * $products, Product::query()->count());
     }
 
     public function test_themes_page_offers_demo_export_and_import(): void

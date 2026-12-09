@@ -11,6 +11,12 @@
 - Chybové hlásenia formulárov sú kompletne preložené do všetkých 13 jazykov obchodu.
 - Otváracie hodiny výdajných miest PPL sú v jazyku obchodu, texty v exporte pre Pohodu a Money S3 v jazyku
   administrácie.
+- **Dôkladnejšie testy (518 testov):** každá stránka administrácie sa otvorí s ukážkovými dátami a zapnutými
+  funkciami v slovenčine, češtine aj angličtine; otvoria sa okná „Vytvoriť“ a „Upraviť“ vo všetkých zoznamoch
+  a podzoznamoch. Obchod sa prejde v 13 jazykoch a 11 šablónach (vyše 400 stránok) s kontrolou nepreložených
+  textov. Nové testy pre inštalátor s databázou, aktualizácie z administrácie, nahrávanie šablón a ukážok,
+  widgety nástenky, storno a obnovenie objednávok, synchronizáciu výdajných miest a Stripe API.
+  Pokrytie kódu testami vzrástlo z 88 % na viac ako 91 %.
 
 ## 1.19.2 – Preklady všetkých textov v administrácii
 

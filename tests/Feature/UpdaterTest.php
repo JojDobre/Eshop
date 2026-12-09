@@ -8,6 +8,7 @@ use App\Core\Updates\UpdateChecker;
 use App\Core\Updates\UpdateException;
 use App\Core\Updates\UpdatePackage;
 use App\Core\Updates\Updater;
+use App\Filament\Pages\System\Updates;
 use App\Models\User;
 use App\Providers\AppServiceProvider;
 use App\Settings\SystemSettings;
@@ -15,10 +16,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
+use Livewire\Livewire;
 use Modules\Forms\Models\Form;
 use ZipArchive;
 
@@ -255,5 +258,98 @@ class UpdaterTest extends InstalledTestCase
             ->assertOk()
             ->assertSee(__('admin.updates.available', ['version' => '99.0.0']))
             ->assertSee(__('admin.updates.install_now', ['version' => '99.0.0']));
+    }
+
+    public function test_custom_feed_is_used_and_failed_check_returns_nothing(): void
+    {
+        config(['eshop.updates.feed_url' => 'https://updates.example.test/latest.json']);
+        Http::fake([
+            'updates.example.test/*' => Http::sequence()
+                ->push(['version' => 'v99.1.0', 'notes' => 'Novinky', 'url' => 'https://example.test/u.zip'])
+                ->push(['message' => 'bez verzie'])
+                ->push('chyba', 500),
+        ]);
+        Log::spy();
+        $checker = app(UpdateChecker::class);
+
+        $release = $checker->latest(true);
+        $this->assertSame('99.1.0', $release['version']);
+        $this->assertSame('https://example.test/u.zip', $release['download']);
+        $this->assertNull($release['sha256']);
+
+        $this->assertNull($checker->latest(true));
+        $this->assertNull($checker->latest(true));
+        Log::shouldHaveReceived('warning')->once();
+    }
+
+    public function test_failed_download_and_failed_auto_install_are_reported(): void
+    {
+        config(['mail.default' => 'array']);
+        $this->superAdmin(['is_active' => true, 'email' => 'boss@example.test']);
+        Http::fake([
+            'api.github.com/repos/*/releases/latest' => Http::response(['tag_name' => 'v99.0.0', 'assets' => [
+                ['name' => 'eshop-update-99.0.0.zip', 'browser_download_url' => 'https://example.test/update.zip', 'digest' => 'sha256:'.str_repeat('a', 64)],
+            ]]),
+            'example.test/update.zip' => Http::response('nedostupné', 503),
+        ]);
+        $settings = app(SystemSettings::class);
+        $settings->updates_auto_install = true;
+        $settings->save();
+
+        app(UpdateChecker::class)->runScheduled();
+
+        $messages = Mail::mailer('array')->getSymfonyTransport()->messages();
+        $this->assertCount(1, $messages);
+        $this->assertSame(__('admin.updates.mail_failed_subject', ['version' => '99.0.0']), $messages[0]->getOriginalMessage()->getSubject());
+        $this->assertSame([], File::glob(storage_path('app/private/update-downloads/*.zip')));
+        $this->assertSame('old', File::get($this->root.'/app/Old.php'));
+    }
+
+    public function test_updates_page_actions_check_install_upload_settings_and_rollback(): void
+    {
+        $this->actingAs($this->superAdmin(['is_active' => true]));
+        $this->app->instance(Updater::class, $this->updater());
+
+        // Kontrola bez odpovede zdroja aktualizácií.
+        config(['eshop.updates.feed_url' => 'https://down.example.test/latest.json']);
+        Http::fake(['down.example.test/*' => Http::response('chyba', 500)]);
+        Livewire::test(Updates::class)->callAction('check')->assertNotified(__('admin.updates.check_failed'));
+        config(['eshop.updates.feed_url' => null]);
+
+        // Nová verzia sa nájde a nainštaluje.
+        $this->fakeGithub($this->package());
+        Livewire::test(Updates::class)
+            ->callAction('check')
+            ->assertNotified(__('admin.updates.available', ['version' => '99.0.0']))
+            ->callAction('installAvailable')
+            ->assertNotified(__('admin.updates.installed', ['version' => '99.0.0']))
+            ->assertRedirect(Updates::getUrl());
+        $this->assertSame('new', File::get($this->root.'/app/Old.php'));
+
+        // Návrat na predchádzajúcu verziu.
+        $this->assertNotNull(app(Updater::class)->lastUpdate());
+
+        if (DB::getDriverName() === 'sqlite') {
+            // Obnova databázy zo zálohy je pre MySQL (testuje sa v CI); v SQLite sa vrátia iba súbory.
+            $info = app(Updater::class)->workDirectory().'/rollback.json';
+            File::put($info, json_encode([...json_decode(File::get($info), true), 'backup' => '']));
+        }
+
+        Livewire::test(Updates::class)->assertActionVisible('rollback')->callAction('rollback')->assertNotified(__('admin.updates.rolled_back'))->assertRedirect(Updates::getUrl());
+        $this->assertSame('old', File::get($this->root.'/app/Old.php'));
+
+        // Nahratý balík: nepodpísaný sa odmietne, podpísaný sa nainštaluje.
+        $upload = fn (string $package) => UploadedFile::fake()->createWithContent('eshop-update-99.0.0.zip', File::get($package));
+        Livewire::test(Updates::class)->callAction('upload', ['package' => $upload($this->package(sign: false))])->assertHasNoActionErrors()->assertNotified(__('admin.updates.failed'));
+        $this->assertSame('old', File::get($this->root.'/app/Old.php'));
+        Livewire::test(Updates::class)->callAction('upload', ['package' => $upload($this->package())])->assertNotified(__('admin.updates.installed', ['version' => '99.0.0']));
+        $this->assertSame('new', File::get($this->root.'/app/Old.php'));
+
+        Livewire::test(Updates::class)
+            ->callAction('settings', ['updates_notify' => false, 'updates_auto_install' => true])
+            ->assertNotified(__('admin.updates.settings_saved'));
+        $settings = app(SystemSettings::class)->refresh();
+        $this->assertFalse($settings->updates_notify);
+        $this->assertTrue($settings->updates_auto_install);
     }
 }

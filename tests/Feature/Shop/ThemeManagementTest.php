@@ -9,7 +9,9 @@ use App\Core\Themes\ThemePackages;
 use App\Filament\Pages\CustomizeTheme;
 use App\Filament\Pages\Themes;
 use App\Settings\GeneralSettings;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use RuntimeException;
 use ZipArchive;
@@ -109,6 +111,38 @@ class ThemeManagementTest extends ShopTestCase
         Livewire::test(Themes::class)->callAction('activate', arguments: ['theme' => 'default']);
         Livewire::test(Themes::class)->callAction('delete', arguments: ['theme' => 'mobile']);
         $this->assertDirectoryDoesNotExist($this->themesPath.'/mobile');
+    }
+
+    public function test_admin_uploads_exports_and_handles_failing_theme_actions(): void
+    {
+        Storage::fake('local');
+        $this->actingAs($this->superAdmin());
+
+        Livewire::test(Themes::class)
+            ->callAction('upload', ['zip' => UploadedFile::fake()->createWithContent('mobile.zip', (string) file_get_contents($this->childZip()))])
+            ->assertHasNoActionErrors()
+            ->assertNotified(__('admin.themes.uploaded', ['theme' => 'Mobilná']));
+        $this->assertFileExists($this->themesPath.'/mobile/theme.json');
+        $this->assertSame([], Storage::disk('local')->allFiles('theme-uploads'));
+
+        // Rovnaká šablóna bez prepísania sa odmietne.
+        Livewire::test(Themes::class)
+            ->callAction('upload', ['zip' => UploadedFile::fake()->createWithContent('mobile.zip', (string) file_get_contents($this->childZip()))])
+            ->assertNotified(__('admin.themes.upload_failed'));
+
+        Livewire::test(Themes::class)->callAction('export', arguments: ['theme' => 'mobile'])->assertFileDownloaded();
+
+        // Šablóna pre novšiu verziu obchodu sa nedá zapnúť; zapnutú šablónu nemožno zmazať.
+        File::put($this->themesPath.'/mobile/theme.json', json_encode(['name' => 'mobile', 'version' => '1.0.0', 'parent' => 'default', 'title' => ['sk' => 'Mobilná'], 'requires' => ['eshop' => '^99.0']]));
+        app(ThemeManager::class)->flush();
+        Livewire::test(Themes::class)->callAction('activate', arguments: ['theme' => 'mobile'])->assertNotified(__('admin.themes.incompatible'));
+        $this->assertSame('default', app(GeneralSettings::class)->refresh()->theme);
+
+        Livewire::test(Themes::class)->callAction('delete', arguments: ['theme' => 'default'])->assertNotified();
+        $this->assertDirectoryExists($this->themesPath.'/default');
+
+        Livewire::test(Themes::class)->callAction('createChild', ['parent' => 'default', 'title' => 'Duplicitná', 'name' => 'mobile'])->assertNotified();
+        $this->assertSame('Mobilná', app(ThemeManager::class)->find('mobile')->title());
     }
 
     public function test_preview_is_visible_only_to_admin(): void

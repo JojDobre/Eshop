@@ -36,6 +36,14 @@ Stripe, strojový preklad) a Pokročilé (SEO, presmerovania, menu administráci
 
 Staré adresy jednotlivých nastavení (napr. /admin/settings/company) fungujú ďalej.
 
+## Administrácia na mobile
+
+Zoznamy (produkty, objednávky, kategórie, štítky, stránky, doprava a ďalšie) sa na mobile a v úzkom okne
+zobrazia ako kompaktné riadky: fotka, názov s podnadpisom (pri objednávke zákazník), vpravo cena alebo suma,
+pod názvom stavy ako farebné štítky a ostatné údaje drobne v jednom riadku. Menu „…“ s akciami je vpravo
+hore, zaškrtávacie políčko na hromadné akcie vľavo. Rovnako sa zobrazia aj zoznamy v detaile záznamu
+(varianty, ceny, história skladu).
+
 ## Veľkosť obchodu a funkcie
 
 **Nastavenia → Funkcie obchodu** je jediné miesto, kde sa funkcie a moduly zapínajú a vypínajú: podľa

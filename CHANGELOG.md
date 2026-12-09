@@ -2,6 +2,10 @@
 
 ## Pripravované
 
+- **Nové zoznamy v administrácii na mobile:** namiesto dlhých kariet, kde mal každý údaj vlastný riadok,
+  sú zoznamy kompaktné riadky ako v moderných administráciách: fotka, tučný názov s podnadpisom, cena alebo
+  suma vpravo, stavy ako štítky a ostatné údaje drobne v jednom riadku. Na obrazovku sa zmestí približne
+  trikrát viac položiek. Platí pre všetky zoznamy vrátane zoznamov v detaile záznamu a v tmavom režime.
 - **Preložené adresy obchodu:** v ďalších jazykoch majú adresy preložené časti, napr. /en/cart, /en/product/…,
   /de/warenkorb (13 jazykov). Staré adresy so slovenskými časťami fungujú ďalej, takže odkazy a záložky
   sa nepokazia. Ak je predvolený iný jazyk ako slovenčina, aj adresy bez predpony sú v tomto jazyku.

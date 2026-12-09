@@ -94,7 +94,9 @@ class OrderResource extends Resource
                 TextColumn::make('created_at')->label($t('created_at'))->dateTime()->sortable(),
                 TextColumn::make('billing_name')->label($t('customer'))
                     ->description(fn (Order $record) => $record->billing_company ?: $record->email)
-                    ->searchable(['billing_name', 'billing_company', 'email', 'phone']),
+                    ->searchable(['billing_name', 'billing_company', 'email', 'phone'])
+                    // Na mobile hneď pod číslom objednávky.
+                    ->extraCellAttributes(['data-mobile' => 'subtitle']),
                 TextColumn::make('total')->label($t('total'))
                     ->formatStateUsing(fn (Order $record) => Price::format($record->total, $record->currency))
                     ->alignEnd()->sortable(),

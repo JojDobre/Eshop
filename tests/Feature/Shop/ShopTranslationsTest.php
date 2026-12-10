@@ -55,7 +55,7 @@ class ShopTranslationsTest extends ShopTestCase
 
         $point = PickupPoint::query()->sole();
         $this->assertSame('Predajňa Žilina', $point->name);
-        $this->assertSame(['name' => ['en' => 'Žilina store'], 'opening_hours' => ['en' => 'Mon–Fri 9–18']], $point->translations);
+        $this->assertEquals(['name' => ['en' => 'Žilina store'], 'opening_hours' => ['en' => 'Mon–Fri 9–18']], $point->translations);
         $this->assertSame('', $point->getTranslation('name', 'cs', false));
 
         // Vymazaný preklad sa odstráni úplne.

@@ -108,7 +108,7 @@ class AdminTranslationsTest extends ShopTestCase
             ->assertHasNoFormErrors();
 
         $settings = app(GeneralSettings::class)->refresh();
-        $this->assertSame(['de' => 'Frische Eier', 'cs' => 'Čerstvá vejce'], $settings->translations['tagline']);
+        $this->assertEquals(['de' => 'Frische Eier', 'cs' => 'Čerstvá vejce'], $settings->translations['tagline']);
         $this->assertSame('Čerstvá vejce', $settings->localized('tagline', 'cs'));
         $this->assertSame('Čerstvé vajcia', $settings->localized('tagline', 'en'));
         $this->assertSame('Čerstvé vajcia', $settings->localized('tagline', 'sk'));

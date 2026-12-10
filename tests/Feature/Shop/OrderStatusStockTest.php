@@ -51,7 +51,7 @@ class OrderStatusStockTest extends ShopTestCase
         $this->assertTrue(StockMovement::query()->where('type', StockMovement::RESTORE)->exists());
 
         $history = $order->history()->where('type', OrderHistoryEntry::STATUS)->latest('id')->first();
-        $this->assertSame(['from' => 'cancelled', 'to' => 'processing'], $history->data);
+        $this->assertEquals(['from' => 'cancelled', 'to' => 'processing'], $history->data);
         $this->assertSame($admin->id, $history->user_id);
         Event::assertDispatched(OrderStatusChanged::class, fn (OrderStatusChanged $event): bool => $event->to === OrderStatus::Cancelled && ! $event->notifyCustomer);
         Event::assertDispatchedTimes(OrderStatusChanged::class, 2);

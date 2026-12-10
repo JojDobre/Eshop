@@ -4099,3 +4099,109 @@ body:has(.fi-modal-open) .admin-tabbar {
 .dark .admin-doc-paper { background-color: var(--gray-900); box-shadow: inset 0 0 0 1rem var(--gray-900), inset 0 0 0 calc(1rem + 1px) var(--gray-700); background-image: linear-gradient(var(--gray-950), var(--gray-950)); }
 .dark .admin-doc-head strong, .dark .admin-doc-total, .dark .admin-doc-meta dd { color: #fff; }
 .dark .admin-doc-parties, .dark .admin-doc-lines { border-color: var(--gray-700); }
+
+/* ---------- Detail záznamu: hlavička, bočné záložky, riadkový formulár ---------- */
+.admin-record-heading { display: flex; align-items: center; gap: 1rem; }
+.admin-record-heading-media {
+    display: grid; place-items: center; flex-shrink: 0; width: 3.5rem; height: 3.5rem;
+    border-radius: 0.875rem; overflow: hidden; background: var(--primary-50); color: var(--primary-500);
+}
+.admin-record-heading-media img { width: 100%; height: 100%; object-fit: cover; }
+.admin-record-heading-icon { width: 1.5rem; height: 1.5rem; }
+.admin-record-heading-text { display: grid; gap: 0.25rem; min-width: 0; }
+.admin-record-heading-title { overflow-wrap: anywhere; }
+.admin-record-heading-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem;
+    font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; color: var(--admin-muted);
+}
+.admin-record-heading-item { display: inline-flex; align-items: center; gap: 0.375rem; }
+.admin-record-heading-item + .admin-record-heading-item::before { content: '·'; margin-right: 0.125rem; color: var(--gray-300); }
+.admin-record-heading-item-icon { width: 0.9375rem; height: 0.9375rem; }
+.admin-record-heading-dot { width: 0.4375rem; height: 0.4375rem; border-radius: 9999px; background: var(--success-500); }
+.admin-record-heading-item.is-muted .admin-record-heading-dot { background: var(--gray-400); }
+.admin-record-heading-item.is-warning,
+.admin-record-heading-item.is-danger { padding: 0.0625rem 0.5rem; border-radius: 9999px; font-weight: 600; }
+.admin-record-heading-item.is-warning { background: var(--warning-50); color: var(--warning-700); }
+.admin-record-heading-item.is-danger { background: var(--danger-50); color: var(--danger-700); }
+.admin-record-heading-item.is-warning::before,
+.admin-record-heading-item.is-danger::before { display: none; }
+.dark .admin-record-heading-media { background: color-mix(in oklab, var(--primary-500) 15%, transparent); }
+.dark .admin-record-heading-item.is-warning { background: color-mix(in oklab, var(--warning-500) 15%, transparent); color: var(--warning-400); }
+.dark .admin-record-heading-item.is-danger { background: color-mix(in oklab, var(--danger-500) 15%, transparent); color: var(--danger-400); }
+@media (max-width: 47.99rem) {
+    .admin-record-heading-media { width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; }
+}
+
+/* Uloženie v hlavičke na počítači nahradí spodný panel. */
+@media (max-width: 63.99rem) {
+    .admin-header-save { display: none !important; }
+}
+@media (min-width: 64rem) {
+    body:has(.admin-header-save) .fi-form-actions,
+    body:has(.admin-header-save) .fi-sc-actions.fi-sticky { display: none; }
+}
+
+/* Bočné záložky. */
+.admin-side-tabs.fi-sc-tabs { display: block; }
+.admin-side-tabs > .fi-sc-tabs-tab { margin: 0; padding: 0; }
+@media (min-width: 64rem) {
+    .admin-side-tabs.fi-sc-tabs { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    .admin-side-tabs > .fi-tabs.fi-vertical {
+        position: sticky; top: 5rem; display: flex; flex-direction: column; flex-wrap: nowrap;
+        gap: 0.125rem; padding: 0; margin: 0; background: none; box-shadow: none; border: 0;
+    }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item {
+        display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; column-gap: 0.75rem; align-items: center;
+        justify-content: stretch; width: 100%; padding: 0.5rem 0.75rem; border-radius: 0.75rem;
+        text-align: left; white-space: normal; color: var(--admin-text); border: 1px solid transparent;
+    }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item[data-group] { margin-top: 2.25rem; position: relative; }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item[data-group]:first-child { margin-top: 1.5rem; }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item[data-group]::before {
+        content: attr(data-group); position: absolute; left: 0.75rem; top: -1.5rem;
+        font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--admin-muted);
+    }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item > .fi-icon {
+        grid-row: span 2; width: 2rem; height: 2rem; padding: 0.4375rem; border-radius: 0.5rem; color: var(--admin-muted);
+    }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item.has-description > .fi-icon { background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line); border-radius: 9999px; }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item > .fi-tabs-item-label { font-weight: 600; font-size: 0.875rem; }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item.has-description::after {
+        content: attr(data-description); grid-column: 2; font-size: 0.75rem; color: var(--admin-muted); line-height: 1.3;
+    }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item > .fi-badge { grid-column: 3; grid-row: 1 / span 2; }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item:hover { background: var(--admin-surface); }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item.fi-active {
+        background: var(--admin-surface); border-color: var(--admin-line); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item.fi-active > .fi-icon {
+        background: var(--primary-600); color: #fff; box-shadow: none;
+    }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item.fi-active > .fi-tabs-item-label { color: var(--admin-text); }
+    .admin-side-tabs > .fi-tabs.fi-vertical > .fi-sc-tabs-tablist { display: flex; flex-direction: column; gap: 0.125rem; width: 100%; }
+}
+@media (max-width: 63.99rem) {
+    .admin-side-tabs > .fi-tabs.fi-vertical { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 1rem; }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item { flex-shrink: 0; }
+}
+
+/* Riadkový formulár: popis poľa vľavo, pole vpravo, riadky oddelené čiarou. */
+.admin-rows > .fi-section > .fi-section-content-ctn > .fi-section-content { padding: 0; gap: 0; }
+.admin-rows > .fi-section > .fi-section-content-ctn > .fi-section-content > .fi-grid-col { padding: 1rem 1.5rem; }
+.admin-rows > .fi-section > .fi-section-content-ctn > .fi-section-content > .fi-grid-col:not(.fi-hidden) ~ .fi-grid-col:not(.fi-hidden) { border-top: 1px solid var(--admin-line-soft); }
+.admin-rows .fi-fo-field-label-col .fi-sc-text,
+.admin-rows .fi-fo-field-label-col .fi-sc-text p,
+.admin-rows .fi-fo-field-label-col .fi-sc { font-size: 0.8125rem; line-height: 1.35; color: var(--admin-muted); font-weight: 400; }
+@media (min-width: 40rem) {
+    .admin-rows .fi-fo-field.fi-fo-field-has-inline-label { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
+    .admin-rows .fi-fo-field-has-inline-label > .fi-fo-field-label-col { grid-column: 1; grid-row: 1; align-self: start; justify-content: flex-start; gap: 0.25rem; padding-top: 0.25rem; }
+    .admin-rows .fi-fo-field-has-inline-label > .fi-fo-field-content-col { grid-column: 2; grid-row: 1; }
+}
+
+/* Zoznam odkazov (napr. produkty v kategórii). */
+.admin-muted-text { font-size: 0.875rem; color: var(--admin-muted); }
+.admin-link-list { display: grid; }
+.admin-link-list li + li { border-top: 1px solid var(--admin-line-soft); }
+.admin-link-list a { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; font-size: 0.875rem; font-weight: 500; color: var(--admin-text); }
+.admin-link-list a:hover span:first-of-type { color: var(--primary-600); }
+.admin-link-list img { width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; object-fit: cover; }

@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
+
+/**
+ * Hlavička detailu záznamu: obrázok (alebo ikona), názov a pod ním krátke údaje
+ * („Viditeľný · 4 varianty · od 25,90 € · 2 upozornenia“).
+ */
+final class RecordHeading
+{
+    /**
+     * @param  list<array{text: string, tone?: string|null, icon?: string|null}|string|null>  $items  tone: success (s bodkou), warning, danger, muted
+     */
+    public static function make(string $title, array $items = [], ?string $image = null, string $icon = 'heroicon-o-photo'): Htmlable
+    {
+        $items = array_values(array_map(
+            fn (array|string $item) => is_string($item) ? ['text' => $item] : $item,
+            array_filter($items, fn ($item) => filled($item) && (! is_array($item) || filled($item['text'] ?? null))),
+        ));
+
+        return new HtmlString(view('filament.pages.record-heading', compact('title', 'items', 'image', 'icon'))->render());
+    }
+}

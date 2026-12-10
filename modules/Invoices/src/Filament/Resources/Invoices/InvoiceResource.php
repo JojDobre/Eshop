@@ -92,17 +92,17 @@ class InvoiceResource extends Resource
             // Klik na riadok otvorí náhľad dokladu v bočnom paneli.
             ->recordAction('preview')
             ->recordActions([
-                Action::make('preview')->label($t('preview'))->icon(Heroicon::OutlinedEye)
-                    ->slideOver()->modalWidth(Width::Large)->extraModalWindowAttributes(['class' => 'admin-side-editor'])
-                    ->modalHeading(fn (Invoice $record) => $record->type->getLabel().' '.$record->number)
-                    ->modalContent(fn (Invoice $record) => view('invoices::filament.preview', ['invoice' => $record]))
-                    ->modalSubmitAction(false)->modalCancelAction(false)
-                    ->modalFooterActions(fn (Invoice $record) => [
-                        SendInvoice::action()->name('previewSend'),
-                        Action::make('previewDownload')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)
-                            ->url(route('invoices.admin', $record), shouldOpenInNewTab: true),
-                    ]),
                 ActionGroup::make([
+                    Action::make('preview')->label($t('preview'))->icon(Heroicon::OutlinedEye)
+                        ->slideOver()->modalWidth(Width::Large)->extraModalWindowAttributes(['class' => 'admin-side-editor'])
+                        ->modalHeading(fn (Invoice $record) => $record->type->getLabel().' '.$record->number)
+                        ->modalContent(fn (Invoice $record) => view('invoices::filament.preview', ['invoice' => $record]))
+                        ->modalSubmitAction(false)->modalCancelAction(false)
+                        ->modalFooterActions(fn (Invoice $record) => [
+                            SendInvoice::action()->name('previewSend'),
+                            Action::make('previewDownload')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)
+                                ->url(route('invoices.admin', $record), shouldOpenInNewTab: true),
+                        ]),
                     Action::make('download')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)
                         ->url(fn (Invoice $record) => route('invoices.admin', $record), shouldOpenInNewTab: true),
                     SendInvoice::action(),

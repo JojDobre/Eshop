@@ -56,7 +56,7 @@ final class StockLotTable
 
         return array_values(array_filter([
             $withProduct ? ImageColumn::make('product.images')->label('')->disk('public')->limit(1)->square()->imageSize(36)
-                ->defaultImageUrl(ProductResource::PLACEHOLDER_IMAGE)->extraCellAttributes(['data-mobile' => 'hidden'])
+                ->defaultImageUrl(ProductResource::PLACEHOLDER_IMAGE)
                 : null,
             // Pod názvom produktu: variant a sklad.
             $withProduct ? TextColumn::make('product')->label(self::t('product'))->weight('semibold')

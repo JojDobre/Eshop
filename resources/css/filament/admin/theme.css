@@ -699,7 +699,7 @@
 }
 
 /* Fotka vľavo. */
-.fi-ta-table.admin-compact tr.fi-ta-row:has(> td.admin-image-cell) {
+.fi-ta-table.admin-compact tr.fi-ta-row:has(> td.admin-image-cell:not([data-mobile='hidden'])) {
     --admin-row-start: 4rem;
     min-height: 3.75rem;
 }

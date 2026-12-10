@@ -88,6 +88,7 @@ return [
             'visible' => 'In shop',
             'low' => 'Running low',
             'sold_out' => 'Sold out',
+            'in_stock' => 'In stock',
             'hidden' => 'Hidden',
         ],
         'section_safety' => 'Product safety (GPSR)',

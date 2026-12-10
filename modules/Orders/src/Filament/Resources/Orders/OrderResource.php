@@ -20,6 +20,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Grouping\Group as TableGroup;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Orders\Actions\IssueDownloads;
@@ -106,6 +107,14 @@ class OrderResource extends Resource
                 TextColumn::make('shipping_method_name')->label($t('shipping'))->toggleable(),
             ])
             ->defaultSort('created_at', 'desc')
+            // Skupiny podľa stavu v poradí vybavovania: nové, spracúvajú sa, … , zrušené.
+            ->groups([
+                TableGroup::make('status')->label($t('status'))->titlePrefixedWithLabel(false)
+                    ->orderQueryUsing(fn (Builder $query, string $direction) => $query->orderByRaw(
+                        'CASE status '.collect(OrderStatus::cases())->map(fn (OrderStatus $status, int $i) => "WHEN '{$status->value}' THEN {$i}")->implode(' ').' ELSE 99 END '.($direction === 'desc' ? 'desc' : 'asc'),
+                    )),
+            ])
+            ->defaultGroup('status')
             ->filters([
                 SelectFilter::make('status')->label($t('status'))->options(OrderStatus::class)->multiple(),
                 SelectFilter::make('payment_status')->label($t('payment_status'))->options(PaymentStatus::class),

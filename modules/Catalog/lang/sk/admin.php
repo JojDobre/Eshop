@@ -88,6 +88,7 @@ return [
             'visible' => 'V obchode',
             'low' => 'Dochádza',
             'sold_out' => 'Vypredané',
+            'in_stock' => 'Na sklade',
             'hidden' => 'Skryté',
         ],
         'section_safety' => 'Bezpečnosť produktu (GPSR)',

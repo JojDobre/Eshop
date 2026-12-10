@@ -39,10 +39,14 @@ Staré adresy jednotlivých nastavení (napr. /admin/settings/company) fungujú 
 ## Administrácia na mobile
 
 Zoznamy (produkty, objednávky, kategórie, štítky, stránky, doprava a ďalšie) sa na mobile a v úzkom okne
-zobrazia ako kompaktné riadky: fotka, názov s podnadpisom (pri objednávke zákazník), vpravo cena alebo suma,
-pod názvom stavy ako farebné štítky a ostatné údaje drobne v jednom riadku. Menu „…“ s akciami je vpravo
-hore, zaškrtávacie políčko na hromadné akcie vľavo. Rovnako sa zobrazia aj zoznamy v detaile záznamu
-(varianty, ceny, história skladu).
+zobrazia ako riadky v bielych blokoch: fotka, názov s podnadpisom (pri objednávke zákazník), vpravo cena alebo
+suma, pod názvom drobne ostatné údaje a stavy. Menu „…“ s akciami je vpravo hore; ak riadok iba otvára
+detail, je vpravo šípka. Rovnako sa zobrazia aj zoznamy v detaile záznamu (varianty, ceny, história skladu).
+
+Produkty sú zoskupené podľa skladu (**Vypredané**, **Dochádza**, **Na sklade**) a objednávky podľa stavu
+v poradí vybavovania. Každá skupina má na mobile farebný nadpis a vlastný blok, takže hneď vidno, čo treba
+riešiť. Na počítači sa zoskupenie dá zmeniť alebo vypnúť tlačidlom **Zoskupiť podľa** nad zoznamom.
+Hromadné akcie (zaškrtávacie políčka) sú dostupné na počítači alebo tablete.
 
 ## Veľkosť obchodu a funkcie
 

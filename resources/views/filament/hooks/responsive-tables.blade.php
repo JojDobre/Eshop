@@ -4,6 +4,8 @@
     názov, podnadpis, suma vpravo, štítky stavov, ostatné údaje s popiskom, fotka a menu akcií.
     Stĺpec môže rolu určiť sám: ->extraCellAttributes(['data-mobile' => 'subtitle|aside|labeled|hidden']).
     Ikonovým akciám v riadku doplní bublinku s názvom.
+    Pri zoskupenej tabuľke (napr. produkty podľa skladu) označí prvý a posledný riadok skupiny, nadpisu skupiny
+    doplní farbu podľa stavu a štítok, ktorý len opakuje názov skupiny, v riadku skryje.
 --}}
 <script>
     (() => {
@@ -13,12 +15,37 @@
         let scheduled = false;
 
         const textOf = (cell) => (cell.innerText || '').trim();
+        const same = (a, b) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+        // Farba nadpisu skupiny podľa bodky skladu v riadku.
+        const DOT_TONES = { bad: 'danger', warn: 'warning', ok: 'success' };
 
-        const roleOf = (cell, header, label) => {
+        // Farba skupiny: štítok s rovnakým názvom ako skupina, inak farebná bodka stavu v jej riadkoch.
+        const toneOf = (rows, title) => {
+            for (const row of rows) {
+                const badge = [...row.querySelectorAll('.fi-badge')].find((item) => same(item.innerText, title));
+                const color = badge && [...badge.classList].find((name) => /^fi-color-/.test(name));
+
+                if (color) return color.replace('fi-color-', '');
+            }
+
+            for (const row of rows) {
+                const dot = row.querySelector('.admin-dot-bad, .admin-dot-warn, .admin-dot-ok');
+
+                const tone = dot && [...dot.classList].map((name) => name.replace('admin-dot-', '')).find((name) => DOT_TONES[name]);
+
+                if (tone) return DOT_TONES[tone];
+            }
+
+            return 'gray';
+        };
+
+        const roleOf = (cell, header, group) => {
             const hint = cell.dataset.mobile || header?.dataset.mobile || '';
 
             if (cell.matches('.fi-ta-selection-cell')) return 'selection';
             if (cell.querySelector(':scope > .fi-ta-actions')) return 'actions';
+            // Stĺpec viditeľný až od väčšej obrazovky (->visibleFrom('lg')) sa v úzkom zozname nezobrazí.
+            if ([...cell.classList].some((name) => /^\w+:fi-visible$/.test(name))) return 'empty';
             if (/image|avatar/.test(header?.className ?? '')) return cell.querySelector('img') ? 'image' : 'empty';
             if (['subtitle', 'aside', 'hidden'].includes(hint)) return hint;
 
@@ -30,9 +57,53 @@
             // Štítky stavov bez popisku; číslo v štítku (napr. počet produktov) potrebuje popisok.
             const badges = [...cell.querySelectorAll('.fi-badge')];
             if (hint !== 'labeled' && badges.length && badges.every((badge) => ! /^\d+$/.test(badge.innerText.trim()))
-                && ! cell.querySelector('.fi-ta-text-item:not(:has(.fi-badge))')) return 'badge';
+                && ! cell.querySelector('.fi-ta-text-item:not(:has(.fi-badge))')) {
+                // Štítok, ktorý len opakuje názov skupiny (stav „Nová“ v skupine „Nová“), je zbytočný.
+                return group && badges.every((badge) => same(badge.innerText, group)) ? 'empty' : 'badge';
+            }
 
             return 'meta';
+        };
+
+        const enhanceRow = (row, headers, labels, primary, group) => {
+            const cells = [...row.children];
+            const roles = cells.map((cell, i) => i === primary ? 'primary' : roleOf(cell, headers[i], group));
+
+            // Suma vpravo: stĺpec označený ako „aside“, inak prvý stĺpec s cenou.
+            if (! roles.includes('aside')) {
+                const money = cells.findIndex((cell, i) => roles[i] === 'meta' && MONEY.test(textOf(cell)));
+
+                if (money !== -1) roles[money] = 'aside';
+            }
+
+            // Jediná akcia v riadku, ktorá vedie tam, kam aj kliknutie na riadok (Zobraziť, Upraviť):
+            // namiesto nej šípka vpravo.
+            const link = row.querySelector('td a.fi-ta-col[href]')?.getAttribute('href');
+            const actionsIndex = roles.indexOf('actions');
+            const actions = actionsIndex === -1 ? [] : [...cells[actionsIndex].querySelectorAll('.fi-ta-actions > *')];
+            const linked = !! link && (actionsIndex === -1 || (actions.length === 1 && actions[0].getAttribute('href') === link));
+
+            if (linked && actionsIndex !== -1) roles[actionsIndex] = 'empty';
+            row.classList.toggle('admin-linked', linked);
+
+            cells.forEach((cell, i) => {
+                // Popisok iba pri čísle („Produkty 5“); text, dátum či suma sú zrozumiteľné aj bez neho.
+                const numeric = /^\d+([.,]\d+)?$/.test(textOf(cell));
+                const hint = cell.dataset.mobile || headers[i]?.dataset.mobile || '';
+                cell.dataset.label = numeric || hint === 'labeled' ? (labels[i] ?? '') : '';
+
+                for (const role of ['primary', 'subtitle', 'aside', 'badge', 'meta', 'image', 'actions', 'empty']) {
+                    cell.classList.toggle('admin-' + role + '-cell', roles[i] === role);
+                }
+            });
+
+            row.querySelectorAll('.fi-ta-actions .fi-link').forEach((action) => {
+                const text = action.querySelector('.fi-link-label')?.innerText.trim();
+
+                if (text && ! action.hasAttribute('title')) {
+                    action.setAttribute('title', text);
+                }
+            });
         };
 
         const enhance = () => {
@@ -49,31 +120,28 @@
                 );
                 const primary = headers.findIndex((th, i) => labels[i] !== '' && ! /image|avatar|icon|color/.test(th.className) && th.dataset.mobile !== 'hidden');
 
+                // Riadky rozdelené podľa nadpisov skupín (bez zoskupenia jedna skupina so všetkými riadkami).
+                const sections = [];
+
                 table.querySelectorAll(':scope > tbody > tr.fi-ta-row').forEach((row) => {
-                    const cells = [...row.children];
-                    const roles = cells.map((cell, i) => i === primary ? 'primary' : roleOf(cell, headers[i], labels[i]));
+                    if (row.matches('.fi-ta-group-header-row')) {
+                        const heading = row.querySelector('.fi-ta-group-heading');
+                        sections.push({ header: row, title: heading ? heading.innerText.trim() : '', rows: [] });
 
-                    // Suma vpravo: stĺpec označený ako „aside“, inak prvý stĺpec s cenou.
-                    if (! roles.includes('aside')) {
-                        const money = cells.findIndex((cell, i) => roles[i] === 'meta' && MONEY.test(textOf(cell)));
-
-                        if (money !== -1) roles[money] = 'aside';
+                        return;
                     }
 
-                    cells.forEach((cell, i) => {
-                        cell.dataset.label = labels[i] ?? '';
+                    if (! sections.length) sections.push({ header: null, title: '', rows: [] });
+                    sections.at(-1).rows.push(row);
+                });
 
-                        for (const role of ['primary', 'subtitle', 'aside', 'badge', 'meta', 'image', 'actions', 'empty']) {
-                            cell.classList.toggle('admin-' + role + '-cell', roles[i] === role);
-                        }
-                    });
+                sections.forEach(({ header, title, rows }) => {
+                    if (header) header.dataset.tone = toneOf(rows, title);
 
-                    row.querySelectorAll('.fi-ta-actions .fi-link').forEach((action) => {
-                        const text = action.querySelector('.fi-link-label')?.innerText.trim();
-
-                        if (text && ! action.hasAttribute('title')) {
-                            action.setAttribute('title', text);
-                        }
+                    rows.forEach((row, index) => {
+                        row.classList.toggle('admin-group-first', index === 0);
+                        row.classList.toggle('admin-group-last', index === rows.length - 1);
+                        enhanceRow(row, headers, labels, primary, title);
                     });
                 });
             });

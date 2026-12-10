@@ -28,8 +28,8 @@ final class MissingTranslationsColumn
             ->color('warning')
             ->placeholder('✓')
             ->tooltip(__('admin.translations.column_help'))
-            // Na mobile s popiskom („Chýba preklad EN“), samotné „EN“ by nebolo zrozumiteľné.
-            ->extraCellAttributes(['data-mobile' => 'labeled'])
+            // Na mobile sa nezobrazuje, zoznam by bol preplnený; chýbajúce preklady ukáže úprava záznamu.
+            ->extraCellAttributes(['data-mobile' => 'hidden'])
             ->visible(fn () => app(ShopLocales::class)->isMultilingual());
     }
 }

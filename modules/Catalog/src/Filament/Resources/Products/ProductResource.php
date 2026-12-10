@@ -11,6 +11,7 @@ use App\Filament\AdminGroup;
 use App\Filament\Forms\MoneyInput;
 use App\Filament\Forms\RichText;
 use App\Filament\Tables\MissingTranslationsColumn;
+use App\Settings\CatalogSettings;
 use App\Settings\TaxSettings;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -48,6 +49,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Grouping\Group as TableGroup;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -72,6 +74,7 @@ use Modules\Catalog\ProductBulkEditor;
 use Modules\Catalog\StockLots;
 use Modules\Catalog\StockService;
 use Modules\Tax\Models\TaxRate;
+use Throwable;
 use UnitEnum;
 
 class ProductResource extends Resource
@@ -494,12 +497,17 @@ class ProductResource extends Resource
                     ->action(self::quickEditAction('quickEditStock'))
                     ->sortable(),
                 TextColumn::make('is_visible')->label($t('status'))
+                    // Na mobile iba výnimka „Skrytý“; „V obchode“ je bežný stav a riadok by zbytočne zahlcoval.
+                    ->extraCellAttributes(fn (Product $record) => $record->is_visible ? ['data-mobile' => 'hidden'] : [])
                     ->badge()
                     ->formatStateUsing(fn (bool $state) => $state ? $t('visible_badge') : $t('hidden_badge'))
                     ->color(fn (bool $state) => $state ? 'success' : 'gray'),
                 TextColumn::make('updated_at')->label($t('updated_at'))->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
+            // Skupiny podľa skladu: najprv vypredané, potom dochádzajúce, nakoniec ostatné.
+            ->groups([self::stockGroup()])
+            ->defaultGroup('stock')
             ->filters([
                 SelectFilter::make('categories')->label($t('categories'))
                     ->relationship('categories', 'id')
@@ -564,6 +572,46 @@ class ProductResource extends Resource
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Skupina zoznamu podľa stavu skladu (0 vypredané, 1 dochádza, 2 na sklade alebo neobmedzený sklad).
+     * Poradie a výber záznamov skupiny počíta databáza rovnako ako stockState() pri zobrazení.
+     */
+    private static function stockGroup(): TableGroup
+    {
+        $keys = ['bad' => '0', 'warn' => '1'];
+        $titles = ['0' => 'tabs.sold_out', '1' => 'tabs.low', '2' => 'tabs.in_stock'];
+
+        return TableGroup::make('stock')
+            ->label(__('catalog::admin.product.stock'))->titlePrefixedWithLabel(false)
+            ->getKeyFromRecordUsing(fn (Product $record) => $keys[self::stockState($record)['tone']] ?? '2')
+            ->getTitleFromRecordUsing(fn (Product $record) => __('catalog::admin.product.'.$titles[$keys[self::stockState($record)['tone']] ?? '2']))
+            ->orderQueryUsing(fn (Builder $query, string $direction) => $query->orderByRaw(self::stockGroupSql($query).' '.($direction === 'desc' ? 'desc' : 'asc'), [self::defaultLowStockThreshold()]))
+            ->scopeQueryByKeyUsing(fn (Builder $query, ?string $key) => $query->whereRaw(self::stockGroupSql($query).' = ?', [self::defaultLowStockThreshold(), (int) $key]));
+    }
+
+    /** SQL výraz skupiny skladu; pri produktoch s variantmi sa sčíta sklad variantov. */
+    private static function stockGroupSql(Builder $query): string
+    {
+        $grammar = $query->getQuery()->getGrammar();
+        $products = $grammar->wrapTable('products');
+        $variants = $grammar->wrapTable('product_variants');
+        $quantity = "(CASE WHEN EXISTS (SELECT 1 FROM {$variants} WHERE {$variants}.product_id = {$products}.id)"
+            ." THEN (SELECT COALESCE(SUM({$variants}.stock_quantity), 0) FROM {$variants} WHERE {$variants}.product_id = {$products}.id)"
+            ." ELSE {$products}.stock_quantity END)";
+
+        return "(CASE WHEN {$products}.track_stock = 0 THEN 2 WHEN {$quantity} <= 0 THEN 0"
+            ." WHEN {$quantity} <= COALESCE({$products}.low_stock_threshold, ?) THEN 1 ELSE 2 END)";
+    }
+
+    private static function defaultLowStockThreshold(): int
+    {
+        try {
+            return app(CatalogSettings::class)->low_stock_threshold;
+        } catch (Throwable) {
+            return 3;
+        }
     }
 
     /** Zástupný obrázok produktu bez fotky (sivý rámik s ikonou fotky). */

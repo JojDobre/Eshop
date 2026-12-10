@@ -1,6 +1,6 @@
 # Prehľad zmien
 
-## Pripravované
+## 1.19.3 – Prehľadné zoznamy na mobile, preložené adresy obchodu a dôkladné testy
 
 - **Nové zoznamy v administrácii na mobile:** namiesto dlhých kariet, kde mal každý údaj vlastný riadok,
   sú zoznamy prehľadné riadky v bielych blokoch: malá fotka, tučný názov s podnadpisom, cena alebo suma

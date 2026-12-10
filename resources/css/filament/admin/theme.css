@@ -4161,15 +4161,17 @@ body:has(.fi-modal-open) .admin-tabbar {
         content: attr(data-group); position: absolute; left: 0.75rem; top: -1.5rem;
         font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--admin-muted);
     }
-    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item > .fi-icon {
-        grid-row: span 2; width: 2rem; height: 2rem; padding: 0.4375rem; border-radius: 0.5rem; color: var(--admin-muted);
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item.has-description > .fi-icon { grid-row: span 2; }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item:not(.has-description) { padding-block: 0.375rem; }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item > .fi-icon { width: 2rem; height: 2rem; padding: 0.4375rem; border-radius: 0.5rem; color: var(--admin-muted);
     }
     .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item.has-description > .fi-icon { background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line); border-radius: 9999px; }
     .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item > .fi-tabs-item-label { font-weight: 600; font-size: 0.875rem; }
     .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item.has-description::after {
         content: attr(data-description); grid-column: 2; font-size: 0.75rem; color: var(--admin-muted); line-height: 1.3;
     }
-    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item > .fi-badge { grid-column: 3; grid-row: 1 / span 2; }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item > .fi-badge { grid-column: 3; grid-row: 1; }
+    .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item.has-description > .fi-badge { grid-row: 1 / span 2; }
     .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item:hover { background: var(--admin-surface); }
     .admin-side-tabs .fi-sc-tabs-tablist > .fi-tabs-item.fi-active {
         background: var(--admin-surface); border-color: var(--admin-line); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
@@ -4194,7 +4196,7 @@ body:has(.fi-modal-open) .admin-tabbar {
 .admin-rows .fi-fo-field-label-col .fi-sc { font-size: 0.8125rem; line-height: 1.35; color: var(--admin-muted); font-weight: 400; }
 @media (min-width: 40rem) {
     .admin-rows .fi-fo-field.fi-fo-field-has-inline-label { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
-    .admin-rows .fi-fo-field-has-inline-label > .fi-fo-field-label-col { grid-column: 1; grid-row: 1; align-self: start; justify-content: flex-start; gap: 0.25rem; padding-top: 0.25rem; }
+    .admin-rows .fi-fo-field-has-inline-label > .fi-fo-field-label-col { grid-column: 1; grid-row: 1; align-self: start; align-content: start; justify-content: flex-start; gap: 0.25rem; padding-top: 0.25rem; }
     .admin-rows .fi-fo-field-has-inline-label > .fi-fo-field-content-col { grid-column: 2; grid-row: 1; }
 }
 

@@ -2,9 +2,13 @@
 
 namespace Modules\Catalog\Filament\Resources\Products\Pages;
 
+use App\Filament\Concerns\HasHeaderSave;
 use App\Filament\Concerns\HasNewRecordTitle;
+use App\Filament\Pages\RecordHeading;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Filament\Resources\Products\ProductResource;
 use Modules\Catalog\Models\Product;
@@ -13,7 +17,28 @@ use RuntimeException;
 
 class CreateProduct extends CreateRecord
 {
-    use HandlesProductPrice, HasNewRecordTitle;
+    use HandlesProductPrice, HasHeaderSave, HasNewRecordTitle;
+
+    /** Hlavička nového produktu: prázdna fotka a stav „Koncept · Zatiaľ nie je v obchode“. */
+    public function getHeading(): string|Htmlable
+    {
+        return RecordHeading::make((string) $this->getTitle(), [
+            ['text' => __('catalog::admin.product.draft'), 'tone' => 'muted'],
+            __('catalog::admin.product.not_in_shop'),
+        ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('headerCancel')->label(__('filament-panels::resources/pages/create-record.form.actions.cancel.label'))
+                ->link()->color('gray')->url(static::getResource()::getUrl('index')),
+            Action::make('headerCreateAnother')->label(__('filament-panels::resources/pages/create-record.form.actions.create_another.label'))
+                ->color('gray')->extraAttributes(['class' => 'admin-header-save'])
+                ->action(fn () => $this->createAnother()),
+            $this->headerSaveAction(),
+        ];
+    }
 
     protected static string $resource = ProductResource::class;
 

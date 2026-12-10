@@ -8,11 +8,26 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Returns\Models\ReturnRequest;
 use Modules\Returns\ReturnMailVariables;
+use Modules\Returns\ReturnOutcome;
 use Modules\Returns\ReturnStatus;
 use Throwable;
 
 class ChangeReturnStatus
 {
+    /**
+     * Rozhodnutie o žiadosti: výsledok (oprava, výmena, zľava, vrátenie peňazí, zamietnutie),
+     * vrátená suma a nový stav. Suma sa uloží iba pri zľave a vrátení peňazí.
+     */
+    public function decide(ReturnRequest $request, ReturnStatus $status, ?ReturnOutcome $outcome, ?int $refundAmount, ?string $resolution, bool $notifyCustomer = true): void
+    {
+        $request->update([
+            'outcome' => $outcome?->value,
+            'refund_amount' => in_array($outcome, [ReturnOutcome::Refunded, ReturnOutcome::Discount], true) ? $refundAmount : null,
+        ]);
+
+        $this->handle($request, $status, $resolution, $notifyCustomer);
+    }
+
     public function handle(ReturnRequest $request, ReturnStatus $status, ?string $resolution, bool $notifyCustomer = true): void
     {
         $request->update([

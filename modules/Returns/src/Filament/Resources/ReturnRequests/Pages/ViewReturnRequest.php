@@ -3,20 +3,29 @@
 namespace Modules\Returns\Filament\Resources\ReturnRequests\Pages;
 
 use App\Filament\Forms\MoneyInput;
+use App\Filament\Tables\AdminColumns;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Support\Enums\IconPosition;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
 use Modules\Invoices\IssueInvoice;
+use Modules\Orders\Filament\Resources\Orders\OrderResource;
 use Modules\Returns\Actions\ChangeReturnStatus;
+use Modules\Returns\ComplaintResolution;
 use Modules\Returns\Filament\Resources\ReturnRequests\ReturnRequestResource;
 use Modules\Returns\Models\ReturnRequest;
 use Modules\Returns\ReturnOutcome;
 use Modules\Returns\ReturnProtocol;
 use Modules\Returns\ReturnStatus;
+use Modules\Returns\ReturnType;
 
 /**
  * @property ReturnRequest $record
@@ -25,51 +34,154 @@ class ViewReturnRequest extends ViewRecord
 {
     protected static string $resource = ReturnRequestResource::class;
 
+    public function getHeading(): string|Htmlable
+    {
+        $request = $this->record;
+
+        return new HtmlString(e($request->type->getLabel().' '.$request->number)
+            .' <span class="admin-heading-badge fi-badge fi-color fi-color-'.e($request->status->getColor()).' fi-text-color-700">'.e($request->status->getLabel()).'</span>');
+    }
+
+    public function getSubheading(): string|Htmlable
+    {
+        $request = $this->record;
+        $order = $request->order;
+
+        return new HtmlString(implode(' <span class="admin-sep">·</span> ', [
+            e(__('returns::admin.received_at', ['time' => AdminColumns::relativeDay($request->created_at).' '.$request->created_at->format('H:i')])),
+            e(__('returns::admin.order_short')).' <a class="admin-link" href="'.e(OrderResource::getUrl('view', ['record' => $order])).'">#'.e($order->number).'</a>',
+            e($order->billing_name),
+        ]));
+    }
+
     protected function getHeaderActions(): array
+    {
+        $t = fn (string $key, array $replace = []) => __('returns::admin.'.$key, $replace);
+        $open = fn () => in_array($this->record->status, [ReturnStatus::New, ReturnStatus::InProgress], true);
+
+        return [
+            ActionGroup::make([
+                Action::make('startProgress')->label($t('actions.start'))->icon(Heroicon::OutlinedPlayCircle)
+                    ->visible(fn () => $this->record->status === ReturnStatus::New)
+                    ->requiresConfirmation()->modalDescription($t('actions.start_help'))
+                    ->schema([Toggle::make('notify')->label($t('notify_customer'))->default(false)])
+                    ->action(function (array $data, ChangeReturnStatus $change): void {
+                        $change->handle($this->record, ReturnStatus::InProgress, null, (bool) ($data['notify'] ?? false));
+                        $this->changed();
+                    }),
+                $this->changeStatusAction(),
+                // Protokol o reklamácii / odstúpení na tlač a podpis.
+                Action::make('protocol')->label($t('protocol'))->icon(Heroicon::OutlinedDocumentText)
+                    ->action(fn () => response()->streamDownload(
+                        fn () => print (ReturnProtocol::pdf($this->record)),
+                        'protokol-'.$this->record->number.'.pdf',
+                        ['Content-Type' => 'application/pdf'],
+                    )),
+                // Dobropis k faktúre objednávky (ak je zapnutý modul dokladov).
+                Action::make('creditNote')->label($t('credit_note'))->icon(Heroicon::OutlinedReceiptRefund)
+                    ->visible(fn () => ReturnProtocol::invoiceFor($this->record) !== null && $this->record->credit_note_id === null)
+                    ->requiresConfirmation()->modalDescription($t('credit_note_help'))
+                    ->action(function () use ($t): void {
+                        $creditNote = app(IssueInvoice::class)->creditNote(ReturnProtocol::invoiceFor($this->record));
+                        $this->record->update(['credit_note_id' => $creditNote->id]);
+                        Notification::make()->success()->title($t('credit_note_created', ['number' => $creditNote->number]))->send();
+                    }),
+            ])->label($t('actions.more'))->link()->color('gray')->icon(Heroicon::ChevronDown)->iconPosition(IconPosition::After),
+            Action::make('reject')->label($t('actions.reject'))->color('danger')->outlined()
+                ->visible($open)
+                ->modalHeading($t('actions.reject_heading'))->modalSubmitActionLabel($t('actions.reject'))
+                ->schema([
+                    Textarea::make('resolution')->label($t('actions.reply'))->helperText($t('resolution_help'))->required()->rows(4)->maxLength(2000),
+                    Toggle::make('notify')->label($t('notify_customer'))->default(true),
+                ])
+                ->action(function (array $data, ChangeReturnStatus $change): void {
+                    $change->decide(
+                        $this->record, ReturnStatus::Rejected, ReturnOutcome::Rejected, null, $data['resolution'], (bool) ($data['notify'] ?? true),
+                    );
+                    $this->changed();
+                }),
+            Action::make('accept')->label(fn () => $t('actions.accept.'.$this->record->type->value))->icon(Heroicon::Check)
+                ->visible($open)
+                ->modalHeading(fn () => $t('actions.accept.'.$this->record->type->value))->modalSubmitActionLabel(fn () => $t('actions.accept.'.$this->record->type->value))
+                ->fillForm(fn () => ['outcome' => $this->suggestedOutcome()->value, 'refund_amount' => $this->record->refund_amount, 'notify' => true])
+                ->schema([
+                    Radio::make('outcome')->label($t('outcome'))->required()->live()->columns(2)
+                        ->extraAttributes(['class' => 'admin-radio-cards'])
+                        ->options(collect(ReturnOutcome::cases())->reject(fn (ReturnOutcome $outcome) => $outcome === ReturnOutcome::Rejected)
+                            ->mapWithKeys(fn (ReturnOutcome $outcome) => [$outcome->value => $outcome->getLabel()])->all()),
+                    MoneyInput::make('refund_amount', $this->record->order->currency)->label($t('refund_amount'))
+                        ->visible(fn ($get) => in_array($get('outcome'), [ReturnOutcome::Refunded->value, ReturnOutcome::Discount->value], true)),
+                    Textarea::make('resolution')->label($t('actions.reply'))->helperText($t('resolution_help'))->rows(3)->maxLength(2000),
+                    Toggle::make('notify')->label($t('notify_customer'))->default(true),
+                ])
+                ->action(function (array $data, ChangeReturnStatus $change): void {
+                    $change->decide(
+                        $this->record, ReturnStatus::Accepted, ReturnOutcome::from($data['outcome']),
+                        isset($data['refund_amount']) ? (int) $data['refund_amount'] : null, $data['resolution'] ?? null, (bool) ($data['notify'] ?? true),
+                    );
+                    $this->changed();
+                }),
+            Action::make('complete')->label($t('actions.complete'))->icon(Heroicon::Check)
+                ->visible(fn () => $this->record->status === ReturnStatus::Accepted)
+                ->schema([
+                    Textarea::make('resolution')->label($t('actions.reply'))->helperText($t('resolution_help'))->rows(3)->maxLength(2000),
+                    Toggle::make('notify')->label($t('notify_customer'))->default(true),
+                ])
+                ->action(function (array $data, ChangeReturnStatus $change): void {
+                    $change->handle(
+                        $this->record, ReturnStatus::Completed, $data['resolution'] ?? null, (bool) ($data['notify'] ?? true),
+                    );
+                    $this->changed();
+                }),
+        ];
+    }
+
+    /** Ľubovoľná zmena stavu a výsledku (aj späť), pre opravy omylov. */
+    private function changeStatusAction(): Action
     {
         $t = fn (string $key) => __('returns::admin.'.$key);
 
-        return [
-            Action::make('changeStatus')
-                ->label($t('change_status'))
-                ->icon(Heroicon::OutlinedArrowPath)
-                ->fillForm(fn () => ['status' => $this->record->status, 'resolution' => $this->record->resolution, 'outcome' => $this->record->outcome,
-                    'refund_amount' => $this->record->refund_amount, 'notify' => true])
-                ->schema([
-                    Select::make('status')->label($t('status'))->options(ReturnStatus::class)->required()->native(false),
-                    Select::make('outcome')->label($t('outcome'))->options(ReturnOutcome::class)->native(false)->live(),
-                    MoneyInput::make('refund_amount', $this->record->order->currency)->label($t('refund_amount'))
-                        ->visible(fn ($get) => in_array($get('outcome') instanceof ReturnOutcome ? $get('outcome')->value : $get('outcome'), ['refunded', 'discount'], true)),
-                    Textarea::make('resolution')->label($t('resolution'))->helperText($t('resolution_help'))->rows(3)->maxLength(2000),
-                    Toggle::make('notify')->label($t('notify_customer'))->default(true),
-                ])
-                ->action(function (array $data, ChangeReturnStatus $change) use ($t): void {
-                    $status = $data['status'] instanceof ReturnStatus ? $data['status'] : ReturnStatus::from($data['status']);
-                    $outcome = $data['outcome'] ?? null;
-                    $this->record->update([
-                        'outcome' => $outcome instanceof ReturnOutcome ? $outcome->value : ($outcome ?: null),
-                        'refund_amount' => $data['refund_amount'] ?? null,
-                    ]);
-                    $change->handle($this->record, $status, $data['resolution'] ?? null, (bool) ($data['notify'] ?? true));
-                    $this->record->refresh();
-                    Notification::make()->success()->title($t('status_changed'))->send();
-                }),
-            // Protokol o reklamácii / odstúpení na tlač a podpis.
-            Action::make('protocol')->label($t('protocol'))->icon(Heroicon::OutlinedDocumentText)->color('gray')
-                ->action(fn () => response()->streamDownload(
-                    fn () => print (ReturnProtocol::pdf($this->record)),
-                    'protokol-'.$this->record->number.'.pdf',
-                    ['Content-Type' => 'application/pdf'],
-                )),
-            // Dobropis k faktúre objednávky (ak je zapnutý modul dokladov).
-            Action::make('creditNote')->label($t('credit_note'))->icon(Heroicon::OutlinedReceiptRefund)->color('gray')
-                ->visible(fn () => ReturnProtocol::invoiceFor($this->record) !== null && $this->record->credit_note_id === null)
-                ->requiresConfirmation()->modalDescription($t('credit_note_help'))
-                ->action(function () use ($t): void {
-                    $creditNote = app(IssueInvoice::class)->creditNote(ReturnProtocol::invoiceFor($this->record));
-                    $this->record->update(['credit_note_id' => $creditNote->id]);
-                    Notification::make()->success()->title($t('credit_note_created', ['number' => $creditNote->number]))->send();
-                }),
-        ];
+        return Action::make('changeStatus')
+            ->label($t('change_status'))
+            ->icon(Heroicon::OutlinedArrowPath)
+            ->fillForm(fn () => ['status' => $this->record->status, 'resolution' => $this->record->resolution, 'outcome' => $this->record->outcome,
+                'refund_amount' => $this->record->refund_amount, 'notify' => true])
+            ->schema([
+                Select::make('status')->label($t('status'))->options(ReturnStatus::class)->required()->native(false),
+                Select::make('outcome')->label($t('outcome'))->options(ReturnOutcome::class)->native(false)->live(),
+                MoneyInput::make('refund_amount', $this->record->order->currency)->label($t('refund_amount'))
+                    ->visible(fn ($get) => in_array($get('outcome') instanceof ReturnOutcome ? $get('outcome')->value : $get('outcome'), ['refunded', 'discount'], true)),
+                Textarea::make('resolution')->label($t('resolution'))->helperText($t('resolution_help'))->rows(3)->maxLength(2000),
+                Toggle::make('notify')->label($t('notify_customer'))->default(true),
+            ])
+            ->action(function (array $data, ChangeReturnStatus $change): void {
+                $status = $data['status'] instanceof ReturnStatus ? $data['status'] : ReturnStatus::from($data['status']);
+                $outcome = $data['outcome'] ?? null;
+                $outcome = $outcome instanceof ReturnOutcome ? $outcome : ($outcome ? ReturnOutcome::from($outcome) : null);
+                $change->decide($this->record, $status, $outcome, isset($data['refund_amount']) ? (int) $data['refund_amount'] : null,
+                    $data['resolution'] ?? null, (bool) ($data['notify'] ?? true));
+                $this->changed();
+            });
+    }
+
+    /** Výsledok predvyplnený podľa toho, čo zákazník chce (odstúpenie = vrátenie peňazí). */
+    private function suggestedOutcome(): ReturnOutcome
+    {
+        if ($this->record->type === ReturnType::Withdrawal) {
+            return ReturnOutcome::Refunded;
+        }
+
+        return match ($this->record->preferred_resolution) {
+            ComplaintResolution::Repair => ReturnOutcome::Repaired,
+            ComplaintResolution::Refund => ReturnOutcome::Refunded,
+            ComplaintResolution::Discount => ReturnOutcome::Discount,
+            default => ReturnOutcome::Replaced,
+        };
+    }
+
+    private function changed(): void
+    {
+        $this->record->refresh();
+        Notification::make()->success()->title(__('returns::admin.status_changed'))->send();
     }
 }

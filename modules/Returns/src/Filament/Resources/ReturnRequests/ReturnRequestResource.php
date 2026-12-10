@@ -5,10 +5,15 @@ namespace Modules\Returns\Filament\Resources\ReturnRequests;
 use App\Filament\AdminGroup;
 use App\Filament\Tables\AdminColumns;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -16,10 +21,12 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use Modules\Invoices\Models\Invoice;
 use Modules\Orders\Filament\Resources\Orders\OrderResource;
 use Modules\Returns\Filament\Resources\ReturnRequests\Pages\ListReturnRequests;
 use Modules\Returns\Filament\Resources\ReturnRequests\Pages\ViewReturnRequest;
 use Modules\Returns\Models\ReturnRequest;
+use Modules\Returns\ReturnOutcome;
 use Modules\Returns\ReturnStatus;
 use Modules\Returns\ReturnType;
 use UnitEnum;
@@ -83,27 +90,61 @@ class ReturnRequestResource extends Resource
         $t = fn (string $key) => __('returns::admin.'.$key);
 
         return $schema->columns(3)->components([
-            Section::make()->columnSpan(2)->columns(2)->schema([
-                TextEntry::make('type')->label($t('type'))->badge(),
-                TextEntry::make('status')->label($t('status'))->badge(),
-                TextEntry::make('order.number')->label($t('order'))
-                    ->url(fn (ReturnRequest $record) => OrderResource::getUrl('view', ['record' => $record->order_id])),
-                TextEntry::make('order.billing_name')->label($t('customer'))
-                    ->state(fn (ReturnRequest $record) => $record->order->billing_name.' · '.$record->order->email),
-                TextEntry::make('items')->label($t('items'))->state(fn (ReturnRequest $record) => $record->itemsSummary())->columnSpanFull(),
-                TextEntry::make('reason')->label($t('reason'))->placeholder('—')->columnSpanFull(),
-                TextEntry::make('preferred_resolution')->label($t('preferred_resolution'))->placeholder('—'),
-                TextEntry::make('refund_account')->label($t('refund_account'))->placeholder('—')->copyable(),
-                TextEntry::make('resolution')->label($t('resolution'))->placeholder('—')->columnSpanFull(),
-            ]),
-            Section::make()->columnSpan(1)->schema([
-                TextEntry::make('created_at')->label($t('created_at'))->dateTime(),
-                TextEntry::make('deadline_at')->label($t('deadline_at'))->date()
-                    ->color(fn (ReturnRequest $record) => $record->isOverdue() ? 'danger' : ($record->status->isClosed() ? null : 'warning'))
-                    ->helperText(fn (ReturnRequest $record) => $record->status->isClosed() ? null : trans_choice('returns::admin.days_left', $record->daysLeft(), ['count' => $record->daysLeft()])),
-                TextEntry::make('resolved_at')->label($t('resolved_at'))->dateTime()->placeholder('—'),
-                TextEntry::make('deadline_help')->hiddenLabel()->state(fn (ReturnRequest $record) => __('returns::admin.deadline_help.'.$record->type->value))->color('gray'),
-            ]),
+            Section::make()->columnSpanFull()->schema([View::make('returns::filament.return-progress')]),
+            Group::make([
+                // Popis od zákazníka zvýraznený nad tovarom.
+                Section::make(fn (ReturnRequest $record) => __('returns::admin.reason_heading.'.$record->type->value))
+                    ->icon(Heroicon::OutlinedChatBubbleBottomCenterText)->iconColor('danger')
+                    ->extraAttributes(['class' => 'admin-callout is-danger'])
+                    ->visible(fn (ReturnRequest $record) => filled($record->reason))
+                    ->schema([TextEntry::make('reason')->hiddenLabel()]),
+                Section::make(fn (ReturnRequest $record) => __('returns::admin.items_heading.'.$record->type->value))
+                    ->extraAttributes(['class' => 'admin-flush'])
+                    ->headerActions([
+                        Action::make('openOrder')->link()
+                            ->label(fn (ReturnRequest $record) => __('returns::admin.order').' #'.$record->order->number)
+                            ->url(fn (ReturnRequest $record) => OrderResource::getUrl('view', ['record' => $record->order_id])),
+                    ])
+                    ->schema([View::make('returns::filament.return-items')]),
+                Section::make($t('section_resolution'))->inlineLabel()->schema([
+                    TextEntry::make('preferred_resolution')->label($t('customer_wants'))->weight('semibold')
+                        ->state(fn (ReturnRequest $record) => $record->type === ReturnType::Withdrawal ? __('returns::admin.outcomes.refunded') : $record->preferred_resolution?->getLabel())
+                        ->placeholder('—'),
+                    TextEntry::make('outcome')->label($t('outcome'))->badge()
+                        ->formatStateUsing(fn (?string $state) => $state ? ReturnOutcome::from($state)->getLabel() : null)
+                        ->color(fn (?string $state) => $state === ReturnOutcome::Rejected->value ? 'danger' : 'success')
+                        ->placeholder($t('not_decided')),
+                    TextEntry::make('refund_amount')->label($t('refund_amount'))
+                        ->formatStateUsing(fn (ReturnRequest $record) => format_price((int) $record->refund_amount, $record->order->currency))
+                        ->visible(fn (ReturnRequest $record) => $record->refund_amount !== null),
+                    TextEntry::make('resolution')->label($t('reply'))->placeholder('—'),
+                ]),
+                Section::make($t('section_history'))
+                    ->headerActions([
+                        Action::make('editNote')->label($t('actions.edit_note'))->icon(Heroicon::OutlinedPencilSquare)->color('gray')->size('sm')
+                            ->fillForm(fn (ReturnRequest $record) => ['admin_note' => $record->admin_note])
+                            ->schema([Textarea::make('admin_note')->label($t('admin_note'))->helperText($t('admin_note_help'))->rows(4)->maxLength(5000)])
+                            ->action(function (ReturnRequest $record, array $data) use ($t): void {
+                                $record->update(['admin_note' => filled($data['admin_note'] ?? null) ? trim($data['admin_note']) : null]);
+                                Notification::make()->success()->title($t('note_saved'))->send();
+                            }),
+                    ])
+                    ->schema([View::make('returns::filament.return-history')]),
+            ])->columnSpan(['lg' => 2]),
+            Group::make([
+                Section::make($t('deadline_at'))
+                    ->visible(fn (ReturnRequest $record) => ! $record->status->isClosed())
+                    ->schema([View::make('returns::filament.return-deadline')]),
+                Section::make($t('customer'))->schema([View::make('returns::filament.return-customer')]),
+                Section::make($t('section_refund'))->inlineLabel()
+                    ->visible(fn (ReturnRequest $record) => filled($record->refund_account) || $record->credit_note_id !== null)
+                    ->schema([
+                        TextEntry::make('refund_account')->label($t('iban'))->copyable()->placeholder('—'),
+                        TextEntry::make('credit_note')->label($t('credit_note_label'))
+                            ->state(fn (ReturnRequest $record) => class_exists(Invoice::class) ? Invoice::query()->whereKey($record->credit_note_id)->value('number') : null)
+                            ->visible(fn (ReturnRequest $record) => $record->credit_note_id !== null),
+                    ]),
+            ])->columnSpan(['lg' => 1]),
         ]);
     }
 
@@ -126,7 +167,7 @@ class ReturnRequestResource extends Resource
                 // Lehota: dátum a koľko dní ostáva; pri vybavenej žiadosti sa nezobrazuje.
                 TextColumn::make('deadline_at')->label($t('deadline_at'))->sortable()
                     ->state(fn (ReturnRequest $record) => $record->status->isClosed() ? null : $record->deadline_at)
-                    ->formatStateUsing(fn (ReturnRequest $record) => __('returns::admin.deadline_until', ['date' => $record->deadline_at->format('j. n.')]))
+                    ->formatStateUsing(fn (ReturnRequest $record) => __('returns::admin.deadline_short', ['date' => $record->deadline_at->format('j. n.')]))
                     ->description(fn (ReturnRequest $record) => $record->status->isClosed() ? null
                         : trans_choice('returns::admin.days_left', $record->daysLeft(), ['count' => $record->daysLeft()]))
                     ->color(fn (ReturnRequest $record) => match (true) {

@@ -7,6 +7,17 @@ return [
     'meta_description' => 'Popis pre vyhľadávače',
 
     'category' => [
+        'search' => 'Hľadať kategóriu',
+        'children_count' => '{1} :count podkategória|[2,4] :count podkategórie|[0,*] :count podkategórií',
+        'no_products_warning' => 'V kategórii nie je žiadny produkt',
+        'summary' => '{1} :count kategória|[2,4] :count kategórie|[0,*] :count kategórií',
+        'summary_top' => 'hlavné: :count',
+        'tabs' => [
+            'all' => 'Všetky',
+            'visible' => 'Viditeľné',
+            'hidden' => 'Skryté',
+            'empty' => 'Bez produktov',
+        ],
         'label' => 'Kategória',
         'plural' => 'Kategórie',
         'name' => 'Názov',

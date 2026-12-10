@@ -4063,3 +4063,15 @@ body:has(.fi-modal-open) .admin-tabbar {
 }
 
 .dark .admin-stars i { color: var(--gray-600); }
+
+/* Odsadenie podkategórií v strome kategórií. */
+.admin-tree {
+    display: inline-block;
+    padding-inline-start: calc(var(--depth, 0) * 1.25rem);
+}
+
+.admin-tree[style*='--depth: 1'],
+.admin-tree[style*='--depth: 2'],
+.admin-tree[style*='--depth: 3'] {
+    font-weight: 500;
+}

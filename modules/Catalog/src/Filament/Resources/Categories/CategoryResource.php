@@ -6,7 +6,7 @@ use App\Filament\AdminGroup;
 use App\Filament\Forms\BlockBuilder;
 use App\Filament\Forms\DisplayOptions;
 use App\Filament\Forms\RichText;
-use App\Filament\Tables\MissingTranslationsColumn;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -21,10 +21,12 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 use Modules\Catalog\CustomFields\CustomField;
 use Modules\Catalog\CustomFields\CustomFieldsSection;
 use Modules\Catalog\Filament\Resources\Categories\Pages\CreateCategory;
@@ -113,23 +115,72 @@ class CategoryResource extends Resource
         ]);
     }
 
+    /** Zástupný obrázok kategórie bez fotky. */
+    private const PLACEHOLDER_IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 44 44%27%3E%3Crect width=%2744%27 height=%2744%27 rx=%2710%27 fill=%27%23eef0ff%27/%3E%3Cpath d=%27M15 27l4-5 3 3.5 2.5-3L29 27z%27 fill=%27%23a5a8f0%27/%3E%3Ccircle cx=%2718%27 cy=%2718%27 r=%272%27 fill=%27%23a5a8f0%27/%3E%3C/svg%3E';
+
+    /** Hĺbka kategórie v strome (0 = hlavná). */
+    public static function depth(Category $record): int
+    {
+        $depth = 0;
+        $parent = $record->parent;
+
+        while ($parent !== null && $depth < 5) {
+            $depth++;
+            $parent = $parent->parent;
+        }
+
+        return $depth;
+    }
+
+    /** Zoradenie podľa stromu: hlavné kategórie podľa poradia, pod každou jej podkategórie. */
+    public static function treeOrder($query)
+    {
+        $all = Category::query()->orderBy('position')->orderBy('id')->get(['id', 'parent_id']);
+        $children = $all->groupBy(fn (Category $category) => (int) $category->parent_id);
+        $ordered = [];
+        $walk = function (int $parent) use (&$walk, &$ordered, $children): void {
+            foreach ($children->get($parent, []) as $category) {
+                $ordered[] = $category->id;
+                $walk($category->id);
+            }
+        };
+        $walk(0);
+
+        if ($ordered === []) {
+            return $query->orderBy('position');
+        }
+
+        return $query->orderByRaw('CASE '.collect($ordered)->map(fn (int $id, int $i) => 'WHEN id = '.$id.' THEN '.$i)->implode(' ').' ELSE '.count($ordered).' END');
+    }
+
     public static function table(Table $table): Table
     {
         $t = fn (string $key) => __('catalog::admin.category.'.$key);
 
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with('parent.parent')->withCount('products'))
+            ->modifyQueryUsing(fn ($query) => $query->with('parent.parent')->withCount(['products', 'children']))
             ->columns([
-                TextColumn::make('name')->label($t('name'))
-                    ->formatStateUsing(fn (Category $record) => $record->pathName())
+                ImageColumn::make('image')->label('')->disk('public')->square()->imageSize(36)
+                    ->defaultImageUrl(self::PLACEHOLDER_IMAGE)->extraCellAttributes(['data-mobile' => 'hidden']),
+                // Názov odsadený podľa úrovne v strome; pod ním podkategórie alebo adresa.
+                TextColumn::make('name')->label($t('name'))->weight('semibold')
+                    ->formatStateUsing(fn (Category $record) => new HtmlString('<span class="admin-tree" style="--depth: '.self::depth($record).'">'.e($record->name).'</span>'))
+                    ->description(fn (Category $record) => $record->children_count > 0
+                        ? trans_choice('catalog::admin.category.children_count', $record->children_count, ['count' => $record->children_count])
+                        : '/'.$record->slug)
                     ->searchable(query: fn ($query, string $search) => $query->where('name', 'like', '%'.$search.'%')),
-                MissingTranslationsColumn::make(),
-                TextColumn::make('products_count')->label($t('products'))->badge()->color('gray'),
-                IconColumn::make('is_visible')->label($t('is_visible'))->boolean(),
-                TextColumn::make('position')->label($t('position'))->sortable(),
+                AdminColumns::usage('products_count', $t('products')),
+                ToggleColumn::make('is_visible')->label($t('is_visible')),
+                TextColumn::make('position')->label($t('position'))->sortable()->toggleable(isToggledHiddenByDefault: true),
+                AdminColumns::warnings(fn (Category $record) => [
+                    ...($record->products_count === 0 && $record->children_count === 0 ? [['text' => $t('no_products_warning')]] : []),
+                    ...AdminColumns::missingTranslation($record),
+                ]),
             ])
-            ->defaultSort('position')
+            // Predvolene v poradí stromu: rodič a pod ním jeho podkategórie.
+            ->defaultSort(fn ($query) => self::treeOrder($query))
             ->reorderable('position')
+            ->searchPlaceholder($t('search'))
             ->recordActions([
                 ActionGroup::make([
                     EditAction::make(),

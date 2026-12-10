@@ -7,6 +7,17 @@ return [
     'meta_description' => 'Search engine description',
 
     'category' => [
+        'search' => 'Search categories',
+        'children_count' => '{1} :count subcategory|[0,*] :count subcategories',
+        'no_products_warning' => 'The category has no products',
+        'summary' => '{1} :count category|[0,*] :count categories',
+        'summary_top' => 'top-level: :count',
+        'tabs' => [
+            'all' => 'All',
+            'visible' => 'Visible',
+            'hidden' => 'Hidden',
+            'empty' => 'No products',
+        ],
         'label' => 'Category',
         'plural' => 'Categories',
         'name' => 'Name',

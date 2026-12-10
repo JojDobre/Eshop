@@ -7,6 +7,17 @@ return [
     'meta_description' => 'Popis pro vyhledávače',
 
     'category' => [
+        'search' => 'Hledat kategorii',
+        'children_count' => '{1} :count podkategorie|[2,4] :count podkategorie|[0,*] :count podkategorií',
+        'no_products_warning' => 'V kategorii není žádný produkt',
+        'summary' => '{1} :count kategorie|[2,4] :count kategorie|[0,*] :count kategorií',
+        'summary_top' => 'hlavní: :count',
+        'tabs' => [
+            'all' => 'Všechny',
+            'visible' => 'Viditelné',
+            'hidden' => 'Skryté',
+            'empty' => 'Bez produktů',
+        ],
         'label' => 'Kategorie',
         'plural' => 'Kategorie',
         'name' => 'Název',

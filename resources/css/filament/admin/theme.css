@@ -4368,3 +4368,17 @@ body:has(.fi-modal-open) .admin-tabbar {
     box-shadow: 0 0 0 2px var(--primary-500);
 }
 .admin-radio-cards .fi-fo-radio { gap: 0.5rem; margin-top: 0.25rem; }
+
+/* Prispôsobenie šablóny na počítači: namiesto bočného menu úzky pás, aby mal náhľad viac miesta. */
+@media (min-width: 80rem) {
+    body:has(.admin-customizer) .fi-main-sidebar { display: none; }
+    body:has(.admin-customizer) .fi-topbar-ctn,
+    body:has(.admin-customizer) .fi-main-ctn { margin-inline-start: 0; }
+    body:has(.admin-customizer) .fi-layout { padding-inline-start: var(--admin-rail-w); }
+    body:has(.admin-customizer) .admin-rail {
+        position: fixed; inset: 0 auto 0 0; z-index: 25;
+        display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
+        width: var(--admin-rail-w); padding: 0.75rem 0.375rem;
+        background: var(--admin-surface); box-shadow: inset -1px 0 0 var(--admin-line);
+    }
+}

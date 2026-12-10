@@ -65,6 +65,14 @@ class ThemeEditor extends Page implements HasSchemas
         $this->loadFile();
     }
 
+    /** Názov v drobčekoch hornej lišty (stránka nie je v menu). */
+    public static function getNavigationLabel(): string
+    {
+        $theme = app(ThemeManager::class)->find((string) request()->route('theme'));
+
+        return __('admin.theme_editor.title', ['theme' => $theme?->title() ?? '']);
+    }
+
     public function getTitle(): string
     {
         return __('admin.theme_editor.title', ['theme' => $this->themeModel()->title()]);

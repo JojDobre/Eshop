@@ -163,6 +163,14 @@ class CustomizeTheme extends Page implements HasSchemas
         return is_array($blocks) ? $blocks : [];
     }
 
+    /** Názov v drobčekoch hornej lišty (stránka nie je v menu). */
+    public static function getNavigationLabel(): string
+    {
+        $theme = app(ThemeManager::class)->find((string) request()->route('theme'));
+
+        return $theme ? __('admin.themes.customize_title', ['theme' => $theme->title()]) : __('admin.themes.customize');
+    }
+
     public function getTitle(): string
     {
         return __('admin.themes.customize_title', ['theme' => $this->themeModel()->title()]);

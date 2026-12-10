@@ -44,6 +44,11 @@ class ReservationCalendar extends Page
         $this->date = $this->current()->toDateString();
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return __('reservations::admin.calendar');
+    }
+
     public function getTitle(): string
     {
         return __('reservations::admin.calendar');

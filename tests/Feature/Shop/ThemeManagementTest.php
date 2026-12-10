@@ -162,7 +162,9 @@ class ThemeManagementTest extends ShopTestCase
         $this->product('Káva');
         $this->actingAs($this->superAdmin());
 
-        $this->get('/admin/themes/default/customize')->assertOk()->assertSee('Tvar tlačidiel');
+        $this->get('/admin/themes/default/customize')->assertOk()->assertSee('Tvar tlačidiel')
+            // Drobček v hornej lište má preložený nadpis stránky (nie názov triedy).
+            ->assertDontSee('Customize Theme');
 
         $page = Livewire::test(CustomizeTheme::class, ['theme' => 'default'])
             ->set('data.button_style', 'pill')

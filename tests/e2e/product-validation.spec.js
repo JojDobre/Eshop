@@ -7,18 +7,15 @@ const NOVY_PRODUKT = '/admin/products/create';
 
 const pole = field;
 
-// Zbalené sekcie formulára treba pred vyplnením otvoriť.
-const ZBALENE = {
-  'Titulok pre vyhľadávače': 'Vyhľadávače (SEO)',
-  'Popis pre vyhľadávače': 'Vyhľadávače (SEO)',
-  'Bezpečnostné informácie a upozornenia': 'Bezpečnosť produktu (GPSR)',
-};
-
+// Formulár má bočné záložky: pole, ktoré nie je vidieť, sa hľadá v ďalších záložkách.
 async function otvorSekciu(page, popisPola) {
-  const sekcia = ZBALENE[popisPola];
-  if (!sekcia) return;
-  const nadpis = page.getByRole('heading', { name: sekcia });
-  if (!(await pole(page, popisPola).isVisible())) await nadpis.click();
+  if (await pole(page, popisPola).isVisible()) return;
+  const zalozky = page.locator('.admin-side-tabs .fi-tabs-item');
+  const pocet = await zalozky.count();
+  for (let i = 0; i < pocet; i++) {
+    await zalozky.nth(i).click();
+    if (await pole(page, popisPola).isVisible()) return;
+  }
 }
 
 async function vypln(page, hodnoty) {
@@ -83,12 +80,13 @@ test.describe('Nový produkt – validácia', () => {
       await uloz(page);
 
       if (pripad.prehliadac) {
+        await otvorSekciu(page, pripad.prehliadac);
         await odmietnutePrehliadacom(page, pripad.prehliadac);
       } else {
         await expect(page.getByText(pripad.chyba)).toBeVisible();
       }
       // Produkt sa neuložil – zostali sme na stránke vytvárania.
-      await expect(page).toHaveURL(new RegExp(NOVY_PRODUKT + '$'));
+      await expect(page).toHaveURL(new RegExp(NOVY_PRODUKT + '([?].*)?$'));
     });
   }
 
@@ -125,13 +123,15 @@ test.describe('Nový produkt – validácia', () => {
     await vypln(page, { ...platny(), 'Katalógové číslo (SKU)': sku });
     await uloz(page);
     await expect(page.getByText('Katalógové číslo (SKU) už existuje.')).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(NOVY_PRODUKT + '$'));
+    await expect(page).toHaveURL(new RegExp(NOVY_PRODUKT + '([?].*)?$'));
   });
 
   test('povinné polia sú označené a vyžadované', async ({ page }) => {
     await page.goto(NOVY_PRODUKT);
     await expect(pole(page, 'Názov')).toHaveAttribute('required');
+    await otvorSekciu(page, 'Predajná cena');
     await expect(pole(page, 'Predajná cena')).toHaveAttribute('required');
+    await otvorSekciu(page, 'Názov');
     await expect(page.getByRole('textbox', { name: 'Názov*' })).toBeVisible();
   });
 });

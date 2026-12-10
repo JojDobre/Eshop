@@ -3,23 +3,27 @@ import { test, expect } from '@playwright/test';
 import { watchErrors } from './helpers.js';
 
 test.describe('Administrácia', () => {
-    test('nástenka ukazuje graf, predaj a nezaplatené objednávky', async ({ page }) => {
+    test('nástenka ukazuje súhrn, objednávky na vybavenie a tržby', async ({ page }) => {
         const errors = watchErrors(page);
         await page.goto('/admin');
-        await expect(page.getByText('Tržby a objednávky')).toBeVisible();
+        await expect(page.locator('.admin-kpi').first()).toBeVisible();
+        await expect(page.getByText(/^Tržby za \d+ dní$/)).toBeVisible();
         await expect(page.getByText('Najpredávanejšie produkty')).toBeVisible();
-        await expect(page.getByText('Čakajú na platbu')).toBeVisible();
-        await expect(page.locator('canvas').first()).toBeVisible();
+        await expect(page.locator('.admin-card-title', { hasText: 'Na vybavenie' })).toBeVisible();
         errors.assertNone();
     });
 
-    test('prepínač denného a nočného režimu', async ({ page }) => {
+    test('prepínač denného a nočného režimu v menu používateľa', async ({ page }) => {
+        const prepni = async (rezim) => {
+            await page.locator('.fi-user-menu .fi-dropdown-trigger').first().click();
+            await page.getByRole('menuitemradio', { name: rezim }).click();
+        };
         await page.goto('/admin');
-        await page.getByRole('button', { name: 'Nočný režim' }).click();
+        await prepni('Zapnúť tmavý režim');
         await expect(page.locator('html')).toHaveClass(/dark/);
         await page.reload();
         await expect(page.locator('html')).toHaveClass(/dark/);
-        await page.getByRole('button', { name: 'Denný režim' }).click();
+        await prepni('Zapnúť svetlý režim');
         await expect(page.locator('html')).not.toHaveClass(/dark/);
     });
 

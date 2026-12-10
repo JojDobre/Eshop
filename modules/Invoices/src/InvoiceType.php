@@ -19,9 +19,9 @@ enum InvoiceType: string implements HasColor, HasLabel
     public function getColor(): string
     {
         return match ($this) {
-            self::Proforma => 'gray',
-            self::Invoice => 'success',
-            self::CreditNote => 'warning',
+            self::Proforma => 'warning',
+            self::Invoice => 'primary',
+            self::CreditNote => 'danger',
         };
     }
 }

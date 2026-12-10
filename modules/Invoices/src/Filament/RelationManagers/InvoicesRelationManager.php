@@ -9,13 +9,11 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Mail;
 use Modules\Invoices\InvoiceType;
 use Modules\Invoices\IssueInvoice;
-use Modules\Invoices\Mail\InvoiceMail;
 use Modules\Invoices\Models\Invoice;
+use Modules\Invoices\SendInvoice;
 use Modules\Orders\Models\Order;
-use Throwable;
 
 /**
  * Doklady objednávky v jej detaile: vystavenie, stiahnutie a odoslanie e-mailom.
@@ -53,8 +51,7 @@ class InvoicesRelationManager extends RelationManager
             ->recordActions([
                 Action::make('download')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)
                     ->url(fn (Invoice $record) => route('invoices.admin', $record), shouldOpenInNewTab: true),
-                Action::make('send')->label($t('send'))->icon(Heroicon::OutlinedPaperAirplane)->requiresConfirmation()
-                    ->action(fn (Invoice $record) => $this->send($record)),
+                SendInvoice::action()->icon(Heroicon::OutlinedPaperAirplane)->color(null),
                 Action::make('creditNote')->label($t('issue_credit_note'))->icon(Heroicon::OutlinedReceiptRefund)->color('warning')
                     ->requiresConfirmation()->modalDescription($t('credit_note_help'))
                     ->visible(fn (Invoice $record) => $record->type === InvoiceType::Invoice
@@ -79,20 +76,6 @@ class InvoicesRelationManager extends RelationManager
                 $issue->forOrder($this->order(), $type);
                 Notification::make()->success()->title(__('invoices::admin.issued'))->send();
             });
-    }
-
-    private function send(Invoice $invoice): void
-    {
-        try {
-            Mail::to($invoice->customer['email'], $invoice->customer['name'])->locale($invoice->locale)->send(new InvoiceMail($invoice));
-            $invoice->update(['sent_at' => now()]);
-        } catch (Throwable $e) {
-            Notification::make()->danger()->title(__('invoices::admin.send_failed'))->body($e->getMessage())->send();
-
-            return;
-        }
-
-        Notification::make()->success()->title(__('invoices::admin.sent', ['email' => $invoice->customer['email']]))->send();
     }
 
     private function order(): Order

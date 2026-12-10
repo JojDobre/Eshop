@@ -66,8 +66,6 @@ return [
     'registered' => 'Registrace',
     'search' => 'Jméno, e-mail nebo telefon',
     'has_orders' => 'Má objednávku',
-    'today' => 'dnes',
-    'yesterday' => 'včera',
     'summary' => '{1} :count zákazník|[2,4] :count zákazníci|[0,*] :count zákazníků',
     'summary_new' => ':count nových tento měsíc',
     'tabs' => [

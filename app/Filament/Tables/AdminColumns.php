@@ -9,6 +9,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -16,6 +17,16 @@ use Illuminate\Support\HtmlString;
  */
 final class AdminColumns
 {
+    /** Dátum ako „dnes“, „včera“ alebo „7. 12.“ (s rokom, ak nie je tohtoročný). */
+    public static function relativeDay(Carbon $date): string
+    {
+        return match (true) {
+            $date->isToday() => __('admin.list.today'),
+            $date->isYesterday() => __('admin.list.yesterday'),
+            default => $date->format('j. n.').($date->year !== now()->year ? ' '.$date->year : ''),
+        };
+    }
+
     /** Názov ako farebný štítok (farba pozadia a textu zo stĺpcov záznamu). */
     public static function coloredName(string $name, string $label, string $color = 'color', ?string $textColor = null): TextColumn
     {

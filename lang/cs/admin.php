@@ -1279,6 +1279,8 @@ return [
         'subtitle' => 'Administrace',
     ],
     'list' => [
+        'today' => 'dnes',
+        'yesterday' => 'včera',
         'products' => 'Produkty',
         'yes' => 'Ano',
         'no' => 'Ne',

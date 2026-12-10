@@ -66,8 +66,6 @@ return [
     'registered' => 'Registered',
     'search' => 'Name, e-mail or phone',
     'has_orders' => 'Has an order',
-    'today' => 'today',
-    'yesterday' => 'yesterday',
     'summary' => '{1} :count customer|[0,*] :count customers',
     'summary_new' => ':count new this month',
     'tabs' => [

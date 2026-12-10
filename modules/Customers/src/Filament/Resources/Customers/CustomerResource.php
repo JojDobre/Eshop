@@ -5,6 +5,7 @@ namespace Modules\Customers\Filament\Resources\Customers;
 use App\Core\Support\CurrencyContext;
 use App\Core\Support\Price;
 use App\Filament\AdminGroup;
+use App\Filament\Tables\AdminColumns;
 use App\Models\CustomerGroup;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -119,16 +120,6 @@ class CustomerResource extends Resource
         ]);
     }
 
-    /** Dátum ako „dnes“, „včera“ alebo „7. 12.“ (s rokom, ak nie je tohtoročný). */
-    public static function relativeDay(Carbon $date): string
-    {
-        return match (true) {
-            $date->isToday() => __('customers::admin.today'),
-            $date->isYesterday() => __('customers::admin.yesterday'),
-            default => $date->format('j. n.').($date->year !== now()->year ? ' '.$date->year : ''),
-        };
-    }
-
     public static function table(Table $table): Table
     {
         $t = fn (string $key) => __('customers::admin.'.$key);
@@ -154,7 +145,7 @@ class CustomerResource extends Resource
                     ->color(fn ($state) => (int) $state > 0 ? null : 'gray')
                     ->default(0),
                 TextColumn::make('orders_max_created_at')->label($t('last_order'))->sortable()->placeholder('—')
-                    ->formatStateUsing(fn ($state) => self::relativeDay(Carbon::parse($state))),
+                    ->formatStateUsing(fn ($state) => AdminColumns::relativeDay(Carbon::parse($state))),
                 TextColumn::make('created_at')->label($t('registered'))->date()->sortable()->color('gray'),
                 TextColumn::make('last_login_at')->label($t('last_login_at'))->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])

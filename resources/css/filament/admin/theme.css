@@ -4075,3 +4075,27 @@ body:has(.fi-modal-open) .admin-tabbar {
 .admin-tree[style*='--depth: 3'] {
     font-weight: 500;
 }
+
+/* Náhľad dokladu v bočnom paneli: zmenšený papier a údaje pod ním. */
+.admin-doc { display: grid; gap: 1.25rem; }
+.admin-doc-paper {
+    padding: 1.25rem; border-radius: .75rem; background: var(--gray-50);
+    box-shadow: inset 0 0 0 1rem var(--gray-50), inset 0 0 0 calc(1rem + 1px) var(--gray-200);
+    font-size: .75rem; color: var(--gray-600);
+    background-image: linear-gradient(#fff, #fff); background-clip: content-box; padding: 2rem;
+}
+.admin-doc-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .75rem; }
+.admin-doc-head strong { font-size: .875rem; color: var(--gray-950); }
+.admin-doc-number { font-family: var(--mono-font-family, ui-monospace, monospace); font-weight: 600; color: var(--gray-700); }
+.admin-doc-parties { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; padding-bottom: .75rem; border-bottom: 1px solid var(--gray-200); line-height: 1.5; }
+.admin-doc-parties span { display: block; color: var(--gray-400); }
+.admin-doc-lines { padding: .75rem 0; border-bottom: 1px solid var(--gray-200); display: grid; gap: .25rem; }
+.admin-doc-lines div, .admin-doc-total { display: flex; justify-content: space-between; gap: 1rem; }
+.admin-doc-total { padding-top: .75rem; font-weight: 600; color: var(--gray-950); }
+.admin-doc-meta { display: grid; grid-template-columns: 7rem 1fr; gap: .625rem 1rem; font-size: .875rem; }
+.admin-doc-meta dt { color: var(--gray-500); }
+.admin-doc-meta dd { color: var(--gray-950); }
+.admin-doc-meta a { color: var(--primary-600); font-weight: 500; }
+.dark .admin-doc-paper { background-color: var(--gray-900); box-shadow: inset 0 0 0 1rem var(--gray-900), inset 0 0 0 calc(1rem + 1px) var(--gray-700); background-image: linear-gradient(var(--gray-950), var(--gray-950)); }
+.dark .admin-doc-head strong, .dark .admin-doc-total, .dark .admin-doc-meta dd { color: #fff; }
+.dark .admin-doc-parties, .dark .admin-doc-lines { border-color: var(--gray-700); }

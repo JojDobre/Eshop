@@ -2,6 +2,8 @@
 
 namespace Modules\Orders\Filament\Resources\Orders\Pages;
 
+use App\Core\Support\Price;
+use App\Filament\Tables\AdminColumns;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -11,6 +13,8 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
 use Modules\Orders\Actions\AddOrderNote;
 use Modules\Orders\Actions\ChangeOrderStatus;
 use Modules\Orders\Actions\SetPaymentStatus;
@@ -30,6 +34,30 @@ class ViewOrder extends ViewRecord
     public function getTitle(): string
     {
         return __('orders::admin.label').' '.$this->order()->number;
+    }
+
+    /** Nadpis s číslom objednávky a stavom ako farebná značka. */
+    public function getHeading(): string|Htmlable
+    {
+        $order = $this->order();
+
+        return new HtmlString(e(__('orders::admin.label').' #'.$order->number)
+            .' <span class="admin-heading-badge fi-badge fi-color fi-color-'.e($order->status->getColor()).' fi-text-color-700">'.e($order->status->getLabel()).'</span>');
+    }
+
+    /** Pod nadpisom: kedy prišla, koľko položiek, suma a stav platby. */
+    public function getSubheading(): string|Htmlable
+    {
+        $order = $this->order();
+        $count = $order->items->count();
+        $paid = $order->isPaid();
+
+        return new HtmlString(implode(' <span class="admin-sep">·</span> ', [
+            e(AdminColumns::relativeDay($order->created_at).' '.$order->created_at->format('H:i')),
+            e(trans_choice('orders::admin.items_count', $count, ['count' => $count])),
+            '<strong>'.e(Price::format($order->total, $order->currency)).'</strong>',
+            '<span class="'.($paid ? 'admin-tone-success' : 'admin-tone-warning').'">'.e($order->payment_status->getLabel()).'</span>',
+        ]));
     }
 
     protected function getHeaderActions(): array

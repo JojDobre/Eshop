@@ -49,7 +49,7 @@ return [
     'variable_symbol' => 'Payment reference',
     'paid_at' => 'Paid',
     'section_payment' => 'Payment',
-    'section_history' => 'History',
+    'section_history' => 'Timeline and notes',
     'history' => [
         'created' => 'The order was placed.',
         'status' => 'Status changed: :from → :to',
@@ -278,6 +278,7 @@ return [
         'days_ago' => '{0} today|{1} :count day ago|[2,*] :count days ago',
     ],
     'flow' => [
+        'since' => 'since :time',
         'label' => 'Order progress',
         'cancelled' => 'The order is cancelled. The goods were returned to stock.',
         'next' => 'Move to: :status',
@@ -349,4 +350,13 @@ return [
             'all' => 'All',
         ],
     ],
+    'payment_method_short' => 'Method',
+    'pieces' => ':count pcs',
+    'customer_card' => [
+        'nth' => 'order no. :count',
+        'spent' => ':amount in total',
+        'copy' => 'Copy',
+        'copied' => 'Copied',
+    ],
+    'items_count' => '{1} :count item|[0,*] :count items',
 ];

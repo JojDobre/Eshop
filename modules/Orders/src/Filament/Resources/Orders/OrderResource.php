@@ -4,10 +4,12 @@ namespace Modules\Orders\Filament\Resources\Orders;
 
 use App\Core\Support\Price;
 use App\Filament\AdminGroup;
+use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
@@ -26,6 +28,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\ComponentAttributeBag;
+use Modules\Orders\Actions\AddOrderNote;
 use Modules\Orders\Actions\IssueDownloads;
 use Modules\Orders\CheckoutFields;
 use Modules\Orders\Filament\Resources\Orders\Pages\ListOrders;
@@ -169,12 +172,20 @@ class OrderResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         $t = fn (string $key) => __('orders::admin.'.$key);
-        $money = fn (Order $record, int $amount) => Price::format($amount, $record->currency);
 
-        return $schema->columns(3)->components([
-            // Prehľad: stav, platba, suma a priebeh krokov.
-            View::make('orders::filament.order-summary')->columnSpanFull(),
-            Group::make()->columnSpan(2)->schema([
+        return $schema->columns(['default' => 1, 'lg' => 3])->components([
+            // Priebeh krokov s časom a menom toho, kto krok urobil.
+            Section::make()->schema([View::make('orders::filament.order-progress')])->columnSpanFull()->extraAttributes(['class' => 'admin-order-progress-card']),
+            Group::make()->columnSpan(['lg' => 2])->schema([
+                // Poznámka zákazníka zvýraznená nad položkami.
+                Section::make($t('customer_note'))->icon(Heroicon::OutlinedChatBubbleBottomCenterText)->iconColor('warning')
+                    ->extraAttributes(['class' => 'admin-callout'])
+                    ->visible(fn (Order $record) => filled($record->customer_note))
+                    ->schema([TextEntry::make('customer_note')->hiddenLabel()]),
+                Section::make($t('section_items'))
+                    ->description(fn (Order $record) => __('orders::admin.pieces', ['count' => $record->items->sum('quantity')]))
+                    ->extraAttributes(['class' => 'admin-flush'])
+                    ->schema([View::make('orders::filament.order-lines')]),
                 Section::make(__('orders::admin.shipments.title'))
                     ->visible(fn (Order $record) => $record->shipments()->exists())
                     ->schema([
@@ -232,78 +243,56 @@ class OrderResource extends Resource
                                 TextEntry::make('expires_at')->dateTime()->placeholder('—'),
                             ]),
                     ]),
-                Section::make($t('section_items'))->schema([
-                    RepeatableEntry::make('items')->hiddenLabel()
-                        ->table([
-                            TableColumn::make($t('item_name')),
-                            TableColumn::make($t('item_sku')),
-                            TableColumn::make($t('item_quantity'))->alignment('center'),
-                            TableColumn::make($t('item_unit_price'))->alignment('end'),
-                            TableColumn::make($t('item_total'))->alignment('end'),
-                        ])
-                        ->schema([
-                            TextEntry::make('name')->label($t('item_name'))->formatStateUsing(fn ($state, $record) => $record->fullName())
-                                ->helperText(fn ($record) => ($batches = $record->batchesLabel()) ? __('orders::admin.batches', ['batches' => $batches]) : null),
-                            TextEntry::make('sku')->label($t('item_sku'))->placeholder('—'),
-                            TextEntry::make('quantity')->label($t('item_quantity'))->alignCenter(),
-                            TextEntry::make('unit_price')->label($t('item_unit_price'))->alignEnd()->formatStateUsing(fn ($state, $record) => Price::format((int) $state, $record->order->currency)),
-                            TextEntry::make('total')->label($t('item_total'))->alignEnd()->formatStateUsing(fn ($state, $record) => Price::format((int) $state, $record->order->currency)),
+                Section::make($t('section_history'))
+                    ->headerActions([
+                        Action::make('addNoteInline')->label(__('orders::admin.actions.add_note'))->icon(Heroicon::OutlinedPencilSquare)->color('gray')->size('sm')
+                            ->schema([Textarea::make('note')->label(__('orders::admin.actions.note'))->helperText(__('orders::admin.actions.note_help'))->required()->maxLength(2000)->rows(4)])
+                            ->action(function (Order $record, array $data, AddOrderNote $addNote): void {
+                                $user = auth()->user();
+                                $addNote->handle($record, $data['note'], $user instanceof User ? $user : null);
+                                $record->load('history.user');
+                                Notification::make()->success()->title(__('orders::admin.actions.note_added'))->send();
+                            }),
+                    ])
+                    ->schema([
+                        RepeatableEntry::make('history')->hiddenLabel()->contained(false)->extraAttributes(['class' => 'admin-timeline'])->schema([
+                            TextEntry::make('description')->hiddenLabel()
+                                ->state(fn (OrderHistoryEntry $record) => $record->description())
+                                ->helperText(fn (OrderHistoryEntry $record) => $record->created_at->format(app()->getLocale() === 'en' ? 'j M Y H:i' : 'j. n. Y H:i')
+                                    .' · '.($record->user?->name ?? __('orders::admin.history.system'))),
                         ]),
-                    // Súčty ako na doklade: popis vľavo, suma vpravo, nulové riadky sa nezobrazujú.
-                    Group::make()->extraAttributes(['class' => 'admin-order-totals'])->schema([
-                        TextEntry::make('subtotal')->label($t('subtotal'))->inlineLabel()->alignEnd()->formatStateUsing(fn (Order $record) => $money($record, $record->subtotal)),
-                        TextEntry::make('discount')->label($t('discount'))->inlineLabel()->alignEnd()
-                            ->formatStateUsing(fn (Order $record) => '−'.$money($record, $record->discount).($record->coupon_code ? ' ('.$record->coupon_code.')' : ''))
-                            ->visible(fn (Order $record) => $record->discount > 0),
-                        TextEntry::make('shipping_price')->label($t('shipping'))->inlineLabel()->alignEnd()->formatStateUsing(fn (Order $record) => $money($record, $record->shipping_price)),
-                        TextEntry::make('payment_fee')->label($t('payment_fee'))->inlineLabel()->alignEnd()->formatStateUsing(fn (Order $record) => $money($record, $record->payment_fee))
-                            ->visible(fn (Order $record) => $record->payment_fee > 0),
-                        TextEntry::make('total')->label($t('total'))->inlineLabel()->alignEnd()->weight('bold')->formatStateUsing(fn (Order $record) => $money($record, $record->total)),
                     ]),
-                ]),
-                Section::make($t('section_customer'))->columns(['default' => 1, 'sm' => 2])->schema([
-                    TextEntry::make('billing_name')->label($t('customer')),
-                    TextEntry::make('email')->label($t('email'))->copyable()->url(fn (Order $record) => 'mailto:'.$record->email),
-                    TextEntry::make('phone')->label($t('phone'))->placeholder('—')->url(fn (Order $record) => $record->phone ? 'tel:'.preg_replace('/\s+/', '', $record->phone) : null),
-                    TextEntry::make('billing_company')->label($t('company'))
-                        ->visible(fn (Order $record) => filled($record->billing_company) || filled($record->billing_company_id))
-                        ->formatStateUsing(fn (Order $record) => collect([
-                            $record->billing_company,
-                            $record->billing_company_id ? $t('company_id').': '.$record->billing_company_id : null,
-                            $record->billing_tax_id ? $t('tax_id').': '.$record->billing_tax_id : null,
-                            $record->billing_vat_id ? $t('vat_id').': '.$record->billing_vat_id : null,
-                        ])->filter()->implode(', ')),
-                    TextEntry::make('billing_street')->label($t('billing_address'))
-                        ->formatStateUsing(fn (Order $record) => implode(', ', array_filter([$record->billing_street, trim($record->billing_zip.' '.$record->billing_city), $record->billing_country]))),
-                    TextEntry::make('shipping_street')->label($t('shipping_address'))->placeholder($t('same_as_billing'))
-                        ->formatStateUsing(fn (Order $record) => implode(', ', array_filter([$record->shipping_name, $record->shipping_street, trim($record->shipping_zip.' '.$record->shipping_city), $record->shipping_country]))),
-                    TextEntry::make('customer_note')->label($t('customer_note'))->columnSpanFull()
-                        ->visible(fn (Order $record) => filled($record->customer_note)),
-                    TextEntry::make('order_fields')->label(__('orders::admin.additional_details'))
-                        ->state(fn (Order $record) => collect(CheckoutFields::display($record->id))->map(fn ($value, $label) => $label.': '.$value)->values()->all() ?: null)
-                        ->listWithLineBreaks()->columnSpanFull()
-                        ->visible(fn (Order $record) => CheckoutFields::display($record->id) !== []),
-                ]),
             ]),
             Group::make()->schema([
-                Section::make($t('section_payment'))->schema([
-                    TextEntry::make('paid_at')->label($t('paid_at'))->dateTime()->visible(fn (Order $record) => $record->paid_at !== null),
+                Section::make($t('section_customer'))->schema([
+                    View::make('orders::filament.order-customer')->viewData(fn (Order $record) => ['customerUrl' => self::customerUrl($record)]),
+                ]),
+                Section::make($t('shipping'))->schema([View::make('orders::filament.order-shipping')]),
+                Section::make($t('section_payment'))->inlineLabel()->schema([
+                    TextEntry::make('payment_method_name')->label($t('payment_method_short')),
+                    TextEntry::make('payment_status')->label($t('payment_status'))->badge()
+                        ->helperText(fn (Order $record) => $record->paid_at?->format(app()->getLocale() === 'en' ? 'j M Y H:i' : 'j. n. Y H:i')),
                     TextEntry::make('variable_symbol')->label($t('variable_symbol'))->state(fn (Order $record) => $record->variableSymbol())->copyable(),
                     TextEntry::make('legal_consents')->label($t('legal_consents'))
                         ->state(fn (Order $record) => collect($record->legal_consents ?? [])
                             ->map(fn (array $consent) => $consent['title'].' ('.__('orders::admin.version', ['version' => $consent['version']]).')')->all() ?: null)
                         ->listWithLineBreaks()->placeholder('—'),
-                ]),
-                Section::make($t('section_history'))->schema([
-                    RepeatableEntry::make('history')->hiddenLabel()->contained(false)->schema([
-                        TextEntry::make('description')->hiddenLabel()
-                            ->state(fn (OrderHistoryEntry $record) => $record->description())
-                            ->helperText(fn (OrderHistoryEntry $record) => $record->created_at->format(app()->getLocale() === 'en' ? 'j M Y H:i' : 'j. n. Y H:i')
-                                .' · '.($record->user?->name ?? __('orders::admin.history.system'))),
-                    ]),
+                    TextEntry::make('order_fields')->label(__('orders::admin.additional_details'))
+                        ->state(fn (Order $record) => collect(CheckoutFields::display($record->id))->map(fn ($value, $label) => $label.': '.$value)->values()->all() ?: null)
+                        ->listWithLineBreaks()
+                        ->visible(fn (Order $record) => CheckoutFields::display($record->id) !== []),
                 ]),
             ]),
         ]);
+    }
+
+    /** Odkaz na zákazníka v administrácii (iba so zapnutým modulom zákazníkov a oprávnením). */
+    public static function customerUrl(Order $order): ?string
+    {
+        $resource = 'Modules\\Customers\\Filament\\Resources\\Customers\\CustomerResource';
+        $customerId = $order->getAttribute('customer_id');
+
+        return $customerId && class_exists($resource) && $resource::canAccess() ? $resource::getUrl('edit', ['record' => $customerId]) : null;
     }
 
     /** @var list<class-string> Záložky v detaile objednávky dodané inými modulmi (napr. doklady). */

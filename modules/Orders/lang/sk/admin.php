@@ -49,7 +49,7 @@ return [
     'variable_symbol' => 'Variabilný symbol',
     'paid_at' => 'Zaplatená',
     'section_payment' => 'Platba',
-    'section_history' => 'História',
+    'section_history' => 'Priebeh a poznámky',
     'history' => [
         'created' => 'Objednávka bola vytvorená.',
         'status' => 'Stav zmenený: :from → :to',
@@ -278,6 +278,7 @@ return [
         'days_ago' => '{0} dnes|{1} pred :count dňom|[2,*] pred :count dňami',
     ],
     'flow' => [
+        'since' => 'od :time',
         'label' => 'Priebeh objednávky',
         'cancelled' => 'Objednávka je zrušená. Tovar bol vrátený na sklad.',
         'next' => 'Posunúť: :status',
@@ -349,4 +350,13 @@ return [
             'all' => 'Všetky',
         ],
     ],
+    'payment_method_short' => 'Spôsob',
+    'pieces' => ':count ks',
+    'customer_card' => [
+        'nth' => ':count. objednávka',
+        'spent' => 'spolu :amount',
+        'copy' => 'Kopírovať',
+        'copied' => 'Skopírované',
+    ],
+    'items_count' => '{1} :count položka|[2,4] :count položky|[0,*] :count položiek',
 ];

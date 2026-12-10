@@ -21,37 +21,18 @@ return [
     ],
 
     'product' => [
-
         'search_placeholder' => 'Hledat název nebo kód',
-
         'summary_warnings' => ':count s upozorněním',
-
         'warnings' => [
-
-            'column' => 'Upozornění',
-
-            'none' => 'Bez upozornění',
-
-            'count' => '{1} :count upozornění|[2,4] :count upozornění|[0,*] :count upozornění',
-
             'translation' => 'Chybí překlad: :locales',
-
             'translate' => 'Přeložit',
-
             'sold_out' => 'Produkt je vyprodaný',
-
             'low_stock' => 'Skladem zbývá :count ks',
-
             'restock' => 'Doplnit sklad',
-
             'no_image' => 'Produkt nemá fotku',
-
             'add_image' => 'Přidat fotku',
-
             'no_category' => 'Produkt není v žádné kategorii',
-
             'add_category' => 'Přiřadit kategorii',
-
         ],
         'quick_edit' => 'Rychlá úprava',
         'bulk_categories' => 'Zařadit do kategorií',
@@ -182,6 +163,7 @@ return [
     ],
 
     'low_stock' => [
+        'all' => 'Zobrazit všechny',
         'widget' => 'Docházející zboží',
         'empty' => 'Všechno zboží je dostatečně skladem.',
         'mail_subject' => 'Dochází zboží: :product',
@@ -486,6 +468,13 @@ return [
         'help' => 'Sleva se uplatní na cenu za kus podle počtu kusů v košíku. Platí nejvyšší sleva, na kterou má zákazník nárok.',
     ],
     'product_labels' => [
+        'name_placeholder' => 'Například Novinka',
+        'search' => 'Hledat štítek',
+        'preview_name' => 'Nový štítek',
+        'preview_product' => 'Ukázkový produkt',
+        'preview_price' => '4,20 €',
+        'summary' => '{1} :count štítek|[2,4] :count štítky|[0,*] :count štítků',
+        'hint' => 'zobrazují se na kartě i na detailu produktu',
         'label' => 'štítek',
         'plural' => 'Štítky',
         'name' => 'Text štítku',

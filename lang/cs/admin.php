@@ -2,6 +2,7 @@
 
 return [
     'navigation' => [
+        'manage' => 'Správa',
         'reports' => 'Přehledy',
         'catalog' => 'Katalog',
         'sales' => 'Prodej',
@@ -1246,5 +1247,46 @@ return [
         'post_category' => 'Nová kategorie blogu',
         'booking' => 'Nová rezervace',
         'booking_service' => 'Nová služba',
+    ],
+    'forms' => [
+        'custom_color' => 'Vlastní barva',
+    ],
+    'dashboard' => [
+        'greeting' => [
+            'morning' => 'Dobré ráno, :name',
+            'day' => 'Dobrý den, :name',
+            'evening' => 'Dobrý večer, :name',
+        ],
+        'new_product' => 'Přidat produkt',
+        'orders' => 'Objednávky',
+        'shop' => 'Obchod',
+        'version' => 'Verze',
+        'up_to_date' => 'aktuální',
+        'update_available' => 'dostupná :version',
+        'waiting' => 'čeká na vyřízení',
+    ],
+    'shell' => [
+        'overview' => 'Přehled',
+        'messages' => 'Zprávy',
+        'more' => 'Více',
+        'close' => 'Zavřít',
+        'search_menu' => 'Hledat v administraci',
+        'search_shortcut' => 'Ctrl K',
+        'store' => 'Obchod',
+        'attention' => 'K vyřízení',
+        'nothing' => 'Vše je vyřízeno.',
+        'version' => 'verze :version',
+        'subtitle' => 'Administrace',
+    ],
+    'list' => [
+        'usage' => 'Použití',
+        'warnings' => 'Upozornění',
+        'no_warnings' => 'Bez upozornění',
+        'warnings_count' => '{1} :count upozornění|[2,4] :count upozornění|[0,*] :count upozornění',
+        'missing_translation' => 'Chybí překlad: :locales',
+        'unused' => 'nepoužívá se',
+        'unused_warning' => 'Zatím ho nepoužívá žádný produkt',
+        'products_count' => '{1} :count produkt|[2,4] :count produkty|[0,*] :count produktů',
+        'reorder_hint' => 'Pořadí změníte přetažením',
     ],
 ];

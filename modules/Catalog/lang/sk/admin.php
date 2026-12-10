@@ -21,37 +21,18 @@ return [
     ],
 
     'product' => [
-
         'search_placeholder' => 'Hľadať názov alebo kód',
-
         'summary_warnings' => ':count s upozornením',
-
         'warnings' => [
-
-            'column' => 'Upozornenia',
-
-            'none' => 'Bez upozornení',
-
-            'count' => '{1} :count upozornenie|[2,4] :count upozornenia|[0,*] :count upozornení',
-
             'translation' => 'Chýba preklad: :locales',
-
             'translate' => 'Preložiť',
-
             'sold_out' => 'Produkt je vypredaný',
-
             'low_stock' => 'Na sklade zostávajú :count ks',
-
             'restock' => 'Doplniť sklad',
-
             'no_image' => 'Produkt nemá fotku',
-
             'add_image' => 'Pridať fotku',
-
             'no_category' => 'Produkt nie je v žiadnej kategórii',
-
             'add_category' => 'Priradiť kategóriu',
-
         ],
         'quick_edit' => 'Rýchla úprava',
         'bulk_categories' => 'Zaradiť do kategórií',
@@ -487,6 +468,13 @@ return [
         'help' => 'Zľava sa uplatní na cenu za kus podľa počtu kusov v košíku. Platí najvyššia zľava, na ktorú má zákazník nárok.',
     ],
     'product_labels' => [
+        'name_placeholder' => 'Napríklad Novinka',
+        'search' => 'Hľadať štítok',
+        'preview_name' => 'Nový štítok',
+        'preview_product' => 'Ukážkový produkt',
+        'preview_price' => '4,20 €',
+        'summary' => '{1} :count štítok|[2,4] :count štítky|[0,*] :count štítkov',
+        'hint' => 'zobrazujú sa na karte aj na detaile produktu',
         'label' => 'štítok',
         'plural' => 'Štítky',
         'name' => 'Text štítka',

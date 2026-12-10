@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Filament\Tables;
+
+use App\Core\Content\ShopLocales;
+use Closure;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
+
+/**
+ * Spoločné stĺpce zoznamov podľa návrhu administrácie: farebný názov, vzorka farby, použitie a upozornenia.
+ */
+final class AdminColumns
+{
+    /** Názov ako farebný štítok (farba pozadia a textu zo stĺpcov záznamu). */
+    public static function coloredName(string $name, string $label, string $color = 'color', ?string $textColor = null): TextColumn
+    {
+        return TextColumn::make($name)->label($label)
+            ->formatStateUsing(function (?string $state, Model $record) use ($color, $textColor): HtmlString {
+                $style = $textColor !== null
+                    ? 'background:'.e($record->{$color}).';color:'.e($record->{$textColor})
+                    : 'color:'.e($record->{$color});
+
+                return new HtmlString('<span class="'.($textColor !== null ? 'admin-tag' : 'admin-dot-text').'" style="'.$style.'">'.e($state).'</span>');
+            })
+            ->searchable();
+    }
+
+    /** Farebná vzorka s hex kódom. */
+    public static function swatch(string $name, string $label): TextColumn
+    {
+        return TextColumn::make($name)->label($label)
+            ->formatStateUsing(fn (?string $state) => new HtmlString('<span class="admin-swatch-cell"><i style="background:'.e($state).'"></i>'.e(strtoupper((string) $state)).'</span>'))
+            ->extraCellAttributes(['data-mobile' => 'hidden']);
+    }
+
+    /**
+     * Počet použití („12 produktov“, „žiadny produkt“) z withCount stĺpca.
+     *
+     * @param  string  $key  kľúč prekladu s tvarmi podľa počtu, napr. admin.list.products_count
+     */
+    public static function usage(string $name, string $label, string $key = 'admin.list.products_count'): TextColumn
+    {
+        return TextColumn::make($name)->label($label)
+            ->formatStateUsing(fn ($state) => (int) $state === 0 ? __('admin.list.unused') : trans_choice($key, (int) $state, ['count' => (int) $state]))
+            ->color(fn ($state) => (int) $state === 0 ? 'gray' : null)
+            ->sortable();
+    }
+
+    /**
+     * Upozornenia k záznamu (fajka alebo počet s bublinou).
+     *
+     * @param  Closure(Model): list<array{text: string, tone?: string, fix?: string, url?: string}>  $warnings
+     */
+    public static function warnings(Closure $warnings): ViewColumn
+    {
+        return ViewColumn::make('warnings')->label(__('admin.list.warnings'))
+            ->state(fn (Model $record) => $warnings($record))
+            ->view('filament.tables.warnings')
+            ->alignCenter();
+    }
+
+    /**
+     * Upozornenie na chýbajúci preklad atribútu (iba pri viacjazyčnom obchode).
+     *
+     * @return list<array{text: string, tone: string}>
+     */
+    public static function missingTranslation(Model $record, string $attribute = 'name'): array
+    {
+        $locales = app(ShopLocales::class);
+
+        if (! $locales->isMultilingual()) {
+            return [];
+        }
+
+        $missing = collect($locales->enabled())
+            ->reject(fn (string $locale) => filled($record->getTranslation($attribute, $locale, false)))
+            ->map(fn (string $locale) => strtoupper($locales->urlCode($locale)))
+            ->values();
+
+        return $missing->isEmpty() ? [] : [['text' => __('admin.list.missing_translation', ['locales' => $missing->implode(', ')]), 'tone' => 'warning']];
+    }
+}

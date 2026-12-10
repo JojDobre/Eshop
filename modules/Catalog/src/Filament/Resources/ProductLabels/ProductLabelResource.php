@@ -2,6 +2,9 @@
 
 namespace Modules\Catalog\Filament\Resources\ProductLabels;
 
+use App\Filament\Forms\ColorSwatches;
+use App\Filament\Tables\AdminColumns;
+use Filament\Schemas\Components\View;
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Forms\TranslationFields;
@@ -9,13 +12,10 @@ use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\ColorColumn;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Catalog\Filament\Resources\ProductLabels\Pages\ManageProductLabels;
 use Modules\Catalog\Filament\Resources\Products\ProductResource;
@@ -67,10 +67,12 @@ class ProductLabelResource extends Resource
     {
         $t = fn (string $key) => __('catalog::admin.product_labels.'.$key);
 
-        return $schema->columns(2)->components([
-            TextInput::make('name')->label($t('name'))->required()->maxLength(40),
-            ColorPicker::make('color')->label($t('color'))->required()->rule('regex:/^#[0-9a-fA-F]{6}$/')->default('#e8772a'),
-            ColorPicker::make('text_color')->label($t('text_color'))->required()->rule('regex:/^#[0-9a-fA-F]{6}$/')->default('#ffffff'),
+        return $schema->columns(1)->components([
+            View::make('catalog::filament.previews.label'),
+            TextInput::make('name')->label($t('name'))->required()->maxLength(40)->placeholder($t('name_placeholder')),
+            ColorSwatches::make('color')->label($t('color'))->required()->default(ColorSwatches::PALETTE[0]),
+            ColorSwatches::make('text_color')->label($t('text_color'))->required()->default('#FFFFFF')
+                ->swatches(['#FFFFFF', '#111827']),
             TranslationFields::section([
                 'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(40),
             ]),
@@ -83,10 +85,16 @@ class ProductLabelResource extends Resource
 
         return $table
             ->columns([
-                TextColumn::make('name')->label($t('name'))->badge()->color('gray'),
-                ColorColumn::make('color')->label($t('color')),
-                TextColumn::make('products_count')->label($t('products'))->counts('products'),
+                AdminColumns::coloredName('name', $t('name'), 'color', 'text_color'),
+                AdminColumns::swatch('color', $t('color')),
+                AdminColumns::usage('products_count', __('admin.list.usage')),
+                AdminColumns::warnings(fn (ProductLabel $record) => [
+                    ...((int) $record->products_count === 0 ? [['text' => __('admin.list.unused_warning')]] : []),
+                    ...AdminColumns::missingTranslation($record),
+                ]),
             ])
+            ->modifyQueryUsing(fn ($query) => $query->withCount('products'))
+            ->searchPlaceholder($t('search'))
             ->defaultSort('position')
             ->reorderable('position')
             ->recordActions([

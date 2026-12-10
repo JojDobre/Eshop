@@ -21,37 +21,18 @@ return [
     ],
 
     'product' => [
-
         'search_placeholder' => 'Search name or code',
-
         'summary_warnings' => ':count with warnings',
-
         'warnings' => [
-
-            'column' => 'Warnings',
-
-            'none' => 'No warnings',
-
-            'count' => '{1} :count warning|[0,*] :count warnings',
-
             'translation' => 'Missing translation: :locales',
-
             'translate' => 'Translate',
-
             'sold_out' => 'Product is sold out',
-
             'low_stock' => 'Only :count pcs left in stock',
-
             'restock' => 'Restock',
-
             'no_image' => 'Product has no photo',
-
             'add_image' => 'Add photo',
-
             'no_category' => 'Product is not in any category',
-
             'add_category' => 'Assign category',
-
         ],
         'quick_edit' => 'Quick edit',
         'bulk_categories' => 'Add to categories',
@@ -182,6 +163,7 @@ return [
     ],
 
     'low_stock' => [
+        'all' => 'View all',
         'widget' => 'Low stock',
         'empty' => 'All products are sufficiently in stock.',
         'mail_subject' => 'Low stock: :product',
@@ -486,6 +468,13 @@ return [
         'help' => 'The discount applies to the unit price based on the quantity in the cart. The highest discount the customer qualifies for applies.',
     ],
     'product_labels' => [
+        'name_placeholder' => 'For example New',
+        'search' => 'Search labels',
+        'preview_name' => 'New label',
+        'preview_product' => 'Sample product',
+        'preview_price' => '€4.20',
+        'summary' => '{1} :count label|[0,*] :count labels',
+        'hint' => 'shown on the product card and detail',
         'label' => 'label',
         'plural' => 'Labels',
         'name' => 'Label text',

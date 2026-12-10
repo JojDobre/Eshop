@@ -2,6 +2,7 @@
 
 namespace Modules\Catalog\Filament\Resources\Products;
 
+use App\Filament\Tables\AdminColumns;
 use App\Core\Features\FeatureToggles;
 use App\Core\Markets\Markets;
 use App\Core\Support\Currencies;
@@ -45,7 +46,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -502,10 +502,10 @@ class ProductResource extends Resource
                     ->html()
                     ->action(self::quickEditAction('quickEditStock'))
                     ->sortable(),
-                ViewColumn::make('warnings')->label($t('warnings.column'))
-                    ->state(fn (Product $record) => app(ProductWarnings::class)->for($record))
-                    ->view('catalog::filament.tables.warnings')
-                    ->alignCenter(),
+                AdminColumns::warnings(fn (Product $record) => array_map(
+                    fn (array $warning) => $warning + ['url' => self::getUrl('edit', ['record' => $record])],
+                    app(ProductWarnings::class)->for($record),
+                )),
                 TextColumn::make('is_visible')->label($t('status'))->toggleable(isToggledHiddenByDefault: true)
                     // Na mobile iba výnimka „Skrytý“; „V obchode“ je bežný stav a riadok by zbytočne zahlcoval.
                     ->extraCellAttributes(fn (Product $record) => $record->is_visible ? ['data-mobile' => 'hidden'] : [])

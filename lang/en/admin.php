@@ -2,6 +2,7 @@
 
 return [
     'navigation' => [
+        'manage' => 'Manage',
         'reports' => 'Reports',
         'catalog' => 'Catalogue',
         'sales' => 'Sales',
@@ -1246,5 +1247,46 @@ return [
         'post_category' => 'New blog category',
         'booking' => 'New booking',
         'booking_service' => 'New service',
+    ],
+    'forms' => [
+        'custom_color' => 'Custom color',
+    ],
+    'dashboard' => [
+        'greeting' => [
+            'morning' => 'Good morning, :name',
+            'day' => 'Good afternoon, :name',
+            'evening' => 'Good evening, :name',
+        ],
+        'new_product' => 'Add product',
+        'orders' => 'Orders',
+        'shop' => 'Store',
+        'version' => 'Version',
+        'up_to_date' => 'up to date',
+        'update_available' => ':version available',
+        'waiting' => 'waiting to be processed',
+    ],
+    'shell' => [
+        'overview' => 'Overview',
+        'messages' => 'Messages',
+        'more' => 'More',
+        'close' => 'Close',
+        'search_menu' => 'Search the admin',
+        'search_shortcut' => 'Ctrl K',
+        'store' => 'Store',
+        'attention' => 'Needs attention',
+        'nothing' => 'Everything is done.',
+        'version' => 'version :version',
+        'subtitle' => 'Administration',
+    ],
+    'list' => [
+        'usage' => 'Usage',
+        'warnings' => 'Warnings',
+        'no_warnings' => 'No warnings',
+        'warnings_count' => '{1} :count warning|[0,*] :count warnings',
+        'missing_translation' => 'Missing translation: :locales',
+        'unused' => 'not used',
+        'unused_warning' => 'No product uses it yet',
+        'products_count' => '{1} :count product|[0,*] :count products',
+        'reorder_hint' => 'Drag to change the order',
     ],
 ];

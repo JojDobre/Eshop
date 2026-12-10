@@ -10,7 +10,6 @@ return [
         'system' => 'Systém',
         'manage' => 'Správa',
     ],
-
     'dashboard' => [
         'greeting' => [
             'morning' => 'Dobré ráno, :name',
@@ -25,7 +24,6 @@ return [
         'update_available' => 'dostupná :version',
         'waiting' => 'čaká na vybavenie',
     ],
-
     'shell' => [
         'overview' => 'Prehľad',
         'messages' => 'Správy',
@@ -1276,5 +1274,19 @@ return [
         'post_category' => 'Nová kategória blogu',
         'booking' => 'Nová rezervácia',
         'booking_service' => 'Nová služba',
+    ],
+    'forms' => [
+        'custom_color' => 'Vlastná farba',
+    ],
+    'list' => [
+        'usage' => 'Použitie',
+        'warnings' => 'Upozornenia',
+        'no_warnings' => 'Bez upozornení',
+        'warnings_count' => '{1} :count upozornenie|[2,4] :count upozornenia|[0,*] :count upozornení',
+        'missing_translation' => 'Chýba preklad: :locales',
+        'unused' => 'nepoužíva sa',
+        'unused_warning' => 'Zatiaľ ho nepoužíva žiadny produkt',
+        'products_count' => '{1} :count produkt|[2,4] :count produkty|[0,*] :count produktov',
+        'reorder_hint' => 'Poradie zmeníte potiahnutím',
     ],
 ];

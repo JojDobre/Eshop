@@ -432,6 +432,20 @@ return [
     ],
 
     'lots' => [
+        'search' => 'Produkt alebo číslo šarže',
+        'no_expiry' => 'bez expirácie',
+        'expired_short' => 'po expirácii',
+        'in_days' => '{0} dnes|{1} o :count deň|[2,4] o :count dni|[5,*] o :count dní',
+        'pieces' => ':count ks',
+        'summary' => '{1} :pieces ks v :count šarži|[0,*] :pieces ks v :count šaržiach',
+        'summary_expiring' => '{1} :count končí do :days dní|[2,4] :count končia do :days dní|[0,*] :count končí do :days dní',
+        'fefo_hint' => 'Pri výdaji sa najprv použije tovar, ktorý skôr expiruje.',
+        'tabs' => [
+            'in_stock' => 'So zásobou',
+            'expiring' => 'Končia čoskoro',
+            'expired' => 'Po expirácii',
+            'all' => 'Všetky',
+        ],
         'title' => 'Zásoby',
         'label' => 'zásoba',
         'plural' => 'Zásoby a šarže',

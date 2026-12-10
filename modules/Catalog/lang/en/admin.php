@@ -432,6 +432,20 @@ return [
     ],
 
     'lots' => [
+        'search' => 'Product or batch number',
+        'no_expiry' => 'no expiry',
+        'expired_short' => 'expired',
+        'in_days' => '{0} today|{1} in :count day|[2,*] in :count days',
+        'pieces' => ':count pcs',
+        'summary' => '{1} :pieces pcs in :count batch|[0,*] :pieces pcs in :count batches',
+        'summary_expiring' => '{1} :count expires within :days days|[0,*] :count expire within :days days',
+        'fefo_hint' => 'Goods that expire first are used first when shipping.',
+        'tabs' => [
+            'in_stock' => 'In stock',
+            'expiring' => 'Expiring soon',
+            'expired' => 'Expired',
+            'all' => 'All',
+        ],
         'title' => 'Stock',
         'label' => 'stock lot',
         'plural' => 'Stock and batches',

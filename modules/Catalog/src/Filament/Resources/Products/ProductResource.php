@@ -639,7 +639,7 @@ class ProductResource extends Resource
     }
 
     /** Zástupný obrázok produktu bez fotky (sivý rámik s ikonou fotky). */
-    private const PLACEHOLDER_IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 44 44%27%3E%3Crect width=%2744%27 height=%2744%27 rx=%2710%27 fill=%27%23f1f1f4%27/%3E%3Cpath d=%27M15 27l4-5 3 3.5 2.5-3L29 27z%27 fill=%27%23b4b4bd%27/%3E%3Ccircle cx=%2718%27 cy=%2718%27 r=%272%27 fill=%27%23b4b4bd%27/%3E%3C/svg%3E';
+    public const PLACEHOLDER_IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 44 44%27%3E%3Crect width=%2744%27 height=%2744%27 rx=%2710%27 fill=%27%23f1f1f4%27/%3E%3Cpath d=%27M15 27l4-5 3 3.5 2.5-3L29 27z%27 fill=%27%23b4b4bd%27/%3E%3Ccircle cx=%2718%27 cy=%2718%27 r=%272%27 fill=%27%23b4b4bd%27/%3E%3C/svg%3E';
 
     /**
      * Rýchla úprava ceny a skladu priamo zo zoznamu (kliknutím na cenu alebo sklad).

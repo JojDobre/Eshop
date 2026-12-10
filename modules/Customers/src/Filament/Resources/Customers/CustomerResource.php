@@ -125,7 +125,7 @@ class CustomerResource extends Resource
             ])->columnSpan(['lg' => 2]),
             Group::make([
                 Section::make($t('contact'))->schema([View::make('customers::filament.customer-contact')])->visible($onRecord),
-                Section::make($t('addresses'))
+                Section::make($t('addresses'))->key('addresses')
                     ->headerActions([self::editAddressesAction()])
                     ->schema([View::make('customers::filament.customer-addresses')])
                     ->visible($onRecord),

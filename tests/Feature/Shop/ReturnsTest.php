@@ -3,6 +3,7 @@
 namespace Tests\Feature\Shop;
 
 use App\Core\Mail\TemplateMail;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Modules\Invoices\InvoiceType;
@@ -68,6 +69,69 @@ class ReturnsTest extends ShopTestCase
         Livewire::test(ViewReturnRequest::class, ['record' => $request->id])->callAction('protocol')->assertFileDownloaded('protokol-'.$request->number.'.pdf');
 
         Livewire::test(ListReturnRequests::class)->callAction('export')->assertFileDownloaded('reklamacie-'.now()->format('Y-m-d').'.csv');
+    }
+
+    public function test_admin_detail_decides_request_from_header(): void
+    {
+        Mail::fake();
+        $order = $this->order();
+        $request = $this->complaint($order);
+        $this->actingAs($this->superAdmin());
+
+        // Detail ukazuje priebeh, tovar, lehotu a zákazníka.
+        $this->get('/admin/returns/'.$request->id)->assertOk()
+            ->assertSee(__('returns::admin.flow.decision'))
+            ->assertSee('Etiópia')
+            ->assertSee(__('returns::admin.resolve_by', ['date' => $request->deadline_at->format('j. n. Y')]))
+            ->assertSee($order->billing_name);
+
+        // Prevzatie do riešenia, interná poznámka a uznanie s predvyplneným výsledkom podľa želania zákazníka.
+        Livewire::test(ViewReturnRequest::class, ['record' => $request->id])
+            ->callAction('startProgress', ['notify' => false])
+            ->assertHasNoActionErrors()
+            ->callAction(TestAction::make('editNote')->schemaComponent('history', schema: 'infolist'), ['admin_note' => '  Poslať kuriéra.  '])
+            ->assertHasNoActionErrors()
+            ->mountAction('accept')
+            ->assertActionDataSet(['outcome' => 'refunded'])
+            ->setActionData(['refund_amount' => '12,90', 'resolution' => 'Vrátime peniaze.', 'notify' => true])
+            ->callMountedAction()
+            ->assertHasNoActionErrors();
+
+        $request->refresh();
+        $this->assertSame(ReturnStatus::Accepted, $request->status);
+        $this->assertSame('refunded', $request->outcome);
+        $this->assertSame(1290, $request->refund_amount);
+        $this->assertSame('Vrátime peniaze.', $request->resolution);
+        $this->assertSame('Poslať kuriéra.', $request->admin_note);
+        Mail::assertSent(TemplateMail::class);
+
+        // Uznanú žiadosť už nemožno zamietnuť, iba označiť ako vybavenú.
+        Livewire::test(ViewReturnRequest::class, ['record' => $request->id])
+            ->assertActionHidden('reject')
+            ->assertActionHidden('accept')
+            ->callAction('complete', ['notify' => false])
+            ->assertHasNoActionErrors();
+        $this->assertSame(ReturnStatus::Completed, $request->fresh()->status);
+        $this->assertNotNull($request->fresh()->resolved_at);
+    }
+
+    public function test_admin_rejects_request_with_reply(): void
+    {
+        $request = $this->complaint($this->order());
+        $this->actingAs($this->superAdmin());
+
+        Livewire::test(ViewReturnRequest::class, ['record' => $request->id])
+            ->callAction('reject', ['resolution' => '', 'notify' => false])
+            ->assertHasActionErrors(['resolution' => 'required']);
+        Livewire::test(ViewReturnRequest::class, ['record' => $request->id])
+            ->callAction('reject', ['resolution' => 'Vada vznikla nesprávnym používaním.', 'notify' => false])
+            ->assertHasNoActionErrors();
+
+        $request->refresh();
+        $this->assertSame(ReturnStatus::Rejected, $request->status);
+        $this->assertSame('rejected', $request->outcome);
+        $this->assertNull($request->refund_amount);
+        $this->get('/admin/returns/'.$request->id)->assertOk()->assertSee('Vada vznikla nesprávnym používaním.');
     }
 
     public function test_shop_is_warned_before_deadline_once(): void

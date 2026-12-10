@@ -187,10 +187,12 @@ class AdminShell
      */
     public static function groups(): array
     {
-        static $cache = null;
+        // Menu sa zostaví raz za požiadavku (statická premenná by si pamätala aktívnu položku
+        // a skryté položky z predchádzajúcej požiadavky, napr. v testoch).
+        $attributes = request()->attributes;
 
-        if ($cache !== null) {
-            return $cache;
+        if ($attributes->has('eshop.admin-shell.groups')) {
+            return $attributes->get('eshop.admin-shell.groups');
         }
 
         // Položky sa zaregistrujú až pri prvom zostavení menu cez panel.
@@ -199,7 +201,7 @@ class AdminShell
         $manager = app(NavigationManager::class);
         $groups = $manager instanceof EshopNavigationManager ? $manager->getGroupsWithIcons() : $manager->get();
 
-        return $cache = array_values(array_map(fn (NavigationGroup $group): array => [
+        $groups = array_values(array_map(fn (NavigationGroup $group): array => [
             'label' => ($label = $group->getLabel()) instanceof Htmlable ? $label->toHtml() : $label,
             'items' => array_values(array_map(fn (NavigationItem $item): array => [
                 'key' => EshopNavigationManager::key($item),
@@ -210,6 +212,9 @@ class AdminShell
                 'active' => $item->isActive(),
             ], $group->getItems())),
         ], $groups));
+        $attributes->set('eshop.admin-shell.groups', $groups);
+
+        return $groups;
     }
 
     /**

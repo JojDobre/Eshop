@@ -3,31 +3,33 @@
 namespace Tests\Feature\Admin;
 
 use App\Core\Support\Price;
-use App\Filament\Widgets\QuickActions;
 use App\Settings\CatalogSettings;
 use Livewire\Livewire;
 use Modules\Catalog\Filament\Widgets\LowStockProducts;
 use Modules\Orders\Filament\Widgets\OrdersOverview;
+use Modules\Orders\Filament\Widgets\OrdersToProcess;
 use Modules\Orders\Models\Order;
 use Tests\Feature\Shop\ShopTestCase;
 
 /**
- * Widgety nástenky: rýchle akcie s počtami, prehľad objednávok a tovar, ktorý dochádza.
+ * Widgety nástenky: súhrnné karty, objednávky na vybavenie a tovar, ktorý dochádza.
  */
 class DashboardWidgetsTest extends ShopTestCase
 {
-    public function test_quick_actions_show_counts_of_new_orders(): void
+    public function test_orders_to_process_lists_new_orders_with_payment_state(): void
     {
         $this->post(route('cart.add'), ['product_id' => $this->product('Etiópia', '12.90')->id, 'quantity' => 2]);
         $this->post(route('checkout.store'), $this->checkoutData());
+        $order = Order::query()->sole();
         $this->actingAs($this->superAdmin());
 
-        $tiles = collect(Livewire::test(QuickActions::class)->assertOk()->instance()->tiles())->keyBy('label');
+        $data = Livewire::test(OrdersToProcess::class)->assertOk()->assertSee('#'.$order->number)->instance()->data();
 
-        $this->assertSame(1, $tiles[__('admin.quick.orders')]['count']);
-        $this->assertTrue($tiles[__('admin.quick.new_product')]['accent']);
-        $this->assertStringContainsString('/admin/products/create', $tiles[__('admin.quick.new_product')]['url']);
-        $this->assertArrayHasKey(__('admin.quick.design'), $tiles->all());
+        $this->assertSame(['total' => 1, 'paid' => 0, 'unpaid' => 1], $data['summary']);
+        $this->assertSame($order->number, $data['rows'][0]['number']);
+        $this->assertSame('JN', $data['rows'][0]['initials']);
+        $this->assertFalse($data['rows'][0]['paid']);
+        $this->assertSame(Price::format($order->total, $order->currency), $data['rows'][0]['total']);
     }
 
     public function test_orders_overview_sums_revenue_in_shop_currency(): void
@@ -37,12 +39,18 @@ class DashboardWidgetsTest extends ShopTestCase
         $total = Order::query()->sole()->total;
         $this->actingAs($this->superAdmin());
 
-        Livewire::test(OrdersOverview::class)
+        $cards = collect(Livewire::test(OrdersOverview::class)
             ->assertOk()
-            ->assertSee(__('orders::admin.widget.new_orders'))
             ->assertSee(__('orders::admin.widget.revenue_today'))
-            ->assertSee(trans_choice('orders::admin.widget.orders_30_days', 1, ['count' => 1]))
-            ->assertSee(Price::format($total, 'EUR'));
+            ->assertSee(__('orders::admin.widget.to_process'))
+            ->assertSee(Price::format($total, 'EUR'))
+            ->instance()->cards())->keyBy('key');
+
+        $this->assertSame(Price::format($total, 'EUR'), $cards['revenue']['value']);
+        $this->assertSame('1', $cards['orders']['value']);
+        $this->assertSame('1', $cards['process']['value']);
+        $this->assertSame('warning', $cards['process']['tone']);
+        $this->assertSame('0', $cards['stock']['value']);
     }
 
     public function test_low_stock_widget_lists_only_tracked_visible_products_under_threshold(): void
@@ -55,9 +63,12 @@ class DashboardWidgetsTest extends ShopTestCase
         $untracked = $this->product('Bez skladu', '5.00', 0, attributes: ['track_stock' => false]);
         $this->actingAs($this->superAdmin());
 
-        Livewire::test(LowStockProducts::class)
-            ->assertOk()
-            ->assertCanSeeTableRecords([$low, $custom], inOrder: true)
-            ->assertCanNotSeeTableRecords([$plenty, $hidden, $untracked]);
+        $data = Livewire::test(LowStockProducts::class)->assertOk()->assertSee('Dochádza')->instance()->data();
+
+        // Najmenej kusov navrchu; dosť kusov, skryté a produkty bez sledovania skladu sa nezobrazia.
+        $this->assertSame(2, $data['count']);
+        $this->assertSame(['Dochádza', 'Vlastný limit'], array_column($data['rows'], 'name'));
+        $this->assertSame([2, 8], array_column($data['rows'], 'quantity'));
+        $this->assertStringContainsString('tab=low', $data['url']);
     }
 }

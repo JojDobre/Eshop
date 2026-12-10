@@ -4,9 +4,9 @@ namespace Tests\Feature\Shop;
 
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
+use Modules\Orders\Filament\Widgets\OrdersToProcess;
 use Modules\Orders\Filament\Widgets\SalesChart;
 use Modules\Orders\Filament\Widgets\TopProducts;
-use Modules\Orders\Filament\Widgets\UnpaidOrders;
 use Modules\Orders\Models\Order;
 use Modules\Orders\OrderStatus;
 use Modules\Orders\Reports\SalesReport;
@@ -35,7 +35,7 @@ class SalesReportTest extends ShopTestCase
 
         $this->actingAs($this->superAdmin())->get('/admin')->assertOk();
         Livewire::test(TopProducts::class)->assertSee('Vajcia')->assertSee('10 ks');
-        Livewire::test(UnpaidOrders::class)->assertSee(Order::query()->oldest('id')->value('number'));
+        Livewire::test(OrdersToProcess::class)->assertSee(Order::query()->oldest('id')->value('number'));
         Livewire::test(SalesChart::class)->assertOk();
     }
 }

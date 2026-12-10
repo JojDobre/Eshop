@@ -119,7 +119,7 @@ class ReturnRequestResource extends Resource
                         ->visible(fn (ReturnRequest $record) => $record->refund_amount !== null),
                     TextEntry::make('resolution')->label($t('reply'))->placeholder('—'),
                 ]),
-                Section::make($t('section_history'))
+                Section::make($t('section_history'))->key('history')
                     ->headerActions([
                         Action::make('editNote')->label($t('actions.edit_note'))->icon(Heroicon::OutlinedPencilSquare)->color('gray')->size('sm')
                             ->fillForm(fn (ReturnRequest $record) => ['admin_note' => $record->admin_note])

@@ -12,6 +12,7 @@ use Livewire\Livewire;
 use Modules\Catalog\Filament\Resources\Products\Pages\CreateProduct;
 use Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
 use Modules\Catalog\Models\Product;
+use Modules\Orders\Filament\Resources\Orders\Pages\ListOrders;
 use Modules\Orders\Filament\Resources\Orders\Pages\ViewOrder;
 use Modules\Orders\Mail\NewOrderNotification;
 use Modules\Orders\Models\Order;
@@ -78,6 +79,33 @@ class OrderAdminTest extends ShopTestCase
         Livewire::test(ViewOrder::class, ['record' => $order->id])
             ->callAction('addNote', ['note' => 'Zákazník volal, pošleme zajtra.'])
             ->assertSee('Zákazník volal, pošleme zajtra.');
+
+        // Poznámka priamo zo sekcie priebehu.
+        Livewire::test(ViewOrder::class, ['record' => $order->id])
+            ->callAction(TestAction::make('addNoteInline')->schemaComponent('history', schema: 'infolist'), ['note' => 'Balík pripravený.'])
+            ->assertHasNoActionErrors()
+            ->assertSee('Balík pripravený.');
+    }
+
+    public function test_order_list_tabs_split_orders_by_workflow(): void
+    {
+        $product = $this->product('Etiópia', stock: 50);
+        $new = $this->placeOrder($product);
+        $shipped = $this->placeOrder($product);
+        $done = $this->placeOrder($product);
+        $shipped->update(['status' => OrderStatus::Shipped]);
+        $done->update(['status' => OrderStatus::Completed]);
+        $this->actingAs($this->superAdmin());
+
+        // Predvolene záložka Na vybavenie.
+        Livewire::test(ListOrders::class)
+            ->assertSet('activeTab', 'to_process')
+            ->assertCanSeeTableRecords([$new])
+            ->assertCanNotSeeTableRecords([$shipped, $done]);
+        Livewire::withQueryParams(['tab' => 'shipped'])->test(ListOrders::class)
+            ->assertCanSeeTableRecords([$shipped])->assertCanNotSeeTableRecords([$new, $done]);
+        Livewire::withQueryParams(['tab' => 'all'])->test(ListOrders::class)
+            ->assertCanSeeTableRecords([$new, $shipped, $done]);
     }
 
     public function test_next_step_moves_order_through_the_flow(): void

@@ -3,10 +3,12 @@
 namespace Tests\Feature\Shop;
 
 use App\Core\Mail\TemplateMail;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Livewire\Livewire;
 use Modules\Cart\CartManager;
+use Modules\Customers\Filament\Resources\Customers\CustomerResource;
 use Modules\Customers\Filament\Resources\Customers\Pages\EditCustomer;
 use Modules\Customers\Models\Customer;
 use Modules\Orders\Models\Order;
@@ -203,6 +205,40 @@ class CustomerAccountTest extends ShopTestCase
 
         Livewire::test(EditCustomer::class, ['record' => $customer->id])->callAction('delete');
         $this->assertSame(0, Customer::query()->count());
+    }
+
+    public function test_admin_customer_detail_shows_summary_and_edits_addresses(): void
+    {
+        $customer = $this->customer(['phone' => '+421 900 123 456']);
+        $this->post(route('cart.add'), ['product_id' => $this->product('Etiópia', '12.90')->id, 'quantity' => 2]);
+        $this->post(route('checkout.store'), $this->checkoutData(['email' => 'jana@example.com']));
+        $order = Order::query()->sole();
+        $order->update(['customer_id' => $customer->id]);
+        $this->actingAs($this->superAdmin());
+
+        // Súhrn, posledná objednávka, kontakt a odkaz na všetky objednávky zákazníka.
+        $this->get('/admin/customers/'.$customer->id.'/edit')->assertOk()
+            ->assertSee(__('customers::admin.stats.average'))
+            ->assertSee('#'.$order->number)
+            ->assertSee('+421 900 123 456')
+            ->assertSee(__('customers::admin.same_as_billing'))
+            ->assertSee('search=jana%40example.com', false);
+
+        $stats = CustomerResource::stats($customer);
+        $this->assertSame(1, $stats['count']);
+        $this->assertSame($stats['spent'], $stats['average']);
+
+        Livewire::test(EditCustomer::class, ['record' => $customer->id])
+            ->callAction(TestAction::make('editAddresses')->schemaComponent('addresses'), [
+                'billing_address' => ['name' => ' Jana Nováková ', 'street' => 'Hlavná 12', 'zip' => '811 01', 'city' => 'Bratislava', 'country' => 'SK', 'company' => ''],
+                'shipping_address' => ['name' => 'Jana', 'street' => 'Krátka 1', 'zip' => '040 01', 'city' => 'Košice'],
+            ])
+            ->assertHasNoActionErrors();
+
+        $customer->refresh();
+        $this->assertEquals(['name' => 'Jana Nováková', 'street' => 'Hlavná 12', 'zip' => '811 01', 'city' => 'Bratislava', 'country' => 'SK'], $customer->billing_address);
+        $this->assertSame('Košice', $customer->shipping_address['city']);
+        $this->get('/admin/customers/'.$customer->id.'/edit')->assertSee('Hlavná 12')->assertSee('Krátka 1');
     }
 
     public function test_customer_can_reorder_and_sees_coloured_status(): void

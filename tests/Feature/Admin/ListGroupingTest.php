@@ -28,7 +28,9 @@ class ListGroupingTest extends ShopTestCase
 
         $this->actingAs($this->superAdmin());
 
+        // Zoskupenie podľa skladu sa zapína tlačidlom „Zoskupiť podľa“.
         $page = Livewire::test(ListProducts::class)
+            ->set('tableGrouping', 'stock')
             ->assertSee([__('catalog::admin.product.tabs.sold_out'), __('catalog::admin.product.tabs.low'), __('catalog::admin.product.tabs.in_stock')])
             // Najprv vypredané (najnovšie navrchu), potom dochádzajúce, nakoniec ostatné.
             ->assertCanSeeTableRecords([$variants, $soldOut, $low, $unlimited, $plenty], inOrder: true);
@@ -54,7 +56,9 @@ class ListGroupingTest extends ShopTestCase
 
         $this->actingAs($this->superAdmin());
 
-        Livewire::test(ListOrders::class)
+        // Záložka Všetky a zoskupenie podľa stavu (predvolene je zoznam bez skupín na záložke Na vybavenie).
+        Livewire::withQueryParams(['tab' => 'all'])->test(ListOrders::class)
+            ->set('tableGrouping', 'status')
             ->assertSee([OrderStatus::New->getLabel(), OrderStatus::Shipped->getLabel(), OrderStatus::Cancelled->getLabel()])
             ->assertCanSeeTableRecords([$new, $shipped, $cancelled], inOrder: true);
     }

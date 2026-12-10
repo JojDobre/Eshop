@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use LogicException;
 use Modules\Invoices\Filament\RelationManagers\InvoicesRelationManager;
+use Modules\Invoices\Filament\Resources\Invoices\Pages\ListInvoices;
 use Modules\Invoices\InvoicePdf;
 use Modules\Invoices\InvoiceType;
 use Modules\Invoices\IssueInvoice;
@@ -70,6 +71,30 @@ class InvoicesTest extends ShopTestCase
 
         Mail::assertSent(InvoiceMail::class, 1);
         Mail::assertSent(InvoiceMail::class, fn (InvoiceMail $mail) => $mail->hasTo('jana@example.com'));
+    }
+
+    public function test_invoice_list_tabs_and_sending_from_list(): void
+    {
+        Mail::fake();
+        $order = $this->placeOrder();
+        $invoice = app(IssueInvoice::class)->forOrder($order, InvoiceType::Invoice);
+        $proforma = $order->invoices()->where('type', InvoiceType::Proforma)->sole();
+        $this->actingAs($this->superAdmin());
+
+        Livewire::withQueryParams(['tab' => 'invoice'])->test(ListInvoices::class)
+            ->assertCanSeeTableRecords([$invoice])->assertCanNotSeeTableRecords([$proforma])
+            ->callAction(TestAction::make('send')->table($invoice))
+            ->assertHasNoActionErrors();
+        Livewire::withQueryParams(['tab' => 'proforma'])->test(ListInvoices::class)
+            ->assertCanSeeTableRecords([$proforma])->assertCanNotSeeTableRecords([$invoice]);
+
+        Mail::assertSent(InvoiceMail::class, fn (InvoiceMail $mail) => $mail->hasTo('jana@example.com'));
+        $this->assertNotNull($invoice->fresh()->sent_at);
+
+        // Náhľad dokladu v bočnom paneli.
+        Livewire::test(ListInvoices::class)
+            ->mountAction(TestAction::make('preview')->table($invoice))
+            ->assertSee($invoice->number);
     }
 
     public function test_invoice_is_immutable_and_credit_note_negates_it(): void

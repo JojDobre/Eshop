@@ -129,13 +129,24 @@ Prázdny preklad znamená, že sa v danom jazyku zobrazí text v predvolenom jaz
   stiahnete cez **Ďalšie akcie → Tlačiť objednávku**.
 - **Doprava podľa krajín** (Nastavenia → Doprava): pri spôsobe dopravy vyberte krajiny, kam doručuje, a v časti
   **Ceny podľa krajiny** pridajte iné ceny pre vybrané krajiny (aj s vlastnou hranicou dopravy zadarmo).
-- **Detail objednávky:** položky sú v tabuľke so súčtami ako na doklade (na mobile ako prehľadné karty).
+- **Detail objednávky:** hore je priebeh (kedy a kto objednávku posunul), pod ním položky s fotkami a súčtami
+  ako na doklade, priebeh a poznámky (poznámku pridáte priamo v sekcii). Vpravo karty zákazníka (koľkátá
+  objednávka, útrata, kopírovanie e-mailu a telefónu), dopravy a platby.
   Tlačidlo „Posunúť“ presunie objednávku na ďalší krok (aj s e-mailom zákazníkovi).
   Pri digitálnych produktoch vytvoríte odkazy na stiahnutie a skopírujete ich, alebo ich pošlete e-mailom.
 
 V **Predaj → Objednávky** meníte stav, vystavujete faktúry a dobropisy, tlačíte štítky zásielok
 a posielate zákazníkovi e-maily. Texty e-mailov upravíte v **Obsah → E-mailové šablóny**.
-Reklamácie a odstúpenia sú v **Predaj → Reklamácie** (protokol v PDF, dobropis jedným klikom).
+Reklamácie a odstúpenia sú v **Predaj → Vrátenia a reklamácie**. V detaile žiadosti ju tlačidlami v hlavičke
+**uznáte** (výsledok je predvyplnený podľa želania zákazníka, pri vrátení peňazí alebo zľave zadáte sumu)
+alebo **zamietnete** s odpoveďou zákazníkovi; uznanú žiadosť potom **označíte ako vybavenú**. V ponuke
+**Ďalšie akcie** je prevzatie do riešenia, ľubovoľná zmena stavu, protokol v PDF a dobropis jedným klikom.
+Vpravo vidíte, koľko dní zostáva zo zákonnej lehoty. Interná poznámka (iba pre administrátorov) je v sekcii
+**Priebeh a poznámka**.
+
+V **Predaj → Zákazníci** má detail zákazníka súhrn (počet objednávok, útrata, priemerná a posledná
+objednávka), posledné objednávky s odkazom na všetky, kontakt, adresy (upravíte tlačidlom **Upraviť**)
+a zablokovanie nákupov. Odkaz na nové heslo a zmazanie účtu sú v **Ďalšie akcie**.
 
 ## Stránky
 

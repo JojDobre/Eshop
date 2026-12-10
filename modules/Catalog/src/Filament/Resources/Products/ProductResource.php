@@ -597,7 +597,7 @@ class ProductResource extends Resource
                             Select::make('categories')->label($t('categories'))
                                 ->options(fn () => Category::query()->get()->mapWithKeys(fn (Category $category) => [$category->id => $category->pathName()])->sort()->all())
                                 ->multiple()->searchable()->required(),
-                            Toggle::make('replace')->label($t('bulk_categories_replace'))->hintIcon(...self::hint($t('bulk_categories_replace_help'))),
+                            Toggle::make('replace')->label($t('bulk_categories_replace'))->helperText($t('bulk_categories_replace_help')),
                         ])
                         ->action(function (Collection $records, array $data, ProductBulkEditor $editor) use ($t): void {
                             $editor->assignCategories($records, array_map('intval', $data['categories']), (bool) ($data['replace'] ?? false));
@@ -611,7 +611,7 @@ class ProductResource extends Resource
                             TextInput::make('percent')->label($t('bulk_price_percent'))
                                 ->helperText($t('bulk_price_percent_help'))
                                 ->numeric()->required()->minValue(-90)->maxValue(500)->notIn(['0'])->suffix('%')->live(onBlur: true),
-                            Toggle::make('keep_compare_at')->label($t('bulk_price_keep'))->hintIcon(...self::hint($t('bulk_price_keep_help')))
+                            Toggle::make('keep_compare_at')->label($t('bulk_price_keep'))->helperText($t('bulk_price_keep_help'))
                                 ->visible(fn (Get $get) => (float) $get('percent') < 0),
                         ])
                         ->action(function (Collection $records, array $data, ProductBulkEditor $editor) use ($t): void {
@@ -706,7 +706,7 @@ class ProductResource extends Resource
             ->schema(fn (Product $record) => [
                 TextInput::make('price')->label($t('price'))->required()->rule(MoneyInput::RULE)->inputMode('decimal')
                     ->suffix(app(CurrencyContext::class)->current())->autofocus(),
-                TextInput::make('compare_at_price')->label($t('compare_at_price'))->hintIcon(...self::hint($t('compare_at_price_help')))
+                TextInput::make('compare_at_price')->label($t('compare_at_price'))->helperText($t('compare_at_price_help'))
                     ->rule(MoneyInput::RULE)->inputMode('decimal')->suffix(app(CurrencyContext::class)->current()),
                 app(ProductBulkEditor::class)->canEditStock($record)
                     ? TextInput::make('stock_quantity')->label($t('stock_quantity'))->integer()->required()->suffix(__('catalog::admin.pieces'))

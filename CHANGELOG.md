@@ -1,5 +1,32 @@
 # Prehľad zmien
 
+## 1.19.4 – Nový vzhľad administrácie
+
+- **Nový rám administrácie:** bočné menu so skupinami a počtom nových objednávok, horná lišta s vyhľadávaním
+  a odkazom do obchodu. Na tablete úzky pás ikon, na mobile spodná lišta s hlavnými sekciami.
+- **Nová nástenka:** súhrnné karty (tržby, objednávky, priemerná objednávka), objednávky na vybavenie, graf
+  tržieb, produkty, ktoré dochádzajú, a stav obchodu.
+- **Zoznamy podľa nového návrhu:** záložky (napr. objednávky Na vybavenie, Čakajú na platbu, Na ceste),
+  krátky prehľad pod nadpisom, fotky a farebné stavy, upozornenia pri produktoch a kategóriách. Jednoduché
+  číselníky (štítky, stavy dostupnosti, výrobcovia, sklady, skupiny zákazníkov, …) sa upravujú v bočnom paneli
+  bez opustenia zoznamu.
+- **Zásoby a šarže:** záložky Na sklade, Expirujú a Po expirácii, farebné upozornenie na blížiacu sa expiráciu,
+  príjem šarže v bočnom paneli.
+- **Doklady:** záložky podľa typu, náhľad dokladu v bočnom paneli a odoslanie zákazníkovi priamo zo zoznamu.
+- **Vrátenia a reklamácie:** záložky Na riešenie a Uzavreté, zostávajúce dni lehoty farebne, najbližšia lehota
+  v prehľade.
+- **Nové detaily záznamov:**
+  - **Produkt a kategória:** bočné záložky v skupinách, hlavička s fotkou, stavom, cenou, skladom a počtom
+    upozornení, popis polí pod ich názvom, tlačidlo Uložiť v hlavičke.
+  - **Objednávka:** priebeh s časom a menom toho, kto objednávku posunul, položky s fotkami, poznámka
+    zákazníka zvýraznená, poznámky pridáte priamo v sekcii priebehu, karty zákazníka, dopravy a platby.
+  - **Zákazník:** súhrn (objednávky, útrata, priemerná a posledná objednávka), posledné objednávky, kontakt
+    s kopírovaním a **úprava adries priamo v administrácii** (nové).
+  - **Reklamácia a odstúpenie:** priebeh, tovar s fotkami a cenou, lehota s počtom zostávajúcich dní,
+    zákazník s počtom objednávok. **Uznanie a zamietnutie jedným tlačidlom** v hlavičke (výsledok
+    predvyplnený podľa želania zákazníka), označenie ako vybavenej a **interná poznámka** (nové).
+- **Opravené:** e-mail s upozornením na lehoty reklamácií znova obsahuje text „lehota do …“.
+
 ## 1.19.3 – Prehľadné zoznamy na mobile, preložené adresy obchodu a dôkladné testy
 
 - **Nové zoznamy v administrácii na mobile:** namiesto dlhých kariet, kde mal každý údaj vlastný riadok,

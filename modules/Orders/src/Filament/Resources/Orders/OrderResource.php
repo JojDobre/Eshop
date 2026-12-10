@@ -243,7 +243,7 @@ class OrderResource extends Resource
                                 TextEntry::make('expires_at')->dateTime()->placeholder('—'),
                             ]),
                     ]),
-                Section::make($t('section_history'))
+                Section::make($t('section_history'))->key('history')
                     ->headerActions([
                         Action::make('addNoteInline')->label(__('orders::admin.actions.add_note'))->icon(Heroicon::OutlinedPencilSquare)->color('gray')->size('sm')
                             ->schema([Textarea::make('note')->label(__('orders::admin.actions.note'))->helperText(__('orders::admin.actions.note_help'))->required()->maxLength(2000)->rows(4)])

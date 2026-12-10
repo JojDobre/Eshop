@@ -44,4 +44,9 @@ return [
             'keywords' => 'hodnocení recenze schvalování omnibus',
         ],
     ],
+    'search' => 'Hledat v hodnoceních',
+    'save_approve' => 'Uložit a schválit',
+    'summary_average' => 'průměr :avg z 5',
+    'summary_count' => '{1} :count schválené hodnocení|[2,4] :count schválená hodnocení|[0,*] :count schválených hodnocení',
+    'summary_pending' => ':count čeká na schválení',
 ];

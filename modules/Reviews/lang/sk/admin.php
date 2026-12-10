@@ -44,4 +44,9 @@ return [
             'keywords' => 'hodnotenie recenzia schvaľovanie omnibus',
         ],
     ],
+    'search' => 'Hľadať v hodnoteniach',
+    'save_approve' => 'Uložiť a schváliť',
+    'summary_average' => 'priemer :avg z 5',
+    'summary_count' => '{1} :count schválené hodnotenie|[2,4] :count schválené hodnotenia|[0,*] :count schválených hodnotení',
+    'summary_pending' => ':count čaká na schválenie',
 ];

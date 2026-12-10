@@ -44,4 +44,9 @@ return [
             'keywords' => 'review rating approval omnibus',
         ],
     ],
+    'search' => 'Search reviews',
+    'save_approve' => 'Save and approve',
+    'summary_average' => 'average :avg of 5',
+    'summary_count' => '{1} :count approved review|[0,*] :count approved reviews',
+    'summary_pending' => ':count awaiting approval',
 ];

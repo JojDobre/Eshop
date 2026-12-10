@@ -4049,3 +4049,17 @@ body:has(.fi-modal-open) .admin-tabbar {
 }
 
 .dark .admin-chip.is-danger { color: var(--danger-300); }
+
+/* Hviezdičky hodnotenia. */
+.admin-stars {
+    color: var(--warning-500);
+    letter-spacing: 0.05em;
+    font-size: 0.8125rem;
+}
+
+.admin-stars i {
+    color: var(--gray-300);
+    font-style: normal;
+}
+
+.dark .admin-stars i { color: var(--gray-600); }

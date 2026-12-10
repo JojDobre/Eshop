@@ -12,13 +12,13 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\HtmlString;
 use Modules\Reviews\Models\Review;
 
 /**
@@ -53,18 +53,29 @@ final class ReviewTable
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with('product'))
             ->columns(array_values(array_filter([
-                $withProduct ? TextColumn::make('product.name')->label($t('product'))->searchable()->limit(40) : null,
-                TextColumn::make('rating')->label($t('rating'))->formatStateUsing(fn (int $state) => str_repeat('★', $state).str_repeat('☆', 5 - $state))->color('warning')->sortable(),
-                TextColumn::make('title')->label($t('review'))->description(fn (Review $record) => str($record->body)->limit(120))->wrap()->placeholder('—'),
-                TextColumn::make('author_name')->label($t('author'))->searchable(),
-                IconColumn::make('order_id')->label($t('verified'))->boolean()->getStateUsing(fn (Review $record) => $record->isVerified()),
+                // Hodnotenie: hviezdičky a nadpis, pod nimi začiatok textu.
+                TextColumn::make('title')->label($t('review'))->searchable(['title', 'body', 'author_name'])
+                    ->formatStateUsing(fn (?string $state, Review $record) => new HtmlString(
+                        '<span class="admin-stars" aria-label="'.e($record->rating.' / 5').'">'.str_repeat('★', $record->rating).'<i>'.str_repeat('★', 5 - $record->rating).'</i></span> '
+                        .'<strong>'.e($state ?: '—').'</strong>'))
+                    ->description(fn (Review $record) => str($record->body)->limit(90))
+                    ->placeholder(fn (Review $record) => new HtmlString('<span class="admin-stars">'.str_repeat('★', $record->rating).'<i>'.str_repeat('★', 5 - $record->rating).'</i></span>'))
+                    ->wrap(),
+                TextColumn::make('rating')->label($t('rating'))->sortable()->toggleable(isToggledHiddenByDefault: true),
+                $withProduct ? TextColumn::make('product.name')->label($t('product'))->searchable()->limit(32) : null,
+                TextColumn::make('author_name')->label($t('author'))->searchable()->weight('medium')
+                    ->icon(fn (Review $record) => $record->isVerified() ? Heroicon::CheckBadge : null)
+                    ->iconColor('success')->iconPosition('after')
+                    ->tooltip(fn (Review $record) => $record->isVerified() ? $t('verified') : null)
+                    ->description(fn (Review $record) => $record->created_at?->diffForHumans()),
                 TextColumn::make('status')->label($t('status'))->badge()
                     ->formatStateUsing(fn (string $state) => $t('statuses.'.$state))
                     ->color(fn (string $state) => match ($state) {
-                        Review::APPROVED => 'success', Review::REJECTED => 'danger', default => 'warning'
+                        Review::APPROVED => 'success', Review::REJECTED => 'gray', default => 'warning'
                     }),
-                TextColumn::make('created_at')->label($t('created_at'))->dateTime()->sortable(),
+                TextColumn::make('created_at')->label($t('created_at'))->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])))
+            ->searchPlaceholder($t('search'))
             ->filters([
                 SelectFilter::make('status')->label($t('status'))
                     ->options(collect([Review::PENDING, Review::APPROVED, Review::REJECTED])->mapWithKeys(fn ($status) => [$status => $t('statuses.'.$status)])->all()),
@@ -82,7 +93,17 @@ final class ReviewTable
                         ->visible(fn (Review $record) => $record->status === Review::PENDING)
                         ->action(fn (Review $record) => $record->update(['status' => Review::REJECTED])),
                     EditAction::make()->schema(self::form())
-                        ->mutateDataUsing(fn (array $data, Review $record) => [...$data, 'replied_at' => filled($data['reply'] ?? null) && $data['reply'] !== $record->reply ? now() : $record->replied_at]),
+                        ->mutateDataUsing(fn (array $data, Review $record) => [...$data, 'replied_at' => filled($data['reply'] ?? null) && $data['reply'] !== $record->reply ? now() : $record->replied_at])
+                        // V paneli: uložiť a zároveň schváliť alebo zamietnuť.
+                        ->extraModalFooterActions(fn (EditAction $action, Review $record) => $record->status === Review::PENDING ? [
+                            $action->makeModalSubmitAction('saveApprove', ['status' => Review::APPROVED])->label($t('save_approve'))->color('success')->icon(Heroicon::OutlinedCheck),
+                            $action->makeModalSubmitAction('saveReject', ['status' => Review::REJECTED])->label($t('reject'))->color('danger')->outlined()->icon(Heroicon::OutlinedXMark),
+                        ] : [])
+                        ->after(function (Review $record, array $arguments): void {
+                            if (in_array($arguments['status'] ?? null, [Review::APPROVED, Review::REJECTED], true)) {
+                                $record->update(['status' => $arguments['status']]);
+                            }
+                        }),
                     DeleteAction::make(),
                 ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
             ])

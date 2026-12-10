@@ -4042,3 +4042,10 @@ body:has(.fi-modal-open) .admin-tabbar {
 
 .admin-meter.is-warning i { background: var(--warning-500); }
 .admin-meter.is-muted i { background: var(--gray-400); }
+
+.admin-chip.is-danger {
+    background: color-mix(in oklab, var(--danger-500) 12%, transparent);
+    color: var(--danger-700);
+}
+
+.dark .admin-chip.is-danger { color: var(--danger-300); }

@@ -2,6 +2,8 @@
 
 namespace Modules\Customers\Filament\Resources\Customers;
 
+use App\Core\Support\CurrencyContext;
+use App\Core\Support\Price;
 use App\Filament\AdminGroup;
 use App\Models\CustomerGroup;
 use BackedEnum;
@@ -14,12 +16,14 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Unique;
 use Modules\Catalog\CustomFields\CustomField;
@@ -115,29 +119,54 @@ class CustomerResource extends Resource
         ]);
     }
 
+    /** Dátum ako „dnes“, „včera“ alebo „7. 12.“ (s rokom, ak nie je tohtoročný). */
+    public static function relativeDay(Carbon $date): string
+    {
+        return match (true) {
+            $date->isToday() => __('customers::admin.today'),
+            $date->isYesterday() => __('customers::admin.yesterday'),
+            default => $date->format('j. n.').($date->year !== now()->year ? ' '.$date->year : ''),
+        };
+    }
+
     public static function table(Table $table): Table
     {
         $t = fn (string $key) => __('customers::admin.'.$key);
 
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->withCount('orders'))
+            // Počet objednávok, útrata a posledná objednávka (zrušené objednávky sa nerátajú).
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('customerGroup')
+                ->withCount(['orders' => fn (Builder $orders) => $orders->counted()])
+                ->withSum(['orders' => fn (Builder $orders) => $orders->counted()], 'total')
+                ->withMax(['orders' => fn (Builder $orders) => $orders->counted()], 'created_at'))
             ->columns([
-                TextColumn::make('name')->label($t('name'))->searchable()->sortable()->weight('medium'),
-                TextColumn::make('email')->label($t('email'))->searchable()->copyable(),
-                TextColumn::make('phone')->label($t('phone'))->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('customerGroup.name')->label($t('group'))->badge()->color('gray')->placeholder('—')
+                ViewColumn::make('avatar')->label('')->view('filament.tables.initials')->width('1%'),
+                TextColumn::make('name')->label($t('customer'))->searchable(['name', 'email', 'phone'])->sortable()->weight('semibold')
+                    ->formatStateUsing(fn (?string $state, Customer $record) => new HtmlString(e($state).($record->is_blocked ? ' <span class="admin-chip is-danger">'.e($t('blocked_badge')).'</span>' : '')))
+                    ->description(fn (Customer $record) => $record->email),
+                TextColumn::make('email')->label($t('email'))->copyable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('phone')->label($t('phone'))->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('customerGroup.name')->label($t('group'))->badge()->color('primary')->placeholder('—')
                     ->visible(fn () => CustomerSettings::groupsEnabled()),
-                IconColumn::make('is_blocked')->label($t('is_blocked'))->boolean()->trueColor('danger')->falseIcon(null)->toggleable(),
                 TextColumn::make('orders_count')->label($t('orders_count'))->sortable()->alignEnd(),
-                TextColumn::make('created_at')->label($t('created_at'))->date()->sortable(),
-                TextColumn::make('last_login_at')->label($t('last_login_at'))->since()->sortable()->toggleable(),
+                TextColumn::make('orders_sum_total')->label($t('spent'))->sortable()->alignEnd()->weight('semibold')
+                    ->formatStateUsing(fn ($state) => Price::format((int) $state, app(CurrencyContext::class)->current()))
+                    ->color(fn ($state) => (int) $state > 0 ? null : 'gray')
+                    ->default(0),
+                TextColumn::make('orders_max_created_at')->label($t('last_order'))->sortable()->placeholder('—')
+                    ->formatStateUsing(fn ($state) => self::relativeDay(Carbon::parse($state))),
+                TextColumn::make('created_at')->label($t('registered'))->date()->sortable()->color('gray'),
+                TextColumn::make('last_login_at')->label($t('last_login_at'))->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->searchPlaceholder($t('search'))
             ->filters([
                 SelectFilter::make('customer_group_id')->label($t('group'))
                     ->relationship('customerGroup', 'name')
                     ->getOptionLabelFromRecordUsing(fn (CustomerGroup $record) => $record->name)
                     ->visible(fn () => CustomerSettings::groupsEnabled()),
                 TernaryFilter::make('is_blocked')->label($t('is_blocked')),
+                TernaryFilter::make('has_orders')->label($t('has_orders'))
+                    ->queries(true: fn (Builder $query) => $query->whereHas('orders'), false: fn (Builder $query) => $query->whereDoesntHave('orders')),
             ])
             ->defaultSort('created_at', 'desc')
             ->emptyStateHeading(__('customers::admin.empty'))

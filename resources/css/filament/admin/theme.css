@@ -4117,6 +4117,40 @@ body:has(.fi-modal-open) .admin-tabbar {
 .admin-record-heading-item { display: inline-flex; align-items: center; gap: 0.375rem; }
 .admin-record-heading-item + .admin-record-heading-item::before { content: '·'; margin-right: 0.125rem; color: var(--gray-300); }
 .admin-record-heading-item-icon { width: 0.9375rem; height: 0.9375rem; }
+.admin-record-heading-media.is-initials { border-radius: 9999px; font-size: 1.125rem; font-weight: 700; color: var(--primary-700); }
+.dark .admin-record-heading-media.is-initials { background: color-mix(in oklab, var(--primary-500) 18%, transparent); color: var(--primary-300); }
+.admin-record-heading-badge {
+    display: inline-block; margin-left: 0.5rem; padding: 0.125rem 0.5rem; border-radius: 9999px; vertical-align: middle;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0;
+}
+.admin-record-heading-badge.is-primary { background: var(--primary-50); color: var(--primary-700); }
+.admin-record-heading-badge.is-success { background: var(--success-50); color: var(--success-700); }
+.admin-record-heading-badge.is-danger { background: var(--danger-50); color: var(--danger-700); }
+.admin-record-heading-badge.is-gray { background: var(--gray-100); color: var(--gray-700); }
+.dark .admin-record-heading-badge { background: color-mix(in oklab, currentColor 16%, transparent); }
+.dark .admin-record-heading-badge.is-primary { color: var(--primary-300); }
+.dark .admin-record-heading-badge.is-success { color: var(--success-300); }
+.dark .admin-record-heading-badge.is-danger { color: var(--danger-300); }
+.dark .admin-record-heading-badge.is-gray { color: var(--gray-300); }
+
+/* Detail zákazníka: zoznam posledných objednávok */
+.admin-customer-orders { display: grid; }
+.admin-customer-order {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto 6rem; align-items: center; gap: 1rem;
+    padding: 0.875rem 1.25rem; border-top: 1px solid var(--admin-line); color: var(--admin-text);
+}
+.admin-customer-order:first-child { border-top: 0; }
+.admin-customer-order:hover { background: color-mix(in oklab, var(--primary-500) 4%, transparent); }
+.admin-customer-order strong { display: block; font-weight: 600; }
+.admin-customer-order small { display: block; font-size: 0.8125rem; color: var(--admin-muted); }
+.admin-customer-order-total { text-align: right; font-weight: 600; white-space: nowrap; }
+.admin-customer-empty { padding: 1rem 1.25rem; font-size: 0.875rem; color: var(--admin-muted); }
+.admin-section-count { margin-left: 0.375rem; font-weight: 400; color: var(--admin-muted); }
+@media (max-width: 39.99rem) {
+    .admin-customer-order { grid-template-columns: minmax(0, 1fr) auto; }
+    .admin-customer-order .admin-customer-order-status { grid-column: 1; grid-row: 2; justify-self: start; }
+    .admin-customer-order-total { grid-row: 1 / span 2; grid-column: 2; }
+}
 .admin-record-heading-dot { width: 0.4375rem; height: 0.4375rem; border-radius: 9999px; background: var(--success-500); }
 .admin-record-heading-item.is-muted .admin-record-heading-dot { background: var(--gray-400); }
 .admin-record-heading-item.is-warning,
@@ -4138,6 +4172,7 @@ body:has(.fi-modal-open) .admin-tabbar {
 }
 @media (min-width: 64rem) {
     body:has(.admin-header-save) .fi-form-actions,
+    body:has(.admin-header-save) .admin-form-actions,
     body:has(.admin-header-save) .fi-sc-actions.fi-sticky { display: none; }
 }
 
@@ -4279,3 +4314,9 @@ body:has(.fi-modal-open) .admin-tabbar {
 
 .admin-timeline .fi-in-repeatable-item { position: relative; padding-left: 1.25rem; }
 .admin-timeline .fi-in-repeatable-item::before { content: ''; position: absolute; left: 0.25rem; top: 0.4rem; width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--primary-500); }
+.admin-order-address.is-first { padding-top: 0; border-top: 0; }
+@media (max-width: 47.99rem) {
+    /* Štyri súhrnné karty na mobile v mriežke 2 × 2 (detail zákazníka) */
+    .admin-kpis.is-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-kpis.is-pairs .admin-kpi-value { font-size: 1.25rem; }
+}

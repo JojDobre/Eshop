@@ -8,14 +8,20 @@ use App\Filament\AdminGroup;
 use App\Filament\Tables\AdminColumns;
 use App\Models\CustomerGroup;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
@@ -32,8 +38,8 @@ use Modules\Catalog\CustomFields\CustomFieldsSection;
 use Modules\Customers\CustomerSettings;
 use Modules\Customers\Filament\Resources\Customers\Pages\EditCustomer;
 use Modules\Customers\Filament\Resources\Customers\Pages\ListCustomers;
-use Modules\Customers\Filament\Resources\Customers\RelationManagers\OrdersRelationManager;
 use Modules\Customers\Models\Customer;
+use Modules\Orders\Filament\Resources\Orders\OrderResource;
 use UnitEnum;
 
 class CustomerResource extends Resource
@@ -83,41 +89,119 @@ class CustomerResource extends Resource
         return ['name', 'email', 'phone'];
     }
 
+    /** Počet posledných objednávok v detaile zákazníka. */
+    public const RECENT_ORDERS = 5;
+
     public static function form(Schema $schema): Schema
     {
         $t = fn (string $key) => __('customers::admin.'.$key);
-        $address = fn (?array $address) => collect([
-            $address['name'] ?? null, $address['company'] ?? null, $address['street'] ?? null,
-            trim(($address['zip'] ?? '').' '.($address['city'] ?? '')),
-            filled($address['country'] ?? null) ? __('countries.'.$address['country']) : null,
-        ])->filter()->implode("\n") ?: '—';
+        $onRecord = fn (?Customer $record) => $record !== null;
 
         return $schema->columns(3)->components([
-            Section::make($t('section_account'))->columnSpan(2)->columns(2)->schema([
-                TextInput::make('name')->label($t('name'))->required()->maxLength(120),
-                TextInput::make('email')->label($t('email'))->email()->required()->maxLength(255)
-                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule)
-                    ->dehydrateStateUsing(fn (string $state) => Str::lower(trim($state))),
-                TextInput::make('phone')->label($t('phone'))->tel()->maxLength(40),
-                Select::make('customer_group_id')->label($t('group'))->helperText($t('group_help'))
-                    ->relationship('customerGroup', 'name', fn (Builder $query) => $query->ordered())
-                    ->getOptionLabelFromRecordUsing(fn (CustomerGroup $record) => $record->name)
-                    ->placeholder($t('group_default'))
-                    ->visible(fn () => CustomerSettings::groupsEnabled()),
-            ]),
-            Section::make($t('section_blocking'))->columnSpan(2)->columns(2)->collapsible()->schema([
-                Toggle::make('is_blocked')->label($t('is_blocked'))->helperText($t('is_blocked_help'))->live(),
-                TextInput::make('blocked_reason')->label($t('blocked_reason'))->maxLength(255)
-                    ->visible(fn ($get) => (bool) $get('is_blocked')),
-            ]),
-            CustomFieldsSection::make(CustomField::CUSTOMER)->columnSpan(2),
-            Section::make()->columnSpan(1)->schema([
-                TextEntry::make('created_at')->label($t('created_at'))->dateTime(),
-                TextEntry::make('last_login_at')->label($t('last_login_at'))->dateTime()->placeholder('—'),
-                TextEntry::make('billing_address')->label($t('billing_address'))->state(fn (?Customer $record) => $address($record?->billing_address))->extraAttributes(['class' => 'whitespace-pre-line']),
-                TextEntry::make('shipping_address')->label($t('shipping_address'))->state(fn (?Customer $record) => $address($record?->shipping_address))->extraAttributes(['class' => 'whitespace-pre-line']),
-            ]),
+            View::make('customers::filament.customer-stats')->columnSpanFull()->visible($onRecord),
+            Group::make([
+                Section::make(fn (?Customer $record) => new HtmlString(e($t('orders')).'<span class="admin-section-count">'.($record?->orders()->count() ?? 0).'</span>'))
+                    ->extraAttributes(['class' => 'admin-flush'])
+                    ->headerActions([
+                        Action::make('allOrders')->label($t('all_orders'))->link()
+                            ->url(fn (Customer $record) => OrderResource::getUrl('index', ['search' => $record->email, 'tab' => 'all']))
+                            ->visible(fn (Customer $record) => $record->orders()->exists()),
+                    ])
+                    ->schema([View::make('customers::filament.customer-orders')])
+                    ->visible($onRecord),
+                Section::make($t('section_details'))->inlineLabel()->extraAttributes(['class' => 'admin-rows'])->schema([
+                    TextInput::make('name')->label($t('name'))->required()->maxLength(120),
+                    TextInput::make('email')->label($t('email'))->belowLabel($t('email_help'))->email()->required()->maxLength(255)
+                        ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule)
+                        ->dehydrateStateUsing(fn (string $state) => Str::lower(trim($state))),
+                    TextInput::make('phone')->label($t('phone'))->tel()->maxLength(40),
+                    Select::make('customer_group_id')->label($t('group'))->belowLabel($t('group_help'))
+                        ->relationship('customerGroup', 'name', fn (Builder $query) => $query->ordered())
+                        ->getOptionLabelFromRecordUsing(fn (CustomerGroup $record) => $record->name)
+                        ->placeholder($t('group_default'))
+                        ->visible(fn () => CustomerSettings::groupsEnabled()),
+                ]),
+                CustomFieldsSection::make(CustomField::CUSTOMER),
+            ])->columnSpan(['lg' => 2]),
+            Group::make([
+                Section::make($t('contact'))->schema([View::make('customers::filament.customer-contact')])->visible($onRecord),
+                Section::make($t('addresses'))
+                    ->headerActions([self::editAddressesAction()])
+                    ->schema([View::make('customers::filament.customer-addresses')])
+                    ->visible($onRecord),
+                Section::make($t('section_account'))->schema([
+                    Toggle::make('is_blocked')->label($t('block_purchases'))->helperText($t('is_blocked_help'))->live(),
+                    TextInput::make('blocked_reason')->label($t('blocked_reason'))->maxLength(255)
+                        ->visible(fn ($get) => (bool) $get('is_blocked')),
+                ]),
+            ])->columnSpan(['lg' => 1]),
         ]);
+    }
+
+    /**
+     * Súhrn pre detail: počet objednávok, útrata, priemer a posledná objednávka.
+     * Zrušené objednávky sa nerátajú (rovnako ako v zozname zákazníkov).
+     *
+     * @return array{count: int, spent: string, average: string|null, last: string|null}
+     */
+    public static function stats(Customer $customer): array
+    {
+        $orders = $customer->orders()->counted();
+        $count = (clone $orders)->count();
+        $sum = (int) (clone $orders)->sum('total');
+        $last = (clone $orders)->max('created_at');
+        $currency = app(CurrencyContext::class)->current();
+
+        return [
+            'count' => $count,
+            'spent' => Price::format($sum, $currency),
+            'average' => $count > 0 ? Price::format(intdiv($sum, $count), $currency) : null,
+            'last' => $last ? AdminColumns::relativeDay(Carbon::parse($last)) : null,
+        ];
+    }
+
+    /** Úprava fakturačnej a doručovacej adresy v bočnom paneli (rovnaké polia ako v účte zákazníka). */
+    private static function editAddressesAction(): Action
+    {
+        $t = fn (string $key) => __('customers::admin.'.$key);
+        $countries = collect(config('eshop.countries'))->mapWithKeys(fn (string $code) => [$code => __('countries.'.$code)])->all();
+        $fields = fn (string $prefix, bool $company) => [
+            TextInput::make($prefix.'.name')->label($t('name'))->maxLength(120),
+            ...($company ? [
+                TextInput::make($prefix.'.company')->label($t('address.company'))->maxLength(160),
+                Grid::make(3)->schema([
+                    TextInput::make($prefix.'.company_id')->label(__('orders::admin.company_id'))->maxLength(32),
+                    TextInput::make($prefix.'.tax_id')->label(__('orders::admin.tax_id'))->maxLength(32),
+                    TextInput::make($prefix.'.vat_id')->label(__('orders::admin.vat_id'))->maxLength(32),
+                ]),
+            ] : []),
+            TextInput::make($prefix.'.street')->label($t('address.street'))->maxLength(160),
+            Grid::make(['default' => 1, 'sm' => 3])->schema([
+                TextInput::make($prefix.'.zip')->label($t('address.zip'))->maxLength(16),
+                TextInput::make($prefix.'.city')->label($t('address.city'))->maxLength(120)->columnSpan(['sm' => 2]),
+            ]),
+            Select::make($prefix.'.country')->label($t('address.country'))->options($countries),
+        ];
+        $clean = fn (?array $values) => array_filter(array_map(fn ($value) => is_string($value) ? trim($value) : $value, $values ?? []), fn ($value) => filled($value));
+
+        return Action::make('editAddresses')->label(__('filament-actions::edit.single.label'))->link()
+            ->modalHeading($t('addresses'))->modalSubmitActionLabel(__('filament-actions::edit.single.modal.actions.save.label'))
+            ->slideOver()->modalWidth(Width::Large)->extraModalWindowAttributes(['class' => 'admin-side-editor'])
+            ->fillForm(fn (Customer $record) => [
+                'billing_address' => $record->billing_address ?? [],
+                'shipping_address' => $record->shipping_address ?? [],
+            ])
+            ->schema([
+                Fieldset::make($t('billing_address'))->columns(1)->schema($fields('billing_address', true)),
+                Fieldset::make($t('shipping_address'))->columns(1)->schema($fields('shipping_address', false)),
+            ])
+            ->action(function (array $data, Customer $record) use ($clean): void {
+                $record->update([
+                    'billing_address' => $clean($data['billing_address'] ?? []),
+                    'shipping_address' => $clean($data['shipping_address'] ?? []),
+                ]);
+                Notification::make()->success()->title(__('filament-actions::edit.single.notifications.saved.title'))->send();
+            });
     }
 
     public static function table(Table $table): Table
@@ -164,11 +248,6 @@ class CustomerResource extends Resource
             ->emptyStateDescription(__('customers::admin.empty_help'))
             ->emptyStateIcon(Heroicon::OutlinedUsers)
             ->recordActions([EditAction::make()]);
-    }
-
-    public static function getRelations(): array
-    {
-        return [OrdersRelationManager::class];
     }
 
     public static function getPages(): array

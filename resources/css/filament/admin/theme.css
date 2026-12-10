@@ -3026,3 +3026,489 @@ a.admin-rank-name:hover {
     flex: none;
     color: var(--admin-muted);
 }
+
+/* ---------- Nástenka podľa návrhu 2026 ---------- */
+.fi-page-dashboard .fi-wi {
+    gap: 1rem;
+}
+
+.admin-tone-success { color: var(--success-600); }
+.admin-tone-warning { color: var(--warning-600); }
+.admin-tone-danger { color: var(--danger-600); }
+.admin-tone-muted { color: var(--admin-muted); }
+.dark .admin-tone-success { color: var(--success-400); }
+.dark .admin-tone-warning { color: var(--warning-400); }
+.dark .admin-tone-danger { color: var(--danger-400); }
+
+.admin-muted {
+    color: var(--admin-muted);
+    font-weight: 400;
+}
+
+.admin-link {
+    font-size: 0.84375rem;
+    font-weight: 500;
+    color: var(--primary-600);
+    white-space: nowrap;
+}
+
+.dark .admin-link {
+    color: var(--primary-400);
+}
+
+.admin-link:hover {
+    text-decoration: underline;
+}
+
+.admin-link-muted {
+    color: var(--admin-muted);
+}
+
+/* Súhrnné karty */
+.admin-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.admin-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 1rem 1.125rem;
+    border-radius: var(--admin-radius);
+    background: var(--admin-surface);
+    box-shadow: 0 0 0 1px var(--admin-line);
+}
+
+a.admin-kpi:hover {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary-500) 45%, var(--admin-line));
+}
+
+.admin-kpi-label {
+    font-size: 0.8125rem;
+    color: var(--admin-muted);
+}
+
+.admin-kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--admin-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-kpi-note {
+    font-size: 0.78125rem;
+}
+
+.admin-kpi-extra {
+    display: none;
+}
+
+@media (max-width: 47.99rem) {
+    .admin-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.625rem;
+    }
+
+    .admin-kpi {
+        padding: 0.75rem 0.75rem;
+    }
+
+    .admin-kpi .admin-kpi-label {
+        order: 2;
+        font-size: 0.75rem;
+        line-height: 1.25;
+    }
+
+    .admin-kpi .admin-kpi-value {
+        font-size: 1.25rem;
+    }
+
+    .admin-kpi .admin-kpi-note,
+    .admin-kpi .admin-kpi-unit {
+        display: none;
+    }
+
+    /* Tržby dnes: veľká karta vo farbe obchodu na celú šírku. */
+    .admin-kpi-revenue {
+        grid-column: 1 / -1;
+        padding: 1.125rem 1.125rem 1rem;
+        background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+        box-shadow: 0 10px 24px -12px var(--primary-600);
+    }
+
+    .admin-kpi-revenue .admin-kpi-label {
+        order: 0;
+        font-size: 0.875rem;
+        color: rgb(255 255 255 / 0.85);
+    }
+
+    .admin-kpi-revenue .admin-kpi-value {
+        font-size: 2rem;
+        color: #fff;
+    }
+
+    .admin-kpi-revenue .admin-kpi-note,
+    .admin-kpi-revenue .admin-kpi-extra {
+        display: inline-flex;
+        align-self: flex-start;
+        font-size: 0.78125rem;
+        color: #fff;
+    }
+
+    .admin-kpi-revenue .admin-kpi-note {
+        padding: 0.125rem 0.5rem;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.18);
+    }
+
+    .admin-kpi-revenue {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 0.625rem;
+    }
+
+    .admin-kpi-revenue .admin-kpi-label,
+    .admin-kpi-revenue .admin-kpi-value {
+        grid-column: 1 / -1;
+    }
+
+    .admin-kpi-revenue .admin-kpi-extra {
+        align-self: center;
+        color: rgb(255 255 255 / 0.85);
+    }
+}
+
+/* Karty blokov */
+.admin-card {
+    height: 100%;
+    border-radius: var(--admin-radius);
+    background: var(--admin-surface);
+    box-shadow: 0 0 0 1px var(--admin-line);
+    overflow: hidden;
+}
+
+.admin-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.125rem 0.875rem;
+}
+
+.admin-card-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--admin-text);
+}
+
+.admin-card-sub {
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    color: var(--admin-muted);
+}
+
+.admin-card-total {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--admin-text);
+    white-space: nowrap;
+}
+
+.admin-card-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.875rem 1.125rem;
+    border-top: 1px solid var(--admin-line-soft);
+}
+
+.admin-card .admin-widget-empty {
+    padding: 0 1.125rem 1.25rem;
+}
+
+/* Zoznam objednávok a produktov */
+.admin-order-list,
+.admin-product-list {
+    border-top: 1px solid var(--admin-line-soft);
+}
+
+.admin-order-list li + li,
+.admin-product-list li + li {
+    border-top: 1px solid var(--admin-line-soft);
+}
+
+.admin-order-row,
+.admin-product-row {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.625rem;
+    padding: 0.5rem 1.125rem;
+}
+
+.admin-order-row:hover,
+.admin-product-row:hover {
+    background: var(--admin-bg);
+}
+
+.admin-order-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-order-title {
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--admin-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-order-sub {
+    font-size: 0.78125rem;
+    color: var(--admin-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-order-total {
+    min-width: 4.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: end;
+    color: var(--admin-text);
+    white-space: nowrap;
+}
+
+.admin-avatar {
+    display: none;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.admin-avatar.is-success { background: var(--success-50); color: var(--success-700); }
+.admin-avatar.is-warning { background: var(--warning-50); color: var(--warning-700); }
+
+/* Stav: farebná bodka a text. */
+.admin-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.78125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.admin-status::before {
+    content: '';
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.admin-status.is-success { color: var(--success-700); }
+.admin-status.is-warning { color: var(--warning-700); }
+.admin-status.is-danger { color: var(--danger-700); }
+.admin-status.is-info { color: var(--info-700); }
+.admin-status.is-gray { color: var(--admin-muted); }
+.dark .admin-status.is-success { color: var(--success-400); }
+.dark .admin-status.is-warning { color: var(--warning-400); }
+.dark .admin-status.is-danger { color: var(--danger-400); }
+.dark .admin-status.is-info { color: var(--info-400); }
+
+.admin-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 1.375rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-pill.is-warning { background: var(--warning-50); color: var(--warning-700); }
+.admin-pill.is-danger { background: var(--danger-50); color: var(--danger-700); }
+.admin-pill.is-success { background: var(--success-50); color: var(--success-700); }
+.admin-pill.is-gray { background: var(--admin-chip); color: var(--admin-muted); }
+.admin-pill.is-primary { background: var(--primary-50); color: var(--primary-700); }
+.dark .admin-pill.is-warning { background: color-mix(in oklab, var(--warning-500) 16%, transparent); color: var(--warning-300); }
+.dark .admin-pill.is-danger { background: color-mix(in oklab, var(--danger-500) 16%, transparent); color: var(--danger-300); }
+.dark .admin-pill.is-success { background: color-mix(in oklab, var(--success-500) 16%, transparent); color: var(--success-300); }
+.dark .admin-pill.is-primary { background: color-mix(in oklab, var(--primary-500) 16%, transparent); color: var(--primary-300); }
+
+.admin-thumb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    background: var(--primary-50);
+    color: var(--primary-600);
+    overflow: hidden;
+}
+
+.dark .admin-thumb {
+    background: color-mix(in oklab, var(--primary-500) 14%, transparent);
+}
+
+.admin-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-thumb svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Graf tržieb */
+.admin-bars-ctn {
+    padding: 0.25rem 1.125rem 1rem;
+}
+
+.admin-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    height: 10.5rem;
+}
+
+.admin-bars.is-dense {
+    gap: 2px;
+    height: 9.5rem;
+}
+
+.admin-bar {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    height: 100%;
+    min-width: 0;
+}
+
+.admin-bar-fill {
+    display: block;
+    width: 100%;
+    max-width: 2.75rem;
+    border-radius: 0.375rem 0.375rem 0.125rem 0.125rem;
+    background: var(--primary-100);
+}
+
+.is-dense .admin-bar-fill {
+    border-radius: 2px 2px 0 0;
+}
+
+.dark .admin-bar-fill {
+    background: color-mix(in oklab, var(--primary-500) 25%, transparent);
+}
+
+.admin-bar-fill.is-today,
+.dark .admin-bar-fill.is-today {
+    background: var(--primary-600);
+}
+
+.admin-bar-label {
+    font-size: 0.75rem;
+    color: var(--admin-muted);
+    text-transform: capitalize;
+}
+
+.admin-seg {
+    display: inline-flex;
+    gap: 0.125rem;
+    margin-top: 0.875rem;
+    padding: 0.1875rem;
+    border-radius: 0.5rem;
+    background: var(--admin-chip);
+}
+
+.admin-seg button {
+    height: 1.625rem;
+    padding: 0 0.625rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--admin-muted);
+}
+
+.admin-seg button.is-on {
+    background: var(--admin-surface);
+    color: var(--admin-text);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+/* Karta Obchod */
+.admin-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    padding: 0 1.125rem 1.125rem;
+}
+
+.admin-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.625rem;
+    box-shadow: 0 0 0 1px var(--admin-line);
+}
+
+a.admin-stat:hover {
+    background: var(--admin-bg);
+}
+
+.admin-stat-label {
+    font-size: 0.78125rem;
+    color: var(--admin-muted);
+}
+
+.admin-stat-value {
+    font-size: 1rem;
+    font-weight: 650;
+    color: var(--admin-text);
+}
+
+.admin-stat-note {
+    font-size: 0.75rem;
+}
+
+@media (max-width: 47.99rem) {
+    .admin-avatar {
+        display: grid;
+    }
+
+    .admin-order-number {
+        display: none;
+    }
+
+    .admin-order-row .admin-status {
+        display: none;
+    }
+
+    .admin-bars {
+        gap: 0.5rem;
+    }
+}

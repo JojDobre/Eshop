@@ -5,42 +5,107 @@ namespace Modules\Orders\Filament\Widgets;
 use App\Core\Support\CurrencyContext;
 use App\Core\Support\Price;
 use Brick\Money\Currency;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Catalog\Filament\Resources\Products\ProductResource;
+use Modules\Catalog\Filament\Widgets\LowStockProducts;
 use Modules\Orders\Filament\Resources\Orders\OrderResource;
 use Modules\Orders\Models\Order;
 use Modules\Orders\OrderStatus;
-use Modules\Orders\Reports\SalesReport;
+use Modules\Orders\PaymentStatus;
 
-class OrdersOverview extends StatsOverviewWidget
+/**
+ * Súhrn na nástenke: tržby a objednávky dnes, čo čaká na vybavenie a tovar, ktorý dochádza.
+ */
+class OrdersOverview extends Widget
 {
     protected static ?int $sort = 1;
+
+    protected static bool $isLazy = false;
+
+    protected int|string|array $columnSpan = 'full';
+
+    protected string $view = 'orders::filament.widgets.overview';
 
     public static function canView(): bool
     {
         return OrderResource::canAccess();
     }
 
-    protected function getStats(): array
+    /**
+     * @return list<array{key: string, label: string, value: string, note: ?string, tone: string, url: ?string}>
+     */
+    public function cards(): array
     {
         $currency = app(CurrencyContext::class)->current();
         $t = fn (string $key, array $replace = []) => __('orders::admin.widget.'.$key, $replace);
 
-        $counted = fn () => Order::query()->counted();
-        $last30 = $counted()->where('created_at', '>=', now()->subDays(30));
+        $today = $this->revenue(Order::query()->counted()->whereDate('created_at', today()), $currency);
+        $yesterday = $this->revenue(Order::query()->counted()->whereDate('created_at', today()->subDay()), $currency);
+        $ordersToday = Order::query()->counted()->whereDate('created_at', today())->count();
+        $ordersYesterday = Order::query()->counted()->whereDate('created_at', today()->subDay())->count();
 
-        return [
-            Stat::make($t('new_orders'), Order::query()->where('status', OrderStatus::New)->count())
-                ->description($t('new_orders_description'))
-                ->url(OrderResource::getUrl('index', ['filters' => ['status' => ['values' => [OrderStatus::New->value]]]])),
-            Stat::make($t('revenue_today'), Price::format($this->revenue($counted()->whereDate('created_at', today()), $currency), $currency)),
-            Stat::make($t('revenue_30_days'), Price::format($this->revenue(clone $last30, $currency), $currency))
-                ->description(trans_choice('orders::admin.widget.orders_30_days', $count = (clone $last30)->count(), ['count' => $count]))
-                // Malý graf denných tržieb za 30 dní.
-                ->chart(app(SalesReport::class)->daily(30, $currency)['revenue'])
-                ->color('primary'),
+        $change = $yesterday > 0 ? (int) round(($today - $yesterday) / $yesterday * 100) : null;
+
+        $cards = [
+            [
+                'key' => 'revenue',
+                'label' => $t('revenue_today'),
+                'value' => Price::format($today, $currency),
+                'note' => $change === null ? null : $t('vs_yesterday', ['change' => ($change > 0 ? '+' : '').$change]),
+                'tone' => $change === null ? 'muted' : ($change >= 0 ? 'success' : 'danger'),
+                'url' => null,
+                'orders' => trans_choice('orders::admin.widget.orders_count', $ordersToday, ['count' => $ordersToday]),
+            ],
+            [
+                'key' => 'orders',
+                'label' => $t('orders_today'),
+                'value' => (string) $ordersToday,
+                'note' => $t('yesterday', ['count' => $ordersYesterday]),
+                'tone' => 'muted',
+                'url' => OrderResource::getUrl('index'),
+            ],
         ];
+
+        $process = $this->toProcess();
+        $cards[] = [
+            'key' => 'process',
+            'label' => $t('to_process'),
+            'value' => (string) $process['total'],
+            'note' => $process['total'] > 0 ? $t('paid_unpaid', ['paid' => $process['paid'], 'unpaid' => $process['unpaid']]) : $t('all_done'),
+            'tone' => $process['unpaid'] > 0 ? 'warning' : 'muted',
+            'url' => OrderResource::getUrl('index', ['filters' => ['status' => ['values' => [OrderStatus::New->value]]]]),
+        ];
+
+        if (class_exists(LowStockProducts::class) && ProductResource::canAccess()) {
+            $low = LowStockProducts::query()->count();
+            $soldOut = LowStockProducts::query()->where('stock_quantity', '<=', 0)->count();
+            $cards[] = [
+                'key' => 'stock',
+                'label' => $t('low_stock'),
+                'value' => (string) $low,
+                'unit' => trans_choice('orders::admin.widget.products_word', $low),
+                'note' => $low === 0 ? $t('stock_ok') : ($soldOut > 0 ? trans_choice('orders::admin.widget.sold_out_count', $soldOut, ['count' => $soldOut]) : $t('restock_soon')),
+                'tone' => $soldOut > 0 ? 'danger' : ($low > 0 ? 'warning' : 'muted'),
+                'url' => ProductResource::getUrl('index', ['tab' => 'low']),
+            ];
+        }
+
+        return $cards;
+    }
+
+    /**
+     * Nové objednávky (čakajú na spracovanie): spolu, zaplatené a čakajúce na platbu.
+     *
+     * @return array{total: int, paid: int, unpaid: int}
+     */
+    public static function toProcess(): array
+    {
+        $query = fn () => Order::query()->where('status', OrderStatus::New);
+        $total = $query()->count();
+        $paid = $query()->where('payment_status', PaymentStatus::Paid)->count();
+
+        return ['total' => $total, 'paid' => $paid, 'unpaid' => $total - $paid];
     }
 
     /**
@@ -48,7 +113,7 @@ class OrdersOverview extends StatsOverviewWidget
      *
      * @param  Builder<Order>  $query
      */
-    private function revenue(Builder $query, string $currency): int
+    public static function revenue(Builder $query, string $currency): int
     {
         $digits = fn (string $code) => Currency::of($code)->getDefaultFractionDigits();
 

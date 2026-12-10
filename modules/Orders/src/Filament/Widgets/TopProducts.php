@@ -12,7 +12,11 @@ use Modules\Orders\Reports\SalesReport;
  */
 class TopProducts extends Widget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 6;
+
+    protected static bool $isLazy = false;
+
+    protected int|string|array $columnSpan = 'full';
 
     protected string $view = 'orders::filament.widgets.top-products';
 

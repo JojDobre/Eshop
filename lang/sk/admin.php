@@ -11,6 +11,21 @@ return [
         'manage' => 'Správa',
     ],
 
+    'dashboard' => [
+        'greeting' => [
+            'morning' => 'Dobré ráno, :name',
+            'day' => 'Dobrý deň, :name',
+            'evening' => 'Dobrý večer, :name',
+        ],
+        'new_product' => 'Pridať produkt',
+        'orders' => 'Objednávky',
+        'shop' => 'Obchod',
+        'version' => 'Verzia',
+        'up_to_date' => 'aktuálna',
+        'update_available' => 'dostupná :version',
+        'waiting' => 'čaká na vybavenie',
+    ],
+
     'shell' => [
         'overview' => 'Prehľad',
         'messages' => 'Správy',

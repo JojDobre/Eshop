@@ -5,6 +5,7 @@ namespace Modules\Catalog\Filament\Resources\CustomFields;
 use App\Core\Content\ShopLocales;
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -136,15 +137,28 @@ class CustomFieldResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => CatalogFeatures::enabled('extra_custom_fields') ? $query : $query->where('entity', CustomField::PRODUCT))
             ->columns([
-                TextColumn::make('name')->label($t('name'))->description(fn (CustomField $record) => $record->unit),
-                TextColumn::make('entity')->label($t('entity'))->badge()->color('gray')
+                TextColumn::make('name')->label($t('name'))->weight('semibold')->searchable()
+                    // Pod názvom: počet možností alebo jednotka.
+                    ->description(fn (CustomField $record) => collect([
+                        $record->type->hasOptions() ? trans_choice('catalog::admin.custom_fields.options_count', count($record->options ?? []), ['count' => count($record->options ?? [])]) : null,
+                        filled($record->unit) ? __('catalog::admin.custom_fields.unit_short', ['unit' => $record->unit]) : null,
+                    ])->filter()->implode(' · ') ?: null),
+                TextColumn::make('type')->label($t('type'))->badge()->color('gray'),
+                TextColumn::make('entity')->label($t('entity'))
                     ->formatStateUsing(fn (string $state) => $t('entities.'.$state))
                     ->visible(fn () => CatalogFeatures::enabled('extra_custom_fields')),
-                TextColumn::make('type')->label($t('type'))->badge()->color('gray'),
-                IconColumn::make('is_required')->label($t('is_required'))->boolean(),
-                IconColumn::make('is_visible')->label($t('is_visible'))->boolean(),
-                IconColumn::make('is_filterable')->label($t('is_filterable'))->boolean(),
+                IconColumn::make('is_filterable')->label($t('filter_short'))->alignCenter()
+                    ->icon(fn (bool $state) => $state ? Heroicon::OutlinedFunnel : Heroicon::XMark)
+                    ->color(fn (bool $state) => $state ? 'primary' : 'gray')
+                    ->tooltip(fn (bool $state) => $state ? $t('is_filterable') : null),
+                IconColumn::make('is_required')->label($t('is_required'))->boolean()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('is_visible')->label($t('is_visible'))->boolean()->toggleable(isToggledHiddenByDefault: true),
+                AdminColumns::warnings(fn (CustomField $record) => [
+                    ...($record->type->hasOptions() && count($record->options ?? []) === 0 ? [['text' => $t('no_options')]] : []),
+                    ...AdminColumns::missingTranslation($record),
+                ]),
             ])
+            ->searchPlaceholder($t('search'))
             ->defaultSort('position')
             ->reorderable('position')
             ->filters([

@@ -123,6 +123,11 @@ return [
     'pieces' => 'ks',
 
     'manufacturer' => [
+        'search' => 'Hledat výrobce',
+        'no_website' => 'bez webu',
+        'no_address' => 'Chybí adresa výrobce (vyžaduje GPSR)',
+        'summary' => '{1} :count výrobce|[2,4] :count výrobci|[0,*] :count výrobců',
+        'hint' => 'údaje pro bezpečnost výrobků (GPSR)',
         'label' => 'Výrobce',
         'plural' => 'Výrobci',
         'name' => 'Název',
@@ -233,6 +238,13 @@ return [
     ],
 
     'custom_fields' => [
+        'search' => 'Hledat parametr',
+        'options_count' => '{1} :count možnost|[2,4] :count možnosti|[0,*] :count možností',
+        'unit_short' => 'jednotka :unit',
+        'filter_short' => 'Filtr',
+        'no_options' => 'Výběr nemá žádné možnosti',
+        'summary' => '{1} :count parametr|[2,4] :count parametry|[0,*] :count parametrů',
+        'hint' => 'vlastnosti produktů, filtry a pole v pokladně',
         'entity' => 'Pro',
         'entity_help' => 'Kde se pole použije. Pole objednávky vyplňuje zákazník v pokladně.',
         'entities' => [
@@ -310,6 +322,16 @@ return [
     ],
 
     'product_type' => [
+        'search' => 'Hledat typ',
+        'price_per' => 'cena za 1 :unit',
+        'with_shipping' => 's dopravou',
+        'without_shipping' => 'bez dopravy',
+        'one_in_cart' => '1 kus v košíku',
+        'unit_short' => 'Jednotka',
+        'shipping_short' => 'Doprava',
+        'is_unique_short' => 'Jedinečný',
+        'summary' => '{1} :count typ|[2,4] :count typy|[0,*] :count typů',
+        'hint' => 'určují jednotkovou cenu, dopravu a počet kusů v košíku',
         'label' => 'Typ produktu',
         'plural' => 'Typy produktů',
         'none' => 'Bez typu',
@@ -341,6 +363,13 @@ return [
     ],
 
     'addon' => [
+        'search' => 'Hledat doplněk',
+        'text_column' => 'Text od zákazníka',
+        'status' => 'Stav',
+        'active' => 'Aktivní',
+        'inactive' => 'Vypnutý',
+        'summary' => '{1} :count doplněk|[2,4] :count doplňky|[0,*] :count doplňků',
+        'hint' => 'zákazník si je přidá k produktu v košíku',
         'label' => 'doplňková volba',
         'plural' => 'Doplňkové volby',
         'name' => 'Název',
@@ -483,6 +512,12 @@ return [
         'products' => 'Produktů',
     ],
     'availability' => [
+        'name_placeholder' => 'Například Skladem',
+        'search' => 'Hledat stav',
+        'preview_name' => 'Nový stav',
+        'preview_cart' => 'Do košíku',
+        'summary' => '{1} :count stav|[2,4] :count stavy|[0,*] :count stavů',
+        'hint' => 'zákazník je vidí u ceny produktu',
         'label' => 'stav dostupnosti',
         'plural' => 'Stavy dostupnosti',
         'name' => 'Název',

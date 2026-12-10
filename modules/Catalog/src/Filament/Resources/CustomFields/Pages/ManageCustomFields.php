@@ -2,6 +2,7 @@
 
 namespace Modules\Catalog\Filament\Resources\CustomFields\Pages;
 
+use App\Filament\Concerns\HasListSummary;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 use Modules\Catalog\CatalogFeatures;
@@ -10,6 +11,8 @@ use Modules\Catalog\Filament\Resources\CustomFields\CustomFieldResource;
 
 class ManageCustomFields extends ManageRecords
 {
+    use HasListSummary;
+
     protected static string $resource = CustomFieldResource::class;
 
     protected function getHeaderActions(): array
@@ -26,5 +29,10 @@ class ManageCustomFields extends ManageRecords
                 return $data;
             }),
         ];
+    }
+
+    protected function summaryKeys(): array
+    {
+        return ['catalog::admin.custom_fields.summary', 'catalog::admin.custom_fields.hint'];
     }
 }

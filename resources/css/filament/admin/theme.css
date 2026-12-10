@@ -3681,8 +3681,9 @@ body:has(.fi-modal-open) .admin-tabbar {
 /* Stĺpec upozornení so zoznamom v bubline. */
 .admin-warn-cell {
     position: relative;
-    display: inline-flex;
+    display: flex;
     justify-content: center;
+    width: 100%;
 }
 
 .admin-warn-ok {
@@ -3961,3 +3962,58 @@ body:has(.fi-modal-open) .admin-tabbar {
     font-size: 0.875rem;
     font-weight: 700;
 }
+
+.admin-preview-buy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 0.625rem;
+    background: var(--admin-surface);
+    font-size: 0.8125rem;
+}
+
+.admin-preview-buy .admin-preview-price {
+    padding: 0;
+}
+
+.admin-preview-cart {
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.5rem;
+    background: var(--primary-600);
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-preview-cart.is-disabled {
+    background: var(--admin-active);
+    color: var(--admin-muted);
+    text-decoration: line-through;
+}
+
+/* Iniciály v zozname (výrobcovia, sklady, zákazníci). */
+.admin-initials {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.admin-initials.is-primary { background: var(--primary-50); color: var(--primary-700); }
+.admin-initials.is-info { background: var(--info-50); color: var(--info-700); }
+.admin-initials.is-success { background: var(--success-50); color: var(--success-700); }
+.admin-initials.is-danger { background: var(--danger-50); color: var(--danger-700); }
+.admin-initials.is-warning { background: var(--warning-50); color: var(--warning-700); }
+
+.dark .admin-initials { background: color-mix(in oklab, currentColor 14%, transparent); }
+.dark .admin-initials.is-primary { color: var(--primary-300); }
+.dark .admin-initials.is-info { color: var(--info-300); }
+.dark .admin-initials.is-success { color: var(--success-300); }
+.dark .admin-initials.is-danger { color: var(--danger-300); }
+.dark .admin-initials.is-warning { color: var(--warning-300); }

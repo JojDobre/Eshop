@@ -2,9 +2,11 @@
 
 namespace Modules\Catalog\CustomFields;
 
+use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
+use Filament\Support\Icons\Heroicon;
 
-enum CustomFieldType: string implements HasLabel
+enum CustomFieldType: string implements HasIcon, HasLabel
 {
     case Text = 'text';
     case Textarea = 'textarea';
@@ -19,6 +21,21 @@ enum CustomFieldType: string implements HasLabel
     public function getLabel(): string
     {
         return __('catalog::admin.custom_fields.types.'.$this->value);
+    }
+
+    /** Ikona typu hodnoty v zozname parametrov. */
+    public function getIcon(): Heroicon
+    {
+        return match ($this) {
+            self::Text => Heroicon::OutlinedLanguage,
+            self::Textarea => Heroicon::OutlinedBars3BottomLeft,
+            self::Number => Heroicon::OutlinedHashtag,
+            self::Boolean => Heroicon::OutlinedCheckCircle,
+            self::Select, self::MultiSelect => Heroicon::OutlinedListBullet,
+            self::Date => Heroicon::OutlinedCalendarDays,
+            self::Color => Heroicon::OutlinedSwatch,
+            self::Url => Heroicon::OutlinedLink,
+        };
     }
 
     /**

@@ -123,6 +123,11 @@ return [
     'pieces' => 'pcs',
 
     'manufacturer' => [
+        'search' => 'Search manufacturers',
+        'no_website' => 'no website',
+        'no_address' => 'Manufacturer address missing (required by GPSR)',
+        'summary' => '{1} :count manufacturer|[0,*] :count manufacturers',
+        'hint' => 'product safety data (GPSR)',
         'label' => 'Manufacturer',
         'plural' => 'Manufacturers',
         'name' => 'Name',
@@ -233,6 +238,13 @@ return [
     ],
 
     'custom_fields' => [
+        'search' => 'Search parameters',
+        'options_count' => '{1} :count option|[0,*] :count options',
+        'unit_short' => 'unit :unit',
+        'filter_short' => 'Filter',
+        'no_options' => 'The choice has no options',
+        'summary' => '{1} :count parameter|[0,*] :count parameters',
+        'hint' => 'product properties, filters and checkout fields',
         'entity' => 'For',
         'entity_help' => 'Where the field is used. Order fields are filled in by the customer at checkout.',
         'entities' => [
@@ -310,6 +322,16 @@ return [
     ],
 
     'product_type' => [
+        'search' => 'Search types',
+        'price_per' => 'price per 1 :unit',
+        'with_shipping' => 'with shipping',
+        'without_shipping' => 'no shipping',
+        'one_in_cart' => '1 piece in cart',
+        'unit_short' => 'Unit',
+        'shipping_short' => 'Shipping',
+        'is_unique_short' => 'Unique',
+        'summary' => '{1} :count type|[0,*] :count types',
+        'hint' => 'set the unit price, shipping and quantity in the cart',
         'label' => 'Product type',
         'plural' => 'Product types',
         'none' => 'No type',
@@ -341,6 +363,13 @@ return [
     ],
 
     'addon' => [
+        'search' => 'Search add-ons',
+        'text_column' => 'Customer text',
+        'status' => 'Status',
+        'active' => 'Active',
+        'inactive' => 'Off',
+        'summary' => '{1} :count add-on|[0,*] :count add-ons',
+        'hint' => 'customers add them to a product in the cart',
         'label' => 'add-on',
         'plural' => 'Add-on options',
         'name' => 'Name',
@@ -483,6 +512,12 @@ return [
         'products' => 'Products',
     ],
     'availability' => [
+        'name_placeholder' => 'For example In stock',
+        'search' => 'Search statuses',
+        'preview_name' => 'New status',
+        'preview_cart' => 'Add to cart',
+        'summary' => '{1} :count status|[0,*] :count statuses',
+        'hint' => 'customers see them next to the product price',
         'label' => 'availability status',
         'plural' => 'Availability statuses',
         'name' => 'Name',

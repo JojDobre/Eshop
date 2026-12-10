@@ -3,7 +3,9 @@
 namespace App\Filament\Tables;
 
 use App\Core\Content\ShopLocales;
+use BackedEnum;
 use Closure;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +28,30 @@ final class AdminColumns
                 return new HtmlString('<span class="'.($textColor !== null ? 'admin-tag' : 'admin-dot-text').'" style="'.$style.'">'.e($state).'</span>');
             })
             ->searchable();
+    }
+
+    /** Áno / Nie s ikonou (fajka alebo krížik). */
+    public static function yesNo(string $name, string $label): TextColumn
+    {
+        return TextColumn::make($name)->label($label)
+            ->formatStateUsing(fn ($state) => $state ? __('admin.list.yes') : __('admin.list.no'))
+            ->icon(fn ($state) => $state ? Heroicon::Check : Heroicon::XMark)
+            ->iconColor(fn ($state) => $state ? 'success' : 'gray')
+            ->color(fn ($state) => $state ? null : 'gray');
+    }
+
+    /**
+     * Ikona záznamu v jemnom štvorčeku (typ produktu, doplnok, sklad).
+     *
+     * @param  Closure(Model): (BackedEnum|string)|BackedEnum|string  $icon
+     */
+    public static function iconTile(Closure|BackedEnum|string $icon): ViewColumn
+    {
+        return ViewColumn::make('icon_tile')->label('')
+            ->state(fn (Model $record) => $icon instanceof Closure ? $icon($record) : $icon)
+            ->view('filament.tables.icon-tile')
+            ->width('1%')
+            ->extraCellAttributes(['data-mobile' => 'hidden']);
     }
 
     /** Farebná vzorka s hex kódom. */

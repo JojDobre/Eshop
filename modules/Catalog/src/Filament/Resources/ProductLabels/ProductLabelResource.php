@@ -2,18 +2,18 @@
 
 namespace Modules\Catalog\Filament\Resources\ProductLabels;
 
-use App\Filament\Forms\ColorSwatches;
-use App\Filament\Tables\AdminColumns;
-use Filament\Schemas\Components\View;
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
+use App\Filament\Forms\ColorSwatches;
 use App\Filament\Forms\TranslationFields;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;

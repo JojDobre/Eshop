@@ -1279,6 +1279,9 @@ return [
         'custom_color' => 'Vlastná farba',
     ],
     'list' => [
+        'products' => 'Produkty',
+        'yes' => 'Áno',
+        'no' => 'Nie',
         'usage' => 'Použitie',
         'warnings' => 'Upozornenia',
         'no_warnings' => 'Bez upozornení',

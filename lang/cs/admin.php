@@ -1279,6 +1279,9 @@ return [
         'subtitle' => 'Administrace',
     ],
     'list' => [
+        'products' => 'Produkty',
+        'yes' => 'Ano',
+        'no' => 'Ne',
         'usage' => 'Použití',
         'warnings' => 'Upozornění',
         'no_warnings' => 'Bez upozornění',

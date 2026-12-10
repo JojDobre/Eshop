@@ -1279,6 +1279,9 @@ return [
         'subtitle' => 'Administration',
     ],
     'list' => [
+        'products' => 'Products',
+        'yes' => 'Yes',
+        'no' => 'No',
         'usage' => 'Usage',
         'warnings' => 'Warnings',
         'no_warnings' => 'No warnings',

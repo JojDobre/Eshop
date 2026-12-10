@@ -2,7 +2,6 @@
 
 namespace Modules\Catalog\Filament\Resources\Products;
 
-use App\Filament\Tables\AdminColumns;
 use App\Core\Features\FeatureToggles;
 use App\Core\Markets\Markets;
 use App\Core\Support\Currencies;
@@ -11,6 +10,7 @@ use App\Core\Support\Price;
 use App\Filament\AdminGroup;
 use App\Filament\Forms\MoneyInput;
 use App\Filament\Forms\RichText;
+use App\Filament\Tables\AdminColumns;
 use App\Settings\CatalogSettings;
 use App\Settings\TaxSettings;
 use BackedEnum;

@@ -4,6 +4,7 @@ namespace Modules\Catalog\Filament\Resources\Manufacturers;
 
 use App\Filament\AdminGroup;
 use App\Filament\Forms\TranslationFields;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -14,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
 use Modules\Catalog\CustomFields\CustomField;
 use Modules\Catalog\CustomFields\CustomFieldsSection;
@@ -87,10 +89,19 @@ class ManufacturerResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->withCount('products'))
             ->columns([
-                TextColumn::make('name')->label($t('name'))->searchable()->sortable(),
-                TextColumn::make('email')->label($t('email'))->placeholder('—'),
-                TextColumn::make('products_count')->label($t('products'))->badge()->color('gray'),
+                ViewColumn::make('avatar')->label('')->view('filament.tables.initials')->width('1%'),
+                TextColumn::make('name')->label($t('name'))->weight('semibold')->searchable()->sortable()
+                    ->description(fn (Manufacturer $record) => filled($record->website)
+                        ? preg_replace('#^https?://(www\.)?|/$#', '', $record->website)
+                        : ($record->email ?: $t('no_website'))),
+                TextColumn::make('email')->label($t('email'))->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                AdminColumns::usage('products_count', __('admin.list.products')),
+                AdminColumns::warnings(fn (Manufacturer $record) => [
+                    ...(blank($record->address) ? [['text' => $t('no_address')]] : []),
+                    ...((int) $record->products_count === 0 ? [['text' => __('admin.list.unused_warning')]] : []),
+                ]),
             ])
+            ->searchPlaceholder($t('search'))
             ->defaultSort('name')
             ->recordActions([
                 ActionGroup::make([

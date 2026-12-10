@@ -4,6 +4,7 @@ namespace Modules\Catalog\Filament\Resources\ProductTypes;
 
 use App\Filament\AdminGroup;
 use App\Filament\Forms\TranslationFields;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -14,7 +15,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Modules\Catalog\CatalogFeatures;
@@ -84,12 +84,28 @@ class ProductTypeResource extends Resource
 
         return $table
             ->columns([
-                TextColumn::make('name')->label($t('name'))->weight('medium'),
-                TextColumn::make('unit')->label($t('unit'))->formatStateUsing(fn (string $state) => $t('units_long.'.$state)),
-                IconColumn::make('requires_shipping')->label($t('requires_shipping'))->boolean(),
-                IconColumn::make('is_unique')->label($t('is_unique'))->boolean(),
-                TextColumn::make('products_count')->label($t('products'))->counts('products'),
+                AdminColumns::iconTile(fn (ProductType $record) => match (true) {
+                    $record->unit !== 'pcs' => Heroicon::OutlinedScale,
+                    $record->is_unique => Heroicon::OutlinedTag,
+                    ! $record->requires_shipping => Heroicon::OutlinedDocumentText,
+                    default => Heroicon::OutlinedTruck,
+                }),
+                TextColumn::make('name')->label($t('name'))->weight('semibold')->searchable()
+                    // Pod názvom zhrnutie: cena za jednotku, doprava, jeden kus v košíku.
+                    ->description(fn (ProductType $record) => collect([
+                        $record->unit !== 'pcs' ? __('catalog::admin.product_type.price_per', ['unit' => $t('units.'.$record->unit)]) : null,
+                        $record->requires_shipping ? $t('with_shipping') : $t('without_shipping'),
+                        $record->is_unique ? $t('one_in_cart') : null,
+                    ])->filter()->implode(' · ')),
+                TextColumn::make('unit')->label($t('unit_short'))
+                    ->formatStateUsing(fn (string $state) => $state === 'pcs' ? '—' : $t('units.'.$state))
+                    ->tooltip(fn (string $state) => $t('units_long.'.$state)),
+                AdminColumns::yesNo('requires_shipping', $t('shipping_short')),
+                AdminColumns::yesNo('is_unique', $t('is_unique_short')),
+                AdminColumns::usage('products_count', __('admin.list.products')),
             ])
+            ->modifyQueryUsing(fn ($query) => $query->withCount('products'))
+            ->searchPlaceholder($t('search'))
             ->defaultSort('position')
             ->reorderable('position')
             ->recordActions([

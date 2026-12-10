@@ -7,6 +7,7 @@ use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Forms\MoneyInput;
 use App\Filament\Forms\TranslationFields;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -18,9 +19,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Modules\Catalog\CatalogFeatures;
 use Modules\Catalog\Filament\Resources\Addons\Pages\ManageAddons;
@@ -94,12 +93,28 @@ class AddonResource extends Resource
 
         return $table
             ->columns([
-                TextColumn::make('name')->label($t('name'))->weight('medium')->description(fn (Addon $record) => $record->description),
-                TextColumn::make('price')->label($t('price'))->formatStateUsing(fn (Addon $record) => Price::format($record->price, $record->currency)),
-                IconColumn::make('needs_text')->label($t('needs_text'))->boolean(),
-                TextColumn::make('products_count')->label($t('products'))->counts('products'),
-                ToggleColumn::make('is_active')->label($t('is_active')),
+                AdminColumns::iconTile(Heroicon::OutlinedGift),
+                TextColumn::make('name')->label($t('name'))->weight('semibold')->searchable()
+                    ->description(fn (Addon $record) => (int) $record->products_count === 0
+                        ? __('admin.list.unused')
+                        : trans_choice('admin.list.products_count', (int) $record->products_count, ['count' => (int) $record->products_count])),
+                TextColumn::make('price')->label($t('price'))->weight('semibold')
+                    ->formatStateUsing(fn (Addon $record) => '+'.Price::format($record->price, $record->currency)),
+                TextColumn::make('text_label')->label($t('text_column'))->placeholder('—')
+                    ->state(fn (Addon $record) => $record->needs_text ? ($record->text_label ?: $t('needs_text')) : null),
+                // Klik na stav ho prepne (aktívny / vypnutý).
+                TextColumn::make('is_active')->label($t('status'))->badge()
+                    ->formatStateUsing(fn (bool $state) => $state ? $t('active') : $t('inactive'))
+                    ->color(fn (bool $state) => $state ? 'success' : 'gray')
+                    ->extraAttributes(['class' => 'admin-dot-badge'])
+                    ->action(fn (Addon $record) => $record->update(['is_active' => ! $record->is_active])),
+                AdminColumns::warnings(fn (Addon $record) => [
+                    ...((int) $record->products_count === 0 ? [['text' => __('admin.list.unused_warning')]] : []),
+                    ...AdminColumns::missingTranslation($record),
+                ]),
             ])
+            ->modifyQueryUsing(fn ($query) => $query->withCount('products'))
+            ->searchPlaceholder($t('search'))
             ->defaultSort('position')
             ->reorderable('position')
             ->recordActions([

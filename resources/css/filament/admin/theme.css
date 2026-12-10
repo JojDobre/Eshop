@@ -4017,3 +4017,28 @@ body:has(.fi-modal-open) .admin-tabbar {
 .dark .admin-initials.is-success { color: var(--success-300); }
 .dark .admin-initials.is-danger { color: var(--danger-300); }
 .dark .admin-initials.is-warning { color: var(--warning-300); }
+
+/* Čerpanie (kupóny, poukážky). */
+.admin-usage {
+    display: grid;
+    gap: 0.375rem;
+    min-width: 6rem;
+}
+
+.admin-meter {
+    display: block;
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--admin-active);
+}
+
+.admin-meter i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary-600);
+}
+
+.admin-meter.is-warning i { background: var(--warning-500); }
+.admin-meter.is-muted i { background: var(--gray-400); }

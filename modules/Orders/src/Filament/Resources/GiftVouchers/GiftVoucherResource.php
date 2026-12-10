@@ -3,7 +3,6 @@
 namespace Modules\Orders\Filament\Resources\GiftVouchers;
 
 use App\Core\Support\Currencies;
-use App\Core\Support\Price;
 use App\Filament\AdminGroup;
 use App\Filament\Forms\MoneyInput;
 use BackedEnum;
@@ -20,13 +19,14 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Orders\Filament\Resources\Coupons\CouponResource;
 use Modules\Orders\Filament\Resources\GiftVouchers\Pages\ManageGiftVouchers;
+use Modules\Orders\Filament\Resources\Orders\OrderResource;
 use Modules\Orders\GiftVouchers;
 use Modules\Orders\GiftVoucherSettings;
 use Modules\Orders\Models\GiftVoucher;
@@ -102,6 +102,17 @@ class GiftVoucherResource extends Resource
         ];
     }
 
+    /** Stav poukážky: platná, vyčerpaná, expirovaná alebo vypnutá. */
+    public static function status(GiftVoucher $record): string
+    {
+        return match (true) {
+            ! $record->is_active => 'inactive',
+            $record->balance <= 0 => 'used',
+            $record->expires_at !== null && $record->expires_at->isPast() => 'expired',
+            default => 'valid',
+        };
+    }
+
     public static function table(Table $table): Table
     {
         $t = fn (string $key) => __('orders::admin.vouchers.'.$key);
@@ -109,19 +120,29 @@ class GiftVoucherResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with('order'))
             ->columns([
-                TextColumn::make('code')->label($t('code'))->searchable()->copyable()->fontFamily('mono')
-                    ->formatStateUsing(fn (GiftVoucher $record) => $record->formattedCode()),
-                TextColumn::make('balance')->label($t('balance'))->sortable()
-                    ->formatStateUsing(fn (GiftVoucher $record) => Price::format($record->balance, $record->currency))
-                    ->description(fn (GiftVoucher $record) => $t('of').' '.Price::format($record->initial_amount, $record->currency)),
+                TextColumn::make('code')->label($t('voucher'))->searchable(['code', 'recipient_email', 'note'])->copyable()->fontFamily('mono')->weight('semibold')
+                    ->formatStateUsing(fn (GiftVoucher $record) => $record->formattedCode())
+                    ->description(fn (GiftVoucher $record) => $record->recipient_email ?: $record->note),
+                ViewColumn::make('balance')->label($t('balance'))->sortable()->view('orders::filament.tables.voucher-balance'),
                 TextColumn::make('expires_at')->label($t('expires_at'))->date()->placeholder($t('no_expiry'))->sortable()
                     ->color(fn (GiftVoucher $record) => $record->expires_at?->isPast() ? 'danger' : null),
-                TextColumn::make('order.number')->label($t('order'))->placeholder($t('manual'))
-                    ->url(fn (GiftVoucher $record) => $record->order_id ? url('/admin/orders/'.$record->order_id.'/edit') : null),
-                TextColumn::make('recipient_email')->label($t('recipient_email'))->placeholder('—')->toggleable(),
-                IconColumn::make('is_active')->label($t('is_active'))->boolean(),
-                TextColumn::make('created_at')->label($t('created_at'))->date()->sortable()->toggleable(),
+                TextColumn::make('order.number')->label($t('origin'))->placeholder($t('manual'))
+                    ->formatStateUsing(fn (?string $state) => $state ? '#'.$state : null)
+                    ->color(fn (GiftVoucher $record) => $record->order_id ? 'primary' : 'gray')
+                    ->url(fn (GiftVoucher $record) => $record->order_id ? OrderResource::getUrl('view', ['record' => $record->order_id]) : null),
+                TextColumn::make('recipient_email')->label($t('recipient_email'))->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('is_active')->label($t('status'))->badge()
+                    ->state(fn (GiftVoucher $record) => self::status($record))
+                    ->formatStateUsing(fn (string $state) => $t('statuses.'.$state))
+                    ->color(fn (string $state) => match ($state) {
+                        'valid' => 'success',
+                        'expired' => 'danger',
+                        default => 'gray',
+                    })
+                    ->extraAttributes(['class' => 'admin-dot-badge']),
+                TextColumn::make('created_at')->label($t('created_at'))->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->searchPlaceholder($t('search'))
             ->filters([
                 TernaryFilter::make('with_balance')->label($t('with_balance'))
                     ->queries(true: fn (Builder $query) => $query->where('balance', '>', 0), false: fn (Builder $query) => $query->where('balance', 0)),

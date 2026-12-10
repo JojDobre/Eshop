@@ -5,6 +5,7 @@ namespace Modules\Customers\Filament\Resources\CustomerGroups;
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Forms\TranslationFields;
+use App\Filament\Tables\AdminColumns;
 use App\Models\CustomerGroup;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
@@ -15,9 +16,9 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Modules\Customers\CustomerSettings;
 use Modules\Customers\Filament\Resources\CustomerGroups\Pages\ManageCustomerGroups;
@@ -83,12 +84,17 @@ class CustomerGroupResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->withCount('customers'))
             ->columns([
-                TextColumn::make('name')->label($t('name'))->description(fn (CustomerGroup $record) => $record->code)->weight('medium'),
-                TextColumn::make('discount_percent')->label($t('discount_percent'))->suffix(' %')->alignEnd(),
-                IconColumn::make('prices_without_vat')->label($t('prices_without_vat'))->boolean(),
-                IconColumn::make('is_default')->label($t('is_default'))->boolean(),
-                TextColumn::make('customers_count')->label($t('customers'))->badge()->color('gray'),
+                AdminColumns::iconTile(Heroicon::OutlinedUserGroup),
+                TextColumn::make('name')->label($t('name'))->weight('semibold')->searchable()
+                    ->formatStateUsing(fn (?string $state, CustomerGroup $record) => new HtmlString(e($state).($record->is_default ? ' <span class="admin-chip">'.e($t('default_badge')).'</span>' : '')))
+                    ->description(fn (CustomerGroup $record) => filled($record->code) ? $t('code_short').' '.$record->code : null),
+                TextColumn::make('discount_percent')->label($t('discount_short'))->weight('semibold')
+                    ->formatStateUsing(fn ($state) => (float) $state > 0 ? '−'.rtrim(rtrim(number_format((float) $state, 2, ',', ''), '0'), ',').' %' : '—'),
+                TextColumn::make('prices_without_vat')->label($t('prices'))
+                    ->formatStateUsing(fn (bool $state) => $state ? $t('without_vat') : $t('with_vat')),
+                TextColumn::make('customers_count')->label($t('customers'))->sortable(),
             ])
+            ->searchPlaceholder($t('search'))
             ->defaultSort('position')
             ->reorderable('position')
             ->description($t('help'))

@@ -5,7 +5,9 @@ namespace Modules\Catalog\Filament\Resources\Warehouses;
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Forms\TranslationFields;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
@@ -15,7 +17,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
 use Modules\Catalog\CatalogFeatures;
 use Modules\Catalog\Filament\Resources\StockLots\StockLotResource;
@@ -75,19 +77,33 @@ class WarehouseResource extends Resource
         $t = fn (string $key) => __('catalog::admin.warehouse.'.$key);
 
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->withSum('lots', 'quantity'))
+            ->modifyQueryUsing(fn ($query) => $query->withSum('lots', 'quantity')
+                ->withCount(['lots' => fn ($lots) => $lots->where('quantity', '>', 0)]))
             ->columns([
-                TextColumn::make('name')->label($t('name'))->description(fn (Warehouse $record) => $record->code),
-                TextColumn::make('lots_sum_quantity')->label($t('stock'))->badge()->color('gray')->default(0),
-                ToggleColumn::make('is_active')->label($t('is_active')),
+                ViewColumn::make('avatar')->label('')->view('filament.tables.initials')->width('1%'),
+                TextColumn::make('name')->label($t('name'))->weight('semibold')->searchable()
+                    ->description(fn (Warehouse $record) => collect([$record->code, $record->address ?: $t('no_address')])->filter()->implode(' · ')),
+                TextColumn::make('lots_sum_quantity')->label($t('stock'))->weight('semibold')
+                    ->formatStateUsing(fn ($state) => __('catalog::admin.warehouse.pieces', ['count' => (int) $state]))
+                    ->default(0)->color(fn ($state) => (int) $state > 0 ? null : 'gray'),
+                TextColumn::make('lots_count')->label($t('lots'))->color(fn ($state) => (int) $state > 0 ? null : 'gray'),
+                // Klik na stav ho prepne (aktívny / vypnutý).
+                TextColumn::make('is_active')->label($t('status'))->badge()
+                    ->formatStateUsing(fn (bool $state) => $state ? $t('active') : $t('inactive'))
+                    ->color(fn (bool $state) => $state ? 'success' : 'gray')
+                    ->extraAttributes(['class' => 'admin-dot-badge'])
+                    ->action(fn (Warehouse $record) => $record->update(['is_active' => ! $record->is_active])),
+                AdminColumns::warnings(fn (Warehouse $record) => blank($record->address) ? [['text' => $t('no_address_warning')]] : []),
             ])
+            ->searchPlaceholder($t('search'))
             ->defaultSort('position')
             ->reorderable('position')
-            ->description($t('order_help'))
             ->recordActions([
-                EditAction::make()->mutateRecordDataUsing(fn (array $data, Warehouse $record) => FillsContentTranslations::contentTranslationsForForm($record, $data)),
-                // Sklad so zásobami sa nedá zmazať (najprv presun alebo odpis).
-                DeleteAction::make()->hidden(fn (Warehouse $record) => $record->lots()->where('quantity', '!=', 0)->exists() || Warehouse::query()->count() === 1),
+                ActionGroup::make([
+                    EditAction::make()->mutateRecordDataUsing(fn (array $data, Warehouse $record) => FillsContentTranslations::contentTranslationsForForm($record, $data)),
+                    // Sklad so zásobami sa nedá zmazať (najprv presun alebo odpis).
+                    DeleteAction::make()->hidden(fn (Warehouse $record) => $record->lots()->where('quantity', '!=', 0)->exists() || Warehouse::query()->count() === 1),
+                ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
             ])
             ->paginated(false);
     }

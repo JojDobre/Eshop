@@ -398,6 +398,16 @@ return [
     ],
 
     'warehouse' => [
+        'search' => 'Hledat sklad',
+        'no_address' => 'bez adresy',
+        'no_address_warning' => 'Sklad nemá adresu',
+        'pieces' => ':count ks',
+        'lots' => 'Šarže',
+        'status' => 'Stav',
+        'active' => 'Aktivní',
+        'inactive' => 'Vypnutý',
+        'summary' => '{1} :count sklad|[2,4] :count sklady|[0,*] :count skladů',
+        'hint' => 'pořadí určuje, ze kterého skladu se vydává nejdříve',
         'label' => 'sklad',
         'plural' => 'Sklady',
         'default_name' => 'Hlavní sklad',

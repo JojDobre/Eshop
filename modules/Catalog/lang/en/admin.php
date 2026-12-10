@@ -398,6 +398,16 @@ return [
     ],
 
     'warehouse' => [
+        'search' => 'Search warehouses',
+        'no_address' => 'no address',
+        'no_address_warning' => 'The warehouse has no address',
+        'pieces' => ':count pcs',
+        'lots' => 'Batches',
+        'status' => 'Status',
+        'active' => 'Active',
+        'inactive' => 'Off',
+        'summary' => '{1} :count warehouse|[0,*] :count warehouses',
+        'hint' => 'the order decides which warehouse ships first',
         'label' => 'warehouse',
         'plural' => 'Warehouses',
         'default_name' => 'Main warehouse',

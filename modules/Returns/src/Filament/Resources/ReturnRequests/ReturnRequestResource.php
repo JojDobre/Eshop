@@ -3,6 +3,7 @@
 namespace Modules\Returns\Filament\Resources\ReturnRequests;
 
 use App\Filament\AdminGroup;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
@@ -14,6 +15,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use Modules\Orders\Filament\Resources\Orders\OrderResource;
 use Modules\Returns\Filament\Resources\ReturnRequests\Pages\ListReturnRequests;
 use Modules\Returns\Filament\Resources\ReturnRequests\Pages\ViewReturnRequest;
@@ -112,20 +114,38 @@ class ReturnRequestResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with('order'))
             ->columns([
-                TextColumn::make('number')->label($t('number'))->searchable()->weight('medium'),
+                // Číslo žiadosti, pod ním kedy prišla a k akej objednávke.
+                TextColumn::make('number')->label($t('request'))->weight('semibold')
+                    ->searchable(query: fn (Builder $query, string $search) => $query->where('number', 'like', '%'.$search.'%')
+                        ->orWhereHas('order', fn (Builder $order) => $order->where('number', 'like', '%'.$search.'%')->orWhere('billing_name', 'like', '%'.$search.'%')))
+                    ->description(fn (ReturnRequest $record) => AdminColumns::relativeDay($record->created_at).($record->order ? ' · #'.$record->order->number : '')),
+                // Zákazník a dôvod žiadosti.
+                TextColumn::make('order.billing_name')->label($t('customer_reason'))->weight('medium')
+                    ->description(fn (ReturnRequest $record) => Str::limit((string) $record->reason, 60) ?: null),
                 TextColumn::make('type')->label($t('type'))->badge(),
-                TextColumn::make('order.number')->label($t('order'))->searchable(),
-                TextColumn::make('order.billing_name')->label($t('customer'))->searchable(),
-                TextColumn::make('status')->label($t('status'))->badge(),
-                TextColumn::make('deadline_at')->label($t('deadline_at'))->date()->sortable()
-                    ->color(fn (ReturnRequest $record) => $record->isOverdue() ? 'danger' : null),
-                TextColumn::make('created_at')->label($t('created_at'))->date()->sortable(),
+                // Lehota: dátum a koľko dní ostáva; pri vybavenej žiadosti sa nezobrazuje.
+                TextColumn::make('deadline_at')->label($t('deadline_at'))->sortable()
+                    ->state(fn (ReturnRequest $record) => $record->status->isClosed() ? null : $record->deadline_at)
+                    ->formatStateUsing(fn (ReturnRequest $record) => __('returns::admin.deadline_until', ['date' => $record->deadline_at->format('j. n.')]))
+                    ->description(fn (ReturnRequest $record) => $record->status->isClosed() ? null
+                        : trans_choice('returns::admin.days_left', $record->daysLeft(), ['count' => $record->daysLeft()]))
+                    ->color(fn (ReturnRequest $record) => match (true) {
+                        $record->status->isClosed() => null,
+                        $record->daysLeft() <= 3 => 'danger',
+                        $record->daysLeft() <= 14 => 'warning',
+                        default => null,
+                    })
+                    ->placeholder('—'),
+                TextColumn::make('status')->label($t('status'))->badge()
+                    ->extraAttributes(['class' => 'admin-dot-badge']),
+                TextColumn::make('created_at')->label($t('created_at'))->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')->label($t('status'))->options(ReturnStatus::class),
                 SelectFilter::make('type')->label($t('type'))->options(ReturnType::class),
             ])
-            ->defaultSort('created_at', 'desc')
+            ->defaultSort('deadline_at')
+            ->searchPlaceholder($t('search'))
             ->recordActions([ViewAction::make()]);
     }
 

@@ -47,4 +47,15 @@ return [
     'credit_note_created' => 'Dobropis :number byl vystaven.',
     'export' => 'Export CSV',
     'deadline_until' => 'lhůta do :date',
+    'request' => 'Žádost',
+    'customer_reason' => 'Zákazník a důvod',
+    'search' => 'Číslo, zákazník nebo objednávka',
+    'deadline_until' => 'do :date',
+    'summary_open' => '{0} Nic k vyřízení|[1,*] :count k vyřízení',
+    'summary_nearest' => '{0} nejbližší lhůta uplyne dnes|{1} nejbližší lhůta za :count den|[2,4] nejbližší lhůta za :count dny|[5,*] nejbližší lhůta za :count dní|[-1000000,-1] některá lhůta už uplynula',
+    'tabs' => [
+        'open' => 'K vyřízení',
+        'closed' => 'Uzavřené',
+        'all' => 'Všechny',
+    ],
 ];

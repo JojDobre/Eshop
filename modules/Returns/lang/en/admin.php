@@ -47,4 +47,15 @@ return [
     'credit_note_created' => 'Credit note :number has been issued.',
     'export' => 'Export CSV',
     'deadline_until' => 'deadline :date',
+    'request' => 'Request',
+    'customer_reason' => 'Customer and reason',
+    'search' => 'Number, customer or order',
+    'deadline_until' => 'by :date',
+    'summary_open' => '{0} Nothing to resolve|[1,*] :count to resolve',
+    'summary_nearest' => '{0} nearest deadline is today|{1} nearest deadline in :count day|[2,*] nearest deadline in :count days|[-1000000,-1] a deadline has passed',
+    'tabs' => [
+        'open' => 'To resolve',
+        'closed' => 'Closed',
+        'all' => 'All',
+    ],
 ];

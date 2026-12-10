@@ -47,4 +47,15 @@ return [
     'credit_note_created' => 'Dobropis :number bol vystavený.',
     'export' => 'Export CSV',
     'deadline_until' => 'lehota do :date',
+    'request' => 'Žiadosť',
+    'customer_reason' => 'Zákazník a dôvod',
+    'search' => 'Číslo, zákazník alebo objednávka',
+    'deadline_until' => 'do :date',
+    'summary_open' => '{0} Nič na riešenie|[1,*] :count na riešenie',
+    'summary_nearest' => '{0} najbližšia lehota uplynie dnes|{1} najbližšia lehota o :count deň|[2,4] najbližšia lehota o :count dni|[5,*] najbližšia lehota o :count dní|[-1000000,-1] niektorá lehota už uplynula',
+    'tabs' => [
+        'open' => 'Na riešenie',
+        'closed' => 'Uzavreté',
+        'all' => 'Všetky',
+    ],
 ];

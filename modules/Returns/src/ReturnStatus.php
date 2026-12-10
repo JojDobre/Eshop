@@ -23,7 +23,8 @@ enum ReturnStatus: string implements HasColor, HasLabel
         return match ($this) {
             self::New => 'info',
             self::InProgress => 'warning',
-            self::Accepted, self::Completed => 'success',
+            self::Accepted => 'success',
+            self::Completed => 'gray',
             self::Rejected => 'danger',
         };
     }

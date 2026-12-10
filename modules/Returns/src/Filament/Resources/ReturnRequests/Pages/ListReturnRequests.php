@@ -2,10 +2,11 @@
 
 namespace Modules\Returns\Filament\Resources\ReturnRequests\Pages;
 
-use App\Filament\Concerns\HasStatusTabs;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\Returns\Filament\Resources\ReturnRequests\ReturnRequestResource;
 use Modules\Returns\Models\ReturnRequest;
 use Modules\Returns\ReturnOutcome;
@@ -14,8 +15,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ListReturnRequests extends ListRecords
 {
-    use HasStatusTabs;
-
     protected static string $resource = ReturnRequestResource::class;
 
     protected function getHeaderActions(): array
@@ -42,8 +41,46 @@ class ListReturnRequests extends ListRecords
         ];
     }
 
-    protected function statusTabs(): array
+    /** Prehľad: koľko žiadostí čaká na vybavenie a kedy uplynie najbližšia lehota. */
+    public function getSubheading(): ?string
     {
-        return self::columnTabs('status', ReturnStatus::cases());
+        $open = $this->open(ReturnRequest::query());
+        $count = (clone $open)->count();
+        $nearest = (clone $open)->orderBy('deadline_at')->first();
+
+        return collect([
+            trans_choice('returns::admin.summary_open', $count, ['count' => $count]),
+            $nearest ? trans_choice('returns::admin.summary_nearest', $nearest->daysLeft(), ['count' => $nearest->daysLeft()]) : null,
+        ])->filter()->implode(' · ');
+    }
+
+    /** @return array<string, Tab> */
+    public function getTabs(): array
+    {
+        $t = fn (string $key) => __('returns::admin.tabs.'.$key);
+
+        return [
+            'open' => Tab::make($t('open'))->badge($this->open(ReturnRequest::query())->count())->badgeColor('warning')
+                ->modifyQueryUsing(fn (Builder $query) => $this->open($query)),
+            'closed' => Tab::make($t('closed'))->badge($this->closed(ReturnRequest::query())->count())
+                ->modifyQueryUsing(fn (Builder $query) => $this->closed($query)),
+            'all' => Tab::make($t('all'))->badge(ReturnRequest::query()->count()),
+        ];
+    }
+
+    private function open(Builder $query): Builder
+    {
+        return $query->whereNotIn('status', $this->closedStatuses());
+    }
+
+    private function closed(Builder $query): Builder
+    {
+        return $query->whereIn('status', $this->closedStatuses());
+    }
+
+    /** @return list<string> */
+    private function closedStatuses(): array
+    {
+        return collect(ReturnStatus::cases())->filter(fn (ReturnStatus $status) => $status->isClosed())->map->value->values()->all();
     }
 }

@@ -32,7 +32,7 @@ class CustomerGroupResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
-    protected static ?int $navigationSort = 31;
+    protected static ?int $navigationSort = 12;
 
     protected static ?string $slug = 'customer-groups';
 

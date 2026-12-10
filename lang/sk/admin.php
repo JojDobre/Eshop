@@ -8,6 +8,21 @@ return [
         'content' => 'Obsah',
         'settings' => 'Nastavenia',
         'system' => 'Systém',
+        'manage' => 'Správa',
+    ],
+
+    'shell' => [
+        'overview' => 'Prehľad',
+        'messages' => 'Správy',
+        'more' => 'Viac',
+        'close' => 'Zavrieť',
+        'search_menu' => 'Hľadať v administrácii',
+        'search_shortcut' => 'Ctrl K',
+        'store' => 'Obchod',
+        'attention' => 'Na vybavenie',
+        'nothing' => 'Všetko je vybavené.',
+        'version' => 'verzia :version',
+        'subtitle' => 'Administrácia',
     ],
 
     'tabs' => [

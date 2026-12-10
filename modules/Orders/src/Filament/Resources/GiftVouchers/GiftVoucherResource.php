@@ -41,7 +41,7 @@ class GiftVoucherResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGift;
 
-    protected static ?int $navigationSort = 22;
+    protected static ?int $navigationSort = 21;
 
     protected static ?string $slug = 'gift-vouchers';
 

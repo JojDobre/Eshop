@@ -39,7 +39,7 @@ class CustomFieldResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
 
-    protected static ?int $navigationSort = 25;
+    protected static ?int $navigationSort = 14;
 
     protected static ?string $slug = 'custom-fields';
 

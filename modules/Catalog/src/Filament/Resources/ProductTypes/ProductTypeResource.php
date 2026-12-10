@@ -32,7 +32,7 @@ class ProductTypeResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
-    protected static ?int $navigationSort = 25;
+    protected static ?int $navigationSort = 15;
 
     protected static ?string $slug = 'product-types';
 

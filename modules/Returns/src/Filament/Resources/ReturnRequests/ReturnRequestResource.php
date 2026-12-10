@@ -31,7 +31,7 @@ class ReturnRequestResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUturnLeft;
 
-    protected static ?int $navigationSort = 15;
+    protected static ?int $navigationSort = 35;
 
     protected static ?string $slug = 'returns';
 

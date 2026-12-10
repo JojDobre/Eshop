@@ -15,6 +15,7 @@ use App\Settings\BrandingSettings;
 use App\Settings\GeneralSettings;
 use Filament\Actions\CreateAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Enums\UserMenuPosition;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -78,10 +79,18 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.hooks.responsive-tables'))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.hooks.maintenance-notice'))
-            // Viditeľný prepínač denného a nočného režimu vedľa menu používateľa.
-            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.hooks.theme-toggle'))
-            ->sidebarWidth('17rem')
-            ->sidebarCollapsibleOnDesktop()
+            // Rám administrácie: drobčeky, zvonček a obchod v hornej lište, verzia pod menom,
+            // na tablete bočný pás a na mobile spodná lišta s ponukou „Viac“.
+            ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('filament.hooks.topbar-breadcrumbs'))
+            ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_AFTER, fn () => view('filament.hooks.topbar-actions'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.hooks.user-menu-version'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.hooks.sidebar-groups'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_BEFORE, fn () => view('filament.hooks.brand-mark'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => filament()->auth()->check() ? view('filament.hooks.mobile-nav') : '')
+            ->userMenu(position: UserMenuPosition::Sidebar)
+            ->globalSearchKeyBindings(['mod+k'])
+            ->globalSearchFieldSuffix(fn () => __('admin.shell.search_shortcut'))
+            ->sidebarWidth('15.25rem')
             ->maxContentWidth('7xl')
             // Upozornenie pred odchodom zo stránky s neuloženými zmenami vo formulári.
             ->unsavedChangesAlerts()

@@ -887,14 +887,14 @@
 :root {
     --admin-bg: #f6f7f9;
     --admin-surface: #ffffff;
-    --admin-input: #eef0f3;
-    --admin-line: #e3e5e9;
-    --admin-line-soft: #eef0f2;
-    --admin-text: #18181b;
-    --admin-muted: #5f6470;
-    --admin-active: #eaecef;
-    --admin-chip: #f0f1f4;
-    --admin-radius: 1rem;
+    --admin-input: #ffffff;
+    --admin-line: #e5e7eb;
+    --admin-line-soft: #eef0f3;
+    --admin-text: #111827;
+    --admin-muted: #6b7280;
+    --admin-active: #f3f4f6;
+    --admin-chip: #f3f4f6;
+    --admin-radius: 0.75rem;
 }
 
 .dark {
@@ -1144,46 +1144,6 @@
     color: inherit;
     opacity: 0.75;
     padding: 0;
-}
-
-/* ---------- Prepínač denného a nočného režimu v hornej lište ---------- */
-.admin-theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.125rem;
-    padding: 0.1875rem;
-    border-radius: 999px;
-    box-shadow: inset 0 0 0 1px var(--admin-line);
-    background: var(--admin-surface);
-}
-
-.admin-theme-toggle button {
-    display: grid;
-    place-items: center;
-    width: 1.875rem;
-    height: 1.875rem;
-    border-radius: 999px;
-    color: var(--admin-muted);
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.admin-theme-toggle button[aria-pressed='true'] {
-    background: var(--admin-active);
-    color: var(--admin-text);
-}
-
-.admin-theme-toggle button:not([aria-pressed='true']):hover {
-    color: var(--admin-text);
-}
-
-.admin-theme-toggle svg {
-    width: 1rem;
-    height: 1rem;
-}
-
-/* Prepínač v menu používateľa je zbytočný, keď je v lište. */
-.fi-user-menu .fi-theme-switcher {
-    display: none;
 }
 
 /*
@@ -2305,4 +2265,764 @@ a.admin-rank-name:hover {
         text-align: center;
         justify-content: center;
     }
+}
+
+/*
+ * =====================================================================
+ * Rám administrácie podľa návrhu 2026: bočné menu, horná lišta,
+ * bočný pás na tablete a spodná lišta s ponukou „Viac“ na mobile.
+ * =====================================================================
+ */
+:root {
+    --admin-topbar-h: 3.75rem;
+    --admin-rail-w: 4.75rem;
+    --admin-tabbar-h: 4.5rem;
+}
+
+/* ---------- Bočné menu (počítač) ---------- */
+.fi-main-sidebar,
+.dark .fi-main-sidebar {
+    background-color: var(--admin-surface);
+    box-shadow: inset -1px 0 0 var(--admin-line);
+}
+
+.fi-main-sidebar .fi-sidebar-header-ctn,
+.fi-main-sidebar .fi-sidebar-header {
+    background: transparent;
+    box-shadow: none;
+}
+
+.fi-main-sidebar .fi-sidebar-header {
+    height: auto;
+    padding: 0.875rem 1.125rem 0.5rem;
+}
+
+.admin-brand-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    margin-inline-end: 0.625rem;
+    border-radius: 0.5625rem;
+    background: var(--primary-600);
+    color: #fff;
+    font-weight: 700;
+}
+
+.fi-main-sidebar .fi-sidebar-header-logo-ctn {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.fi-main-sidebar .fi-sidebar-header-logo-ctn::after {
+    content: var(--admin-subtitle, none);
+    font-size: 0.75rem;
+    color: var(--admin-muted);
+}
+
+.fi-main-sidebar .fi-logo {
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--primary-700);
+}
+
+.dark .fi-main-sidebar .fi-logo {
+    color: var(--primary-300);
+}
+
+.fi-main-sidebar .fi-sidebar-nav {
+    padding: 0.5rem 0.75rem 0.75rem;
+    gap: 0;
+}
+
+.fi-main-sidebar .fi-sidebar-nav-groups {
+    gap: 0;
+}
+
+.fi-main-sidebar .fi-sidebar-group {
+    gap: 0;
+}
+
+.fi-main-sidebar .fi-sidebar-group-items {
+    gap: 1px;
+}
+
+/* Položky a tlačidlá skupín: rovnaký riadok s ikonou. */
+.fi-main-sidebar .fi-sidebar-item-btn,
+.fi-main-sidebar .fi-sidebar-group-btn {
+    min-height: 2.25rem;
+    padding: 0 0.625rem;
+    gap: 0.625rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.fi-main-sidebar .fi-sidebar-group-btn {
+    cursor: pointer;
+    color: #374151;
+    margin-top: 1px;
+}
+
+.dark .fi-main-sidebar .fi-sidebar-group-btn {
+    color: #d4d4d8;
+}
+
+.fi-main-sidebar .fi-sidebar-group-btn:hover,
+.fi-main-sidebar .fi-sidebar-item-btn:hover {
+    background-color: var(--admin-active);
+}
+
+.fi-main-sidebar .fi-sidebar-group-btn .fi-icon,
+.fi-main-sidebar .fi-sidebar-item-btn > .fi-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--admin-muted);
+}
+
+.fi-main-sidebar .fi-sidebar-group-label {
+    flex: 1;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: inherit;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.fi-main-sidebar .fi-sidebar-item-btn .fi-sidebar-item-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+}
+
+.dark .fi-main-sidebar .fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: #d4d4d8;
+}
+
+/* Šípka skupiny: vpravo pri zbalenej, nadol pri otvorenej. */
+.fi-main-sidebar .fi-sidebar-group-collapse-btn {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-inline-end: -0.125rem;
+    transform: rotate(180deg);
+    color: var(--admin-muted);
+}
+
+.fi-main-sidebar .fi-sidebar-group-collapse-btn .fi-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.fi-main-sidebar .fi-sidebar-group.fi-collapsed .fi-sidebar-group-collapse-btn {
+    transform: rotate(90deg);
+}
+
+.fi-main-sidebar .fi-sidebar-group-collapse-btn,
+.fi-main-sidebar .fi-sidebar-group.fi-collapsed .fi-sidebar-group-collapse-btn {
+    rotate: none;
+}
+
+/* Podpoložky skupiny: odsadené, bez ikon a bez zvislej čiary. */
+.fi-main-sidebar .fi-sidebar-group[data-group-label]:not([data-group-label='']) .fi-sidebar-item-btn {
+    min-height: 2rem;
+    padding-inline-start: 2.375rem;
+}
+
+.fi-main-sidebar .fi-sidebar-group[data-group-label]:not([data-group-label='']) .fi-sidebar-item-label {
+    font-size: 0.84375rem;
+}
+
+.fi-main-sidebar .fi-sidebar-item-grouped-border {
+    display: none;
+}
+
+/* Aktívna položka: jemná farba značky. */
+.fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.dark .fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--primary-50);
+}
+
+.dark .fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: color-mix(in oklab, var(--primary-500) 16%, transparent);
+}
+
+.fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: var(--primary-700);
+    font-weight: 600;
+}
+
+.dark .fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: var(--primary-200);
+}
+
+.fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--primary-600);
+}
+
+/* Počet pri položke (napr. nové objednávky): plná farba značky. */
+.fi-main-sidebar .fi-sidebar-item-btn .fi-badge {
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.375rem;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--primary-600);
+    color: #fff;
+    box-shadow: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Nadpis „Správa“ nad prvou skupinou. */
+.fi-main-sidebar .fi-sidebar-group[data-section-label]::before {
+    content: attr(data-section-label);
+    display: block;
+    padding: 0.875rem 0.625rem 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9ca3af;
+}
+
+/* Nastavenia ako posledná položka pod skupinami. */
+.fi-main-sidebar .fi-sidebar-group.admin-nav-settings {
+    margin-top: 1px;
+}
+
+/* Päta: používateľ s verziou systému. */
+.fi-main-sidebar .fi-sidebar-footer {
+    margin: 0.625rem 0.75rem 0.75rem;
+    padding: 0.625rem 0 0;
+    border-top: 1px solid var(--admin-line);
+}
+
+.fi-main-sidebar .fi-user-menu-trigger {
+    width: 100%;
+    padding: 0.25rem 0.375rem;
+    gap: 0.625rem;
+    border-radius: 0.5rem;
+    text-align: start;
+}
+
+.fi-main-sidebar .fi-user-menu-trigger:hover {
+    background-color: var(--admin-active);
+}
+
+.fi-main-sidebar .fi-user-menu-trigger .fi-avatar {
+    width: 1.875rem;
+    height: 1.875rem;
+}
+
+.fi-main-sidebar .fi-user-menu-trigger-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--admin-text);
+}
+
+.fi-main-sidebar .fi-user-menu-trigger-text::after {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--admin-muted);
+}
+
+/* ---------- Horná lišta (počítač) ---------- */
+.fi-topbar,
+.dark .fi-topbar {
+    height: var(--admin-topbar-h);
+    padding-inline: 2rem;
+    background-color: var(--admin-surface);
+    box-shadow: inset 0 -1px 0 var(--admin-line);
+}
+
+.admin-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    font-size: 0.875rem;
+    color: var(--admin-muted);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.admin-crumbs a:hover {
+    color: var(--admin-text);
+}
+
+.admin-crumbs-current {
+    color: var(--admin-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fi-topbar .fi-topbar-end {
+    gap: 0.75rem;
+}
+
+.fi-topbar .fi-global-search-field {
+    width: 18.75rem;
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp {
+    background-color: var(--admin-bg);
+    border-radius: 0.5625rem;
+    box-shadow: 0 0 0 1px var(--admin-line);
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp-suffix {
+    padding-inline-end: 0.5rem;
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp-suffix,
+.fi-topbar .fi-global-search-field .fi-input-wrp-label {
+    font-size: 0.71875rem;
+    color: var(--admin-muted);
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp-suffix .fi-input-wrp-label {
+    padding: 0 0.3125rem;
+    border-radius: 0.3125rem;
+    background: var(--admin-surface);
+    box-shadow: 0 0 0 1px var(--admin-line);
+}
+
+.admin-topbar-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 0.5625rem;
+    background: var(--admin-surface);
+    box-shadow: 0 0 0 1px var(--admin-line);
+    color: var(--admin-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.admin-topbar-btn:hover {
+    background: var(--admin-active);
+}
+
+.admin-topbar-btn svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.admin-topbar-icon {
+    width: 2.25rem;
+    padding: 0;
+    justify-content: center;
+}
+
+.admin-topbar-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.admin-bell-dot {
+    position: absolute;
+    top: 0.4375rem;
+    right: 0.5rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--danger-500);
+    box-shadow: 0 0 0 2px var(--admin-surface);
+}
+
+.admin-bell-empty {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--admin-muted);
+}
+
+/* ---------- Obsah stránky ---------- */
+.fi-main {
+    padding-inline: 2rem;
+}
+
+.fi-page > .fi-page-header-main-ctn,
+.fi-page-header-main-ctn {
+    row-gap: 1.25rem;
+    padding-block: 1.75rem 2rem;
+}
+
+/* Drobčeky sú v hornej lište, v hlavičke stránky sa neopakujú. */
+.fi-header .fi-breadcrumbs {
+    display: none;
+}
+
+.fi-header-heading {
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Tablet a mobil: bez hornej lišty, bočný pás alebo spodná lišta ---------- */
+.admin-rail,
+.admin-tabbar {
+    display: none;
+}
+
+.admin-mnav-icon {
+    position: relative;
+    display: inline-flex;
+}
+
+.admin-mnav-icon svg,
+.admin-mnav-icon .fi-icon {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.admin-mnav-badge {
+    position: absolute;
+    top: -0.3125rem;
+    right: -0.5625rem;
+    min-width: 1rem;
+    height: 1rem;
+    padding: 0 0.25rem;
+    border-radius: 999px;
+    background: var(--danger-500);
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1rem;
+    text-align: center;
+    box-shadow: 0 0 0 2px var(--admin-surface);
+}
+
+.admin-mnav-label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+/* Počítač (od 80rem): bočné menu na celú výšku, horná lišta len nad obsahom. */
+@media (min-width: 80rem) {
+    .fi-main-sidebar {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 31;
+        height: 100dvh;
+    }
+
+    .fi-body-has-topbar .fi-main-sidebar .fi-sidebar-header {
+        display: flex;
+    }
+
+    .fi-topbar-ctn,
+    .fi-main-ctn {
+        margin-inline-start: var(--sidebar-width);
+    }
+
+    .fi-topbar .fi-topbar-start {
+        display: none;
+    }
+}
+
+/* Tablet a mobil: bez hornej lišty a bez bočného menu (je tu pás alebo spodná lišta). */
+@media (max-width: 79.99rem) {
+    .fi-topbar-ctn {
+        display: none;
+    }
+
+    .fi-layout .fi-main-sidebar,
+    .fi-layout .fi-sidebar-close-overlay {
+        display: none;
+    }
+
+    .fi-main {
+        padding-inline: 1.5rem;
+    }
+}
+
+/* Tablet: bočný pás s ikonami. */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-rail {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 25;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        width: var(--admin-rail-w);
+        padding: 0.75rem 0.375rem;
+        background: var(--admin-surface);
+        box-shadow: inset -1px 0 0 var(--admin-line);
+    }
+
+    .fi-layout {
+        padding-inline-start: var(--admin-rail-w);
+    }
+}
+
+.admin-rail-brand {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 0.625rem;
+    border-radius: 0.625rem;
+    background: var(--primary-600);
+    color: #fff;
+    font-weight: 700;
+}
+
+.admin-rail-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3125rem;
+    width: 100%;
+    padding: 0.625rem 0.125rem 0.5rem;
+    border-radius: 0.75rem;
+    color: var(--admin-muted);
+}
+
+.admin-rail-item:hover {
+    color: var(--admin-text);
+}
+
+.admin-rail-item.is-active {
+    background: var(--primary-50);
+    color: var(--primary-700);
+}
+
+.dark .admin-rail-item.is-active {
+    background: color-mix(in oklab, var(--primary-500) 16%, transparent);
+    color: var(--primary-200);
+}
+
+.admin-rail-item .admin-mnav-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-rail-spacer {
+    flex: 1;
+}
+
+/* Mobil: spodná lišta. */
+@media (max-width: 47.99rem) {
+    .admin-tabbar {
+        position: fixed;
+        inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom)) 0.75rem;
+        z-index: 40;
+        display: flex;
+        gap: 0.125rem;
+        padding: 0.375rem;
+        border-radius: 1.375rem;
+        background: color-mix(in oklab, var(--admin-surface) 94%, transparent);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 0 0 1px var(--admin-line), 0 10px 30px -10px rgb(0 0 0 / 0.25);
+    }
+
+    .fi-main {
+        padding-inline: 1rem;
+        padding-bottom: calc(var(--admin-tabbar-h) + 1.5rem + env(safe-area-inset-bottom));
+    }
+}
+
+.admin-tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.5rem 0 0.4375rem;
+    border-radius: 1rem;
+    color: var(--admin-muted);
+}
+
+.admin-tab.is-active {
+    background: var(--primary-50);
+    color: var(--primary-700);
+}
+
+.dark .admin-tab.is-active {
+    background: color-mix(in oklab, var(--primary-500) 16%, transparent);
+    color: var(--primary-200);
+}
+
+.admin-tab.is-active.is-dimmed {
+    background: transparent;
+    color: var(--admin-muted);
+}
+
+/* Ponuka „Viac“: list zdola (mobil), okno vľavo vedľa pásu (tablet). */
+.admin-more-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background: rgb(17 24 39 / 0.35);
+}
+
+.admin-more {
+    position: fixed;
+    inset: auto 0.5rem 0.5rem 0.5rem;
+    z-index: 38;
+    max-height: calc(100dvh - 4rem);
+    overflow-y: auto;
+    padding: 0.625rem 1rem calc(var(--admin-tabbar-h) + 1rem);
+    border-radius: 1.5rem;
+    background: var(--admin-surface);
+    box-shadow: 0 -10px 40px -10px rgb(0 0 0 / 0.3);
+    scrollbar-width: none;
+}
+
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-more {
+        inset: 0.75rem auto 0.75rem calc(var(--admin-rail-w) + 0.75rem);
+        width: 26rem;
+        max-height: none;
+        padding-bottom: 1rem;
+    }
+
+    .admin-more-grip {
+        display: none !important;
+    }
+}
+
+.admin-more-enter {
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.admin-more-from {
+    transform: translateY(1.5rem);
+    opacity: 0;
+}
+
+.admin-more-grip {
+    display: block;
+    width: 2.5rem;
+    height: 0.3125rem;
+    margin: 0 auto 0.75rem;
+    border-radius: 999px;
+    background: var(--admin-line);
+}
+
+.admin-more-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding: 0 0.875rem;
+    border-radius: 0.75rem;
+    background: var(--admin-bg);
+    color: var(--admin-muted);
+}
+
+.admin-more-search svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+}
+
+.admin-more-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: 0.9375rem;
+    color: var(--admin-text);
+    outline: none;
+}
+
+.admin-more-group h2 {
+    margin: 1.25rem 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--admin-muted);
+}
+
+.admin-more-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem 0.5rem;
+}
+
+.admin-more-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--admin-text);
+    line-height: 1.2;
+}
+
+.admin-more-tile-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.875rem;
+    height: 2.875rem;
+    border-radius: 0.875rem;
+    background: var(--admin-active);
+    color: #374151;
+}
+
+.dark .admin-more-tile-icon {
+    color: #d4d4d8;
+}
+
+.admin-more-tile-icon .fi-icon,
+.admin-more-tile-icon svg {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.admin-more-tile.is-active .admin-more-tile-icon {
+    background: var(--primary-50);
+    color: var(--primary-700);
+}
+
+.admin-more-rows {
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--admin-line);
+}
+
+.admin-more-row {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3rem;
+    padding: 0 0.25rem;
+    border-bottom: 1px solid var(--admin-line-soft);
+    font-size: 0.9375rem;
+    color: var(--admin-text);
+}
+
+.admin-more-row:last-child {
+    border-bottom: 0;
+}
+
+.admin-more-row span {
+    flex: 1;
+}
+
+.admin-more-row svg,
+.admin-more-row .fi-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    color: var(--admin-muted);
 }

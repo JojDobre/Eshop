@@ -37,7 +37,7 @@ class AddonResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGift;
 
-    protected static ?int $navigationSort = 26;
+    protected static ?int $navigationSort = 16;
 
     protected static ?string $slug = 'addons';
 

@@ -19,21 +19,29 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group as TableGroup;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
+use Illuminate\View\ComponentAttributeBag;
 use Modules\Orders\Actions\IssueDownloads;
 use Modules\Orders\CheckoutFields;
 use Modules\Orders\Filament\Resources\Orders\Pages\ListOrders;
 use Modules\Orders\Filament\Resources\Orders\Pages\ViewOrder;
 use Modules\Orders\Filament\ShipmentActions;
+use Modules\Orders\Filament\Widgets\OrdersToProcess;
 use Modules\Orders\Models\DownloadLink;
 use Modules\Orders\Models\Order;
 use Modules\Orders\Models\OrderHistoryEntry;
 use Modules\Orders\OrderStatus;
 use Modules\Orders\PaymentStatus;
+use Modules\Payments\PaymentType;
+use Modules\Shipping\ShippingType;
 use UnitEnum;
+
+use function Filament\Support\generate_icon_html;
 
 class OrderResource extends Resource
 {
@@ -90,31 +98,48 @@ class OrderResource extends Resource
         $t = fn (string $key) => __('orders::admin.'.$key);
 
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('items.product'))
             ->columns([
-                TextColumn::make('number')->label($t('number'))->searchable()->weight('medium'),
-                TextColumn::make('created_at')->label($t('created_at'))->dateTime()->sortable(),
+                TextColumn::make('number')->label($t('list.order'))->searchable()->weight('semibold')
+                    ->formatStateUsing(fn (string $state) => '#'.$state)
+                    ->description(fn (Order $record) => OrdersToProcess::when($record->created_at)),
+                TextColumn::make('created_at')->label($t('created_at'))->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('billing_name')->label($t('customer'))
-                    ->description(fn (Order $record) => $record->billing_company ?: $record->email)
+                    ->description(fn (Order $record) => $record->billing_company ?: ($record->shipping_city ?: $record->billing_city))
                     ->searchable(['billing_name', 'billing_company', 'email', 'phone'])
                     // Na mobile hneď pod číslom objednávky.
                     ->extraCellAttributes(['data-mobile' => 'subtitle']),
+                TextColumn::make('status')->label($t('status'))->badge()
+                    ->extraAttributes(['class' => 'admin-dot-badge']),
+                ViewColumn::make('items')->label($t('list.items'))
+                    ->view('orders::filament.tables.order-items')
+                    ->extraCellAttributes(['data-mobile' => 'hidden'])
+                    ->visibleFrom('lg'),
+                TextColumn::make('shipping_method_name')->label($t('shipping'))
+                    ->icon(fn (Order $record) => match ($record->shipping_type) {
+                        ShippingType::Pickup => Heroicon::OutlinedBuildingStorefront,
+                        ShippingType::PickupPoint => Heroicon::OutlinedMapPin,
+                        ShippingType::None => Heroicon::OutlinedCloudArrowDown,
+                        default => Heroicon::OutlinedTruck,
+                    })
+                    ->iconColor('gray')
+                    ->toggleable(),
+                TextColumn::make('payment_method_name')->label($t('list.payment'))
+                    ->description(fn (Order $record) => self::paymentNote($record))
+                    ->toggleable(),
                 TextColumn::make('total')->label($t('total'))
                     ->formatStateUsing(fn (Order $record) => Price::format($record->total, $record->currency))
-                    ->alignEnd()->sortable(),
-                TextColumn::make('status')->label($t('status'))->badge(),
-                TextColumn::make('payment_status')->label($t('payment_status'))->badge()
-                    ->description(fn (Order $record) => $record->payment_method_name),
-                TextColumn::make('shipping_method_name')->label($t('shipping'))->toggleable(),
+                    ->weight('semibold')->alignEnd()->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
-            // Skupiny podľa stavu v poradí vybavovania: nové, spracúvajú sa, … , zrušené.
+            ->searchPlaceholder($t('list.search_placeholder'))
+            // Zoskupenie podľa stavu je voliteľné, v poradí vybavovania: nové, spracúvajú sa, … , zrušené.
             ->groups([
                 TableGroup::make('status')->label($t('status'))->titlePrefixedWithLabel(false)
                     ->orderQueryUsing(fn (Builder $query, string $direction) => $query->orderByRaw(
                         'CASE status '.collect(OrderStatus::cases())->map(fn (OrderStatus $status, int $i) => "WHEN '{$status->value}' THEN {$i}")->implode(' ').' ELSE 99 END '.($direction === 'desc' ? 'desc' : 'asc'),
                     )),
             ])
-            ->defaultGroup('status')
             ->filters([
                 SelectFilter::make('status')->label($t('status'))->options(OrderStatus::class)->multiple(),
                 SelectFilter::make('payment_status')->label($t('payment_status'))->options(PaymentStatus::class),
@@ -122,6 +147,23 @@ class OrderResource extends Resource
             ->recordUrl(fn (Order $record) => static::getUrl('view', ['record' => $record]))
             ->recordActions([ViewAction::make()])
             ->toolbarActions([BulkActionGroup::make([ShipmentActions::bulk()])]);
+    }
+
+    /** Stav platby pod spôsobom platby: zaplatená, pri prevzatí (dobierka) alebo čaká na platbu. */
+    private static function paymentNote(Order $record): HtmlString
+    {
+        $t = fn (string $key) => __('orders::admin.list.'.$key);
+
+        [$text, $tone, $icon] = match (true) {
+            $record->payment_status === PaymentStatus::Paid => [$t('paid'), 'success', Heroicon::Check],
+            $record->status === OrderStatus::Cancelled => [$record->payment_status->getLabel(), 'muted', null],
+            in_array($record->payment_type, [PaymentType::CashOnDelivery, PaymentType::Cash], true) => [$t('on_delivery'), 'muted', null],
+            default => [$t('awaiting_payment'), 'warning', Heroicon::OutlinedClock],
+        };
+
+        $iconHtml = $icon ? generate_icon_html($icon, attributes: new ComponentAttributeBag(['class' => 'admin-inline-icon']))?->toHtml() : '';
+
+        return new HtmlString('<span class="admin-tone-'.$tone.'">'.$iconHtml.e($text).'</span>');
     }
 
     public static function infolist(Schema $schema): Schema

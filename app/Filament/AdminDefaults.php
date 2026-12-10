@@ -2,8 +2,13 @@
 
 namespace App\Filament;
 
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
 /**
@@ -33,6 +38,18 @@ final class AdminDefaults
                 ->seconds(false)
                 ->firstDayOfWeek(1);
         });
+
+        // Pridanie a úprava záznamu v okne bočného editora: na desktope ukotvený panel vedľa tabuľky,
+        // na mobile spodný panel (vzhľad rieši theme.css cez triedu admin-side-editor).
+        foreach ([CreateAction::class, EditAction::class, ViewAction::class] as $action) {
+            $action::configureUsing(fn ($instance) => $instance
+                ->slideOver()
+                ->modalWidth(Width::Large)
+                ->extraModalWindowAttributes(['class' => 'admin-side-editor']));
+        }
+
+        // Tlačidlo pre nový záznam so znamienkom plus ako v návrhu.
+        CreateAction::configureUsing(fn (CreateAction $action) => $action->icon(Heroicon::Plus));
 
         Table::configureUsing(fn (Table $table) => $table
             ->paginationPageOptions([10, 25, 50, 100])

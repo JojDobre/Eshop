@@ -3512,3 +3512,315 @@ a.admin-stat:hover {
         gap: 0.5rem;
     }
 }
+
+/* ==========================================================================
+   Bočný editor (pridanie a úprava záznamu) podľa návrhu 2026
+   ========================================================================== */
+.fi-modal-window.admin-side-editor {
+    background: var(--admin-surface);
+}
+
+.fi-modal-window.admin-side-editor .fi-modal-header {
+    border-bottom: 1px solid var(--admin-line);
+    padding-bottom: 1rem;
+}
+
+.fi-modal-window.admin-side-editor .fi-modal-heading {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.fi-modal-window.admin-side-editor .fi-modal-footer {
+    border-top: 1px solid var(--admin-line);
+    padding-top: 1rem;
+}
+
+.fi-modal-window.admin-side-editor .fi-modal-footer-actions {
+    justify-content: flex-end;
+}
+
+/* Desktop: panel ukotvený vpravo pod hornou lištou, obsah stránky sa zúži vedľa neho. */
+@media (min-width: 80rem) {
+    .fi-modal:has(.admin-side-editor) > .fi-modal-close-overlay {
+        background: rgb(17 24 39 / 0.04);
+        backdrop-filter: none;
+    }
+
+    .fi-modal-window.admin-side-editor {
+        position: fixed;
+        top: 4.75rem;
+        bottom: 1.5rem;
+        inset-inline-end: 2rem;
+        height: auto !important;
+        max-width: 26rem;
+        border: 1px solid var(--admin-line);
+        border-radius: 0.75rem;
+        box-shadow: 0 18px 40px -20px rgb(17 24 39 / 0.25);
+    }
+
+    body:has(.fi-modal-open .admin-side-editor) .fi-main-ctn {
+        padding-inline-end: 28rem;
+        transition: padding 0.2s ease;
+    }
+}
+
+/* Mobil: spodný panel s úchytom. */
+@media (max-width: 47.99rem) {
+    .fi-modal-window.admin-side-editor {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        max-width: none;
+        height: auto !important;
+        max-height: 92dvh;
+        border-radius: 1.25rem 1.25rem 0 0;
+        padding-top: 0.5rem;
+    }
+
+    .fi-modal-window.admin-side-editor::before {
+        content: '';
+        display: block;
+        flex: none;
+        width: 2.5rem;
+        height: 0.3rem;
+        margin: 0 auto;
+        border-radius: 999px;
+        background: var(--admin-line);
+    }
+
+    .fi-modal-window.admin-side-editor.fi-transition-enter-start,
+    .fi-modal-window.admin-side-editor.fi-transition-leave-end {
+        --tw-translate-x: 0 !important;
+        --tw-translate-y: 100% !important;
+    }
+
+    .fi-modal-window.admin-side-editor.fi-transition-enter-end,
+    .fi-modal-window.admin-side-editor.fi-transition-leave-start {
+        --tw-translate-y: 0 !important;
+    }
+
+    .fi-modal-window.admin-side-editor .fi-modal-footer-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .fi-modal-window.admin-side-editor .fi-modal-footer-actions > * {
+        width: 100%;
+    }
+}
+
+/* Otvorené okno má prednosť pred spodnou lištou. */
+body:has(.fi-modal-open) .admin-tabbar {
+    z-index: 30;
+}
+
+/* ==========================================================================
+   Zoznamy podľa návrhu 2026
+   ========================================================================== */
+
+/* Záložky: od tabletu podčiarknuté s počtom, na mobile ostávajú pilulky. */
+@media (min-width: 48rem) {
+    .fi-resource-list-records-page .fi-tabs,
+    .fi-resource-manage-records-page .fi-tabs {
+        gap: 1.5rem;
+        box-shadow: inset 0 -1px 0 var(--admin-line);
+    }
+
+    .fi-resource-list-records-page .fi-tabs .fi-tabs-item,
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item {
+        border-radius: 0;
+        height: 2.5rem;
+        padding-inline: 0.125rem;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .fi-resource-list-records-page .fi-tabs .fi-tabs-item:hover,
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item:hover {
+        background: transparent;
+        color: var(--admin-text);
+    }
+
+    .fi-resource-list-records-page .fi-tabs .fi-tabs-item.fi-active,
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item.fi-active {
+        background: transparent;
+        color: var(--admin-text);
+        font-weight: 600;
+        box-shadow: inset 0 -2px 0 var(--primary-600);
+    }
+
+    .fi-resource-list-records-page .fi-tabs .fi-tabs-item .fi-badge,
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item .fi-badge {
+        color: var(--admin-muted);
+        font-weight: 500;
+        opacity: 1;
+    }
+}
+
+.admin-chip {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: 0.375rem;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    background: var(--admin-active);
+    color: var(--admin-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    vertical-align: 0.0625rem;
+}
+
+.admin-strike {
+    color: var(--admin-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+/* Stĺpec upozornení so zoznamom v bubline. */
+.admin-warn-cell {
+    position: relative;
+    display: inline-flex;
+    justify-content: center;
+}
+
+.admin-warn-ok {
+    color: var(--gray-300);
+}
+
+.admin-warn-ok .fi-icon,
+.admin-warn-badge .fi-icon,
+.admin-warn-item > .fi-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.admin-warn-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.admin-warn-badge.admin-tone-warning { background: color-mix(in oklab, var(--warning-500) 14%, transparent); }
+.admin-warn-badge.admin-tone-danger { background: color-mix(in oklab, var(--danger-500) 12%, transparent); }
+
+.admin-warn-pop {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    inset-inline-end: -1rem;
+    z-index: 20;
+    width: 18.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--admin-line);
+    border-radius: 0.75rem;
+    background: var(--admin-surface);
+    box-shadow: 0 16px 36px -16px rgb(17 24 39 / 0.3);
+    text-align: start;
+    white-space: normal;
+}
+
+.admin-warn-title {
+    margin-bottom: 0.5rem;
+    color: var(--admin-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.admin-warn-item {
+    display: flex;
+    gap: 0.625rem;
+    padding: 0.625rem;
+    border-radius: 0.5rem;
+    background: var(--admin-bg);
+    font-size: 0.8125rem;
+}
+
+.admin-warn-item + .admin-warn-item {
+    margin-top: 0.375rem;
+}
+
+.admin-warn-item p {
+    color: var(--admin-text);
+}
+
+.admin-warn-item .admin-link {
+    font-weight: 500;
+}
+
+/* Panel nástrojov tabuľky: hľadanie vľavo, ostatné ovládacie prvky vpravo. */
+@media (min-width: 48rem) {
+    .fi-ta-header-toolbar > div:last-child {
+        order: -1;
+        flex: 1;
+    }
+
+    .fi-ta-header-toolbar > div:last-child .fi-ta-search-field {
+        width: 100%;
+        max-width: 22rem;
+        margin-inline-end: auto;
+    }
+}
+
+/* Náhľady položiek objednávky v zozname. */
+.admin-thumbs {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.admin-thumb.admin-thumb-sm {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.375rem;
+}
+
+.admin-thumb.admin-thumb-sm svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.admin-thumb-more {
+    background: var(--admin-active);
+    color: var(--admin-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.admin-inline-icon {
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-inline-end: 0.25rem;
+    vertical-align: -0.125rem;
+}
+
+.admin-tone-success { color: var(--success-600); }
+.admin-tone-muted { color: var(--admin-muted); }
+.dark .admin-tone-success { color: var(--success-400); }
+
+/* Stav ako pilulka s bodkou (zoznam objednávok). */
+.admin-dot-badge .fi-badge::before {
+    content: '';
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: currentColor;
+}
+
+.admin-dot-badge .fi-badge {
+    border-radius: 999px;
+    box-shadow: none;
+    gap: 0.375rem;
+    font-weight: 600;
+}
+
+@media (min-width: 48rem) {
+    .fi-resource-list-records-page .fi-tabs,
+    .fi-resource-manage-records-page .fi-tabs {
+        border-radius: 0;
+    }
+}

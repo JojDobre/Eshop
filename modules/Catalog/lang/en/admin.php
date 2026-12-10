@@ -21,6 +21,38 @@ return [
     ],
 
     'product' => [
+
+        'search_placeholder' => 'Search name or code',
+
+        'summary_warnings' => ':count with warnings',
+
+        'warnings' => [
+
+            'column' => 'Warnings',
+
+            'none' => 'No warnings',
+
+            'count' => '{1} :count warning|[0,*] :count warnings',
+
+            'translation' => 'Missing translation: :locales',
+
+            'translate' => 'Translate',
+
+            'sold_out' => 'Product is sold out',
+
+            'low_stock' => 'Only :count pcs left in stock',
+
+            'restock' => 'Restock',
+
+            'no_image' => 'Product has no photo',
+
+            'add_image' => 'Add photo',
+
+            'no_category' => 'Product is not in any category',
+
+            'add_category' => 'Assign category',
+
+        ],
         'quick_edit' => 'Quick edit',
         'bulk_categories' => 'Add to categories',
         'bulk_categories_replace' => 'Replace current categories',
@@ -84,6 +116,7 @@ return [
         'summary_visible' => ':count in shop',
         'summary_sold_out' => 'sold out: :count',
         'tabs' => [
+            'warnings' => 'With warnings',
             'all' => 'All',
             'visible' => 'In shop',
             'low' => 'Running low',

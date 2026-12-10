@@ -21,6 +21,38 @@ return [
     ],
 
     'product' => [
+
+        'search_placeholder' => 'Hledat název nebo kód',
+
+        'summary_warnings' => ':count s upozorněním',
+
+        'warnings' => [
+
+            'column' => 'Upozornění',
+
+            'none' => 'Bez upozornění',
+
+            'count' => '{1} :count upozornění|[2,4] :count upozornění|[0,*] :count upozornění',
+
+            'translation' => 'Chybí překlad: :locales',
+
+            'translate' => 'Přeložit',
+
+            'sold_out' => 'Produkt je vyprodaný',
+
+            'low_stock' => 'Skladem zbývá :count ks',
+
+            'restock' => 'Doplnit sklad',
+
+            'no_image' => 'Produkt nemá fotku',
+
+            'add_image' => 'Přidat fotku',
+
+            'no_category' => 'Produkt není v žádné kategorii',
+
+            'add_category' => 'Přiřadit kategorii',
+
+        ],
         'quick_edit' => 'Rychlá úprava',
         'bulk_categories' => 'Zařadit do kategorií',
         'bulk_categories_replace' => 'Nahradit dosavadní kategorie',
@@ -84,6 +116,7 @@ return [
         'summary_visible' => ':count v obchodě',
         'summary_sold_out' => 'vyprodáno: :count',
         'tabs' => [
+            'warnings' => 'S upozorněním',
             'all' => 'Všechny',
             'visible' => 'V obchodě',
             'low' => 'Dochází',

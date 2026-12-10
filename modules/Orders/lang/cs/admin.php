@@ -263,4 +263,23 @@ return [
         'label' => 'Udělejte zkušební objednávku',
         'help' => 'Nakupte v obchodě jako zákazník, zkontrolujte e-maily a objednávku pak zrušte.',
     ],
+    'list' => [
+        'order' => 'Objednávka',
+        'items' => 'Položky',
+        'payment' => 'Platba',
+        'search_placeholder' => 'Číslo, jméno, e-mail nebo telefon',
+        'paid' => 'Zaplacená',
+        'on_delivery' => 'Při převzetí',
+        'awaiting_payment' => 'Čeká na platbu',
+        'summary_to_process' => ':count k vyřízení',
+        'summary_today' => '{1} dnes :count objednávka za :amount|[2,4] dnes :count objednávky za :amount|[0,*] dnes :count objednávek za :amount',
+        'tabs' => [
+            'to_process' => 'K vyřízení',
+            'awaiting_payment' => 'Čekají na platbu',
+            'shipped' => 'Na cestě',
+            'completed' => 'Vyřízené',
+            'cancelled' => 'Stornované',
+            'all' => 'Všechny',
+        ],
+    ],
 ];

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Modules\Catalog\Filament\Pages\ManageCatalogSettings;
 use Modules\Catalog\Filament\Resources\Products\ProductResource;
 use Modules\Catalog\Models\Product;
+use Modules\Catalog\ProductWarnings;
 use Throwable;
 
 class ListProducts extends ListRecords
@@ -34,6 +35,7 @@ class ListProducts extends ListRecords
             trans_choice('catalog::admin.product.summary_total', $counts['all'], ['count' => $counts['all']]),
             __('catalog::admin.product.summary_visible', ['count' => $counts['visible']]),
             $counts['sold_out'] > 0 ? __('catalog::admin.product.summary_sold_out', ['count' => $counts['sold_out']]) : null,
+            $counts['warnings'] > 0 ? __('catalog::admin.product.summary_warnings', ['count' => $counts['warnings']]) : null,
         ])->filter()->implode(' · ');
     }
 
@@ -57,6 +59,8 @@ class ListProducts extends ListRecords
                 ->modifyQueryUsing(fn (Builder $query) => self::soldOut($query)),
             'hidden' => Tab::make($t('hidden'))->badge($counts['hidden'])
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('is_visible', false)),
+            'warnings' => Tab::make($t('warnings'))->badge($counts['warnings'])
+                ->modifyQueryUsing(fn (Builder $query) => app(ProductWarnings::class)->scope($query)),
         ];
     }
 
@@ -69,6 +73,7 @@ class ListProducts extends ListRecords
             'low' => self::lowStock(Product::query())->count(),
             'sold_out' => self::soldOut(Product::query())->count(),
             'hidden' => Product::query()->where('is_visible', false)->count(),
+            'warnings' => app(ProductWarnings::class)->scope(Product::query())->count(),
         ];
     }
 

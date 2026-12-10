@@ -285,4 +285,23 @@ return [
         'label' => 'Urobte skúšobnú objednávku',
         'help' => 'Nakúpte v obchode ako zákazník, skontrolujte e-maily a objednávku potom zrušte.',
     ],
+    'list' => [
+        'order' => 'Objednávka',
+        'items' => 'Položky',
+        'payment' => 'Platba',
+        'search_placeholder' => 'Číslo, meno, e-mail alebo telefón',
+        'paid' => 'Zaplatená',
+        'on_delivery' => 'Pri prevzatí',
+        'awaiting_payment' => 'Čaká na platbu',
+        'summary_to_process' => ':count na vybavenie',
+        'summary_today' => '{1} dnes :count objednávka za :amount|[2,4] dnes :count objednávky za :amount|[0,*] dnes :count objednávok za :amount',
+        'tabs' => [
+            'to_process' => 'Na vybavenie',
+            'awaiting_payment' => 'Čakajú na platbu',
+            'shipped' => 'Na ceste',
+            'completed' => 'Vybavené',
+            'cancelled' => 'Stornované',
+            'all' => 'Všetky',
+        ],
+    ],
 ];

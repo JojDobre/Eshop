@@ -263,4 +263,23 @@ return [
         'label' => 'Place a test order',
         'help' => 'Shop as a customer, check the emails, then cancel the order.',
     ],
+    'list' => [
+        'order' => 'Order',
+        'items' => 'Items',
+        'payment' => 'Payment',
+        'search_placeholder' => 'Number, name, e-mail or phone',
+        'paid' => 'Paid',
+        'on_delivery' => 'On delivery',
+        'awaiting_payment' => 'Awaiting payment',
+        'summary_to_process' => ':count to process',
+        'summary_today' => '{1} :count order today for :amount|[0,*] :count orders today for :amount',
+        'tabs' => [
+            'to_process' => 'To process',
+            'awaiting_payment' => 'Awaiting payment',
+            'shipped' => 'On the way',
+            'completed' => 'Completed',
+            'cancelled' => 'Cancelled',
+            'all' => 'All',
+        ],
+    ],
 ];

@@ -21,6 +21,38 @@ return [
     ],
 
     'product' => [
+
+        'search_placeholder' => 'Hľadať názov alebo kód',
+
+        'summary_warnings' => ':count s upozornením',
+
+        'warnings' => [
+
+            'column' => 'Upozornenia',
+
+            'none' => 'Bez upozornení',
+
+            'count' => '{1} :count upozornenie|[2,4] :count upozornenia|[0,*] :count upozornení',
+
+            'translation' => 'Chýba preklad: :locales',
+
+            'translate' => 'Preložiť',
+
+            'sold_out' => 'Produkt je vypredaný',
+
+            'low_stock' => 'Na sklade zostávajú :count ks',
+
+            'restock' => 'Doplniť sklad',
+
+            'no_image' => 'Produkt nemá fotku',
+
+            'add_image' => 'Pridať fotku',
+
+            'no_category' => 'Produkt nie je v žiadnej kategórii',
+
+            'add_category' => 'Priradiť kategóriu',
+
+        ],
         'quick_edit' => 'Rýchla úprava',
         'bulk_categories' => 'Zaradiť do kategórií',
         'bulk_categories_replace' => 'Nahradiť doterajšie kategórie',
@@ -84,6 +116,7 @@ return [
         'summary_visible' => ':count v obchode',
         'summary_sold_out' => 'vypredané: :count',
         'tabs' => [
+            'warnings' => 'S upozornením',
             'all' => 'Všetky',
             'visible' => 'V obchode',
             'low' => 'Dochádza',

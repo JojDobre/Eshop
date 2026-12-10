@@ -10,7 +10,6 @@ use App\Core\Support\Price;
 use App\Filament\AdminGroup;
 use App\Filament\Forms\MoneyInput;
 use App\Filament\Forms\RichText;
-use App\Filament\Tables\MissingTranslationsColumn;
 use App\Settings\CatalogSettings;
 use App\Settings\TaxSettings;
 use BackedEnum;
@@ -46,6 +45,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -53,6 +53,7 @@ use Filament\Tables\Grouping\Group as TableGroup;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\HtmlString;
 use Modules\Catalog\CatalogFeatures;
 use Modules\Catalog\CustomFields\CustomField;
 use Modules\Catalog\CustomFields\CustomFieldsForm;
@@ -71,6 +72,7 @@ use Modules\Catalog\Models\ProductFile;
 use Modules\Catalog\Models\ProductType;
 use Modules\Catalog\Models\ProductVariant;
 use Modules\Catalog\ProductBulkEditor;
+use Modules\Catalog\ProductWarnings;
 use Modules\Catalog\StockLots;
 use Modules\Catalog\StockService;
 use Modules\Tax\Models\TaxRate;
@@ -467,7 +469,7 @@ class ProductResource extends Resource
         $t = fn (string $key) => __('catalog::admin.product.'.$key);
 
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['prices', 'categories'])->withCount('variants')->withSum('variants', 'stock_quantity'))
+            ->modifyQueryUsing(fn (Builder $query) => ProductWarnings::withCounts($query->with(['prices', 'categories'])))
             ->columns([
                 ImageColumn::make('images')->label('')->disk('public')->limit(1)->square()->imageSize(44)
                     // Produkt bez fotky: neutrálny zástupný obrázok, aby riadky v zozname neposkakovali.
@@ -478,17 +480,21 @@ class ProductResource extends Resource
                         ? trans_choice('catalog::admin.product.variants_count', $record->variants_count, ['count' => $record->variants_count])
                         : $record->sku)
                     ->weight('semibold')
+                    // Skrytý produkt má pri názve štítok „Skrytý“.
+                    ->formatStateUsing(fn (?string $state, Product $record) => new HtmlString(e($state).($record->is_visible ? '' : ' <span class="admin-chip">'.e($t('hidden_badge')).'</span>')))
                     ->searchable(query: fn (Builder $query, string $search) => $query->search($search))
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('name->'.app(Product::class)->getLocale(), $direction))
                     ->wrap(),
-                MissingTranslationsColumn::make(),
                 TextColumn::make('category_names')->label($t('categories'))
                     ->state(fn (Product $record) => $record->categories->map(fn (Category $category) => $category->name)->all())
-                    ->badge()->color('gray')->limitList(2)->toggleable()->visibleFrom('lg'),
+                    ->badge()->color('gray')->limitList(1)->toggleable()->visibleFrom('lg'),
                 TextColumn::make('price')->label($t('price'))
                     ->state(fn (Product $record) => $record->priceIn())
                     ->formatStateUsing(fn (?int $state) => $state === null ? '—' : Price::format($state, app(CurrencyContext::class)->current()))
                     ->weight('semibold')->alignEnd()
+                    // Pri zľave je pod cenou prečiarknutá pôvodná cena.
+                    ->description(fn (Product $record) => self::compareAtLabel($record))
+                    ->color(fn (Product $record) => self::compareAtLabel($record) === null ? null : 'danger')
                     ->action(self::quickEditAction('quickEditPrice')),
                 TextColumn::make('stock_quantity')->label($t('stock'))
                     ->state(fn (Product $record) => self::stockState($record)['label'])
@@ -496,7 +502,11 @@ class ProductResource extends Resource
                     ->html()
                     ->action(self::quickEditAction('quickEditStock'))
                     ->sortable(),
-                TextColumn::make('is_visible')->label($t('status'))
+                ViewColumn::make('warnings')->label($t('warnings.column'))
+                    ->state(fn (Product $record) => app(ProductWarnings::class)->for($record))
+                    ->view('catalog::filament.tables.warnings')
+                    ->alignCenter(),
+                TextColumn::make('is_visible')->label($t('status'))->toggleable(isToggledHiddenByDefault: true)
                     // Na mobile iba výnimka „Skrytý“; „V obchode“ je bežný stav a riadok by zbytočne zahlcoval.
                     ->extraCellAttributes(fn (Product $record) => $record->is_visible ? ['data-mobile' => 'hidden'] : [])
                     ->badge()
@@ -505,9 +515,9 @@ class ProductResource extends Resource
                 TextColumn::make('updated_at')->label($t('updated_at'))->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
-            // Skupiny podľa skladu: najprv vypredané, potom dochádzajúce, nakoniec ostatné.
+            ->searchPlaceholder($t('search_placeholder'))
+            // Zoskupenie podľa skladu je voliteľné: najprv vypredané, potom dochádzajúce, nakoniec ostatné.
             ->groups([self::stockGroup()])
-            ->defaultGroup('stock')
             ->filters([
                 SelectFilter::make('categories')->label($t('categories'))
                     ->relationship('categories', 'id')
@@ -612,6 +622,20 @@ class ProductResource extends Resource
         } catch (Throwable) {
             return 3;
         }
+    }
+
+    /** Prečiarknutá pôvodná cena pri zľave, inak null. */
+    private static function compareAtLabel(Product $record): ?HtmlString
+    {
+        $currency = app(CurrencyContext::class)->current();
+        $compareAt = $record->compareAtPriceIn($currency);
+        $price = $record->priceIn($currency);
+
+        if ($compareAt === null || $price === null || $compareAt <= $price) {
+            return null;
+        }
+
+        return new HtmlString('<s class="admin-strike">'.e(Price::format($compareAt, $currency)).'</s>');
     }
 
     /** Zástupný obrázok produktu bez fotky (sivý rámik s ikonou fotky). */

@@ -22,6 +22,8 @@ return [
     'confirm' => 'Confirm',
     'complete' => 'Mark as completed',
     'cancel' => 'Cancel booking',
+    'closed' => 'Closed',
+    'calendar_week_count' => '{0} No bookings this week yet|{1} :count booking this week|[2,*] :count bookings this week',
     'calendar' => 'Calendar',
     'book' => 'New booking',
     'booked' => 'Booking :number has been created.',

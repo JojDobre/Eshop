@@ -22,6 +22,8 @@ return [
     'confirm' => 'Potvrdit',
     'complete' => 'Označit jako vyřízené',
     'cancel' => 'Zrušit rezervaci',
+    'closed' => 'Zavřeno',
+    'calendar_week_count' => '{0} Tento týden zatím bez rezervací|{1} :count termín tento týden|[2,4] :count termíny tento týden|[5,*] :count termínů tento týden',
     'calendar' => 'Kalendář',
     'book' => 'Nová rezervace',
     'booked' => 'Rezervace :number byla vytvořena.',

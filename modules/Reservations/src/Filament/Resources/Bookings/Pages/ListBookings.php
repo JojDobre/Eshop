@@ -30,6 +30,16 @@ class ListBookings extends ListRecords
 
     protected static string $resource = BookingResource::class;
 
+    public function mount(): void
+    {
+        parent::mount();
+
+        // Z kalendára sa dá rovno otvoriť nová rezervácia (?action=book).
+        if (request()->query('action') === 'book') {
+            $this->defaultAction = 'book';
+        }
+    }
+
     protected function getHeaderActions(): array
     {
         $t = fn (string $key) => __('reservations::admin.'.$key);

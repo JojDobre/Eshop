@@ -1,48 +1,99 @@
-@php($t = fn ($key) => __('reservations::admin.'.$key))
+@php
+    $t = fn ($key, array $replace = []) => __('reservations::admin.'.$key, $replace);
+    $hourHeight = 3; // rem na hodinu
+    $minutes = fn ($time) => $time->hour * 60 + $time->minute;
+    $url = fn ($booking) => \Modules\Reservations\Filament\Resources\Bookings\BookingResource::getUrl('index', ['tableSearch' => $booking->number]);
+    $colorOf = fn ($booking) => $colors[$booking->booking_resource_id] ?? '#64748b';
+@endphp
 <x-filament-panels::page>
-    <div class="flex flex-wrap items-center gap-2">
-        <x-filament::button color="gray" size="sm" wire:click="move(-1)" icon="heroicon-m-chevron-left" :label-sr-only="true">{{ $t('previous') }}</x-filament::button>
-        <x-filament::button color="gray" size="sm" wire:click="today">{{ $t('today') }}</x-filament::button>
-        <x-filament::button color="gray" size="sm" wire:click="move(1)" icon="heroicon-m-chevron-right" :label-sr-only="true">{{ $t('next') }}</x-filament::button>
-        <h2 class="text-lg font-semibold" style="margin-inline: .5rem">{{ $label }}</h2>
-        <div style="margin-inline-start: auto" class="flex flex-wrap gap-2">
-            <select wire:model.live="resource" class="fi-select-input rounded-lg text-sm" aria-label="{{ $t('resource') }}">
-                <option value="">{{ $t('all_resources') }}</option>
-                @foreach ($resources as $id => $name)
-                    <option value="{{ $id }}">{{ $name }}</option>
+    <div class="admin-calendar">
+        <div class="admin-calendar-toolbar">
+            <x-filament::icon-button color="gray" :icon="\Filament\Support\Icons\Heroicon::ChevronLeft" wire:click="move(-1)" :label="$t('previous')" />
+            <x-filament::button color="gray" size="sm" wire:click="today">{{ $t('today') }}</x-filament::button>
+            <x-filament::icon-button color="gray" :icon="\Filament\Support\Icons\Heroicon::ChevronRight" wire:click="move(1)" :label="$t('next')" />
+            <strong>{{ $label }}</strong>
+            <div class="admin-calendar-toolbar-end">
+                <select wire:model.live="resource" class="admin-calendar-select" aria-label="{{ $t('resource') }}">
+                    <option value="">{{ $t('all_resources') }}</option>
+                    @foreach ($resources as $id => $name)
+                        <option value="{{ $id }}">{{ $name }}</option>
+                    @endforeach
+                </select>
+                <div class="admin-segmented">
+                    @foreach (['day', 'week', 'month'] as $view)
+                        <button type="button" @class(['is-active' => $mode === $view]) wire:click="$set('mode', '{{ $view }}')">{{ $t('views.'.$view) }}</button>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        @if ($mode === 'month')
+            <div class="admin-calendar-month">
+                @foreach (array_slice($days, 0, 7) as $day)
+                    <div class="admin-calendar-month-head">{{ mb_substr($t('days.'.$day->dayOfWeekIso), 0, 2) }}</div>
                 @endforeach
-            </select>
-            <x-filament::tabs>
-                @foreach (['day', 'week', 'month'] as $view)
-                    <x-filament::tabs.item :active="$mode === $view" wire:click="$set('mode', '{{ $view }}')">{{ $t('views.'.$view) }}</x-filament::tabs.item>
+                @foreach ($days as $day)
+                    @php $key = $day->toDateString(); @endphp
+                    <div @class(['admin-calendar-month-day', 'is-other' => $day->month !== $month, 'is-today' => $day->isToday(), 'is-closed' => isset($closed[$key])])>
+                        <span class="admin-calendar-month-date">{{ $day->day }}</span>
+                        @foreach ($byDay[$key]->take(3) as $booking)
+                            <a href="{{ $url($booking) }}" class="admin-calendar-chip" style="--event: {{ $colorOf($booking) }}">{{ $booking->product_id ? '' : $booking->starts_at->format('H:i') }} {{ $booking->title() }}</a>
+                        @endforeach
+                        @if ($byDay[$key]->count() > 3)
+                            <span class="admin-calendar-more">+{{ $byDay[$key]->count() - 3 }}</span>
+                        @endif
+                    </div>
                 @endforeach
-            </x-filament::tabs>
+            </div>
+        @else
+            <div class="admin-calendar-grid" style="--days: {{ count($days) }}; --hour: {{ $hourHeight }}rem; --hours: {{ $toHour - $fromHour }}">
+                <div class="admin-calendar-corner"></div>
+                @foreach ($days as $day)
+                    <div @class(['admin-calendar-day-head', 'is-today' => $day->isToday()])>{{ mb_substr($t('days.'.$day->dayOfWeekIso), 0, 2) }} {{ $day->format('j.') }}</div>
+                @endforeach
+
+                <div class="admin-calendar-hours">
+                    @for ($hour = $fromHour; $hour < $toHour; $hour++)
+                        <span>{{ $hour }}:00</span>
+                    @endfor
+                </div>
+                @foreach ($days as $day)
+                    @php $key = $day->toDateString(); @endphp
+                    <div @class(['admin-calendar-col', 'is-closed' => isset($closed[$key])])>
+                        @isset($closed[$key])
+                            <span class="admin-calendar-closed">{{ $closed[$key] }}</span>
+                        @endisset
+                        @foreach ($byDay[$key] as $booking)
+                            @if ($booking->product_id)
+                                <a href="{{ $url($booking) }}" class="admin-calendar-chip is-allday" style="--event: {{ $colorOf($booking) }}">{{ $booking->title() }}</a>
+                            @else
+                                @php
+                                    $start = max($minutes($booking->starts_at->isSameDay($day) ? $booking->starts_at : $day->copy()->startOfDay()), $fromHour * 60);
+                                    $end = min($booking->ends_at->isSameDay($day) ? $minutes($booking->ends_at) : 24 * 60, $toHour * 60);
+                                    [$lane, $laneCount] = $lanes[$key][$booking->id] ?? [0, 1];
+                                @endphp
+                                <a href="{{ $url($booking) }}" @class(['admin-calendar-event', 'is-pending' => $booking->status === \Modules\Reservations\Models\Booking::PENDING])
+                                    style="--event: {{ $colorOf($booking) }}; top: {{ ($start - $fromHour * 60) / 60 * $hourHeight }}rem; height: {{ max(($end - $start) / 60 * $hourHeight, 1.25) }}rem; left: calc({{ $lane }} * 100% / {{ $laneCount }}); width: calc(100% / {{ $laneCount }} - 2px);"
+                                    title="{{ $booking->starts_at->format('H:i') }}–{{ $booking->ends_at->format('H:i') }} {{ $booking->title() }} · {{ $booking->customer_name }}">
+                                    <strong>{{ $booking->title() }}</strong>
+                                    <span>{{ $booking->customer_name }}</span>
+                                </a>
+                            @endif
+                        @endforeach
+                        @if ($day->isToday() && now()->hour >= $fromHour && now()->hour < $toHour)
+                            <span class="admin-calendar-now" style="top: {{ ($minutes(now()) - $fromHour * 60) / 60 * $hourHeight }}rem"></span>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        <div class="admin-calendar-legend">
+            @foreach ($resources as $id => $name)
+                <span><i style="background: {{ $colors[$id] }}"></i>{{ $name }}</span>
+            @endforeach
+            <span class="admin-calendar-legend-end"><i class="is-closed"></i>{{ $t('closed') }}</span>
+            <span><i class="is-pending"></i>{{ __('reservations::admin.statuses.pending') }}</span>
         </div>
     </div>
-
-    {{-- Na úzkych obrazovkách sú dni pod sebou (7 stĺpcov by bolo nečitateľných), od šírky tabletu v mriežke. --}}
-    <div class="reservation-calendar-grid" style="--calendar-cols: {{ $mode === 'day' ? 1 : 7 }}">
-        @foreach ($days as $day)
-            @php($items = $byDay[$day->toDateString()])
-            <div @class(['rounded-lg border p-2 dark:border-white/10', 'opacity-50' => $mode === 'month' && $day->month !== $month]) style="min-height: var(--calendar-day-height, {{ $mode === 'month' ? '6rem' : '12rem' }}); {{ $day->isToday() ? 'border-color: rgb(var(--primary-500, 59 130 246))' : '' }}">
-                <div class="mb-1 text-xs font-medium text-gray-500">{{ $t('days.'.$day->dayOfWeekIso) }} {{ $day->format('j. n.') }}</div>
-                @forelse ($items as $booking)
-                    <a href="{{ \Modules\Reservations\Filament\Resources\Bookings\BookingResource::getUrl('index', ['tableSearch' => $booking->number]) }}" class="mb-1 block rounded px-1.5 py-1 text-xs" style="background: {{ $booking->status === 'pending' ? 'rgba(234,179,8,.15)' : 'rgba(34,197,94,.15)' }}">
-                        <strong>{{ $booking->product_id ? '' : $booking->starts_at->format('H:i') }}</strong>
-                        {{ $booking->title() }}
-                        <span class="block text-gray-500">{{ $booking->customer_name }}@if ($booking->resource) · {{ $booking->resource->name }}@endif</span>
-                    </a>
-                @empty
-                    @if ($mode !== 'month')<p class="text-xs text-gray-400">{{ $t('no_bookings') }}</p>@endif
-                @endforelse
-            </div>
-        @endforeach
-    </div>
-<style>
-    .reservation-calendar-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; --calendar-day-height: auto; }
-    @media (min-width: 48rem) {
-        .reservation-calendar-grid { grid-template-columns: repeat(var(--calendar-cols), minmax(0, 1fr)); --calendar-day-height: initial; }
-    }
-</style>
 </x-filament-panels::page>
-

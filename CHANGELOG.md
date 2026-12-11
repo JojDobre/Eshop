@@ -1,5 +1,47 @@
 # Prehľad zmien
 
+## 1.19.5 – Nový vzhľad ďalších obrazoviek administrácie
+
+- **Obsah:** stránky, články, kategórie blogu, komentáre, ponuky (menu), uložené sekcie a knižnica súborov
+  v novom vzhľade – náhľady obrázkov, počet použití, upozornenia a úprava v bočnom paneli. Fialové
+  upozornenie má zvýraznený rámik.
+- **Formuláre:** editor formulára s náhľadom vpravo, počet nových odpovedí v zozname. Odoslané formuláre
+  ako prehľadná schránka (neprečítané zvýraznené, označenie všetkých ako prečítaných).
+- **Newsletter a presmerovania:** súhrnné karty odberateľov, záložky presmerovaní (ručné, automatické,
+  nepoužívané), počet a čas posledného použitia, otestovanie presmerovania.
+- **Vzhľad:** editor súborov šablóny so stromom súborov, tmavým editorom, zálohami a kontrolou šablóny.
+- **Prehľady:** účtovné exporty a evidencia obalov (EPR) s rýchlym výberom obdobia (tento mesiac, minulý
+  štvrťrok, …), súhrnom dokladov a tabuľkou materiálov.
+- **Export a import dát:** export s výberom typu obsahu v kartách, formátu, stĺpcov a uložených šablón.
+  Import v štyroch krokoch: súbor, priradenie stĺpcov (s ukážkou hodnoty a automatickým priradením),
+  **kontrola pred importom** (nové) a priebeh.
+- **Hromadný preklad:** prehľad podľa druhu obsahu – koľko záznamov chýba preložiť a koľko znakov to bude,
+  odhad, priebeh a odkaz na nastavenia prekladu.
+- **Systém:**
+  - **Moduly:** záložky Zapnuté, Vypnuté a S problémom, vyhľadávanie, technický názov a závislosti.
+  - **Funkcie obchodu:** výber veľkosti obchodu kartami, prepínače v dvoch stĺpcoch, pri moduloch je vidieť,
+    čo vyžadujú a čo ich potrebuje.
+  - **Stav systému:** súhrn („Obchod beží, 2 veci si žiadajú pozornosť“), kontroly v troch stĺpcoch,
+    rozšírenia PHP v jednom riadku, príkaz pre cron s kopírovaním.
+  - **Zálohy:** súhrn (posledná záloha, kontrola, externá kópia), stiahnutie priamo v riadku, externé
+    úložisko a nastavenia záloh v bočnom paneli.
+  - **Aktualizácie:** karta s novou verziou a poznámkami k vydaniu, stav podpisu, posledná aktualizácia
+    s vrátením a nastavenia na jednom mieste.
+  - **Logy:** záložky Chyby, Upozornenia a Informácie, vyhľadávanie, detail záznamu s celým výpisom chyby
+    vpravo a **stiahnutie logu** (nové).
+  - **Používatelia a Môj profil:** iniciály, roly, stav a posledné prihlásenie. Profil s kartou používateľa,
+    osobnými údajmi, **voľbou svetlého a tmavého vzhľadu** a zmenou hesla.
+  - **Menu administrácie:** skupiny ako karty, položky sa skrývajú ikonou oka, náhľad menu vpravo
+    a tlačidlo Zobraziť všetko.
+- **Rezervácie:**
+  - **Kalendár** ako časová mriežka (deň, týždeň) – rezervácie podľa času a dĺžky, farby podľa zamestnanca
+    či miestnosti, zatvorené dni šrafované, čiara aktuálneho času. Mesiac s prehľadom termínov.
+  - **Zoznam rezervácií** s detailom v bočnom paneli a tlačidlami Zaplatené, Potvrdiť, Vybavené, Zrušiť.
+  - **Služby, zamestnanci a miestnosti, sviatky a dovolenky** v novom vzhľade (farebné bodky, iniciály,
+    obdobie s počtom dní).
+- **Nastavenia:** rozcestník s väčšími kartami a upozornením na chýbajúce údaje. Každá stránka nastavení má
+  vľavo **podmenu všetkých nastavení**, takže sa medzi nimi dá prepínať bez návratu na rozcestník.
+
 ## 1.19.4 – Nový vzhľad administrácie
 
 - **Nový rám administrácie:** bočné menu so skupinami a počtom nových objednávok, horná lišta s vyhľadávaním

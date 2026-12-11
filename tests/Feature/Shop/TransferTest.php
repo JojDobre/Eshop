@@ -162,7 +162,13 @@ class TransferTest extends ShopTestCase
             ->set('data.entity', 'products')
             ->set('data.file', UploadedFile::fake()->createWithContent('produkty.csv', "sku;name;price\nNOVY;Nový produkt;5\n"))
             ->call('upload')
-            ->assertSee('Nový produkt')
+            // Krok 2: priradenie stĺpcov s ukážkou hodnoty a štítkom automaticky priradených stĺpcov.
+            ->assertSee(__('transfer::admin.import.example', ['value' => 'Nový produkt']))
+            ->assertSee(__('transfer::admin.import.automatic'))
+            // Krok 3: kontrola riadkov pred spustením.
+            ->call('review')
+            ->assertSee(__('transfer::admin.import.preview'))
+            ->assertSee(__('transfer::admin.import.ok'))
             ->call('start');
 
         $this->assertSame('Nový produkt', Product::query()->where('sku', 'NOVY')->value('name'));

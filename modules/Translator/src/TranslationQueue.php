@@ -37,6 +37,29 @@ class TranslationQueue
     }
 
     /**
+     * Prehľad podľa druhu obsahu: počet záznamov, koľkým chýba preklad a odhad znakov na preklad.
+     *
+     * @param  list<class-string<Model>>  $models
+     * @return array<class-string<Model>, array{total: int, missing: int, characters: int}>
+     */
+    public function overview(array $models, string $target): array
+    {
+        $source = app(ShopLocales::class)->default();
+        $overview = [];
+
+        foreach ($models as $model) {
+            $overview[$model] = ['total' => $model::query()->count(), 'missing' => 0, 'characters' => 0];
+
+            foreach ($this->missing([$model], $target) as $record) {
+                $overview[$model]['missing']++;
+                $overview[$model]['characters'] += $this->translator->estimate($record, $source);
+            }
+        }
+
+        return $overview;
+    }
+
+    /**
      * @param  list<class-string<Model>>  $models
      */
     public function enqueue(array $models, string $target): int

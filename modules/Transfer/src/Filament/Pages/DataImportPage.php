@@ -45,6 +45,12 @@ class DataImportPage extends Page implements HasSchemas
     /** @var array<string, string> stĺpec súboru → pole */
     public array $mapping = [];
 
+    /** @var array<string, string> priradenie navrhnuté automaticky (pre štítok „automaticky“) */
+    public array $guessed = [];
+
+    /** Krok pred spustením: priradenie stĺpcov (mapping) alebo kontrola (review). */
+    public string $step = 'mapping';
+
     public static function getNavigationGroup(): string|UnitEnum|null
     {
         return AdminGroup::System;
@@ -75,7 +81,7 @@ class DataImportPage extends Page implements HasSchemas
         $t = fn (string $key) => __('transfer::admin.import.'.$key);
 
         return $schema->statePath('data')->components([
-            Section::make()->description($t('help'))->columns(2)->schema([
+            Section::make($t('file_step'))->description($t('help'))->columns(2)->schema([
                 Select::make('entity')->label($t('entity'))->required()->selectablePlaceholder(false)
                     ->options(collect(app(Importers::class)->all())->map(fn ($importer) => $importer->label())->all()),
                 FileUpload::make('file')->label($t('file'))->required()->disk('local')->directory('imports')->visibility('private')
@@ -116,6 +122,53 @@ class DataImportPage extends Page implements HasSchemas
 
         $this->importId = $import->id;
         $this->mapping = $import->mapping;
+        $this->guessed = $import->mapping;
+        $this->step = 'mapping';
+    }
+
+    public function getSubheading(): ?string
+    {
+        return __('transfer::admin.import.subheading');
+    }
+
+    /** Číslo aktuálneho kroku 1–4 (súbor, priradenie, kontrola, import). */
+    public function currentStep(): int
+    {
+        $import = $this->import;
+
+        return match (true) {
+            $import === null => 1,
+            $import->status === 'mapping' => $this->step === 'review' ? 3 : 2,
+            default => 4,
+        };
+    }
+
+    /**
+     * Ukážková hodnota každého stĺpca z prvého riadku súboru.
+     *
+     * @return array<string, string>
+     */
+    public function getExamplesProperty(): array
+    {
+        if (! $this->import) {
+            return [];
+        }
+
+        foreach (SpreadsheetReader::rows(app(ImportRunner::class)->path($this->import)) as $row) {
+            return $row;
+        }
+
+        return [];
+    }
+
+    public function review(): void
+    {
+        $this->step = 'review';
+    }
+
+    public function backToMapping(): void
+    {
+        $this->step = 'mapping';
     }
 
     /**
@@ -174,6 +227,8 @@ class DataImportPage extends Page implements HasSchemas
     {
         $this->importId = null;
         $this->mapping = [];
+        $this->guessed = [];
+        $this->step = 'mapping';
         $this->form->fill(['entity' => 'products']);
     }
 

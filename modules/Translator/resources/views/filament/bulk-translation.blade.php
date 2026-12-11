@@ -1,36 +1,43 @@
+@php
+    $t = fn (string $key, array $replace = []) => __('translator::admin.bulk.'.$key, $replace);
+    $locales = app(\App\Core\Content\ShopLocales::class);
+    $pending = $this->pendingCount();
+@endphp
 <x-filament-panels::page>
-    @if (! $this->isConfigured())
-        <x-filament::section>
-            <p style="font-size: 0.875rem;">{{ __('translator::admin.bulk.not_configured') }}</p>
-        </x-filament::section>
-    @endif
+    @unless ($this->isConfigured())
+        <div class="admin-notice is-warning">{{ $t('not_configured') }}</div>
+    @endunless
 
-    <x-filament::section>
-        {{ $this->form }}
+    <div class="admin-report-layout">
+        <div>{{ $this->form }}</div>
 
-        @if ($estimate)
-            <p style="margin-top: 1rem; font-size: 0.875rem;">
-                {{ __('translator::admin.bulk.estimate_result', ['records' => $estimate['records'], 'characters' => number_format($estimate['characters'], 0, ',', ' ')]) }}
-                @if (($remaining = $this->remaining()) !== null)
-                    {{ __('translator::admin.bulk.remaining', ['remaining' => number_format($remaining, 0, ',', ' ')]) }}
+        <div class="admin-report-side">
+            <x-filament::section :heading="$t('estimate_heading')">
+                @if ($estimate)
+                    <p class="admin-big-number">{{ number_format($estimate['characters'], 0, ',', ' ') }} <small>{{ $t('characters_unit') }}</small></p>
+                    <p class="admin-muted-text">{{ $t('estimate_records', ['records' => $estimate['records'], 'locale' => $locales->label($data['locale'] ?? '')]) }}</p>
+                    @if (($remaining = $this->remaining()) !== null)
+                        <p class="admin-muted-text">{{ $t('remaining', ['remaining' => number_format($remaining, 0, ',', ' ')]) }}</p>
+                    @endif
+                @else
+                    <p class="admin-muted-text">{{ $t('start_confirm_unknown') }}</p>
                 @endif
-            </p>
-        @endif
-    </x-filament::section>
+                <div style="margin-top: 1rem;">{{ $this->startAction }}</div>
+            </x-filament::section>
 
-    {{-- Kým je stránka otvorená, preklad beží po dávkach každé 3 sekundy. --}}
-    <div @if ($this->pendingCount() > 0) wire:poll.3s="processBatch" @endif>
-    <x-filament::section :heading="__('translator::admin.bulk.progress')">
-        <p style="font-size: 0.875rem;">
-            @if ($this->pendingCount() > 0)
-                {{ __('translator::admin.bulk.pending', ['count' => $this->pendingCount()]) }}
-            @else
-                {{ __('translator::admin.bulk.idle') }}
-            @endif
-        </p>
-        @if ($error = $this->lastError())
-            <p style="margin-top: 0.5rem; font-size: 0.75rem; color: rgb(220 38 38);">{{ $error }}</p>
-        @endif
-    </x-filament::section>
+            {{-- Kým je stránka otvorená, preklad beží po dávkach každé 3 sekundy. --}}
+            <div @if ($pending > 0) wire:poll.3s="processBatch" @endif>
+                <x-filament::section :heading="$t('progress')">
+                    <p class="admin-muted-text">{{ $pending > 0 ? $t('pending', ['count' => $pending]) : $t('idle') }}</p>
+                    @if ($error = $this->lastError())
+                        <p class="admin-text-danger" style="margin-top: 0.5rem; font-size: 0.75rem;">{{ $error }}</p>
+                    @endif
+                </x-filament::section>
+            </div>
+
+            <div class="admin-notice is-info">{{ $t('review_notice') }}</div>
+        </div>
     </div>
+
+    <x-filament-actions::modals />
 </x-filament-panels::page>

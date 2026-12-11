@@ -1245,6 +1245,8 @@ return [
     ],
 
     'settings_hub' => [
+        'missing_hint' => 'Without it, “:tile” is not complete.',
+        'fix_in' => 'Fix in :tile',
         'title' => 'Settings',
         'intro' => 'Everything in one place. Start with anything marked as missing.',
         'search' => 'Search settings, e.g. IBAN, logo, shipping…',

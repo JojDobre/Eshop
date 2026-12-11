@@ -1245,6 +1245,8 @@ return [
     ],
 
     'settings_hub' => [
+        'missing_hint' => 'Bez toho není nastavení „:tile“ úplné.',
+        'fix_in' => 'Doplnit: :tile',
         'title' => 'Nastavení',
         'intro' => 'Vše na jednom místě. Začněte tím, co je označené jako chybějící.',
         'search' => 'Hledat v nastavení, např. IBAN, logo, doprava…',

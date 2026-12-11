@@ -88,6 +88,24 @@ class SettingsHub extends Page
      */
     public function sections(): array
     {
+        return self::navigationSections();
+    }
+
+    /**
+     * Rovnaké skupiny dlaždíc pre podmenu stránok nastavení (počítajú sa raz za požiadavku).
+     *
+     * @return list<array{section: SettingsSection, tiles: list<array<string, mixed>>}>
+     */
+    public static function navigationSections(): array
+    {
+        return once(fn () => self::buildSections());
+    }
+
+    /**
+     * @return list<array{section: SettingsSection, tiles: list<array<string, mixed>>}>
+     */
+    private static function buildSections(): array
+    {
         $grouped = [];
 
         foreach (self::tileClasses() as $class) {
@@ -99,6 +117,7 @@ class SettingsHub extends Page
                 'keywords' => $class::settingsKeywords(),
                 'status' => self::status($class),
                 'sort' => $class::getNavigationSort() ?? 100,
+                'class' => $class,
             ];
         }
 

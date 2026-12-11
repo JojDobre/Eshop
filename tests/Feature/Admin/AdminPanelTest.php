@@ -146,8 +146,11 @@ class AdminPanelTest extends InstalledTestCase
         $this->assertStringNotContainsString('href="'.url('/admin/manufacturers').'"', $menu);
         // Skrytá stránka je dostupná priamo; jednotlivé nastavenia sú dlaždice na stránke Nastavenia, nie v menu.
         $this->get('/admin/manufacturers')->assertOk();
-        $this->assertStringContainsString('href="'.url('/admin/settings').'"', $menu);
-        $this->assertStringNotContainsString('href="'.url('/admin/settings/branding').'"', $menu);
+        // Podmenu nastavení je iba na stránkach nastavení, v hlavnom menu (napr. vo výrobcoch) nie sú.
+        $dashboard = $this->get('/admin/manufacturers')->assertOk()->getContent();
+        $this->assertStringContainsString('href="'.url('/admin/settings').'"', $dashboard);
+        $this->assertStringNotContainsString('href="'.url('/admin/settings/branding').'"', $dashboard);
+        $this->assertStringContainsString('href="'.url('/admin/settings/branding').'"', $menu);
     }
 
     public function test_company_account_is_validated_and_saved_as_iban(): void

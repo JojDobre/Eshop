@@ -11,6 +11,14 @@
             </x-filament::input.wrapper>
         </div>
 
+        @php($missing = collect($this->sections())->flatMap(fn ($group) => $group['tiles'])->filter(fn ($tile) => $tile['status']?->color === 'warning'))
+        @foreach ($missing->take(1) as $tile)
+            <div class="admin-notice is-warning admin-settings-alert">
+                {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::OutlinedExclamationTriangle) }}
+                <span><strong>{{ \Illuminate\Support\Str::ucfirst($tile['status']->label) }}.</strong> {{ __('admin.settings_hub.missing_hint', ['tile' => $tile['label']]) }} <a href="{{ $tile['url'] }}">{{ __('admin.settings_hub.fix_in', ['tile' => $tile['label']]) }}</a></span>
+            </div>
+        @endforeach
+
         @foreach ($this->sections() as $group)
             <section class="admin-settings-section" x-show="any($el)">
                 <header class="admin-settings-section-head">
@@ -21,17 +29,17 @@
                 <div class="admin-settings-grid">
                     @foreach ($group['tiles'] as $tile)
                         @php($haystack = mb_strtolower($tile['label'].' '.$tile['description'].' '.$tile['keywords']))
-                        <a href="{{ $tile['url'] }}" class="admin-settings-tile" data-tile
+                        <a href="{{ $tile['url'] }}" @class(['admin-settings-tile', 'is-warning' => $tile['status']?->color === 'warning']) data-tile
                             data-search="{{ $haystack }}"
                             x-show="hit($el)">
-                            <x-filament::icon :icon="$tile['icon']" class="admin-settings-icon" />
-                            <span class="admin-settings-body">
+                            <span class="admin-settings-head">
+                                <span class="admin-settings-icon-tile"><x-filament::icon :icon="$tile['icon']" class="admin-settings-icon" /></span>
                                 <span class="admin-settings-label">{{ $tile['label'] }}</span>
-                                <span class="admin-settings-desc">{{ $tile['description'] }}</span>
-                                @if ($tile['status'])
-                                    <x-filament::badge :color="$tile['status']->color" size="sm" class="admin-settings-status">{{ $tile['status']->label }}</x-filament::badge>
-                                @endif
                             </span>
+                            <span class="admin-settings-desc">{{ $tile['description'] }}</span>
+                            @if ($tile['status'])
+                                <span class="admin-pill admin-pill-dot admin-settings-status is-{{ $tile['status']->color === 'gray' ? 'gray' : $tile['status']->color }}">{{ $tile['status']->label }}</span>
+                            @endif
                         </a>
                     @endforeach
                 </div>

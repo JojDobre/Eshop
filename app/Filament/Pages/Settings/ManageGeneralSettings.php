@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\HtmlString;
 
 class ManageGeneralSettings extends BaseSettingsPage
 {
@@ -41,9 +42,14 @@ class ManageGeneralSettings extends BaseSettingsPage
         return __('admin.settings.general.title');
     }
 
+    public function getSubheading(): ?string
+    {
+        return static::settingsDescription();
+    }
+
     public function form(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->columns(1)->components([
             Section::make(__('admin.settings.general.section_shop'))
                 ->columns(2)
                 ->schema([
@@ -96,8 +102,11 @@ class ManageGeneralSettings extends BaseSettingsPage
                     CheckboxList::make('locales')
                         ->label(__('admin.settings.general.locales'))
                         ->helperText(__('admin.settings.general.locales_help'))
-                        ->options(fn (Get $get) => collect(config('eshop.content_locales'))->except($get('default_locale'))->all())
-                        ->columns(['default' => 2, 'lg' => 3])
+                        ->options(fn (Get $get) => collect(config('eshop.content_locales'))->except($get('default_locale'))
+                            ->map(fn (string $label, string $code) => new HtmlString('<span>'.e($label).'</span><code>/'.e(app(ShopLocales::class)->urlCode($code)).'/</code>'))->all())
+                        ->allowHtml()
+                        ->extraAttributes(['class' => 'admin-locale-checks'])
+                        ->columns(['default' => 1, 'sm' => 2])
                         ->columnSpanFull()
                         ->visible(fn (Get $get) => (bool) $get('locales_enabled') && ! app(Markets::class)->enabled())
                         ->dehydrateStateUsing(fn (?array $state, Get $get) => array_values(array_diff($state ?? [], [$get('default_locale')]))),

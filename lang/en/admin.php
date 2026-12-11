@@ -418,6 +418,13 @@ return [
         ],
     ],
     'logs' => [
+        'search' => 'Search messages',
+        'tab_errors' => 'Errors',
+        'tab_warnings' => 'Warnings',
+        'tab_info' => 'Info',
+        'download' => 'Download log',
+        'detail_heading' => 'Entry detail',
+        'close' => 'Close',
         'title' => 'Logs',
         'intro' => 'Shop errors and events (total :size).',
         'date' => 'Time',

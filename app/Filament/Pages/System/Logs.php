@@ -8,6 +8,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Support\Enums\FontFamily;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
@@ -15,7 +16,10 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
+use Livewire\Attributes\Url;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use UnitEnum;
 
 /**
@@ -33,7 +37,20 @@ class Logs extends Page implements HasTable
 
     protected static ?string $slug = 'system/logs';
 
-    protected string $view = 'filament.pages.system.table';
+    protected string $view = 'filament.pages.system.logs';
+
+    /** Skupiny záložiek podľa úrovne. */
+    private const TABS = [
+        'errors' => ['emergency', 'alert', 'critical', 'error'],
+        'warnings' => ['warning'],
+        'info' => ['notice', 'info'],
+    ];
+
+    #[Url]
+    public string $tab = 'all';
+
+    /** Vybraný záznam zobrazený v paneli vpravo. */
+    public ?string $selected = null;
 
     public static function getNavigationLabel(): string
     {
@@ -55,6 +72,41 @@ class Logs extends Page implements HasTable
         return __('admin.logs.intro', ['size' => Number::fileSize(app(LogReader::class)->totalSize(), 1)]);
     }
 
+    /** @return array<string, int> */
+    public function tabCounts(): array
+    {
+        $levels = collect(app(LogReader::class)->entries())->countBy('level');
+        $counts = ['all' => $levels->sum()];
+
+        foreach (self::TABS as $tab => $group) {
+            $counts[$tab] = $levels->only($group)->sum();
+        }
+
+        return $counts;
+    }
+
+    public function updatedTab(): void
+    {
+        $this->selected = null;
+        $this->resetTable();
+    }
+
+    /** @return array{id: string, date: mixed, level: string, message: string, details: string}|null */
+    public function selectedEntry(): ?array
+    {
+        return $this->selected === null ? null : collect(app(LogReader::class)->entries())->firstWhere('id', $this->selected);
+    }
+
+    public static function levelTone(string $level): string
+    {
+        return match ($level) {
+            'emergency', 'alert', 'critical', 'error' => 'danger',
+            'warning' => 'warning',
+            'info', 'notice' => 'info',
+            default => 'gray',
+        };
+    }
+
     public static function canAccess(): bool
     {
         return auth()->user()?->can('system.manage') ?? false;
@@ -65,23 +117,27 @@ class Logs extends Page implements HasTable
         $t = fn (string $key) => __('admin.logs.'.$key);
 
         return $table
-            ->records(fn (array $filters) => collect(app(LogReader::class)->entries(level: $filters['level']['value'] ?? null))->keyBy('id')->all())
+            ->records(fn (array $filters, ?string $search) => collect(app(LogReader::class)->entries(level: $filters['level']['value'] ?? null))
+                ->filter(fn (array $entry) => $this->tab === 'all' || in_array($entry['level'], self::TABS[$this->tab] ?? [], true))
+                ->filter(fn (array $entry) => blank($search) || str_contains(mb_strtolower($entry['message']), mb_strtolower($search)))
+                ->keyBy('id')->all())
+            ->searchable()
+            ->searchPlaceholder($t('search'))
             ->columns([
-                TextColumn::make('date')->label($t('date'))->dateTime('j. n. Y H:i:s'),
-                TextColumn::make('level')->label($t('level'))->badge()
-                    ->color(fn (string $state) => match ($state) {
-                        'emergency', 'alert', 'critical', 'error' => 'danger',
-                        'warning' => 'warning',
-                        'info', 'notice' => 'info',
-                        default => 'gray',
-                    }),
-                TextColumn::make('message')->label($t('message'))->wrap(),
+                TextColumn::make('date')->label($t('date'))->dateTime('j. n. Y H:i:s')->fontFamily(FontFamily::Mono)->size('sm')->color('gray'),
+                TextColumn::make('level')->label($t('level'))
+                    ->formatStateUsing(fn (string $state) => new HtmlString('<span class="admin-level is-'.self::levelTone($state).'">'.e($state).'</span>')),
+                TextColumn::make('message')->label($t('message'))->wrap()->lineClamp(2),
             ])
+            ->recordAction('select')
+            ->recordClasses(fn (array $record) => $record['id'] === $this->selected ? 'admin-row-selected' : null)
             ->filters([
                 SelectFilter::make('level')->label($t('level'))->options(array_combine(self::LEVELS, self::LEVELS)),
             ])
             ->recordActions([
-                Action::make('detail')->label($t('detail'))->icon(Heroicon::OutlinedEye)
+                Action::make('select')->hiddenLabel()->icon(Heroicon::ChevronRight)->color('gray')
+                    ->action(fn (array $record) => $this->selected = $record['id']),
+                Action::make('detail')->extraAttributes(['class' => 'hidden'])->label($t('detail'))->icon(Heroicon::OutlinedEye)
                     ->modalHeading(fn (array $record) => strtoupper($record['level']).' · '.$record['date']?->format('j. n. Y H:i:s'))
                     ->modalContent(fn (array $record): View => view('filament.pages.system.log-detail', ['details' => $record['details']]))
                     ->modalSubmitAction(false)
@@ -96,10 +152,17 @@ class Logs extends Page implements HasTable
         $t = fn (string $key) => __('admin.logs.'.$key);
 
         return [
+            Action::make('download')
+                ->label($t('download'))
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->color('gray')
+                ->visible(fn () => app(LogReader::class)->files() !== [])
+                ->action(fn (): BinaryFileResponse => response()->download(app(LogReader::class)->files()[0])),
             Action::make('clear')
                 ->label($t('clear'))
                 ->icon(Heroicon::OutlinedTrash)
                 ->color('danger')
+                ->outlined()
                 ->requiresConfirmation()
                 ->action(function () use ($t): void {
                     app(LogReader::class)->clear();

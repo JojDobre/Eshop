@@ -445,6 +445,13 @@ return [
         ],
     ],
     'logs' => [
+        'search' => 'Hľadať v správach',
+        'tab_errors' => 'Chyby',
+        'tab_warnings' => 'Upozornenia',
+        'tab_info' => 'Informácie',
+        'download' => 'Stiahnuť log',
+        'detail_heading' => 'Detail záznamu',
+        'close' => 'Zavrieť',
         'title' => 'Logy',
         'intro' => 'Chyby a udalosti obchodu (spolu :size).',
         'date' => 'Čas',

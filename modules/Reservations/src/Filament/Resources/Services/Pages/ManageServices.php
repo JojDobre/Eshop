@@ -14,4 +14,9 @@ class ManageServices extends ManageRecords
     {
         return [CreateAction::make()];
     }
+
+    public function getSubheading(): ?string
+    {
+        return __('reservations::admin.services.subheading');
+    }
 }

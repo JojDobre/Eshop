@@ -14,10 +14,12 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use Modules\Reservations\Filament\ReservationsNav;
 use Modules\Reservations\Filament\Resources\Bookings\BookingResource;
 use Modules\Reservations\Filament\Resources\Closures\Pages\ManageClosures;
 use Modules\Reservations\Models\BookingClosure;
+use Modules\Reservations\Models\BookingResource as StaffResource;
 
 /**
  * Sviatky (pre všetkých) a dovolenky (pre jedného zamestnanca či miestnosť).
@@ -58,15 +60,33 @@ class ClosureResource extends Resource
         ]);
     }
 
+    /** Obdobie v krátkom tvare: „24. – 26. 12. 2026“, „31. 12. 2026 – 1. 1. 2027“. */
+    private static function period(BookingClosure $record): string
+    {
+        [$from, $to] = [$record->from_date, $record->to_date];
+
+        return match (true) {
+            $from->isSameDay($to) => $to->format('j. n. Y'),
+            $from->isSameMonth($to) => $from->format('j.').' – '.$to->format('j. n. Y'),
+            $from->isSameYear($to) => $from->format('j. n.').' – '.$to->format('j. n. Y'),
+            default => $from->format('j. n. Y').' – '.$to->format('j. n. Y'),
+        };
+    }
+
     public static function table(Table $table): Table
     {
         $t = fn (string $key) => __('reservations::admin.closures.'.$key);
 
         return $table
             ->columns([
-                TextColumn::make('from_date')->label($t('from'))->date()->sortable(),
-                TextColumn::make('to_date')->label($t('to'))->date(),
-                TextColumn::make('resource.name')->label($t('resource'))->placeholder($t('everyone')),
+                TextColumn::make('from_date')->label($t('period'))->sortable()->weight('medium')
+                    ->formatStateUsing(fn (BookingClosure $record) => self::period($record))
+                    ->description(fn (BookingClosure $record) => trans_choice('reservations::admin.closures.days_count', $record->from_date->diffInDays($record->to_date) + 1, ['count' => $record->from_date->diffInDays($record->to_date) + 1])),
+                TextColumn::make('booking_resource_id')->label($t('resource'))
+                    ->state(fn (BookingClosure $record) => $record->booking_resource_id ?? 0)
+                    ->formatStateUsing(fn (BookingClosure $record) => new HtmlString($record->resource
+                        ? '<span class="admin-resource-dot is-strong" style="--dot: '.e(StaffResource::colors()[$record->booking_resource_id] ?? '#64748b').'">'.e($record->resource->name).'</span>'
+                        : '<span class="admin-pill is-danger">'.e($t('everyone')).'</span>')),
                 TextColumn::make('note')->label($t('note'))->placeholder('—'),
             ])
             ->defaultSort('from_date', 'desc')

@@ -44,6 +44,7 @@ return [
     'statuses' => ['pending' => 'Čaká na platbu', 'confirmed' => 'Potvrdená', 'cancelled' => 'Zrušená', 'completed' => 'Vybavená'],
     'days' => [1 => 'Pondelok', 2 => 'Utorok', 3 => 'Streda', 4 => 'Štvrtok', 5 => 'Piatok', 6 => 'Sobota', 7 => 'Nedeľa'],
     'services' => [
+        'subheading' => 'Služby, ktoré si zákazníci môžu rezervovať. Poradie zmeníte potiahnutím.',
         'label' => 'služba',
         'plural' => 'Rezervovateľné služby',
         'name' => 'Názov',
@@ -65,6 +66,7 @@ return [
         'is_active' => 'Aktívna',
     ],
     'resources' => [
+        'subheading' => 'Kto alebo čo sa dá rezervovať a kedy.',
         'label' => 'zamestnanec / miestnosť',
         'plural' => 'Zamestnanci a miestnosti',
         'name' => 'Meno / názov',
@@ -78,6 +80,9 @@ return [
         'add_hours' => 'Pridať úsek',
     ],
     'closures' => [
+        'period' => 'Obdobie',
+        'days_count' => '{1} :count deň|[2,4] :count dni|[5,*] :count dní',
+        'subheading' => 'V týchto dňoch sa nedá rezervovať – pre celú prevádzku alebo jedného zamestnanca či miestnosť.',
         'label' => 'voľno',
         'plural' => 'Sviatky a dovolenky',
         'from' => 'Od',

@@ -21,9 +21,11 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use Modules\Reservations\Filament\ReservationsNav;
 use Modules\Reservations\Filament\Resources\Bookings\BookingResource;
 use Modules\Reservations\Filament\Resources\Services\Pages\ManageServices;
+use Modules\Reservations\Models\BookingResource as StaffResource;
 use Modules\Reservations\Models\BookingService;
 
 class ServiceResource extends Resource
@@ -85,9 +87,16 @@ class ServiceResource extends Resource
             ->columns([
                 ImageColumn::make('image')->label('')->disk('public')->square()->size(44),
                 TextColumn::make('name')->label($t('name'))->weight('medium')->description(fn (BookingService $record) => $record->category),
-                TextColumn::make('duration_minutes')->label($t('duration'))->suffix(' min'),
-                TextColumn::make('price')->label($t('price'))->formatStateUsing(fn (BookingService $record) => format_price($record->price, $record->currency)),
-                TextColumn::make('resources.name')->label($t('resources'))->badge()->color('gray'),
+                TextColumn::make('duration_minutes')->label($t('duration'))->suffix(' min')->color('gray'),
+                TextColumn::make('price')->label($t('price'))->alignEnd()->weight('medium')->formatStateUsing(fn (BookingService $record) => format_price($record->price, $record->currency)),
+                TextColumn::make('resources')->label($t('resources'))
+                    ->state(fn (BookingService $record) => $record->resources->pluck('id')->all())
+                    ->formatStateUsing(function (BookingService $record) {
+                        $colors = StaffResource::colors();
+
+                        return new HtmlString('<span class="admin-dots">'.$record->resources->map(fn ($resource) => '<i title="'.e($resource->name).'" style="background: '.e($colors[$resource->id] ?? '#64748b').'"></i>')->implode('').'</span>');
+                    })
+                    ->placeholder('—'),
                 ToggleColumn::make('is_active')->label($t('is_active')),
             ])
             ->defaultSort('position')->reorderable('position')

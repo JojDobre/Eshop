@@ -18,10 +18,12 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
 use Modules\Reservations\Filament\ReservationsNav;
 use Modules\Reservations\Filament\Resources\BookingResources\Pages\ManageBookingResources;
 use Modules\Reservations\Models\BookingResource;
+use Modules\Reservations\Models\BookingResource as StaffResource;
 
 /**
  * Zamestnanci a miestnosti s týždenným rozvrhom (viac úsekov za deň = prestávky medzi nimi).
@@ -75,9 +77,11 @@ class BookingResourceResource extends Resource
 
         return $table
             ->columns([
+                ViewColumn::make('avatar')->label('')->view('reservations::admin.resource-avatar')->width('1%')
+                    ->viewData(['colors' => StaffResource::colors()]),
                 TextColumn::make('name')->label($t('name'))->weight('medium'),
                 TextColumn::make('type')->label($t('type'))->formatStateUsing(fn (string $state) => $t('types.'.$state))->badge()->color('gray'),
-                TextColumn::make('services.name')->label(__('reservations::admin.services.plural'))->badge()->color('gray'),
+                TextColumn::make('services.name')->label(__('reservations::admin.services.plural'))->listWithLineBreaks(false)->separator(', ')->color('gray')->wrap()->placeholder('—'),
                 ToggleColumn::make('is_active')->label($t('is_active')),
             ])
             ->defaultSort('position')->reorderable('position')

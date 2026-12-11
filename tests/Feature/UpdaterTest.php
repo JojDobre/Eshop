@@ -256,7 +256,7 @@ class UpdaterTest extends InstalledTestCase
         $this->fakeGithub($this->package());
         $this->actingAs($this->superAdmin(['is_active' => true]))->get('/admin/system/updates')
             ->assertOk()
-            ->assertSee(__('admin.updates.available', ['version' => '99.0.0']))
+            ->assertSee(__('admin.updates.new_version'))->assertSee('99.0.0')
             ->assertSee(__('admin.updates.install_now', ['version' => '99.0.0']));
     }
 

@@ -5866,3 +5866,20 @@ a.admin-record-heading-item.is-link {
     .admin-kpi-strip > div + div { border-left: 0; border-top: 1px solid var(--admin-line); }
 }
 .admin-remote-box.is-off > .fi-icon { color: var(--admin-muted); }
+
+/* Aktualizácie */
+.admin-update-card { display: flex; gap: 1rem; align-items: flex-start; }
+.admin-update-icon {
+    display: grid; place-items: center; flex-shrink: 0;
+    width: 2.75rem; height: 2.75rem; border-radius: 0.75rem;
+    background: rgb(22 163 74 / 0.1); color: #15803d;
+}
+.admin-update-icon.is-new { background: color-mix(in srgb, var(--primary-600) 10%, transparent); color: var(--primary-600); }
+.admin-update-icon .fi-icon { width: 1.375rem; height: 1.375rem; }
+.admin-update-version { font-size: 1.75rem; font-weight: 700; line-height: 1.2; color: var(--admin-text); }
+.admin-update-meta { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.25rem; }
+.admin-update-notes { margin-top: 1rem; max-height: 18rem; overflow-y: auto; font-size: 0.875rem; color: var(--admin-text); }
+.admin-update-notes ul { list-style: disc; padding-left: 1.25rem; display: grid; gap: 0.25rem; }
+.admin-update-notes h1, .admin-update-notes h2, .admin-update-notes h3 { font-weight: 600; margin: 0.75rem 0 0.25rem; }
+.admin-steps { list-style: decimal; padding-left: 1.25rem; display: grid; gap: 0.25rem; font-size: 0.875rem; color: var(--admin-muted); }
+.admin-status-list li > span:last-child:empty { display: none; }

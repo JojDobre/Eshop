@@ -10,19 +10,21 @@ use App\Filament\Settings\SettingsSection;
 use App\Filament\Settings\SettingsTile;
 use App\Models\Redirect;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use Illuminate\Validation\Rules\Unique;
 use UnitEnum;
 
@@ -62,36 +64,46 @@ class RedirectResource extends Resource implements SettingsTile
 
     public static function form(Schema $schema): Schema
     {
-        $t = fn (string $key) => __('admin.redirects.'.$key);
+        $t = fn (string $key, array $replace = []) => __('admin.redirects.'.$key, $replace);
 
-        return $schema->columns(2)->components([
+        return $schema->columns(1)->components([
+            View::make('filament.notice')->viewData(['tone' => 'gray', 'icon' => 'heroicon-o-arrow-path', 'text' => $t('automatic_notice')])
+                ->visible(fn (?Redirect $record) => $record?->is_automatic === true),
+            View::make('filament.redirect-stats')->visible(fn (?Redirect $record) => $record !== null),
             TextInput::make('from_path')->label($t('from'))->helperText($t('from_help'))->required()->maxLength(500)
+                ->extraInputAttributes(['class' => 'font-mono'])
                 ->dehydrateStateUsing(fn (string $state) => Redirect::normalizePath($state))
                 ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule),
-            TextInput::make('to_url')->label($t('to'))->helperText($t('to_help'))->required()->maxLength(1000),
-            Select::make('status_code')->label($t('status'))->selectablePlaceholder(false)->default(301)
-                ->options([301 => '301 – '.$t('permanent'), 302 => '302 – '.$t('temporary')]),
+            TextInput::make('to_url')->label($t('to'))->helperText($t('to_help'))->required()->maxLength(1000)
+                ->extraInputAttributes(['class' => 'font-mono']),
+            ToggleButtons::make('status_code')->label($t('status'))->default(301)->inline()->grouped()
+                ->options([301 => '301 – '.$t('permanent'), 302 => '302 – '.$t('temporary')])
+                ->helperText($t('status_help')),
         ]);
     }
 
     public static function table(Table $table): Table
     {
-        $t = fn (string $key) => __('admin.redirects.'.$key);
+        $t = fn (string $key, array $replace = []) => __('admin.redirects.'.$key, $replace);
 
         return $table
             ->columns([
-                TextColumn::make('from_path')->label($t('from'))->searchable()->limit(60),
-                TextColumn::make('to_url')->label($t('to'))->searchable()->limit(60),
-                TextColumn::make('status_code')->label($t('status'))->badge()->color('gray'),
-                IconColumn::make('is_automatic')->label($t('automatic'))->boolean(),
-                TextColumn::make('hits')->label($t('hits'))->sortable()->alignEnd(),
-                TextColumn::make('last_hit_at')->label($t('last_hit'))->since()->placeholder('—')->sortable(),
+                // Stará a nová adresa pod sebou, automatické presmerovania so štítkom.
+                ViewColumn::make('from_path')->label($t('from_to'))->view('filament.tables.redirect-path')
+                    ->searchable(['from_path', 'to_url']),
+                TextColumn::make('status_code')->label($t('type'))
+                    ->formatStateUsing(fn (int $state) => new HtmlString('<span class="admin-pill admin-code is-'.($state === 301 ? 'primary' : 'warning').'">'.$state.'</span>')),
+                TextColumn::make('hits')->label($t('hits'))->sortable()->alignEnd()->weight('medium')->numeric(),
+                TextColumn::make('last_hit_at')->label($t('last_hit'))->since()->placeholder($t('never'))->sortable()->color('gray'),
             ])
-            ->filters([TernaryFilter::make('is_automatic')->label($t('automatic'))])
-            ->defaultSort('created_at', 'desc')
+            ->searchPlaceholder($t('search'))
+            ->defaultSort('hits', 'desc')
+            ->recordAction('edit')
             ->recordActions([
                 ActionGroup::make([
                     EditAction::make(),
+                    Action::make('test')->label($t('test'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                        ->url(fn (Redirect $record) => url($record->from_path), shouldOpenInNewTab: true),
                     DeleteAction::make(),
                 ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
             ])

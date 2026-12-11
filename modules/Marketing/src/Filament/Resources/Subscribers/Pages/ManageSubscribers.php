@@ -7,9 +7,14 @@ use App\Filament\Settings\SettingsLinkAction;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Number;
 use Modules\Marketing\Filament\Pages\ManageMarketingSettings;
 use Modules\Marketing\Filament\Resources\Subscribers\SubscriberResource;
+use Modules\Marketing\MarketingSettings;
 use Modules\Marketing\Models\Subscriber;
 use Modules\Marketing\Newsletter\Newsletter;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -40,7 +45,7 @@ class ManageSubscribers extends ManageRecords
 
                     fclose($out);
                 }, 'newsletter-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8'])),
-            Action::make('sync_all')->label($t('sync_all'))->icon(Heroicon::OutlinedArrowPath)->color('gray')
+            Action::make('sync_all')->label($t('sync_all'))->icon(Heroicon::OutlinedArrowPath)
                 ->visible(fn () => app(Newsletter::class)->provider() !== null)
                 ->requiresConfirmation()
                 ->action(function () use ($t): void {
@@ -60,8 +65,53 @@ class ManageSubscribers extends ManageRecords
         ];
     }
 
+    /** Podnadpis: počet prihlásených a kedy sa naposledy odosielalo do služby. */
+    public function getSubheading(): ?string
+    {
+        $subscribed = Subscriber::query()->subscribed()->count();
+        $synced = Subscriber::query()->max('synced_at');
+
+        return collect([
+            trans_choice('marketing::admin.subscribers.summary', $subscribed, ['count' => $subscribed]),
+            $synced ? __('marketing::admin.subscribers.last_sync', ['time' => Carbon::parse($synced)->diffForHumans()]) : null,
+        ])->filter()->implode(' · ');
+    }
+
+    /** Súhrnné karty nad záložkami. */
+    public function content(Schema $schema): Schema
+    {
+        return parent::content($schema)->components([
+            View::make('marketing::filament.subscriber-stats')->viewData(['stats' => $this->stats()]),
+            ...parent::content($schema)->getComponents(),
+        ]);
+    }
+
+    /** @return list<array{label: string, value: string, note: ?string, tone: ?string}> */
+    private function stats(): array
+    {
+        $t = fn (string $key, array $replace = []) => __('marketing::admin.subscribers.'.$key, $replace);
+        $since = now()->subDays(30);
+        $newsletter = app(Newsletter::class);
+        $provider = MarketingSettings::get('newsletter_provider');
+        $synced = Subscriber::query()->max('synced_at');
+        $new = Subscriber::query()->subscribed()->where('confirmed_at', '>=', $since)->count();
+        $left = Subscriber::query()->where('status', Subscriber::UNSUBSCRIBED)->where('updated_at', '>=', $since)->count();
+
+        return [
+            ['label' => $t('statuses_plural.subscribed'), 'value' => Number::format(Subscriber::query()->subscribed()->count()),
+                'note' => $new > 0 ? $t('last_30_up', ['count' => $new]) : null, 'tone' => 'success'],
+            ['label' => $t('statuses_plural.pending'), 'value' => Number::format(Subscriber::query()->where('status', Subscriber::PENDING)->count()),
+                'note' => $t('pending_note'), 'tone' => 'warning'],
+            ['label' => $t('statuses_plural.unsubscribed'), 'value' => Number::format(Subscriber::query()->where('status', Subscriber::UNSUBSCRIBED)->count()),
+                'note' => $t('last_30', ['count' => $left]), 'tone' => null],
+            ['label' => $provider && $provider !== 'none' ? $t('service', ['name' => ucfirst((string) $provider)]) : $t('service_none'),
+                'value' => $t($newsletter->provider() !== null ? 'connected' : 'not_connected'),
+                'note' => $synced ? $t('last_sync', ['time' => Carbon::parse($synced)->diffForHumans()]) : null, 'tone' => null],
+        ];
+    }
+
     protected function statusTabs(): array
     {
-        return self::columnTabs('status', [Subscriber::SUBSCRIBED, Subscriber::PENDING, Subscriber::UNSUBSCRIBED], fn (string $status) => __('marketing::admin.subscribers.statuses.'.$status));
+        return self::columnTabs('status', [Subscriber::SUBSCRIBED, Subscriber::PENDING, Subscriber::UNSUBSCRIBED], fn (string $status) => __('marketing::admin.subscribers.statuses_plural.'.$status));
     }
 }

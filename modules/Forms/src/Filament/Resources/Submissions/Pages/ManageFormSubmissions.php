@@ -3,9 +3,15 @@
 namespace Modules\Forms\Filament\Resources\Submissions\Pages;
 
 use App\Filament\Concerns\HasStatusTabs;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Forms\Filament\Resources\Forms\FormResource;
 use Modules\Forms\Filament\Resources\Submissions\FormSubmissionResource;
+use Modules\Forms\Models\Form;
+use Modules\Forms\Models\FormSubmission;
 
 class ManageFormSubmissions extends ManageRecords
 {
@@ -19,5 +25,32 @@ class ManageFormSubmissions extends ManageRecords
             'unread' => [__('forms::admin.unread'), fn (Builder $query) => $query->whereNull('read_at')],
             'read' => [__('forms::admin.read'), fn (Builder $query) => $query->whereNotNull('read_at')],
         ];
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('markAllRead')->label(__('forms::admin.mark_all_read'))->icon(Heroicon::OutlinedEnvelopeOpen)->color('gray')
+                ->visible(fn () => FormSubmission::query()->unread()->exists())
+                ->action(function (): void {
+                    FormSubmission::query()->unread()->update(['read_at' => now()]);
+                    Notification::make()->success()->title(__('forms::admin.marked_read'))->send();
+                }),
+            Action::make('forms')->label(__('forms::admin.plural'))->icon(Heroicon::OutlinedDocumentText)->color('gray')
+                ->url(FormResource::getUrl('index')),
+        ];
+    }
+
+    /** Podnadpis: počet správ, z koľkých formulárov a koľko je neprečítaných. */
+    public function getSubheading(): ?string
+    {
+        $total = FormSubmission::query()->count();
+        $forms = Form::query()->count();
+        $unread = FormSubmission::query()->unread()->count();
+
+        return collect([
+            trans_choice('forms::admin.submissions_summary', $total, ['count' => $total, 'forms' => $forms]),
+            $unread > 0 ? trans_choice('forms::admin.summary_unread_short', $unread, ['count' => $unread]) : null,
+        ])->filter()->implode(' · ');
     }
 }

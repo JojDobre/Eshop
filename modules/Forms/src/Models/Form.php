@@ -61,9 +61,20 @@ class Form extends Model
      */
     public function formFields(): array
     {
+        return self::normalizeFields((array) $this->fields);
+    }
+
+    /**
+     * Upraví surové polia (z databázy alebo z rozpracovaného formulára v administrácii) na jednotný tvar.
+     *
+     * @param  array<int|string, mixed>  $raw
+     * @return list<array{key: string, label: string, type: string, required: bool, options: list<string>, placeholder: string, width: string}>
+     */
+    public static function normalizeFields(array $raw): array
+    {
         $fields = [];
 
-        foreach (array_values((array) $this->fields) as $index => $field) {
+        foreach (array_values($raw) as $index => $field) {
             $field = is_array($field) ? ($field['data'] ?? $field) : [];
             $label = trim((string) ($field['label'] ?? ''));
 

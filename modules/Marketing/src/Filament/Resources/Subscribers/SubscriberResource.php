@@ -3,17 +3,20 @@
 namespace Modules\Marketing\Filament\Resources\Subscribers;
 
 use App\Filament\AdminGroup;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\HtmlString;
 use Modules\Customers\Filament\Resources\Customers\CustomerResource;
 use Modules\Marketing\Filament\Resources\Subscribers\Pages\ManageSubscribers;
 use Modules\Marketing\Models\Subscriber;
@@ -64,16 +67,16 @@ class SubscriberResource extends Resource
 
         return $table
             ->columns([
-                TextColumn::make('email')->label($t('email'))->searchable()->copyable(),
+                TextColumn::make('email')->label($t('email'))->searchable()->copyable()->weight('medium'),
                 TextColumn::make('name')->label($t('name'))->searchable()->placeholder('—'),
-                TextColumn::make('status')->label($t('status'))->badge()->formatStateUsing(fn (string $state) => $statuses[$state] ?? $state)
-                    ->color(fn (string $state) => match ($state) {
-                        Subscriber::SUBSCRIBED => 'success', Subscriber::UNSUBSCRIBED => 'gray', default => 'warning'
-                    }),
-                TextColumn::make('source')->label($t('source'))->formatStateUsing(fn (?string $state) => $state ? $t('sources.'.$state) : '—')->toggleable(),
-                TextColumn::make('confirmed_at')->label($t('confirmed_at'))->dateTime()->placeholder('—')->sortable(),
-                TextColumn::make('synced_at')->label($t('synced_at'))->since()->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('status')->label($t('status'))
+                    ->formatStateUsing(fn (string $state) => new HtmlString('<span class="admin-pill admin-pill-dot is-'.self::statusTone($state).'">'.e($statuses[$state] ?? $state).'</span>')),
+                TextColumn::make('source')->label($t('source'))->formatStateUsing(fn (?string $state) => $state ? (trans()->has('marketing::admin.subscribers.sources.'.$state) ? $t('sources.'.$state) : $state) : '—')->placeholder('—'),
+                TextColumn::make('confirmed_at')->label($t('confirmed_at'))->placeholder('—')->sortable()
+                    ->formatStateUsing(fn ($state) => $state ? AdminColumns::relativeDay($state).($state->isToday() || $state->isYesterday() ? ' '.$state->format('H:i') : '') : null),
+                TextColumn::make('synced_at')->label($t('synced_at'))->since()->placeholder('—')->color('gray'),
             ])
+            ->searchPlaceholder($t('search'))
             ->filters([SelectFilter::make('status')->label($t('status'))->options($statuses)])
             ->defaultSort('created_at', 'desc')
             ->recordActions([
@@ -85,9 +88,20 @@ class SubscriberResource extends Resource
                 ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
             ])
             ->toolbarActions([
-                BulkAction::make('sync')->label($t('sync'))->icon(Heroicon::OutlinedArrowPath)
+                BulkAction::make('sync')->label($t('sync'))->icon(Heroicon::OutlinedArrowPath)->color('gray')
                     ->action(fn (Collection $records) => $records->each(fn (Subscriber $record) => app(Newsletter::class)->sync($record))),
+                DeleteBulkAction::make(),
             ]);
+    }
+
+    /** Farba štítka stavu odberateľa. */
+    public static function statusTone(string $status): string
+    {
+        return match ($status) {
+            Subscriber::SUBSCRIBED => 'success',
+            Subscriber::UNSUBSCRIBED => 'gray',
+            default => 'warning',
+        };
     }
 
     public static function getPages(): array

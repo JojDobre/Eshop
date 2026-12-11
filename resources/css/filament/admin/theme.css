@@ -4650,3 +4650,221 @@ body:has(.fi-modal-open) .admin-tabbar {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* Odoslané formuláre: riadok ako v pošte s bodkou neprečítanej správy. */
+.admin-mail-row {
+    display: flex;
+    gap: 0.625rem;
+    min-width: 0;
+    white-space: normal;
+}
+
+.admin-mail-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.4375rem;
+    border-radius: 9999px;
+}
+
+.admin-mail-row.is-unread .admin-mail-dot {
+    background: var(--primary-600);
+}
+
+.admin-mail-body {
+    display: grid;
+    flex: 1;
+    gap: 0.25rem;
+    min-width: 0;
+    justify-items: start;
+}
+
+.admin-mail-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    color: var(--admin-muted);
+    font-size: 0.75rem;
+}
+
+.admin-mail-head strong {
+    color: var(--admin-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.admin-mail-row.is-unread .admin-mail-head strong {
+    font-weight: 700;
+}
+
+.admin-mail-text {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--admin-muted);
+    font-size: 0.8125rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+}
+
+.admin-mail-row.is-unread .admin-mail-text {
+    color: var(--admin-text);
+}
+
+/* Náhľad formulára v administrácii. */
+.admin-form-preview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: var(--admin-chip);
+    font-size: 0.8125rem;
+}
+
+.admin-form-preview-field {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 0.25rem;
+}
+
+.admin-form-preview-field.is-half {
+    grid-column: span 1;
+}
+
+.admin-form-preview-field label {
+    font-weight: 500;
+}
+
+.admin-form-preview em {
+    margin-left: 0.125rem;
+    color: var(--danger-600);
+    font-style: normal;
+}
+
+.admin-form-preview-input {
+    min-height: 2rem;
+    padding: 0.375rem 0.625rem;
+    overflow: hidden;
+    border: 1px solid var(--admin-line);
+    border-radius: 0.5rem;
+    background: var(--admin-surface);
+    color: var(--admin-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.admin-form-preview-input.is-area {
+    min-height: 4rem;
+}
+
+.admin-form-preview-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-form-preview-check > span {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--admin-line);
+    border-radius: 0.25rem;
+    background: var(--admin-surface);
+}
+
+.admin-form-preview-submit {
+    justify-self: start;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--gray-900);
+    color: #fff;
+    font-weight: 600;
+}
+
+a.admin-record-heading-item.is-link {
+    color: var(--primary-600);
+}
+
+/* Farebná poznámka v súhrnnej karte (napr. „+38 za 30 dní“). */
+.admin-text-success { color: var(--success-700); }
+.admin-text-warning { color: var(--warning-700); }
+.dark .admin-text-success { color: var(--success-400); }
+.dark .admin-text-warning { color: var(--warning-400); }
+
+/* Súhrnné karty nad záložkami zoznamu. */
+.fi-page-content > .admin-kpis,
+.fi-sc > .admin-kpis {
+    margin-bottom: 0.25rem;
+}
+
+.admin-notice.is-gray {
+    background: var(--admin-chip);
+    color: var(--admin-muted);
+}
+
+/* Presmerovania: stará a nová adresa pod sebou. */
+.admin-redirect {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+    white-space: normal;
+}
+
+.admin-redirect code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8125rem;
+    word-break: break-all;
+}
+
+.admin-redirect-from {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-redirect-from code {
+    font-weight: 600;
+}
+
+.admin-redirect-to {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--admin-muted);
+}
+
+.admin-redirect-to svg {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.admin-pill.admin-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+}
+
+/* Dve malé čísla vedľa seba v bočnom paneli (Použité / Naposledy). */
+.admin-mini-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.admin-mini-stats > div {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--admin-line);
+    border-radius: 0.625rem;
+}
+
+.admin-mini-stats span {
+    color: var(--admin-muted);
+    font-size: 0.75rem;
+}
+
+.admin-mini-stats strong {
+    font-size: 1.0625rem;
+}

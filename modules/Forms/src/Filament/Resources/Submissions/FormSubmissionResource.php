@@ -14,10 +14,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -50,7 +48,7 @@ class FormSubmissionResource extends Resource
 
     public static function getPluralModelLabel(): string
     {
-        return __('forms::admin.submissions');
+        return __('forms::admin.submissions_nav');
     }
 
     public static function getNavigationBadge(): ?string
@@ -84,24 +82,15 @@ class FormSubmissionResource extends Resource
 
         return $table
             ->columns([
-                IconColumn::make('read_at')->label('')->width('1%')
-                    ->icon(fn (FormSubmission $record) => $record->read_at ? Heroicon::OutlinedEnvelopeOpen : Heroicon::Envelope)
-                    ->color(fn (FormSubmission $record) => $record->read_at ? 'gray' : 'primary'),
-                TextColumn::make('sender')->label($t('sender'))
-                    ->state(fn (FormSubmission $record) => $record->senderName() ?? $record->email ?? '—')
-                    ->description(fn (FormSubmission $record) => $record->senderName() !== null ? $record->email : null)
-                    ->weight(fn (FormSubmission $record) => $record->read_at ? null : 'bold'),
-                TextColumn::make('form.name')->label($t('form'))->badge()->color('gray'),
-                TextColumn::make('summary')->label($t('message'))->state(fn (FormSubmission $record) => $record->preview())
-                    ->limit(70)->color(fn (FormSubmission $record) => $record->read_at ? 'gray' : null)->weight(fn (FormSubmission $record) => $record->read_at ? null : 'bold')
-                    ->searchable(query: fn (Builder $query, string $search) => $query->where('data', 'like', '%'.$search.'%')),
-                TextColumn::make('email')->label($t('email'))->copyable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')->label($t('received_at'))->dateTime()->sortable(),
+                // Riadok ako v pošte: bodka neprečítanej správy, odosielateľ, čas, začiatok správy a formulár.
+                ViewColumn::make('message')->label('')->view('forms::filament.submission-row')
+                    ->searchable(query: fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
+                        ->where('data', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'))),
             ])
+            ->searchPlaceholder($t('search_submissions'))
             ->filters([
                 SelectFilter::make('form_id')->label($t('form'))
                     ->options(fn () => Form::query()->get()->mapWithKeys(fn (Form $form) => [$form->id => $form->name])->all()),
-                TernaryFilter::make('read_at')->label($t('read'))->nullable(),
             ])
             ->recordActions([
                 ActionGroup::make([

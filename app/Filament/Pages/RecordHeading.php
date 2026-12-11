@@ -12,7 +12,7 @@ use Illuminate\Support\HtmlString;
 final class RecordHeading
 {
     /**
-     * @param  list<array{text: string, tone?: string|null, icon?: string|null}|string|null>  $items  tone: success (s bodkou), warning, danger, muted
+     * @param  list<array{text: string, tone?: string|null, icon?: string|null, url?: string|null}|string|null>  $items  url: údaj je odkaz; tone: success (s bodkou), warning, danger, muted
      * @param  string|null  $initials  iniciály namiesto obrázka (napr. zákazník)
      * @param  list<array{text: string, color: string}|null>  $badges  štítky vedľa názvu (color: primary, danger, …)
      */

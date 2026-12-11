@@ -19,14 +19,15 @@
         @if ($items)
             <span class="admin-record-heading-meta">
                 @foreach ($items as $item)
-                    <span @class(['admin-record-heading-item', 'is-'.($item['tone'] ?? 'default')])>
+                    {{-- Údaj s odkazom (napr. „42 správ“ vedie na zoznam správ) --}}
+                    <{{ empty($item['url']) ? 'span' : 'a' }} @if (! empty($item['url'])) href="{{ $item['url'] }}" @endif @class(['admin-record-heading-item', 'is-'.($item['tone'] ?? 'default'), 'is-link' => ! empty($item['url'])])>
                         @if (($item['tone'] ?? null) === 'success' || ($item['tone'] ?? null) === 'muted')
                             <span class="admin-record-heading-dot"></span>
                         @elseif (! empty($item['icon']))
                             <x-filament::icon :icon="$item['icon']" class="admin-record-heading-item-icon" />
                         @endif
                         {{ $item['text'] }}
-                    </span>
+                    </{{ empty($item['url']) ? 'span' : 'a' }}>
                 @endforeach
             </span>
         @endif

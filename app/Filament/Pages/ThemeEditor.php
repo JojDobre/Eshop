@@ -3,30 +3,26 @@
 namespace App\Filament\Pages;
 
 use App\Core\Themes\Theme;
+use App\Core\Themes\ThemeChecker;
 use App\Core\Themes\ThemeFiles;
 use App\Core\Themes\ThemeManager;
 use App\Models\User;
 use App\Settings\GeneralSettings;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Concerns\InteractsWithSchemas;
-use Filament\Schemas\Contracts\HasSchemas;
-use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Throwable;
 
 /**
  * Editor súborov šablóny. Iba pre hlavného administrátora, predvolene vypnutý,
  * pred každou zmenou sa uloží záloha.
  */
-class ThemeEditor extends Page implements HasSchemas
+class ThemeEditor extends Page
 {
-    use InteractsWithSchemas;
-
     protected static ?string $slug = 'themes/{theme}/editor';
 
     protected static bool $shouldRegisterNavigation = false;
@@ -38,6 +34,9 @@ class ThemeEditor extends Page implements HasSchemas
     public ?string $file = null;
 
     public string $content = '';
+
+    /** Výsledky kontroly sa zobrazia po kliknutí na Skontrolovať a po uložení. */
+    public bool $checked = false;
 
     public static function canAccess(): bool
     {
@@ -78,9 +77,13 @@ class ThemeEditor extends Page implements HasSchemas
         return __('admin.theme_editor.title', ['theme' => $this->themeModel()->title()]);
     }
 
-    public function getSubheading(): ?string
+    public function getHeading(): string|Htmlable
     {
-        return __('admin.theme_editor.warning');
+        $parent = $this->themeModel()->parent;
+
+        return RecordHeading::make($this->getTitle(), [
+            $parent ? __('admin.theme_editor.child_of', ['parent' => app(ThemeManager::class)->find((string) $parent)?->title() ?? $parent]) : null,
+        ], icon: 'heroicon-o-code-bracket');
     }
 
     public function themeModel(): Theme
@@ -88,19 +91,54 @@ class ThemeEditor extends Page implements HasSchemas
         return app(ThemeManager::class)->find($this->theme) ?? abort(404);
     }
 
-    public function form(Schema $schema): Schema
+    /**
+     * Súbory zoskupené podľa priečinka (prvá časť cesty); súbory v koreni pod kľúčom ''.
+     *
+     * @return array<string, list<string>>
+     */
+    public function tree(): array
     {
-        return $schema->components([
-            Section::make()->schema([
-                Select::make('file')->label(__('admin.theme_editor.file'))
-                    ->options(fn () => collect(app(ThemeFiles::class)->files($this->themeModel()))->mapWithKeys(fn ($file) => [$file => $file])->all())
-                    ->searchable()->native(false)->live()
-                    ->afterStateUpdated(fn () => $this->loadFile()),
-                Textarea::make('content')->hiddenLabel()->rows(28)
-                    ->extraInputAttributes(['style' => 'font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5;', 'spellcheck' => 'false'])
-                    ->visible(fn () => $this->file !== null),
-            ]),
-        ]);
+        $tree = [];
+
+        foreach (app(ThemeFiles::class)->files($this->themeModel()) as $path) {
+            $directory = str_contains($path, '/') ? strstr($path, '/', true) : '';
+            $tree[$directory][] = $path;
+        }
+
+        ksort($tree);
+
+        return $tree;
+    }
+
+    /** @return array<string, string> značka zálohy => dátum */
+    public function backups(): array
+    {
+        return $this->file ? app(ThemeFiles::class)->backups($this->themeModel(), $this->file) : [];
+    }
+
+    /** @return list<array{level: string, message: string}> */
+    public function checkResults(): array
+    {
+        return $this->checked ? app(ThemeChecker::class)->check($this->themeModel()) : [];
+    }
+
+    public function openFile(string $path): void
+    {
+        if (in_array($path, app(ThemeFiles::class)->files($this->themeModel()), true)) {
+            $this->file = $path;
+            $this->loadFile();
+        }
+    }
+
+    public function restoreBackup(string $stamp): void
+    {
+        if ($this->file === null) {
+            return;
+        }
+
+        app(ThemeFiles::class)->restore($this->themeModel(), $this->file, $stamp);
+        $this->loadFile();
+        Notification::make()->success()->title(__('admin.theme_editor.restored'))->send();
     }
 
     public function loadFile(): void
@@ -116,6 +154,7 @@ class ThemeEditor extends Page implements HasSchemas
 
         try {
             app(ThemeFiles::class)->write($this->themeModel(), $this->file, $this->content);
+            $this->checked = true;
             Notification::make()->success()->title(__('admin.theme_editor.saved'))->send();
         } catch (Throwable $e) {
             Notification::make()->danger()->title(__('admin.theme_editor.save_failed'))->body($e->getMessage())->persistent()->send();
@@ -124,47 +163,49 @@ class ThemeEditor extends Page implements HasSchemas
 
     protected function getHeaderActions(): array
     {
+        return [
+            Action::make('check')->label(__('admin.themes.check'))->icon(Heroicon::OutlinedCheck)->color('gray')
+                ->action(fn () => $this->checked = true),
+            Action::make('save')->label(__('admin.theme_editor.save'))->action(fn () => $this->save())->keyBindings(['mod+s'])
+                ->disabled(fn () => $this->file === null),
+        ];
+    }
+
+    /** Skopíruje súbor z rodičovskej šablóny, aby sa dal upraviť. */
+    public function copyFromParentAction(): Action
+    {
         $files = app(ThemeFiles::class);
 
-        return [
-            Action::make('back')->label(__('admin.themes.back'))->color('gray')->url(Themes::getUrl()),
-            Action::make('copyFromParent')->label(__('admin.theme_editor.copy'))->color('gray')
-                ->visible(fn () => $this->themeModel()->parent !== null)
-                ->modalDescription(__('admin.theme_editor.copy_help'))
-                ->schema([
-                    Select::make('path')->label(__('admin.theme_editor.file'))
-                        ->options(fn () => collect($files->parentFiles($this->themeModel()))->mapWithKeys(fn ($file) => [$file => $file])->all())
-                        ->searchable()->required(),
-                ])
-                ->action(function (array $data) use ($files): void {
-                    $files->copyFromParent($this->themeModel(), $data['path']);
-                    $this->file = $data['path'];
+        return Action::make('copyFromParent')->label(__('admin.theme_editor.copy'))->link()->icon(Heroicon::OutlinedDocumentDuplicate)
+            ->visible(fn () => $this->themeModel()->parent !== null)
+            ->modalDescription(__('admin.theme_editor.copy_help'))
+            ->schema([
+                Select::make('path')->label(__('admin.theme_editor.file'))
+                    ->options(fn () => collect($files->parentFiles($this->themeModel()))->mapWithKeys(fn ($file) => [$file => $file])->all())
+                    ->searchable()->required(),
+            ])
+            ->action(function (array $data) use ($files): void {
+                $files->copyFromParent($this->themeModel(), $data['path']);
+                $this->file = $data['path'];
+                $this->loadFile();
+            });
+    }
+
+    public function newFileAction(): Action
+    {
+        $files = app(ThemeFiles::class);
+
+        return Action::make('newFile')->label(__('admin.theme_editor.new_short'))->link()->icon(Heroicon::Plus)
+            ->modalHeading(__('admin.theme_editor.new_file'))
+            ->schema([TextInput::make('path')->label(__('admin.theme_editor.path'))->helperText(__('admin.theme_editor.path_help'))->required()->maxLength(160)])
+            ->action(function (array $data) use ($files): void {
+                try {
+                    $files->write($this->themeModel(), $data['path'], '');
+                    $this->file = ltrim($data['path'], '/');
                     $this->loadFile();
-                }),
-            Action::make('newFile')->label(__('admin.theme_editor.new_file'))->color('gray')
-                ->schema([TextInput::make('path')->label(__('admin.theme_editor.path'))->helperText(__('admin.theme_editor.path_help'))->required()->maxLength(160)])
-                ->action(function (array $data) use ($files): void {
-                    try {
-                        $files->write($this->themeModel(), $data['path'], '');
-                        $this->file = ltrim($data['path'], '/');
-                        $this->loadFile();
-                    } catch (Throwable $e) {
-                        Notification::make()->danger()->title($e->getMessage())->send();
-                    }
-                }),
-            Action::make('restore')->label(__('admin.theme_editor.backups'))->color('gray')
-                ->visible(fn () => $this->file !== null && $files->backups($this->themeModel(), $this->file) !== [])
-                ->modalDescription(__('admin.theme_editor.restore_help'))
-                ->schema([
-                    Select::make('stamp')->label(__('admin.theme_editor.backup'))
-                        ->options(fn () => $this->file ? $files->backups($this->themeModel(), $this->file) : [])->required(),
-                ])
-                ->action(function (array $data) use ($files): void {
-                    $files->restore($this->themeModel(), (string) $this->file, $data['stamp']);
-                    $this->loadFile();
-                    Notification::make()->success()->title(__('admin.theme_editor.restored'))->send();
-                }),
-            Action::make('save')->label(__('admin.themes.save'))->action(fn () => $this->save())->keyBindings(['mod+s']),
-        ];
+                } catch (Throwable $e) {
+                    Notification::make()->danger()->title($e->getMessage())->send();
+                }
+            });
     }
 }

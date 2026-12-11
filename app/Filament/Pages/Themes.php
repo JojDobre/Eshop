@@ -14,6 +14,7 @@ use App\Http\Middleware\ApplyThemePreview;
 use App\Settings\GeneralSettings;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
@@ -84,33 +85,54 @@ class Themes extends Page
             ->all();
     }
 
+    public function getSubheading(): ?string
+    {
+        return __('admin.themes.subheading');
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('createChild')
-                ->label(__('admin.themes.create_child'))
-                ->icon(Heroicon::OutlinedDocumentDuplicate)
-                ->color('gray')
-                ->modalDescription(__('admin.themes.create_child_help'))
-                ->schema([
-                    Select::make('parent')->label(__('admin.themes.parent'))
-                        ->options(fn () => collect(app(ThemeManager::class)->all())->map(fn (Theme $theme) => $theme->title())->all())
-                        ->default(fn () => app(ThemeManager::class)->activeName())->required()->selectablePlaceholder(false),
-                    TextInput::make('title')->label(__('admin.themes.child_title'))->required()->maxLength(80),
-                    TextInput::make('name')->label(__('admin.themes.child_name'))->helperText(__('admin.themes.child_name_help'))
-                        ->required()->maxLength(40)->rule('regex:/^[a-z][a-z0-9-]*$/'),
-                ])
-                ->action(function (array $data): void {
-                    try {
-                        $theme = app(ThemeFiles::class)->createChild(app(ThemeManager::class)->find($data['parent']) ?? abort(404), $data['name'], $data['title']);
-                        Notification::make()->success()->title(__('admin.themes.child_created', ['theme' => $theme->title()]))->send();
-                    } catch (Throwable $e) {
-                        Notification::make()->danger()->title($e->getMessage())->send();
-                    }
-                }),
+            // Menej časté akcie v ponuke „…“
+            ActionGroup::make([
+                Action::make('createChild')
+                    ->label(__('admin.themes.create_child'))
+                    ->icon(Heroicon::OutlinedDocumentDuplicate)
+                    ->color('gray')
+                    ->modalDescription(__('admin.themes.create_child_help'))
+                    ->schema([
+                        Select::make('parent')->label(__('admin.themes.parent'))
+                            ->options(fn () => collect(app(ThemeManager::class)->all())->map(fn (Theme $theme) => $theme->title())->all())
+                            ->default(fn () => app(ThemeManager::class)->activeName())->required()->selectablePlaceholder(false),
+                        TextInput::make('title')->label(__('admin.themes.child_title'))->required()->maxLength(80),
+                        TextInput::make('name')->label(__('admin.themes.child_name'))->helperText(__('admin.themes.child_name_help'))
+                            ->required()->maxLength(40)->rule('regex:/^[a-z][a-z0-9-]*$/'),
+                    ])
+                    ->action(function (array $data): void {
+                        try {
+                            $theme = app(ThemeFiles::class)->createChild(app(ThemeManager::class)->find($data['parent']) ?? abort(404), $data['name'], $data['title']);
+                            Notification::make()->success()->title(__('admin.themes.child_created', ['theme' => $theme->title()]))->send();
+                        } catch (Throwable $e) {
+                            Notification::make()->danger()->title($e->getMessage())->send();
+                        }
+                    }),
+                Action::make('exportDemo')
+                    ->label(__('admin.demo.export'))
+                    ->icon(Heroicon::OutlinedArchiveBoxArrowDown)
+                    ->color('gray')
+                    ->visible(fn (): bool => (bool) auth()->user()?->isSuperAdmin())
+                    ->modalDescription(__('admin.demo.export_help'))
+                    ->schema([TextInput::make('title')->label(__('admin.demo.title'))->default(fn () => app(GeneralSettings::class)->shop_name)->maxLength(80)])
+                    ->action(function (array $data): BinaryFileResponse {
+                        $zip = app(DemoExporter::class)->exportZip([app()->getLocale() => (string) ($data['title'] ?? '')]);
+
+                        return response()->download($zip, 'demo-'.Str::slug((string) ($data['title'] ?? 'eshop')).'.zip')->deleteFileAfterSend();
+                    }),
+            ])->color('gray')->button()->hiddenLabel()->icon(Heroicon::OutlinedEllipsisHorizontal),
             // Demo z iného obchodu alebo zo súboru (iba údaje a obrázky, žiadny kód).
             $this->demoImportAction(Action::make('importDemoFile'))
                 ->label(__('admin.demo.import_file'))
+                ->icon(Heroicon::OutlinedCube)
                 ->color('gray')
                 ->schema(fn () => [
                     FileUpload::make('zip')->label(__('admin.demo.zip'))->disk('local')->directory('demo-uploads')
@@ -125,18 +147,6 @@ class Themes extends Page
                     } finally {
                         Storage::disk('local')->delete($data['zip']);
                     }
-                }),
-            Action::make('exportDemo')
-                ->label(__('admin.demo.export'))
-                ->icon(Heroicon::OutlinedArchiveBoxArrowDown)
-                ->color('gray')
-                ->visible(fn (): bool => (bool) auth()->user()?->isSuperAdmin())
-                ->modalDescription(__('admin.demo.export_help'))
-                ->schema([TextInput::make('title')->label(__('admin.demo.title'))->default(fn () => app(GeneralSettings::class)->shop_name)->maxLength(80)])
-                ->action(function (array $data): BinaryFileResponse {
-                    $zip = app(DemoExporter::class)->exportZip([app()->getLocale() => (string) ($data['title'] ?? '')]);
-
-                    return response()->download($zip, 'demo-'.Str::slug((string) ($data['title'] ?? 'eshop')).'.zip')->deleteFileAfterSend();
                 }),
             // Šablóna obsahuje spustiteľný kód (Blade), preto ju nahrá iba hlavný správca.
             Action::make('upload')

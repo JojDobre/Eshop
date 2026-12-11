@@ -9,27 +9,20 @@ use App\Filament\Settings\SettingsSection;
 use App\Filament\Settings\SettingsTile;
 use App\Settings\GeneralSettings;
 use BackedEnum;
-use Filament\Forms\Components\CheckboxList;
+use Filament\Actions\Action;
 use Filament\Navigation\NavigationManager;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Concerns\InteractsWithSchemas;
-use Filament\Schemas\Contracts\HasSchemas;
-use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use UnitEnum;
 
 /**
  * Výber položiek menu administrácie, ktoré sa nemajú zobrazovať (napr. Výrobcovia, keď ich obchod nepoužíva).
- *
- * @property-read Schema $form
  */
-class ManageAdminMenu extends Page implements HasSchemas, SettingsTile
+class ManageAdminMenu extends Page implements SettingsTile
 {
     use InSettingsHub;
-    use InteractsWithSchemas;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBars3;
 
@@ -76,7 +69,47 @@ class ManageAdminMenu extends Page implements HasSchemas, SettingsTile
     {
         $hidden = app(GeneralSettings::class)->admin_hidden_navigation;
 
-        $this->form->fill(['hidden' => collect($this->groups())->mapWithKeys(fn (array $options, string $group) => [md5($group) => array_values(array_intersect(array_keys($options), $hidden))])->all()]);
+        $this->data = ['hidden' => collect($this->groups())->mapWithKeys(fn (array $options, string $group) => [md5($group) => array_values(array_intersect(array_keys($options), $hidden))])->all()];
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('reset')
+                ->label(__('admin.admin_menu.reset'))
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->color('gray')
+                ->action(fn () => $this->data['hidden'] = array_map(fn () => [], $this->data['hidden'] ?? [])),
+            Action::make('headerSave')
+                ->label(__('admin.admin_menu.save'))
+                ->action(fn () => $this->save()),
+        ];
+    }
+
+    /**
+     * Skupiny menu pre zobrazenie: [hash => [label, icon, items => [kľúč => názov]]].
+     *
+     * @return array<string, array{label: string, icon: mixed, items: array<string, string>}>
+     */
+    public function menuGroups(): array
+    {
+        $icons = collect(AdminGroup::cases())->mapWithKeys(fn (AdminGroup $group) => [$group->label() => $group->icon()]);
+
+        return collect($this->groups())->mapWithKeys(fn (array $items, string $group) => [md5($group) => [
+            'label' => $group,
+            'icon' => $icons[$group] ?? Heroicon::OutlinedSquares2x2,
+            'items' => $items,
+        ]])->all();
+    }
+
+    /** Skryje alebo zobrazí položku menu (uloží sa tlačidlom Uložiť). */
+    public function toggleItem(string $group, string $key): void
+    {
+        $hidden = $this->data['hidden'][$group] ?? [];
+
+        $this->data['hidden'][$group] = in_array($key, $hidden, true)
+            ? array_values(array_diff($hidden, [$key]))
+            : [...$hidden, $key];
     }
 
     /**
@@ -114,23 +147,10 @@ class ManageAdminMenu extends Page implements HasSchemas, SettingsTile
         }, $groups);
     }
 
-    public function form(Schema $schema): Schema
-    {
-        $components = [];
-
-        foreach ($this->groups() as $group => $options) {
-            $components[] = Section::make($group)->compact()->schema([
-                CheckboxList::make('hidden.'.md5($group))->hiddenLabel()->options($options)->columns(3)->bulkToggleable(),
-            ]);
-        }
-
-        return $schema->statePath('data')->components($components);
-    }
-
     public function save(): void
     {
-        // Každá sekcia má vlastný zoznam – spoja sa do jedného.
-        $hidden = collect($this->form->getRawState()['hidden'] ?? [])->flatten()->filter()->unique()->values()->all();
+        // Každá skupina má vlastný zoznam – spoja sa do jedného.
+        $hidden = collect($this->data['hidden'] ?? [])->flatten()->filter()->unique()->values()->all();
         $settings = app(GeneralSettings::class);
         $settings->admin_hidden_navigation = $hidden;
         $settings->save();

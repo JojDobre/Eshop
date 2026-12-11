@@ -332,10 +332,17 @@ return [
     ],
     'admin_menu' => [
         'title' => 'Admin menu',
-        'intro' => 'Checked items are hidden from the side menu (e.g. Manufacturers if the shop does not use them). The pages remain available via their direct address.',
         'other' => 'Other',
         'save' => 'Save',
         'saved' => 'The menu has been updated.',
+        'reset' => 'Show all',
+        'notice' => 'Hidden items do not appear in the left menu; their pages stay available via a direct address. Changes apply once saved.',
+        'hidden_count' => '{1} :count hidden|[2,*] :count hidden',
+        'show' => 'Show in menu',
+        'hide' => 'Hide from menu',
+        'preview' => 'Menu preview',
+        'preview_help' => 'This is how all users will see it.',
+        'intro' => 'Adjust the left menu to match what your shop uses.',
     ],
     'privacy' => [
         'title' => 'Data protection',

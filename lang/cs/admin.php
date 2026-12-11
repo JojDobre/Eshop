@@ -332,10 +332,17 @@ return [
     ],
     'admin_menu' => [
         'title' => 'Menu administrace',
-        'intro' => 'Zaškrtnuté položky se v levém menu nezobrazí (např. Výrobci, pokud je obchod nepoužívá). Stránky zůstanou dostupné přes přímou adresu.',
         'other' => 'Ostatní',
         'save' => 'Uložit',
         'saved' => 'Menu bylo upraveno.',
+        'reset' => 'Zobrazit vše',
+        'notice' => 'Skryté položky se v levém menu nezobrazí, stránky zůstanou dostupné přes přímou adresu. Změny se projeví po uložení.',
+        'hidden_count' => '{1} :count skrytá|[2,4] :count skryté|[5,*] :count skrytých',
+        'show' => 'Zobrazit v menu',
+        'hide' => 'Skrýt z menu',
+        'preview' => 'Náhled menu',
+        'preview_help' => 'Takto jej uvidí všichni uživatelé.',
+        'intro' => 'Upravte si levé menu podle toho, co v obchodě používáte.',
     ],
     'privacy' => [
         'title' => 'Ochrana údajů',

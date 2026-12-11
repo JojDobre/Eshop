@@ -1,30 +1,89 @@
+{{-- Výkaz obalov: obdobie hore, výsledok s pruhmi vľavo, vysvetlenie a obal zásielky vpravo. --}}
+@php
+    $colors = ['paper' => '#d97706', 'plastic' => '#2563eb', 'glass' => '#0891b2', 'metal' => '#64748b', 'aluminium' => '#94a3b8', 'wood' => '#a16207', 'composite' => '#9333ea', 'other' => '#6b7280'];
+    $kg = fn (int $grams) => number_format($grams / 1000, 3, ',', ' ');
+@endphp
 <x-filament-panels::page>
     {{ $this->form }}
 
-    @if ($report = $this->report)
-        <x-filament::section :heading="__('epr::admin.result', ['orders' => $report['orders']])">
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead>
-                        <tr class="text-left text-gray-500 dark:text-gray-400">
-                            <th class="py-2 pr-4 font-medium">{{ __('epr::admin.material') }}</th>
-                            <th class="py-2 pr-4 text-right font-medium">{{ __('epr::admin.products_kg') }}</th>
-                            <th class="py-2 pr-4 text-right font-medium">{{ __('epr::admin.shipments_kg') }}</th>
-                            <th class="py-2 text-right font-medium">{{ __('epr::admin.total_kg') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100 dark:divide-white/5">
-                        @foreach ($report['materials'] as $material => $values)
+    <div class="admin-report-layout">
+        @if ($report = $this->report)
+            @php
+                $max = max(1, ...array_column($report['materials'], 'total'));
+                $sum = fn (string $key) => array_sum(array_column($report['materials'], $key));
+            @endphp
+            <section class="admin-report-card">
+                <header class="admin-report-head">
+                    <div>
+                        <h2>{{ __('epr::admin.result_for', ['period' => $this->periodLabel()]) }}</h2>
+                        <p>
+                            {{ trans_choice('epr::admin.orders_count', $report['orders'], ['count' => $report['orders']]) }}
+                            @if ($this->missingPackaging > 0)
+                                · <span class="admin-text-warning">{{ trans_choice('epr::admin.missing_packaging', $this->missingPackaging, ['count' => $this->missingPackaging]) }}</span>
+                            @endif
+                        </p>
+                    </div>
+                    {{ $this->downloadAction }}
+                </header>
+                <div class="admin-report-table-wrap">
+                    <table class="admin-report-table">
+                        <thead>
                             <tr>
-                                <td class="py-2 pr-4">{{ __('epr::admin.materials.'.$material) }}</td>
-                                <td class="py-2 pr-4 text-right tabular-nums">{{ number_format($values['products'] / 1000, 3, ',', ' ') }}</td>
-                                <td class="py-2 pr-4 text-right tabular-nums">{{ number_format($values['shipments'] / 1000, 3, ',', ' ') }}</td>
-                                <td class="py-2 text-right font-semibold tabular-nums">{{ number_format($values['total'] / 1000, 3, ',', ' ') }}</td>
+                                <th>{{ __('epr::admin.material') }}</th>
+                                <th class="is-num">{{ __('epr::admin.products_kg') }}</th>
+                                <th class="is-num">{{ __('epr::admin.shipments_kg') }}</th>
+                                <th class="is-num">{{ __('epr::admin.total_kg') }}</th>
+                                <th class="is-bar" aria-hidden="true"></th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach ($report['materials'] as $material => $values)
+                                <tr>
+                                    <td><span class="admin-report-dot" style="background: {{ $colors[$material] ?? '#6b7280' }}"></span>{{ __('epr::admin.materials.'.$material) }}</td>
+                                    <td @class(['is-num', 'is-zero' => $values['products'] === 0])>{{ $kg($values['products']) }}</td>
+                                    <td @class(['is-num', 'is-zero' => $values['shipments'] === 0])>{{ $kg($values['shipments']) }}</td>
+                                    <td class="is-num is-strong">{{ $kg($values['total']) }}</td>
+                                    <td class="is-bar" aria-hidden="true">
+                                        <span class="admin-report-bar"><i style="width: {{ round($values['total'] / $max * 100, 1) }}%; background: {{ $colors[$material] ?? '#6b7280' }}"></i></span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td>{{ __('epr::admin.total') }}</td>
+                                <td class="is-num">{{ $kg($sum('products')) }}</td>
+                                <td class="is-num">{{ $kg($sum('shipments')) }}</td>
+                                <td class="is-num">{{ $kg($sum('total')) }}</td>
+                                <td class="is-bar"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+        @endif
+
+        <div class="admin-report-side">
+            <div class="admin-notice is-violet">
+                {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::OutlinedInformationCircle) }}
+                <p>{{ __('epr::admin.help') }}</p>
             </div>
-        </x-filament::section>
-    @endif
+
+            <x-filament::section :heading="__('epr::admin.shipment')" :description="__('epr::admin.shipment_help')">
+                <form wire:submit="saveShipment" class="admin-shipment-form">
+                    @foreach (\Modules\Epr\Packaging::MATERIALS as $material)
+                        <label>
+                            <span>{{ __('epr::admin.materials.'.$material) }}</span>
+                            <x-filament::input.wrapper suffix="g">
+                                <x-filament::input type="number" min="0" step="any" inputmode="decimal" wire:model="shipment.{{ $material }}" placeholder="0" />
+                            </x-filament::input.wrapper>
+                        </label>
+                    @endforeach
+                    <div>
+                        <x-filament::button type="submit" color="gray">{{ __('epr::admin.save') }}</x-filament::button>
+                    </div>
+                </form>
+            </x-filament::section>
+        </div>
+    </div>
 </x-filament-panels::page>

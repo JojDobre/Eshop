@@ -1346,6 +1346,16 @@ return [
         'version' => 'version :version',
         'subtitle' => 'Administration',
     ],
+    'period' => [
+        'label' => 'Period',
+        'this_month' => 'This month',
+        'last_month' => 'Last month',
+        'this_quarter' => 'This quarter',
+        'last_quarter' => 'Last quarter',
+        'this_year' => 'This year',
+        'year' => 'year :year',
+        'quarter' => 'Q:quarter :year',
+    ],
     'list' => [
         'today' => 'today',
         'yesterday' => 'yesterday',

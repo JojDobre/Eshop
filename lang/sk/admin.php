@@ -1346,6 +1346,16 @@ return [
     'forms' => [
         'custom_color' => 'Vlastná farba',
     ],
+    'period' => [
+        'label' => 'Obdobie',
+        'this_month' => 'Tento mesiac',
+        'last_month' => 'Minulý mesiac',
+        'this_quarter' => 'Tento štvrťrok',
+        'last_quarter' => 'Minulý štvrťrok',
+        'this_year' => 'Tento rok',
+        'year' => 'rok :year',
+        'quarter' => ':quarter. štvrťrok :year',
+    ],
     'list' => [
         'today' => 'dnes',
         'yesterday' => 'včera',

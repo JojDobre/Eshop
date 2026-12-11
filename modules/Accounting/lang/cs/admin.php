@@ -12,4 +12,14 @@ return [
     'to' => 'Do',
     'download' => 'Stáhnout XML',
     'empty' => 'Za zvolené období nejsou žádné doklady.',
+    'subheading' => 'XML pro import faktur a dobropisů do účetního programu.',
+    'export' => 'Export',
+    'total' => 'Celkem',
+    'summary_title' => 'Za :period',
+    'summary_count' => '{0} Za období nejsou žádné doklady.|{1} :count doklad se uloží do jednoho souboru XML.|[2,4] :count doklady se uloží do jednoho souboru XML.|[5,*] :count dokladů se uloží do jednoho souboru XML.',
+    'verify_note' => 'Před prvním importem si výsledek ověřte na kopii účetní agendy.',
+    'formats' => [
+        'pohoda' => ['name' => 'Pohoda', 'description' => 'Stormware · XML dataPack'],
+        'money_s3' => ['name' => 'Money S3', 'description' => 'Solitea · XML'],
+    ],
 ];

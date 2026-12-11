@@ -1346,6 +1346,16 @@ return [
         'version' => 'verze :version',
         'subtitle' => 'Administrace',
     ],
+    'period' => [
+        'label' => 'Období',
+        'this_month' => 'Tento měsíc',
+        'last_month' => 'Minulý měsíc',
+        'this_quarter' => 'Toto čtvrtletí',
+        'last_quarter' => 'Minulé čtvrtletí',
+        'this_year' => 'Tento rok',
+        'year' => 'rok :year',
+        'quarter' => ':quarter. čtvrtletí :year',
+    ],
     'list' => [
         'today' => 'dnes',
         'yesterday' => 'včera',

@@ -12,4 +12,14 @@ return [
     'to' => 'To',
     'download' => 'Download XML',
     'empty' => 'There are no documents in the selected period.',
+    'subheading' => 'XML for importing invoices and credit notes into accounting software.',
+    'export' => 'Export',
+    'total' => 'Total',
+    'summary_title' => 'For :period',
+    'summary_count' => '{0} There are no documents in this period.|{1} :count document goes into one XML file.|[2,*] :count documents go into one XML file.',
+    'verify_note' => 'Before the first import, check the result on a copy of your accounting data.',
+    'formats' => [
+        'pohoda' => ['name' => 'Pohoda', 'description' => 'Stormware · XML dataPack'],
+        'money_s3' => ['name' => 'Money S3', 'description' => 'Solitea · XML'],
+    ],
 ];

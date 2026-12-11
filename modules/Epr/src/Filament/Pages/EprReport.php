@@ -3,13 +3,15 @@
 namespace Modules\Epr\Filament\Pages;
 
 use App\Filament\AdminGroup;
+use App\Filament\Concerns\HasPeriodPresets;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
@@ -27,7 +29,7 @@ use UnitEnum;
  */
 class EprReport extends Page implements HasSchemas
 {
-    use InteractsWithSchemas;
+    use HasPeriodPresets, InteractsWithSchemas;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
@@ -60,18 +62,30 @@ class EprReport extends Page implements HasSchemas
         return __('epr::admin.title');
     }
 
+    /** @var array<string, mixed> Obal jednej zásielky v gramoch podľa materiálu. */
+    public array $shipment = [];
+
     public function mount(): void
     {
         $quarter = now()->subQuarterNoOverflow();
         $this->form->fill(['from' => $quarter->copy()->firstOfQuarter()->toDateString(), 'to' => $quarter->copy()->lastOfQuarter()->toDateString()]);
+        $this->shipment = array_map(fn ($grams) => $grams + 0, app(EprSettings::class)->shipment_packaging);
+    }
+
+    public function getSubheading(): ?string
+    {
+        return __('epr::admin.subheading');
     }
 
     public function form(Schema $schema): Schema
     {
         return $schema->statePath('data')->components([
-            Section::make()->description(__('epr::admin.help'))->columns(2)->schema([
-                DatePicker::make('from')->label(__('epr::admin.from'))->required()->native(false)->live(),
-                DatePicker::make('to')->label(__('epr::admin.to'))->required()->native(false)->afterOrEqual('from')->live(),
+            Section::make()->extraAttributes(['class' => 'admin-period-bar'])->schema([
+                View::make('filament.period-presets'),
+                Grid::make(2)->extraAttributes(['class' => 'admin-period-dates'])->schema([
+                    DatePicker::make('from')->hiddenLabel()->required()->native(false)->live()->prefixIcon(Heroicon::OutlinedCalendar),
+                    DatePicker::make('to')->hiddenLabel()->required()->native(false)->afterOrEqual('from')->live()->prefixIcon(Heroicon::OutlinedCalendar),
+                ]),
             ]),
         ]);
     }
@@ -87,29 +101,27 @@ class EprReport extends Page implements HasSchemas
         return $from && $to ? app(Packaging::class)->report(Carbon::parse($from), Carbon::parse($to)) : null;
     }
 
-    protected function getHeaderActions(): array
+    /** Počet aktívnych produktov bez zadaného obalu (výkaz by bol neúplný). */
+    public function getMissingPackagingProperty(): int
     {
-        $t = fn (string $key) => __('epr::admin.'.$key);
+        return app(Packaging::class)->productsWithoutPackaging();
+    }
 
-        return [
-            Action::make('shipment')->label($t('shipment'))->icon(Heroicon::OutlinedArchiveBox)->color('gray')
-                ->modalDescription($t('shipment_help'))
-                ->fillForm(fn () => ['packaging' => app(EprSettings::class)->shipment_packaging])
-                ->schema([
-                    Section::make()->columns(4)->schema(array_map(
-                        fn (string $material) => TextInput::make('packaging.'.$material)->label($t('materials.'.$material))->numeric()->minValue(0)->suffix('g'),
-                        Packaging::MATERIALS,
-                    )),
-                ])
-                ->action(function (array $data) use ($t): void {
-                    $settings = app(EprSettings::class);
-                    $settings->shipment_packaging = array_filter(array_map(fn ($grams) => (float) $grams, (array) $data['packaging']));
-                    $settings->save();
-                    Notification::make()->success()->title($t('saved'))->send();
-                }),
-            Action::make('download')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)
-                ->action(fn () => $this->download()),
-        ];
+    public function saveShipment(): void
+    {
+        $settings = app(EprSettings::class);
+        $settings->shipment_packaging = array_filter(
+            array_map(fn ($grams) => max(0, (float) $grams), array_intersect_key($this->shipment, array_flip(Packaging::MATERIALS))),
+        );
+        $settings->save();
+        Notification::make()->success()->title(__('epr::admin.saved'))->send();
+    }
+
+    /** Tlačidlo Stiahnuť CSV v hlavičke výsledku. */
+    public function downloadAction(): Action
+    {
+        return Action::make('download')->label(__('epr::admin.download'))->icon(Heroicon::OutlinedArrowDownTray)
+            ->action(fn () => $this->download());
     }
 
     public function download(): ?StreamedResponse

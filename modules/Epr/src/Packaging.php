@@ -53,4 +53,12 @@ class Packaging
 
         return ['materials' => $materials, 'orders' => $orderCount];
     }
+
+    /** Počet viditeľných produktov, ktoré nemajú zadaný obal. */
+    public function productsWithoutPackaging(): int
+    {
+        return DB::table('products')->where('is_visible', true)
+            ->where(fn ($query) => $query->whereNull('packaging')->orWhere('packaging', '[]')->orWhere('packaging', '{}'))
+            ->count();
+    }
 }

@@ -129,7 +129,7 @@ return [
 
     'modules' => [
         'manage_in_features' => 'Turn modules on or off',
-        'subheading' => 'Technical overview of modules and their versions. Turn features and modules on or off in Settings → Shop features.',
+        'subheading' => 'Turn modules on or off in Shop features.',
         'title' => 'Modules',
         'module' => 'Module',
         'version' => 'Version',
@@ -149,6 +149,11 @@ return [
         'core_module' => 'A core module cannot be disabled.',
         'incompatible' => 'The module is not compatible with this e-shop version.',
         'safe_mode' => 'Safe mode is on: only core modules are loaded. Turn it off in the .env file (ESHOP_SAFE_MODE=false).',
+        'summary' => ':total modules · :enabled enabled · problems: :problems.',
+        'search' => 'Search modules',
+        'tab_enabled' => 'Enabled',
+        'tab_disabled' => 'Disabled',
+        'tab_problem' => 'With problems',
     ],
 
     'email_templates' => [
@@ -602,7 +607,11 @@ return [
         'currencies' => 'Multiple currencies',
         'currencies_help' => 'Customers choose a currency. Enter prices manually in each currency or let them be converted by the rate.',
         'currencies_choose' => 'First choose currencies and rates in Settings → Currencies.',
+        'requires' => 'Requires',
+        'required_by' => 'Needed by',
         'size' => [
+            'cards_help' => 'Just a default set of features. You can then turn each one on or off separately.',
+            'short' => ['small' => 'Dozens of products, one seller.', 'medium' => 'Hundreds of products, add-ons and bundles.', 'large' => 'Thousands of products, multiple warehouses.', 'custom' => 'Your own selection of features.'],
             'label' => 'Shop size',
             'current' => 'Shop size: :size.',
             'change' => 'Change shop size',

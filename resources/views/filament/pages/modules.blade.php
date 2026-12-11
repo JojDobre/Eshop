@@ -1,9 +1,16 @@
+@php $counts = $this->tabCounts(); @endphp
 <x-filament-panels::page>
     @if ($this->isSafeMode())
-        <div role="alert" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-            {{ __('admin.modules.safe_mode') }}
-        </div>
+        <div role="alert" class="admin-notice is-warning">{{ __('admin.modules.safe_mode') }}</div>
     @endif
+
+    <x-filament::tabs class="admin-page-tabs">
+        @foreach (['all' => __('admin.tabs.all'), 'enabled' => __('admin.modules.tab_enabled'), 'disabled' => __('admin.modules.tab_disabled'), 'problem' => __('admin.modules.tab_problem')] as $key => $label)
+            <x-filament::tabs.item :active="$tab === $key" :badge="$counts[$key]" wire:click="$set('tab', '{{ $key }}')">
+                {{ $label }}
+            </x-filament::tabs.item>
+        @endforeach
+    </x-filament::tabs>
 
     {{ $this->table }}
 </x-filament-panels::page>

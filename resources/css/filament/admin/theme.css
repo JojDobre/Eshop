@@ -1098,7 +1098,9 @@
  */
 .fi-resource-list-records-page .fi-tabs,
 .fi-resource-manage-records-page .fi-tabs,
-.fi-page-sub-navigation-tabs .fi-tabs {
+.fi-page-sub-navigation-tabs .fi-tabs,
+.fi-tabs.admin-page-tabs {
+    margin-inline: 0;
     background: transparent;
     box-shadow: none;
     padding: 0;
@@ -1110,7 +1112,8 @@
 }
 
 .fi-resource-list-records-page .fi-tabs .fi-tabs-item,
-.fi-resource-manage-records-page .fi-tabs .fi-tabs-item {
+.fi-resource-manage-records-page .fi-tabs .fi-tabs-item ,
+.admin-page-tabs .fi-tabs-item {
     border-radius: 999px;
     height: 2.125rem;
     padding-inline: 0.875rem;
@@ -1121,24 +1124,28 @@
 }
 
 .fi-resource-list-records-page .fi-tabs .fi-tabs-item .fi-tabs-item-label,
-.fi-resource-manage-records-page .fi-tabs .fi-tabs-item .fi-tabs-item-label {
+.fi-resource-manage-records-page .fi-tabs .fi-tabs-item .fi-tabs-item-label ,
+.admin-page-tabs .fi-tabs-item .fi-tabs-item-label {
     color: inherit;
 }
 
 .fi-resource-list-records-page .fi-tabs .fi-tabs-item:hover,
-.fi-resource-manage-records-page .fi-tabs .fi-tabs-item:hover {
+.fi-resource-manage-records-page .fi-tabs .fi-tabs-item:hover ,
+.admin-page-tabs .fi-tabs-item:hover {
     background: var(--admin-active);
 }
 
 .fi-resource-list-records-page .fi-tabs .fi-tabs-item.fi-active,
-.fi-resource-manage-records-page .fi-tabs .fi-tabs-item.fi-active {
+.fi-resource-manage-records-page .fi-tabs .fi-tabs-item.fi-active ,
+.admin-page-tabs .fi-tabs-item.fi-active {
     background: var(--admin-text);
     color: var(--admin-bg);
     box-shadow: none;
 }
 
 .fi-resource-list-records-page .fi-tabs .fi-tabs-item .fi-badge,
-.fi-resource-manage-records-page .fi-tabs .fi-tabs-item .fi-badge {
+.fi-resource-manage-records-page .fi-tabs .fi-tabs-item .fi-badge ,
+.admin-page-tabs .fi-tabs-item .fi-badge {
     background: transparent;
     box-shadow: none;
     color: inherit;
@@ -3623,13 +3630,15 @@ body:has(.fi-modal-open) .admin-tabbar {
 /* Záložky: od tabletu podčiarknuté s počtom, na mobile ostávajú pilulky. */
 @media (min-width: 48rem) {
     .fi-resource-list-records-page .fi-tabs,
-    .fi-resource-manage-records-page .fi-tabs {
+    .fi-resource-manage-records-page .fi-tabs,
+.admin-page-tabs {
         gap: 1.5rem;
         box-shadow: inset 0 -1px 0 var(--admin-line);
     }
 
     .fi-resource-list-records-page .fi-tabs .fi-tabs-item,
-    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item {
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item ,
+.admin-page-tabs .fi-tabs-item {
         border-radius: 0;
         height: 2.5rem;
         padding-inline: 0.125rem;
@@ -3638,13 +3647,15 @@ body:has(.fi-modal-open) .admin-tabbar {
     }
 
     .fi-resource-list-records-page .fi-tabs .fi-tabs-item:hover,
-    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item:hover {
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item:hover ,
+.admin-page-tabs .fi-tabs-item:hover {
         background: transparent;
         color: var(--admin-text);
     }
 
     .fi-resource-list-records-page .fi-tabs .fi-tabs-item.fi-active,
-    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item.fi-active {
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item.fi-active ,
+.admin-page-tabs .fi-tabs-item.fi-active {
         background: transparent;
         color: var(--admin-text);
         font-weight: 600;
@@ -3652,7 +3663,8 @@ body:has(.fi-modal-open) .admin-tabbar {
     }
 
     .fi-resource-list-records-page .fi-tabs .fi-tabs-item .fi-badge,
-    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item .fi-badge {
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item .fi-badge ,
+.admin-page-tabs .fi-tabs-item .fi-badge {
         color: var(--admin-muted);
         font-weight: 500;
         opacity: 1;
@@ -3821,7 +3833,8 @@ body:has(.fi-modal-open) .admin-tabbar {
 
 @media (min-width: 48rem) {
     .fi-resource-list-records-page .fi-tabs,
-    .fi-resource-manage-records-page .fi-tabs {
+    .fi-resource-manage-records-page .fi-tabs,
+.admin-page-tabs {
         border-radius: 0;
     }
 }
@@ -5676,3 +5689,68 @@ a.admin-record-heading-item.is-link {
 }
 .admin-big-number small { font-size: 0.875rem; font-weight: 500; color: var(--admin-muted); }
 .admin-text-danger { color: rgb(220 38 38); }
+
+/* Moduly – názov, technický názov a popis v jednej bunke */
+.admin-module-title { font-size: 0.875rem; line-height: 1.35; max-width: 36rem; white-space: normal; }
+.admin-module-title strong { font-weight: 600; color: var(--admin-text); }
+.admin-module-title p { margin-top: 0.125rem; font-size: 0.8125rem; color: var(--admin-muted); }
+.admin-module-title p.admin-text-danger { color: rgb(220 38 38); }
+.admin-module-title code { font-size: 0.75rem; color: var(--admin-muted); background: none; padding: 0; }
+
+/* Funkcie obchodu – karty veľkosti a zoznam prepínačov (popis vľavo, prepínač vpravo) */
+.admin-size-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.75rem;
+}
+.admin-size-card {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem 2.25rem 0.75rem 0.875rem;
+    border: 1px solid var(--admin-line);
+    border-radius: var(--admin-radius);
+    background: var(--admin-surface);
+    text-align: left;
+    font-size: 0.8125rem;
+    color: var(--admin-muted);
+    cursor: pointer;
+}
+.admin-size-card:disabled { cursor: default; }
+.admin-size-card strong { font-size: 0.875rem; color: var(--admin-text); }
+.admin-size-card:not(:disabled):hover { border-color: var(--primary-400); }
+.admin-size-card.is-active {
+    border-color: var(--primary-600);
+    box-shadow: 0 0 0 1px var(--primary-600);
+    background: color-mix(in srgb, var(--primary-600) 5%, var(--admin-surface));
+}
+.admin-size-card-radio {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--admin-line);
+}
+.admin-size-card.is-active .admin-size-card-radio {
+    border: 4px solid var(--primary-600);
+}
+.admin-feature-list .fi-section-content { gap: 0 !important; padding-block: 0.25rem; }
+.admin-feature-list .fi-section-content > .fi-grid-col,
+.admin-feature-list .fi-section-content > * {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--admin-line);
+}
+.admin-feature-list .fi-section-content > *:last-child { border-bottom: 0; }
+.admin-feature-list .fi-fo-field-label {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    width: 100%;
+}
+.admin-feature-list .fi-fo-field-label-content { font-weight: 600; }
+.admin-feature-list .fi-fo-field-wrp-helper-text,
+.admin-feature-list .fi-sc-text { font-size: 0.8125rem; margin-top: -0.25rem; padding-right: 3.5rem; }
+.admin-feature-list .admin-chip { font-weight: 500; font-size: 0.6875rem; }
+.admin-feature-list a.fi-link { color: var(--primary-600); font-weight: 500; }

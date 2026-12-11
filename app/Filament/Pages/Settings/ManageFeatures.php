@@ -12,6 +12,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
@@ -68,29 +70,50 @@ class ManageFeatures extends Page implements HasSchemas
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('changeSize')
-                ->label(__('admin.features.size.change'))
-                ->icon(Heroicon::OutlinedSquare3Stack3d)
-                ->modalDescription(__('admin.features.size.help'))
-                ->modalSubmitActionLabel(__('admin.features.size.apply'))
-                ->fillForm(fn () => ['size' => app(ShopSize::class)->stored() ?? 'small'])
-                ->schema([
-                    Select::make('size')->label(__('admin.features.size.label'))
-                        ->options(collect(ShopSize::SIZES)->mapWithKeys(fn ($size) => [$size => __('admin.features.size.sizes.'.$size)])->all())
-                        ->required()->selectablePlaceholder(false)->native(false)->live(),
-                    Text::make(fn (Get $get) => self::changesSummary((string) $get('size'))),
-                ])
-                ->action(function (array $data): void {
-                    $errors = app(ShopSize::class)->apply($data['size']);
-
-                    foreach ($errors as $error) {
-                        Notification::make()->warning()->title(__('admin.features.error'))->body($error)->persistent()->send();
-                    }
-
-                    Notification::make()->success()->title(__('admin.features.size.applied'))->send();
-                    $this->redirect(static::getUrl());
-                }),
+            Action::make('headerSave')
+                ->label(__('admin.features.save'))
+                ->action(fn () => $this->save()),
         ];
+    }
+
+    /** Karty veľkosti obchodu nad funkciami – klik na kartu otvorí prehľad zmien. */
+    public function sizeCards(): array
+    {
+        $current = app(ShopSize::class)->current();
+
+        return collect([...ShopSize::SIZES, ShopSize::CUSTOM])->map(fn (string $size) => [
+            'key' => $size,
+            'label' => __('admin.features.size.sizes.'.$size),
+            'description' => __('admin.features.size.short.'.$size),
+            'active' => $size === $current,
+            'selectable' => $size !== ShopSize::CUSTOM,
+        ])->all();
+    }
+
+    public function changeSizeAction(): Action
+    {
+        return Action::make('changeSize')
+            ->label(__('admin.features.size.change'))
+            ->icon(Heroicon::OutlinedSquare3Stack3d)
+            ->modalDescription(__('admin.features.size.help'))
+            ->modalSubmitActionLabel(__('admin.features.size.apply'))
+            ->fillForm(fn (array $arguments) => ['size' => $arguments['size'] ?? app(ShopSize::class)->stored() ?? 'small'])
+            ->schema([
+                Select::make('size')->label(__('admin.features.size.label'))
+                    ->options(collect(ShopSize::SIZES)->mapWithKeys(fn ($size) => [$size => __('admin.features.size.sizes.'.$size)])->all())
+                    ->required()->selectablePlaceholder(false)->native(false)->live(),
+                Text::make(fn (Get $get) => self::changesSummary((string) $get('size'))),
+            ])
+            ->action(function (array $data): void {
+                $errors = app(ShopSize::class)->apply($data['size']);
+
+                foreach ($errors as $error) {
+                    Notification::make()->warning()->title(__('admin.features.error'))->body($error)->persistent()->send();
+                }
+
+                Notification::make()->success()->title(__('admin.features.size.applied'))->send();
+                $this->redirect(static::getUrl());
+            });
     }
 
     private static function changesSummary(string $size): HtmlString
@@ -126,30 +149,36 @@ class ManageFeatures extends Page implements HasSchemas
         $sections = [];
 
         foreach (app(FeatureToggles::class)->grouped() as $group) {
-            $sections[] = Section::make($group['label'])->columns(2)->schema(array_map(
+            $sections[] = Section::make($group['label'])->extraAttributes(['class' => 'admin-feature-list'])->schema(array_map(
                 fn ($toggle) => Toggle::make('features.'.self::field($toggle->key))
                     ->label(($toggle->label)())
                     ->helperText(function () use ($toggle) {
                         $url = $toggle->settingsUrl ? ($toggle->settingsUrl)() : null;
                         $text = e(($toggle->description)());
 
-                        return new HtmlString($url ? $text.' <a href="'.e($url).'" class="fi-link" style="text-decoration: underline;">'.e(__('admin.features.settings')).'</a>' : $text);
+                        return new HtmlString($url ? $text.' <a href="'.e($url).'" class="fi-link">'.e(__('admin.features.settings')).'</a>' : $text);
                     }),
                 $group['toggles'],
             ));
         }
 
-        $modules = collect(app(ModuleManager::class)->all())->reject(fn ($module) => $module->core);
+        $manager = app(ModuleManager::class);
+        $modules = collect($manager->all())->reject(fn ($module) => $module->core);
+        $title = fn (string $name) => $manager->find($name)?->title() ?? $name;
+        $chip = fn (string $label, array $names) => $names === [] ? '' : ' <span class="admin-chip">'.e($label.': '.implode(', ', array_map($title, $names))).'</span>';
 
-        if ($modules->isNotEmpty()) {
-            $sections[] = Section::make(__('admin.features.modules'))->description(__('admin.features.modules_help'))->columns(2)->schema(
-                $modules->map(fn ($module) => Toggle::make('modules.'.$module->name)
-                    ->label($module->title())
-                    ->helperText($module->description()))->values()->all(),
-            );
-        }
-
-        return $schema->statePath('data')->components($sections);
+        return $schema->statePath('data')->components([
+            Grid::make(['default' => 1, 'lg' => 2])->schema([
+                Group::make($sections),
+                $modules->isEmpty() ? Group::make([]) : Section::make(__('admin.features.modules'))->description(__('admin.features.modules_help'))
+                    ->extraAttributes(['class' => 'admin-feature-list'])
+                    ->schema($modules->map(fn ($module) => Toggle::make('modules.'.$module->name)
+                        ->label(new HtmlString(e($module->title())
+                            .$chip(__('admin.features.required_by'), collect($manager->all())->filter(fn ($other) => isset($other->requiredModules[$module->name]) && ! $other->core)->keys()->values()->all())
+                            .$chip(__('admin.features.requires'), array_values(array_filter(array_keys($module->requiredModules), fn ($name) => ! ($manager->find($name)?->core ?? false))))))
+                        ->helperText($module->description()))->values()->all()),
+            ]),
+        ]);
     }
 
     public function save(): void

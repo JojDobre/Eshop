@@ -129,7 +129,7 @@ return [
 
     'modules' => [
         'manage_in_features' => 'Zapnout nebo vypnout moduly',
-        'subheading' => 'Technický přehled modulů a jejich verzí. Funkce a moduly zapínáte v Nastavení → Funkce obchodu.',
+        'subheading' => 'Moduly zapínáte ve Funkcích obchodu.',
         'title' => 'Moduly',
         'module' => 'Modul',
         'version' => 'Verze',
@@ -149,6 +149,11 @@ return [
         'core_module' => 'Základní modul nelze vypnout.',
         'incompatible' => 'Modul není kompatibilní s touto verzí e-shopu.',
         'safe_mode' => 'Záchranný režim je zapnutý: načítají se pouze základní moduly. Vypněte ho v souboru .env (ESHOP_SAFE_MODE=false).',
+        'summary' => ':total modulů · :enabled zapnutých · problémy: :problems.',
+        'search' => 'Hledat modul',
+        'tab_enabled' => 'Zapnuté',
+        'tab_disabled' => 'Vypnuté',
+        'tab_problem' => 'S problémem',
     ],
 
     'email_templates' => [
@@ -602,7 +607,11 @@ return [
         'currencies' => 'Více měn',
         'currencies_help' => 'Zákazník si vybere měnu. Ceny zadáte ručně v každé měně, nebo se přepočítají kurzem.',
         'currencies_choose' => 'Nejprve vyberte měny a kurzy v Nastavení → Měny.',
+        'requires' => 'Vyžaduje',
+        'required_by' => 'Potřebují ho',
         'size' => [
+            'cards_help' => 'Pouze výchozí výběr funkcí. Každou pak můžete zapnout nebo vypnout samostatně.',
+            'short' => ['small' => 'Desítky produktů, jeden prodejce.', 'medium' => 'Stovky produktů, doplňky a balíčky.', 'large' => 'Tisíce produktů, více skladů.', 'custom' => 'Váš vlastní výběr funkcí.'],
             'label' => 'Velikost obchodu',
             'current' => 'Velikost obchodu: :size.',
             'change' => 'Změnit velikost obchodu',

@@ -40,6 +40,14 @@ class ListBookings extends ListRecords
         }
     }
 
+    public function getSubheading(): ?string
+    {
+        return __('reservations::admin.list_subheading', [
+            'count' => Booking::query()->count(),
+            'pending' => Booking::query()->where('status', Booking::PENDING)->count(),
+        ]);
+    }
+
     protected function getHeaderActions(): array
     {
         $t = fn (string $key) => __('reservations::admin.'.$key);

@@ -90,7 +90,7 @@
 
         <div class="admin-calendar-legend">
             @foreach ($resources as $id => $name)
-                <span><i style="background: {{ $colors[$id] }}"></i>{{ $name }}</span>
+                <span><i style="background: {{ $colors[$id] ?? '#64748b' }}"></i>{{ $name }}</span>
             @endforeach
             <span class="admin-calendar-legend-end"><i class="is-closed"></i>{{ $t('closed') }}</span>
             <span><i class="is-pending"></i>{{ __('reservations::admin.statuses.pending') }}</span>

@@ -46,4 +46,16 @@ class BookingResource extends Model
     {
         return array_values(array_filter((array) ($this->schedule[(string) $isoDay] ?? []), fn ($range) => is_array($range) && count($range) === 2 && $range[0] < $range[1]));
     }
+
+    /** Farby zamestnancov a miestností v kalendári a zoznamoch (podľa poradia). */
+    public const PALETTE = ['#4f46e5', '#db2777', '#16a34a', '#ea580c', '#0891b2', '#7c3aed', '#ca8a04'];
+
+    /**
+     * @return array<int, string> [id => farba]
+     */
+    public static function colors(): array
+    {
+        return static::query()->orderBy('position')->pluck('id')->values()
+            ->mapWithKeys(fn (int $id, int $i) => [$id => self::PALETTE[$i % count(self::PALETTE)]])->all();
+    }
 }

@@ -136,8 +136,7 @@ class ReservationCalendar extends Page
             ->orderBy('starts_at')->get();
 
         $resources = Resource::query()->orderBy('position')->get(['id', 'name']);
-        // Každý zamestnanec či miestnosť má vlastnú farbu (podľa poradia).
-        $colors = $resources->values()->mapWithKeys(fn (Resource $resource, int $i) => [$resource->id => self::PALETTE[$i % count(self::PALETTE)]])->all();
+        $colors = Resource::colors();
 
         $byDay = collect($days)->mapWithKeys(fn (Carbon $day) => [$day->toDateString() => $bookings->filter(
             fn (Booking $b) => $b->starts_at->lt($day->copy()->endOfDay()) && $b->ends_at->gt($day)
@@ -161,9 +160,6 @@ class ReservationCalendar extends Page
             'label' => $this->label(),
         ];
     }
-
-    /** Farby zamestnancov a miestností v kalendári. */
-    private const PALETTE = ['#4f46e5', '#db2777', '#16a34a', '#ea580c', '#0891b2', '#7c3aed', '#ca8a04'];
 
     /**
      * Rozdelí prekrývajúce sa rezervácie dňa do stĺpcov: [id => [stĺpec, počet stĺpcov]].

@@ -6112,3 +6112,10 @@ a.admin-record-heading-item.is-link {
 .admin-calendar-legend i.is-closed { border-radius: 0.125rem; background: repeating-linear-gradient(135deg, var(--admin-chip) 0 2px, var(--admin-line) 2px 3px); }
 .admin-calendar-legend i.is-pending { border-radius: 0.125rem; border: 1.5px dashed var(--admin-muted); }
 .admin-calendar-legend-end { margin-inline-start: auto; }
+
+/* Rezervácie – farebná bodka zamestnanca či miestnosti, poznámka o platbe pod stavom */
+.admin-resource-dot { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; color: var(--admin-muted); }
+.admin-resource-dot::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--dot); }
+.admin-paid-note { display: block; margin-top: 0.25rem; font-size: 0.75rem; }
+.admin-paid-note.is-paid { color: #15803d; }
+.admin-paid-note.is-unpaid { color: #c2410c; }

@@ -5,22 +5,26 @@ namespace Modules\Reservations\Filament\Resources\Bookings;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontFamily;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\HtmlString;
 use Modules\Reservations\Bookings;
 use Modules\Reservations\Filament\ReservationsNav;
 use Modules\Reservations\Filament\Resources\Bookings\Pages\ListBookings;
 use Modules\Reservations\Models\Booking;
+use Modules\Reservations\Models\BookingResource as StaffResource;
 
 class BookingResource extends Resource
 {
@@ -67,6 +71,11 @@ class BookingResource extends Resource
 
         return $schema->columns(2)->components([
             Section::make()->columns(2)->columnSpanFull()->schema([
+                TextEntry::make('status')->hiddenLabel()->columnSpanFull()
+                    ->formatStateUsing(fn (string $state) => $t('statuses.'.$state))->badge()
+                    ->color(fn (string $state) => match ($state) {
+                        Booking::PENDING => 'warning', Booking::CONFIRMED => 'success', Booking::CANCELLED => 'danger', default => 'gray',
+                    }),
                 TextEntry::make('title')->label($t('service'))->state(fn (Booking $record) => $record->title()),
                 TextEntry::make('resource.name')->label($t('resource'))->placeholder('—'),
                 TextEntry::make('starts_at')->label($t('starts_at'))->dateTime('j. n. Y H:i'),
@@ -83,21 +92,28 @@ class BookingResource extends Resource
     public static function table(Table $table): Table
     {
         $t = fn (string $key) => __('reservations::admin.'.$key);
+        // Farby sa načítajú raz pre celú tabuľku.
+        $colors = null;
+        $colorOf = function (?int $id) use (&$colors): string {
+            $colors ??= StaffResource::colors();
+
+            return $colors[$id] ?? '#64748b';
+        };
         $statuses = collect(Booking::STATUSES)->mapWithKeys(fn ($s) => [$s => $t('statuses.'.$s)])->all();
 
         return $table
             ->columns([
-                TextColumn::make('number')->label($t('number'))->searchable()->weight('medium'),
-                TextColumn::make('starts_at')->label($t('starts_at'))->dateTime('j. n. Y H:i')->sortable(),
-                TextColumn::make('title')->label($t('service'))->state(fn (Booking $record) => $record->title()),
-                TextColumn::make('resource.name')->label($t('resource'))->placeholder('—')->toggleable(),
-                TextColumn::make('customer_name')->label($t('customer'))->searchable(['customer_name', 'email', 'phone'])
-                    ->description(fn (Booking $record) => $record->email),
-                TextColumn::make('status')->label($t('status'))->badge()->formatStateUsing(fn (string $state) => $t('statuses.'.$state))
-                    ->color(fn (string $state) => match ($state) {
+                TextColumn::make('number')->label($t('number'))->searchable()->fontFamily(FontFamily::Mono)->weight('semibold')->size('sm'),
+                TextColumn::make('starts_at')->label($t('starts_at'))->sortable()
+                    ->formatStateUsing(fn (Carbon $state) => mb_substr(__('reservations::admin.days.'.$state->dayOfWeekIso), 0, 2).' '.$state->format('j. n. G:i')),
+                TextColumn::make('title')->label($t('service'))->state(fn (Booking $record) => $record->title())->weight('medium')
+                    ->description(fn (Booking $record) => $record->resource ? new HtmlString('<span class="admin-resource-dot" style="--dot: '.e($colorOf($record->booking_resource_id)).'">'.e($record->resource->name).'</span>') : null),
+                TextColumn::make('customer_name')->label($t('customer'))->searchable(['customer_name', 'email', 'phone'])->weight('medium'),
+                TextColumn::make('status')->label($t('status'))
+                    ->formatStateUsing(fn (string $state, Booking $record) => new HtmlString('<span class="admin-pill admin-pill-dot is-'.match ($state) {
                         Booking::PENDING => 'warning', Booking::CONFIRMED => 'success', Booking::CANCELLED => 'danger', default => 'gray',
-                    }),
-                IconColumn::make('is_paid')->label($t('is_paid'))->boolean()->toggleable(),
+                    }.'">'.e($t('statuses.'.$state)).'</span>'
+                        .($record->amount_due > 0 && $state !== Booking::CANCELLED ? '<span class="admin-paid-note '.($record->is_paid ? 'is-paid' : 'is-unpaid').'">'.e($t($record->is_paid ? 'paid' : 'unpaid')).'</span>' : ''))),
             ])
             ->defaultSort('starts_at', 'desc')
             ->filters([
@@ -107,8 +123,13 @@ class BookingResource extends Resource
                 SelectFilter::make('booking_resource_id')->label($t('resource'))->relationship('resource', 'name'),
                 Filter::make('upcoming')->label($t('upcoming'))->query(fn (Builder $query) => $query->where('starts_at', '>=', now()->startOfDay()))->default(),
             ])
+            ->searchPlaceholder($t('search'))
+            ->recordAction('view')
             ->recordActions([
-                ActionGroup::make(self::statusActions()),
+                ViewAction::make()->hiddenLabel()->icon(Heroicon::ChevronRight)->color('gray')
+                    ->modalHeading(fn (Booking $record) => ucfirst(__('reservations::admin.label')).' '.$record->number)
+                    ->extraModalFooterActions(fn () => self::statusActions()),
+                ActionGroup::make(self::statusActions())->extraAttributes(['class' => 'hidden']),
             ]);
     }
 
@@ -123,7 +144,7 @@ class BookingResource extends Resource
         $done = fn () => Notification::make()->title($t('saved'))->success()->send();
 
         return [
-            Action::make('markPaid')->label($t('mark_paid'))->icon(Heroicon::OutlinedBanknotes)
+            Action::make('markPaid')->label($t('mark_paid'))->icon(Heroicon::OutlinedBanknotes)->color('gray')
                 ->visible(fn (Booking $record) => $record->amount_due > 0 && ! $record->is_paid && $record->status !== Booking::CANCELLED)
                 ->requiresConfirmation()
                 ->action(function (Booking $record) use ($done): void {
@@ -137,7 +158,7 @@ class BookingResource extends Resource
                     app(Bookings::class)->confirm($record, paid: false);
                     $done();
                 }),
-            Action::make('complete')->label($t('complete'))->icon(Heroicon::OutlinedCheckBadge)
+            Action::make('complete')->label($t('complete'))->icon(Heroicon::OutlinedCheckBadge)->color('gray')
                 ->visible(fn (Booking $record) => in_array($record->status, [Booking::PENDING, Booking::CONFIRMED], true))
                 ->action(function (Booking $record) use ($done): void {
                     app(Bookings::class)->complete($record);

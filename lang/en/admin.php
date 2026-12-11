@@ -20,6 +20,15 @@ return [
         'dark' => 'Dark mode',
     ],
     'profile' => [
+        'title' => 'My profile',
+        'subheading' => 'Your sign-in details and admin preferences.',
+        'personal' => 'Personal details',
+        'locale_help' => 'The new language applies after the page reloads.',
+        'theme' => 'Admin appearance',
+        'password' => 'Change password',
+        'password_help' => 'Fill in only if you want to change your password.',
+        'last_login' => 'Last sign-in',
+        'member_since' => 'Member since',
         'locale' => 'Administration language',
     ],
 
@@ -106,6 +115,15 @@ return [
     ],
 
     'users' => [
+        'you' => '(you)',
+        'status' => 'Status',
+        'active' => 'Active',
+        'inactive' => 'Inactive',
+        'no_roles' => 'no role',
+        'just_now' => 'just now',
+        'search' => 'Search users',
+        'add' => 'Add user',
+        'subheading' => 'Admin users: :count · main administrators: :admins',
         'label' => 'User',
         'plural' => 'Users',
         'name' => 'Name',

@@ -47,6 +47,15 @@ return [
         'dark' => 'Nočný režim',
     ],
     'profile' => [
+        'title' => 'Môj profil',
+        'subheading' => 'Vaše prihlasovacie údaje a nastavenia administrácie.',
+        'personal' => 'Osobné údaje',
+        'locale_help' => 'Nový jazyk sa prejaví po obnovení stránky.',
+        'theme' => 'Vzhľad administrácie',
+        'password' => 'Zmena hesla',
+        'password_help' => 'Vyplňte iba vtedy, ak chcete heslo zmeniť.',
+        'last_login' => 'Prihlásenie',
+        'member_since' => 'Účet od',
         'locale' => 'Jazyk administrácie',
     ],
 
@@ -133,6 +142,15 @@ return [
     ],
 
     'users' => [
+        'you' => '(vy)',
+        'status' => 'Stav',
+        'active' => 'Aktívny',
+        'inactive' => 'Neaktívny',
+        'no_roles' => 'bez roly',
+        'just_now' => 'práve teraz',
+        'search' => 'Hľadať používateľa',
+        'add' => 'Pridať používateľa',
+        'subheading' => 'Používatelia administrácie: :count · hlavní administrátori: :admins',
         'label' => 'Používateľ',
         'plural' => 'Používatelia',
         'name' => 'Meno',

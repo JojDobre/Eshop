@@ -24,6 +24,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
@@ -49,7 +50,7 @@ class Backups extends Page implements HasTable
 
     protected static ?string $slug = 'system/backups';
 
-    protected string $view = 'filament.pages.system.table';
+    protected string $view = 'filament.pages.system.backups';
 
     public static function getNavigationLabel(): string
     {
@@ -68,25 +69,40 @@ class Backups extends Page implements HasTable
 
     public function getSubheading(): ?string
     {
-        $settings = app(SystemSettings::class);
-        $drive = $settings->backups_remote === 'gdrive'
-            ? ' '.(filled($settings->backups_gdrive_refresh_token) ? __('admin.backups.gdrive_status_connected', ['account' => $settings->backups_gdrive_account ?: 'Google']) : __('admin.backups.gdrive_status_disconnected'))
-            : '';
-
-        return $this->checkSubheading().$drive;
+        return __('admin.backups.subheading');
     }
 
-    private function checkSubheading(): string
+    /**
+     * Súhrn nad zoznamom: posledná záloha, výsledok kontroly a externá kópia.
+     *
+     * @return array<string, mixed>
+     */
+    public function overview(): array
     {
-        $check = app(SystemSettings::class)->backups_last_check;
+        $settings = app(SystemSettings::class);
+        $last = collect(app(BackupManager::class)->all())->first();
+        $check = $settings->backups_last_check;
+        $remote = $settings->backups_remote;
 
-        if ($check === null) {
-            return __('admin.backups.intro');
-        }
-
-        return __('admin.backups.intro').' '.__($check['ok'] ? 'admin.backups.last_check_ok' : 'admin.backups.last_check_failed', [
-            'name' => $check['name'], 'date' => Carbon::parse($check['checked_at'])->format('j. n. Y H:i'), 'message' => $check['message'],
-        ]);
+        return [
+            'last' => $last ? $last['created_at']->diffForHumans().' · '.Number::fileSize($last['size'], 1) : __('admin.backups.never'),
+            'check' => $check === null ? null : ['ok' => $check['ok'], 'text' => $check['ok'] ? __('admin.backups.check_ok_short', ['date' => Carbon::parse($check['checked_at'])->format('j. n.')]) : $check['message']],
+            'checked_name' => $check['name'] ?? null,
+            'remote' => $remote === 'none' ? null : ($remote === 'gdrive' ? 'Google Disk' : strtoupper($remote)),
+            'remote_detail' => match (true) {
+                $remote === 'none' => __('admin.backups.remote_disabled'),
+                $remote === 'gdrive' => filled($settings->backups_gdrive_refresh_token)
+                    ? __('admin.backups.gdrive_status_connected', ['account' => $settings->backups_gdrive_account ?: 'Google'])
+                    : __('admin.backups.gdrive_status_disconnected'),
+                default => trim(($settings->backups_remote_host ?: $settings->backups_remote_bucket).' '.$settings->backups_remote_root),
+            },
+            'settings' => [
+                __('admin.backups.enabled') => $settings->backups_enabled ? __('admin.backups.frequency_'.$settings->backups_frequency) : __('admin.backups.off'),
+                __('admin.backups.keep') => $settings->backups_keep,
+                __('admin.backups.include_files_short') => $settings->backups_include_files ? __('admin.backups.yes') : __('admin.backups.no'),
+                __('admin.backups.password') => filled($settings->backups_password) ? __('admin.backups.password_set') : __('admin.backups.password_none'),
+            ],
+        ];
     }
 
     public static function canAccess(): bool
@@ -101,14 +117,16 @@ class Backups extends Page implements HasTable
         return $table
             ->records(fn () => collect(app(BackupManager::class)->all())->keyBy('name')->all())
             ->columns([
-                TextColumn::make('name')->label($t('file'))->fontFamily('mono'),
-                TextColumn::make('created_at')->label($t('created_at'))->dateTime(),
-                TextColumn::make('size')->label($t('size'))->formatStateUsing(fn (int $state) => Number::fileSize($state, 1)),
+                ViewColumn::make('icon_tile')->label('')->state(Heroicon::OutlinedDocument)
+                    ->view('filament.tables.icon-tile')->width('1%')->extraCellAttributes(['data-mobile' => 'hidden']),
+                ViewColumn::make('name')->label($t('backup'))->view('filament.tables.backup-name')
+                    ->viewData(['checked' => $this->overview()['checked_name'], 'ok' => app(SystemSettings::class)->backups_last_check['ok'] ?? false]),
+                TextColumn::make('size')->label($t('size'))->formatStateUsing(fn (int $state) => Number::fileSize($state, 1))->alignEnd(),
             ])
             ->recordActions([
+                Action::make('download')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)->button()->color('gray')->size('sm')
+                    ->action(fn (array $record): BinaryFileResponse => response()->download(app(BackupManager::class)->path($record['name']))),
                 ActionGroup::make([
-                    Action::make('download')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)
-                        ->action(fn (array $record): BinaryFileResponse => response()->download(app(BackupManager::class)->path($record['name']))),
                     Action::make('verify')->label($t('verify'))->icon(Heroicon::OutlinedShieldCheck)
                         ->action(function (array $record) use ($t): void {
                             $result = app(BackupVerifier::class)->verify($record['name']);
@@ -148,139 +166,172 @@ class Backups extends Page implements HasTable
 
     protected function getHeaderActions(): array
     {
+        return [$this->uploadAction(), $this->createAction()];
+    }
+
+    public function settingsAction(): Action
+    {
         $t = fn (string $key) => __('admin.backups.'.$key);
 
-        return [
-            Action::make('settings')
-                ->label($t('settings'))
-                ->icon(Heroicon::OutlinedCog6Tooth)
-                ->color('gray')
-                ->fillForm(fn () => collect(app(SystemSettings::class)->toArray())->except(['backups_last_check', 'backups_password', 'backups_remote_password', 'backups_gdrive_client_secret', 'backups_gdrive_refresh_token'])->all())
-                ->schema([
-                    Section::make()->columns(2)->schema([
-                        Toggle::make('backups_enabled')->label($t('enabled'))->helperText($t('enabled_help'))->columnSpanFull(),
-                        Select::make('backups_frequency')->label($t('frequency'))->selectablePlaceholder(false)
-                            ->options(['daily' => $t('frequency_daily'), 'weekly' => $t('frequency_weekly')]),
-                        TextInput::make('backups_keep')->label($t('keep'))->integer()->minValue(1)->maxValue(60)->required(),
-                        Toggle::make('backups_include_files')->label($t('include_files')),
-                        TextInput::make('backups_password')->label($t('password'))->helperText($t('password_help'))->password()->revealable()->maxLength(100),
-                    ]),
-                    Section::make($t('remote'))->description($t('remote_help'))->columns(2)->schema([
-                        Select::make('backups_remote')->label($t('remote_type'))->selectablePlaceholder(false)->live()
-                            ->options(['none' => $t('remote_none'), 'gdrive' => 'Google Disk', 'ftp' => 'FTP', 'sftp' => 'SFTP', 's3' => $t('remote_s3')]),
-                        TextInput::make('backups_remote_keep')->label($t('keep'))->integer()->minValue(1)->maxValue(365),
-                        Placeholder::make('gdrive_guide')->hiddenLabel()->columnSpanFull()
-                            ->content(fn () => new HtmlString(__('admin.backups.gdrive_guide', ['uri' => e(GoogleDrive::redirectUri())])))
-                            ->visible(fn ($get) => $get('backups_remote') === 'gdrive'),
-                        TextInput::make('backups_gdrive_client_id')->label('Client ID')->columnSpanFull()->visible(fn ($get) => $get('backups_remote') === 'gdrive'),
-                        TextInput::make('backups_gdrive_client_secret')->label('Client Secret')->helperText($t('secret_keep'))->password()->revealable()
-                            ->columnSpanFull()->visible(fn ($get) => $get('backups_remote') === 'gdrive'),
-                        TextInput::make('backups_remote_host')->label($t('remote_host'))->visible(fn ($get) => in_array($get('backups_remote'), ['ftp', 'sftp'], true)),
-                        TextInput::make('backups_remote_port')->label($t('remote_port'))->integer()->visible(fn ($get) => in_array($get('backups_remote'), ['ftp', 'sftp'], true)),
-                        TextInput::make('backups_remote_bucket')->label($t('remote_bucket'))->visible(fn ($get) => $get('backups_remote') === 's3'),
-                        TextInput::make('backups_remote_region')->label($t('remote_region'))->placeholder('eu-central-1')->visible(fn ($get) => $get('backups_remote') === 's3'),
-                        TextInput::make('backups_remote_endpoint')->label($t('remote_endpoint'))->helperText($t('remote_endpoint_help'))->url()->visible(fn ($get) => $get('backups_remote') === 's3'),
-                        TextInput::make('backups_remote_username')->label(fn ($get) => $t($get('backups_remote') === 's3' ? 'remote_key' : 'remote_username'))->visible(fn ($get) => ! in_array($get('backups_remote'), ['none', 'gdrive'], true)),
-                        TextInput::make('backups_remote_password')->label(fn ($get) => $t($get('backups_remote') === 's3' ? 'remote_secret' : 'remote_password'))->helperText($t('secret_keep'))
-                            ->password()->revealable()->visible(fn ($get) => ! in_array($get('backups_remote'), ['none', 'gdrive'], true)),
-                        TextInput::make('backups_remote_root')->label(fn ($get) => $t($get('backups_remote') === 'gdrive' ? 'gdrive_folder' : 'remote_root'))
-                            ->placeholder(fn ($get) => $get('backups_remote') === 'gdrive' ? 'eshop-zalohy' : 'zalohy/eshop')->visible(fn ($get) => $get('backups_remote') !== 'none'),
-                    ]),
-                ])
-                ->action(function (array $data) use ($t): void {
-                    $settings = app(SystemSettings::class);
+        return Action::make('settings')
+            ->label($t('settings'))
+            ->icon(Heroicon::OutlinedCog6Tooth)
+            ->color('gray')
+            ->fillForm(fn () => collect(app(SystemSettings::class)->toArray())->except(['backups_last_check', 'backups_password', 'backups_remote_password', 'backups_gdrive_client_secret', 'backups_gdrive_refresh_token'])->all())
+            ->schema([
+                Section::make()->columns(2)->schema([
+                    Toggle::make('backups_enabled')->label($t('enabled'))->helperText($t('enabled_help'))->columnSpanFull(),
+                    Select::make('backups_frequency')->label($t('frequency'))->selectablePlaceholder(false)
+                        ->options(['daily' => $t('frequency_daily'), 'weekly' => $t('frequency_weekly')]),
+                    TextInput::make('backups_keep')->label($t('keep'))->integer()->minValue(1)->maxValue(60)->required(),
+                    Toggle::make('backups_include_files')->label($t('include_files')),
+                    TextInput::make('backups_password')->label($t('password'))->helperText($t('password_help'))->password()->revealable()->maxLength(100),
+                ]),
+                Section::make($t('remote'))->description($t('remote_help'))->columns(2)->schema([
+                    Select::make('backups_remote')->label($t('remote_type'))->selectablePlaceholder(false)->live()
+                        ->options(['none' => $t('remote_none'), 'gdrive' => 'Google Disk', 'ftp' => 'FTP', 'sftp' => 'SFTP', 's3' => $t('remote_s3')]),
+                    TextInput::make('backups_remote_keep')->label($t('keep'))->integer()->minValue(1)->maxValue(365),
+                    Placeholder::make('gdrive_guide')->hiddenLabel()->columnSpanFull()
+                        ->content(fn () => new HtmlString(__('admin.backups.gdrive_guide', ['uri' => e(GoogleDrive::redirectUri())])))
+                        ->visible(fn ($get) => $get('backups_remote') === 'gdrive'),
+                    TextInput::make('backups_gdrive_client_id')->label('Client ID')->columnSpanFull()->visible(fn ($get) => $get('backups_remote') === 'gdrive'),
+                    TextInput::make('backups_gdrive_client_secret')->label('Client Secret')->helperText($t('secret_keep'))->password()->revealable()
+                        ->columnSpanFull()->visible(fn ($get) => $get('backups_remote') === 'gdrive'),
+                    TextInput::make('backups_remote_host')->label($t('remote_host'))->visible(fn ($get) => in_array($get('backups_remote'), ['ftp', 'sftp'], true)),
+                    TextInput::make('backups_remote_port')->label($t('remote_port'))->integer()->visible(fn ($get) => in_array($get('backups_remote'), ['ftp', 'sftp'], true)),
+                    TextInput::make('backups_remote_bucket')->label($t('remote_bucket'))->visible(fn ($get) => $get('backups_remote') === 's3'),
+                    TextInput::make('backups_remote_region')->label($t('remote_region'))->placeholder('eu-central-1')->visible(fn ($get) => $get('backups_remote') === 's3'),
+                    TextInput::make('backups_remote_endpoint')->label($t('remote_endpoint'))->helperText($t('remote_endpoint_help'))->url()->visible(fn ($get) => $get('backups_remote') === 's3'),
+                    TextInput::make('backups_remote_username')->label(fn ($get) => $t($get('backups_remote') === 's3' ? 'remote_key' : 'remote_username'))->visible(fn ($get) => ! in_array($get('backups_remote'), ['none', 'gdrive'], true)),
+                    TextInput::make('backups_remote_password')->label(fn ($get) => $t($get('backups_remote') === 's3' ? 'remote_secret' : 'remote_password'))->helperText($t('secret_keep'))
+                        ->password()->revealable()->visible(fn ($get) => ! in_array($get('backups_remote'), ['none', 'gdrive'], true)),
+                    TextInput::make('backups_remote_root')->label(fn ($get) => $t($get('backups_remote') === 'gdrive' ? 'gdrive_folder' : 'remote_root'))
+                        ->placeholder(fn ($get) => $get('backups_remote') === 'gdrive' ? 'eshop-zalohy' : 'zalohy/eshop')->visible(fn ($get) => $get('backups_remote') !== 'none'),
+                ]),
+            ])
+            ->action(function (array $data) use ($t): void {
+                $settings = app(SystemSettings::class);
 
-                    // Prázdne heslo znamená „ponechať uložené“ (heslá sa do formulára nevypisujú).
-                    foreach (['backups_password', 'backups_remote_password', 'backups_gdrive_client_secret'] as $secret) {
-                        if (blank($data[$secret] ?? null)) {
-                            unset($data[$secret]);
-                        }
+                // Prázdne heslo znamená „ponechať uložené“ (heslá sa do formulára nevypisujú).
+                foreach (['backups_password', 'backups_remote_password', 'backups_gdrive_client_secret'] as $secret) {
+                    if (blank($data[$secret] ?? null)) {
+                        unset($data[$secret]);
                     }
+                }
 
-                    // Zmena priečinka alebo klienta vytvorí na Disku nový priečinok.
-                    if (($data['backups_remote_root'] ?? null) !== $settings->backups_remote_root || ($data['backups_gdrive_client_id'] ?? null) !== $settings->backups_gdrive_client_id) {
-                        $data['backups_gdrive_folder_id'] = null;
-                    }
+                // Zmena priečinka alebo klienta vytvorí na Disku nový priečinok.
+                if (($data['backups_remote_root'] ?? null) !== $settings->backups_remote_root || ($data['backups_gdrive_client_id'] ?? null) !== $settings->backups_gdrive_client_id) {
+                    $data['backups_gdrive_folder_id'] = null;
+                }
 
-                    unset($data['backups_gdrive_refresh_token'], $data['backups_gdrive_account']);
+                unset($data['backups_gdrive_refresh_token'], $data['backups_gdrive_account']);
 
-                    $settings->fill([
-                        ...collect($data)->only(array_keys($settings->toArray()))->all(),
-                        'backups_enabled' => (bool) $data['backups_enabled'],
-                        'backups_include_files' => (bool) $data['backups_include_files'],
-                        'backups_keep' => (int) $data['backups_keep'],
-                        'backups_remote_keep' => (int) ($data['backups_remote_keep'] ?? 14),
-                        'backups_remote_port' => filled($data['backups_remote_port'] ?? null) ? (int) $data['backups_remote_port'] : null,
-                    ])->save();
-                    Notification::make()->success()->title($t('settings_saved'))->send();
-                }),
-            Action::make('connectGoogle')
-                ->label(fn () => app(GoogleDrive::class)->isConnected() ? $t('gdrive_reconnect') : $t('gdrive_connect'))
-                ->icon(Heroicon::OutlinedLink)
-                ->color(fn () => app(GoogleDrive::class)->isConnected() ? 'gray' : 'primary')
-                ->visible(fn (): bool => app(RemoteBackups::class)->usesGoogleDrive() && app(GoogleDrive::class)->hasCredentials())
-                ->action(function (): void {
-                    $state = Str::random(40);
-                    session()->put(GoogleDriveCallbackController::STATE_KEY, $state);
-                    $this->redirect(app(GoogleDrive::class)->authorizationUrl($state));
-                }),
-            Action::make('disconnectGoogle')
-                ->label($t('gdrive_disconnect'))
-                ->icon(Heroicon::OutlinedXMark)
-                ->color('danger')
-                ->visible(fn (): bool => app(RemoteBackups::class)->usesGoogleDrive() && app(GoogleDrive::class)->isConnected())
-                ->requiresConfirmation()
-                ->modalDescription(fn () => $t('gdrive_disconnect_confirm'))
-                ->action(function () use ($t): void {
-                    app(GoogleDrive::class)->disconnect();
-                    Notification::make()->success()->title($t('gdrive_disconnected'))->send();
-                }),
-            Action::make('testRemote')
-                ->label($t('remote_test'))
-                ->icon(Heroicon::OutlinedSignal)
-                ->color('gray')
-                ->visible(fn (): bool => app(RemoteBackups::class)->enabled())
-                ->action(function () use ($t): void {
-                    try {
-                        app(RemoteBackups::class)->test();
-                        Notification::make()->success()->title($t('remote_ok'))->send();
-                    } catch (Throwable $e) {
-                        Notification::make()->danger()->title($t('remote_failed'))->body($e->getMessage())->persistent()->send();
-                    }
-                }),
-            // Nahratie zálohy z iného hostingu (obnova na čistej inštalácii).
-            Action::make('upload')
-                ->label($t('upload'))
-                ->icon(Heroicon::OutlinedArrowUpTray)
-                ->color('gray')
-                ->schema([
-                    FileUpload::make('file')->label($t('file'))->disk('local')->directory('backup-uploads')
-                        ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed'])->maxSize(2_000_000)->required(),
-                ])
-                ->action(function (array $data) use ($t): void {
-                    $source = storage_path('app/private/'.$data['file']);
-                    File::ensureDirectoryExists(app(BackupManager::class)->directory());
-                    File::move($source, app(BackupManager::class)->directory().'/eshop-'.now()->format('Y-m-d-His').'.zip');
-                    Notification::make()->success()->title($t('uploaded'))->send();
-                }),
-            Action::make('create')
-                ->label($t('create'))
-                ->icon(Heroicon::OutlinedPlus)
-                ->action(function () use ($t): void {
-                    @set_time_limit(300);
+                $settings->fill([
+                    ...collect($data)->only(array_keys($settings->toArray()))->all(),
+                    'backups_enabled' => (bool) $data['backups_enabled'],
+                    'backups_include_files' => (bool) $data['backups_include_files'],
+                    'backups_keep' => (int) $data['backups_keep'],
+                    'backups_remote_keep' => (int) ($data['backups_remote_keep'] ?? 14),
+                    'backups_remote_port' => filled($data['backups_remote_port'] ?? null) ? (int) $data['backups_remote_port'] : null,
+                ])->save();
+                Notification::make()->success()->title($t('settings_saved'))->send();
+            });
+    }
 
-                    try {
-                        $result = app(BackupRunner::class)->run();
-                    } catch (Throwable $e) {
-                        report($e);
-                        Notification::make()->danger()->title($t('failed'))->body($e->getMessage())->persistent()->send();
+    public function connectGoogleAction(): Action
+    {
+        $t = fn (string $key) => __('admin.backups.'.$key);
 
-                        return;
-                    }
+        return Action::make('connectGoogle')
+            ->label(fn () => app(GoogleDrive::class)->isConnected() ? $t('gdrive_reconnect') : $t('gdrive_connect'))
+            ->icon(Heroicon::OutlinedLink)
+            ->color(fn () => app(GoogleDrive::class)->isConnected() ? 'gray' : 'primary')
+            ->visible(fn (): bool => app(RemoteBackups::class)->usesGoogleDrive() && app(GoogleDrive::class)->hasCredentials())
+            ->action(function (): void {
+                $state = Str::random(40);
+                session()->put(GoogleDriveCallbackController::STATE_KEY, $state);
+                $this->redirect(app(GoogleDrive::class)->authorizationUrl($state));
+            });
+    }
 
-                    Notification::make()->{$result['check']['ok'] ? 'success' : 'warning'}()->title($t('created', ['name' => $result['name']]))
-                        ->body($result['check']['message'].($result['remote'] === null ? '' : ' '.$t($result['remote'] ? 'remote_uploaded' : 'remote_failed')))->send();
-                }),
-        ];
+    public function disconnectGoogleAction(): Action
+    {
+        $t = fn (string $key) => __('admin.backups.'.$key);
+
+        return Action::make('disconnectGoogle')
+            ->label($t('gdrive_disconnect'))
+            ->icon(Heroicon::OutlinedXMark)
+            ->color('danger')->link()
+            ->visible(fn (): bool => app(RemoteBackups::class)->usesGoogleDrive() && app(GoogleDrive::class)->isConnected())
+            ->requiresConfirmation()
+            ->modalDescription(fn () => $t('gdrive_disconnect_confirm'))
+            ->action(function () use ($t): void {
+                app(GoogleDrive::class)->disconnect();
+                Notification::make()->success()->title($t('gdrive_disconnected'))->send();
+            });
+    }
+
+    public function testRemoteAction(): Action
+    {
+        $t = fn (string $key) => __('admin.backups.'.$key);
+
+        return Action::make('testRemote')
+            ->label($t('remote_test'))
+            ->icon(Heroicon::OutlinedSignal)
+            ->color('gray')
+            ->visible(fn (): bool => app(RemoteBackups::class)->enabled())
+            ->action(function () use ($t): void {
+                try {
+                    app(RemoteBackups::class)->test();
+                    Notification::make()->success()->title($t('remote_ok'))->send();
+                } catch (Throwable $e) {
+                    Notification::make()->danger()->title($t('remote_failed'))->body($e->getMessage())->persistent()->send();
+                }
+            });
+    }
+
+    public function uploadAction(): Action
+    {
+        $t = fn (string $key) => __('admin.backups.'.$key);
+
+        // Nahratie zálohy z iného hostingu (obnova na čistej inštalácii).
+        return Action::make('upload')
+            ->label($t('upload'))
+            ->icon(Heroicon::OutlinedArrowUpTray)
+            ->color('gray')
+            ->schema([
+                FileUpload::make('file')->label($t('file'))->disk('local')->directory('backup-uploads')
+                    ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed'])->maxSize(2_000_000)->required(),
+            ])
+            ->action(function (array $data) use ($t): void {
+                $source = storage_path('app/private/'.$data['file']);
+                File::ensureDirectoryExists(app(BackupManager::class)->directory());
+                File::move($source, app(BackupManager::class)->directory().'/eshop-'.now()->format('Y-m-d-His').'.zip');
+                Notification::make()->success()->title($t('uploaded'))->send();
+            });
+    }
+
+    public function createAction(): Action
+    {
+        $t = fn (string $key) => __('admin.backups.'.$key);
+
+        return Action::make('create')
+            ->label($t('create'))
+            ->icon(Heroicon::OutlinedPlus)
+            ->action(function () use ($t): void {
+                @set_time_limit(300);
+
+                try {
+                    $result = app(BackupRunner::class)->run();
+                } catch (Throwable $e) {
+                    report($e);
+                    Notification::make()->danger()->title($t('failed'))->body($e->getMessage())->persistent()->send();
+
+                    return;
+                }
+
+                Notification::make()->{$result['check']['ok'] ? 'success' : 'warning'}()->title($t('created', ['name' => $result['name']]))
+                    ->body($result['check']['message'].($result['remote'] === null ? '' : ' '.$t($result['remote'] ? 'remote_uploaded' : 'remote_failed')))->send();
+            });
     }
 }

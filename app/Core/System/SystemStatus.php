@@ -112,9 +112,18 @@ class SystemStatus
             ['label' => $t('database'), 'value' => $this->databaseVersion(), 'status' => self::OK],
         ];
 
+        $extensionsOk = 0;
+
         foreach ($this->requirements->check() as $requirement) {
             /** @var Requirement $requirement */
             if ($requirement->key === 'php') {
+                continue;
+            }
+
+            // Splnené rozšírenia PHP sa zhrnú do jedného riadku, vypíšu sa iba chýbajúce.
+            if (str_starts_with($requirement->key, 'ext-') && $requirement->passed) {
+                $extensionsOk++;
+
                 continue;
             }
 
@@ -123,6 +132,10 @@ class SystemStatus
                 'value' => $requirement->current ?? ($requirement->passed ? 'OK' : $t('missing')),
                 'status' => $requirement->passed ? self::OK : ($requirement->required ? self::ERROR : self::WARNING),
             ];
+        }
+
+        if ($extensionsOk > 0) {
+            array_splice($rows, 2, 0, [['label' => $t('extensions'), 'value' => $t('extensions_ok', ['count' => $extensionsOk]), 'status' => self::OK]]);
         }
 
         $free = function_exists('disk_free_space') ? @disk_free_space(storage_path()) : false;

@@ -111,7 +111,9 @@
 
             document.querySelectorAll('table.fi-ta-table').forEach((table) => {
                 const width = table.parentElement?.clientWidth ?? 0;
-                const compact = width > 0 && width < COMPACT_WIDTH;
+                // Obal môže hranicu znížiť (data-compact-width), napr. tabuľka vedľa bočného panela.
+                const limit = Number(table.closest('[data-compact-width]')?.dataset.compactWidth ?? COMPACT_WIDTH);
+                const compact = width > 0 && width < limit;
                 table.classList.toggle('admin-compact', compact);
 
                 const headers = [...table.querySelectorAll(':scope > thead > tr:last-child > th')];

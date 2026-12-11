@@ -38,6 +38,11 @@ class SystemStatusPage extends Page
         return __('admin.status.title');
     }
 
+    public function getSubheading(): ?string
+    {
+        return __('admin.status.subheading');
+    }
+
     public static function canAccess(): bool
     {
         return auth()->user()?->can('system.manage') ?? false;

@@ -111,6 +111,17 @@ class MediaLibrary
      */
     public function isUsed(MediaFile $file): bool
     {
+        return $this->usages($file, firstOnly: true) !== [];
+    }
+
+    /**
+     * Kde sa súbor používa: tabuľka a počet záznamov (napr. ['products' => 2, 'pages' => 1]).
+     *
+     * @return array<string, int>
+     */
+    public function usages(MediaFile $file, bool $firstOnly = false): array
+    {
+        $found = [];
         // Cesta môže byť uložená aj v JSON so zakódovanými lomkami.
         $needles = [$file->path, str_replace('/', '\\/', $file->path)];
 
@@ -136,12 +147,18 @@ class MediaLibrary
                 }
             });
 
-            if ($query->exists()) {
-                return true;
+            $count = $firstOnly ? (int) $query->exists() : $query->count();
+
+            if ($count > 0) {
+                $found[$table] = $count;
+
+                if ($firstOnly) {
+                    return $found;
+                }
             }
         }
 
-        return false;
+        return $found;
     }
 
     public function isImagePath(string $path): bool

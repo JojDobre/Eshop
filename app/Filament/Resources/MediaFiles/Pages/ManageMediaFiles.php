@@ -9,7 +9,10 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Number;
 
 class ManageMediaFiles extends ManageRecords
 {
@@ -21,6 +24,32 @@ class ManageMediaFiles extends ManageRecords
 
         // Doplní obrázky nahraté pri produktoch, kategóriách, blogu, blokoch a v šablóne.
         app(MediaLibrary::class)->syncOccasionally();
+    }
+
+    /** Podnadpis: počet súborov, celková veľkosť a koľko sa nikde nepoužíva. */
+    public function getSubheading(): ?string
+    {
+        $files = MediaFile::query()->get(['id', 'path', 'size']);
+        $unused = $files->count() <= 500 ? $files->filter(fn (MediaFile $file) => MediaFileResource::isUnused($file))->count() : 0;
+
+        return collect([
+            trans_choice('admin.media.summary', $files->count(), ['count' => $files->count()]),
+            Number::fileSize((int) $files->sum('size'), 0),
+            $unused > 0 ? trans_choice('admin.media.summary_unused', $unused, ['count' => $unused]) : null,
+        ])->filter()->implode(' · ');
+    }
+
+    public function getTabs(): array
+    {
+        $t = fn (string $key) => __('admin.media.'.$key);
+        $images = fn (Builder $query) => $query->where('mime_type', 'like', 'image/%');
+        $documents = fn (Builder $query) => $query->where(fn (Builder $q) => $q->where('mime_type', 'not like', 'image/%')->orWhereNull('mime_type'));
+
+        return [
+            'all' => Tab::make(__('admin.tabs.all'))->badge(MediaFile::query()->count()),
+            'images' => Tab::make($t('images'))->badge($images(MediaFile::query())->count())->modifyQueryUsing($images),
+            'documents' => Tab::make($t('documents'))->badge($documents(MediaFile::query())->count())->modifyQueryUsing($documents),
+        ];
     }
 
     protected function getHeaderActions(): array

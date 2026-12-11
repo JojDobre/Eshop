@@ -5,6 +5,7 @@ namespace Modules\Blog\Filament\Resources\PostCategories;
 use App\Filament\AdminGroup;
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Forms\TranslationFields;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -12,6 +13,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -58,6 +60,9 @@ class PostCategoryResource extends Resource
         $t = fn (string $key) => __('blog::admin.'.$key);
 
         return $schema->columns(1)->components([
+            Text::make(fn (?PostCategory $record) => trans_choice('blog::admin.posts_count', $record?->posts()->count() ?? 0, ['count' => $record?->posts()->count() ?? 0]))
+                ->visible(fn (?PostCategory $record) => $record !== null)
+                ->extraAttributes(['class' => 'admin-editor-info']),
             TextInput::make('name')->label($t('name'))->required()->maxLength(120),
             TextInput::make('slug')->label($t('slug'))->maxLength(140)->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
             Textarea::make('description')->label($t('description'))->rows(3)->maxLength(1000),
@@ -68,14 +73,36 @@ class PostCategoryResource extends Resource
         ]);
     }
 
+    /**
+     * Upozornenia kategórie: bez článkov a chýbajúci preklad.
+     *
+     * @return list<array{text: string, tone?: string}>
+     */
+    public static function warnings(PostCategory $record): array
+    {
+        $posts = $record->posts_count ?? $record->posts()->count();
+
+        return [
+            ...($posts === 0 ? [['text' => __('blog::admin.warnings.no_posts')]] : []),
+            ...AdminColumns::missingTranslation($record),
+        ];
+    }
+
     public static function table(Table $table): Table
     {
+        $t = fn (string $key) => __('blog::admin.'.$key);
+
         return $table
             ->modifyQueryUsing(fn ($query) => $query->withCount('posts'))
             ->columns([
-                TextColumn::make('name')->label(__('blog::admin.name')),
-                TextColumn::make('posts_count')->label(__('blog::admin.posts'))->badge()->color('gray'),
+                AdminColumns::iconTile(Heroicon::OutlinedFolder),
+                TextColumn::make('name')->label($t('category_column'))->weight('semibold')
+                    ->searchable(query: fn ($query, string $search) => $query->where('name', 'like', '%'.$search.'%'))
+                    ->description(fn (PostCategory $record) => '/'.trim((string) parse_url($record->url(), PHP_URL_PATH), '/')),
+                AdminColumns::usage('posts_count', $t('posts'), 'blog::admin.posts_count'),
+                AdminColumns::warnings(fn (PostCategory $record) => self::warnings($record)),
             ])
+            ->searchPlaceholder($t('search_category'))
             ->defaultSort('position')
             ->reorderable('position')
             ->recordActions([

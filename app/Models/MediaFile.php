@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Core\Media\ResponsiveImage;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -45,6 +46,12 @@ class MediaFile extends Model
             Storage::disk($file->disk)->delete($file->path);
             app(ResponsiveImage::class)->forget($file->path);
         });
+    }
+
+    /** Kto súbor nahral. */
+    public function uploader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'uploaded_by');
     }
 
     public function url(): string

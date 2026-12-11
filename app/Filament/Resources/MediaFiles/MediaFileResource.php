@@ -8,22 +8,19 @@ use App\Filament\Resources\MediaFiles\Pages\ManageMediaFiles;
 use App\Models\MediaFile;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\ImageColumn;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Columns\Layout\Stack;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Number;
 use UnitEnum;
 
 class MediaFileResource extends Resource
@@ -65,10 +62,25 @@ class MediaFileResource extends Resource
     {
         $t = fn (string $key) => __('admin.media.'.$key);
 
-        return $schema->components([
+        return $schema->columns(1)->components([
+            // Náhľad súboru nad formulárom a údaje o súbore pod ním (druh, rozmery, kde sa používa).
+            View::make('filament.media-preview')->viewData(fn (?MediaFile $record) => ['file' => $record])
+                ->visible(fn (?MediaFile $record) => $record !== null),
             TextInput::make('name')->label($t('name'))->required()->maxLength(255),
             TextInput::make('alt')->label($t('alt'))->helperText($t('alt_help'))->maxLength(255),
+            View::make('filament.media-info')->viewData(fn (?MediaFile $record) => [
+                'file' => $record,
+                'usages' => $record ? app(MediaLibrary::class)->usages($record) : [],
+            ])->visible(fn (?MediaFile $record) => $record !== null),
         ]);
+    }
+
+    /** Je súbor nepoužitý? (Výsledok sa pamätá počas požiadavky – dlaždica aj filter ho čítajú viackrát.) */
+    public static function isUnused(MediaFile $record): bool
+    {
+        static $cache = [];
+
+        return $cache[$record->getKey()] ??= ! app(MediaLibrary::class)->isUsed($record);
     }
 
     public static function table(Table $table): Table
@@ -76,43 +88,31 @@ class MediaFileResource extends Resource
         $t = fn (string $key) => __('admin.media.'.$key);
 
         return $table
+            // Mriežka náhľadov ako v návrhu (na mobile dva stĺpce).
             ->columns([
-                ImageColumn::make('path')->label('')->disk('public')->imageSize(56)->square()
-                    ->visible(true)->defaultImageUrl(null)
-                    ->getStateUsing(fn (MediaFile $record) => $record->isImage() ? $record->path : null),
-                TextColumn::make('name')->label($t('name'))->searchable()->weight('medium')
-                    ->description(fn (MediaFile $record) => $record->width ? $record->width.' × '.$record->height.' px' : $record->mime_type),
-                TextColumn::make('size')->label($t('size'))->formatStateUsing(fn (int $state) => Number::fileSize($state, 1))->sortable(),
-                TextColumn::make('created_at')->label($t('uploaded_at'))->date()->sortable(),
+                Stack::make([
+                    ViewColumn::make('tile')->view('filament.tables.media-tile')
+                        ->searchable(['name']),
+                ]),
             ])
-            ->filters([
-                SelectFilter::make('kind')->label($t('kind'))
-                    ->options(['image' => $t('images'), 'document' => $t('documents')])
-                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
-                        'image' => $query->where('mime_type', 'like', 'image/%'),
-                        'document' => $query->where('mime_type', 'not like', 'image/%'),
-                        default => $query,
-                    }),
-            ])
+            ->contentGrid(['default' => 2, 'md' => 3, 'xl' => 5])
+            ->searchPlaceholder($t('search'))
+            ->recordAction('edit')
             ->recordActions([
-                ActionGroup::make([
-                    Action::make('copyUrl')->label($t('copy_url'))->icon(Heroicon::OutlinedLink)->color('gray')
-                        ->alpineClickHandler(fn (MediaFile $record) => 'window.navigator.clipboard.writeText('.json_encode($record->url()).'); $tooltip('.json_encode($t('copied')).', { timeout: 1500 })'),
-                    Action::make('open')->label($t('open'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
-                        ->url(fn (MediaFile $record) => $record->url(), shouldOpenInNewTab: true),
-                    EditAction::make(),
-                    // Používaný súbor (produkt, stránka, šablóna…) sa nedá zmazať – obchod by prišiel o obrázok.
-                    DeleteAction::make()
-                        ->before(function (MediaFile $record, DeleteAction $action) use ($t): void {
-                            if (app(MediaLibrary::class)->isUsed($record)) {
-                                Notification::make()->danger()->title($t('in_use'))->body($t('in_use_help'))->send();
-                                $action->cancel();
-                            }
-                        }),
-                ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
+                EditAction::make()->hiddenLabel()->extraAttributes(['class' => 'hidden'])
+                    ->modalHeading($t('file'))
+                    ->extraModalFooterActions(fn (MediaFile $record) => [
+                        Action::make('copyUrl')->label($t('copy_url'))->icon(Heroicon::OutlinedLink)->color('gray')
+                            ->alpineClickHandler('window.navigator.clipboard.writeText('.json_encode($record->url()).'); $tooltip('.json_encode($t('copied')).', { timeout: 1500 })'),
+                        Action::make('open')->label($t('open'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')->iconButton()
+                            ->url($record->url(), shouldOpenInNewTab: true),
+                        self::deleteAction(),
+                    ]),
+                // Skryté – mazanie z riadku (napr. klávesnicou alebo v testoch); viditeľné je v paneli súboru
+                self::deleteAction()->hiddenLabel()->extraAttributes(['class' => 'hidden']),
             ])
             ->toolbarActions([
-                BulkAction::make('deleteUnused')->label($t('delete_unused'))->icon(Heroicon::OutlinedTrash)->color('danger')
+                BulkAction::make('deleteUnused')->label($t('delete_unused'))->icon(Heroicon::OutlinedTrash)->color('danger')->outlined()
                     ->requiresConfirmation()
                     ->action(function (Collection $records) use ($t): void {
                         $library = app(MediaLibrary::class);
@@ -127,6 +127,18 @@ class MediaFileResource extends Resource
                     ->deselectRecordsAfterCompletion(),
             ])
             ->defaultSort('created_at', 'desc');
+    }
+
+    /** Zmazanie súboru: používaný súbor (produkt, stránka, šablóna…) sa nedá zmazať – obchod by prišiel o obrázok. */
+    public static function deleteAction(): DeleteAction
+    {
+        return DeleteAction::make()
+            ->before(function (MediaFile $record, DeleteAction $action): void {
+                if (app(MediaLibrary::class)->isUsed($record)) {
+                    Notification::make()->danger()->title(__('admin.media.in_use'))->body(__('admin.media.in_use_help'))->send();
+                    $action->cancel();
+                }
+            });
     }
 
     public static function getPages(): array

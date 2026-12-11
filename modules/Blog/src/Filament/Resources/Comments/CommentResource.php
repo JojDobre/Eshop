@@ -5,15 +5,14 @@ namespace Modules\Blog\Filament\Resources\Comments;
 use App\Filament\AdminGroup;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Columns\ViewColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Blog\Filament\Resources\Comments\Pages\ManageComments;
@@ -70,28 +69,36 @@ class CommentResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('post'))
             ->columns([
-                TextColumn::make('name')->label($t('comment_author'))->description(fn (PostComment $record) => $record->email),
-                TextColumn::make('content')->label($t('comment'))->limit(120)->wrap(),
-                TextColumn::make('post.name')->label($t('post')),
-                IconColumn::make('is_approved')->label($t('approved'))->boolean(),
-                TextColumn::make('created_at')->label($t('date'))->dateTime()->sortable(),
+                ViewColumn::make('avatar')->label('')->view('filament.tables.initials')->width('1%'),
+                // Komentár ako v návrhu: autor, e-mail a čas, pod tým text a odkaz na článok.
+                ViewColumn::make('content')->label($t('comment'))->view('blog::filament.comment-row')
+                    ->searchable(['name', 'email', 'content']),
             ])
+            ->searchPlaceholder($t('search_comments'))
             ->defaultSort('created_at', 'desc')
-            ->filters([TernaryFilter::make('is_approved')->label($t('approved'))])
+            ->filters([
+                SelectFilter::make('blog_post_id')->label($t('post_column'))->relationship('post', 'id')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->name),
+            ])
             ->recordActions([
                 Action::make('approve')->label($t('approve'))->icon(Heroicon::OutlinedCheck)->color('success')
+                    ->button()->outlined()->size('sm')
                     ->visible(fn (PostComment $record) => ! $record->is_approved)
                     ->action(fn (PostComment $record) => $record->update(['is_approved' => true])),
-                Action::make('hide')->label($t('hide'))->icon(Heroicon::OutlinedEyeSlash)->color('gray')
-                    ->visible(fn (PostComment $record) => $record->is_approved)
-                    ->action(fn (PostComment $record) => $record->update(['is_approved' => false])),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    Action::make('view')->label($t('open_post'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                        ->url(fn (PostComment $record) => $record->post ? PostResource::getUrl('edit', ['record' => $record->post]) : null),
+                    Action::make('hide')->label($t('hide'))->icon(Heroicon::OutlinedEyeSlash)
+                        ->visible(fn (PostComment $record) => $record->is_approved)
+                        ->action(fn (PostComment $record) => $record->update(['is_approved' => false])),
+                    DeleteAction::make(),
+                ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
             ])
-            ->toolbarActions([BulkActionGroup::make([
-                BulkAction::make('approve')->label($t('approve'))->icon(Heroicon::OutlinedCheck)
+            ->toolbarActions([
+                BulkAction::make('approve')->label($t('approve'))->icon(Heroicon::OutlinedCheck)->color('success')->outlined()
                     ->action(fn (Collection $records) => $records->each->update(['is_approved' => true]))->deselectRecordsAfterCompletion(),
-                DeleteBulkAction::make(),
-            ])]);
+                DeleteBulkAction::make()->outlined(),
+            ]);
     }
 
     public static function getPages(): array

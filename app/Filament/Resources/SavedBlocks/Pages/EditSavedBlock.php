@@ -13,11 +13,6 @@ class EditSavedBlock extends EditRecord
 
     protected static string $resource = SavedBlockResource::class;
 
-    public function getSubheading(): ?string
-    {
-        return trans_choice('admin.saved_blocks.used_in', $count = SavedBlockResource::usageCount($this->getRecord()), ['count' => $count]);
-    }
-
     protected function getHeaderActions(): array
     {
         return [...$this->localeSwitcherActions(), DeleteAction::make()];

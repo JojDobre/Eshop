@@ -2,21 +2,25 @@
 
 namespace App\Filament\Resources\SavedBlocks;
 
+use App\Core\Blocks\BlockTypes;
 use App\Filament\AdminGroup;
 use App\Filament\Forms\BlockBuilder;
 use App\Filament\Pages\ManageBlocks;
 use App\Filament\Resources\SavedBlocks\Pages\CreateSavedBlock;
 use App\Filament\Resources\SavedBlocks\Pages\EditSavedBlock;
 use App\Filament\Resources\SavedBlocks\Pages\ListSavedBlocks;
+use App\Filament\Tables\AdminColumns;
 use App\Models\SavedBlock;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ReplicateAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -68,6 +72,10 @@ class SavedBlockResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
+            // Fialové upozornenie s okrajom: koľko miest úprava ovplyvní.
+            View::make('filament.notice')
+                ->viewData(fn (?SavedBlock $record) => ['text' => trans_choice('admin.saved_blocks.used_in', $count = $record ? self::usageCount($record) : 0, ['count' => $count])])
+                ->visible(fn (?SavedBlock $record) => $record !== null),
             TextInput::make('name')->label(__('admin.saved_blocks.name'))->helperText(__('admin.saved_blocks.name_help'))->required()->maxLength(120),
             Section::make(__('admin.blocks.section'))->description(__('admin.saved_blocks.intro'))
                 // Uložená sekcia nemôže obsahovať ďalšiu uloženú sekciu (zabráni cyklom).
@@ -81,17 +89,41 @@ class SavedBlockResource extends Resource
 
         return $table
             ->columns([
-                TextColumn::make('name')->label($t('name'))->searchable()->sortable(),
-                TextColumn::make('blocks_count')->label($t('blocks'))->state(fn (SavedBlock $record) => count($record->blockList()))->alignEnd(),
-                TextColumn::make('usages')->label($t('usages'))->state(fn (SavedBlock $record) => self::usageCount($record))->alignEnd(),
-                TextColumn::make('updated_at')->label($t('updated'))->since()->sortable(),
+                AdminColumns::iconTile(Heroicon::OutlinedSquare3Stack3d),
+                TextColumn::make('name')->label($t('section'))->weight('semibold')->searchable()->sortable()
+                    ->description(fn (SavedBlock $record) => self::blockSummary($record)),
+                TextColumn::make('blocks_count')->label($t('blocks'))->state(fn (SavedBlock $record) => count($record->blockList()))->alignEnd()
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('usages')->label($t('used'))
+                    ->state(fn (SavedBlock $record) => self::usageCount($record))
+                    ->formatStateUsing(fn (int $state) => trans_choice('admin.saved_blocks.used_short', $state, ['count' => $state]))
+                    ->color(fn (int $state) => $state === 0 ? 'gray' : null),
+                AdminColumns::warnings(fn (SavedBlock $record) => self::usageCount($record) === 0 ? [['text' => $t('unused_warning')]] : []),
             ])
+            ->searchPlaceholder($t('search'))
             ->defaultSort('name')
+            ->recordAction('details')
             ->recordActions([
+                // Detail v bočnom paneli: upozornenie, bloky a kde je sekcia vložená.
+                ViewAction::make('details')->hiddenLabel()->extraAttributes(['class' => 'hidden'])
+                    ->modalHeading(fn (SavedBlock $record) => $record->name)
+                    ->schema(fn (SavedBlock $record) => [
+                        View::make('filament.saved-block-details')->viewData([
+                            'record' => $record,
+                            'usages' => self::usages($record),
+                            'types' => self::blockTypes($record),
+                        ]),
+                    ])
+                    ->modalFooterActions(fn (SavedBlock $record) => [
+                        Action::make('duplicate')->label($t('duplicate'))->icon(Heroicon::OutlinedDocumentDuplicate)->color('gray')
+                            ->action(fn () => self::duplicate($record)),
+                        Action::make('edit')->label($t('edit'))->icon(Heroicon::OutlinedPencilSquare)
+                            ->url(self::getUrl('edit', ['record' => $record])),
+                    ]),
                 ActionGroup::make([
                     EditAction::make(),
-                    ReplicateAction::make()->excludeAttributes(['blocks'])
-                        ->beforeReplicaSaved(fn (SavedBlock $replica, SavedBlock $record) => $replica->setTranslations('blocks', $record->getTranslations('blocks'))->forceFill(['name' => $record->name.' (2)'])),
+                    Action::make('duplicate')->label($t('duplicate'))->icon(Heroicon::OutlinedDocumentDuplicate)
+                        ->action(fn (SavedBlock $record) => self::duplicate($record)),
                     DeleteAction::make(),
                 ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
             ])
@@ -99,27 +131,99 @@ class SavedBlockResource extends Resource
             ->emptyStateDescription($t('intro'));
     }
 
+    /** Kópia sekcie s rovnakými blokmi vo všetkých jazykoch. */
+    public static function duplicate(SavedBlock $record): SavedBlock
+    {
+        $copy = $record->replicate(['blocks']);
+        $copy->setTranslations('blocks', $record->getTranslations('blocks'));
+        $copy->name = $record->name.' (2)';
+        $copy->save();
+
+        return $copy;
+    }
+
     /**
-     * Na koľkých miestach je sekcia vložená (úvodná stránka, oblasti, stránky, kategórie, články).
+     * Druhy blokov v sekcii (názov a ikona) v poradí.
+     *
+     * @return list<array{label: string, icon: mixed, summary: string}>
      */
-    public static function usageCount(SavedBlock $record): int
+    public static function blockTypes(SavedBlock $record): array
+    {
+        $types = app(BlockTypes::class)->all();
+
+        return array_map(function (array $block) use ($types): array {
+            $type = $types[$block['type'] ?? ''] ?? null;
+            $label = $type ? ($type->label)() : (string) ($block['type'] ?? '');
+
+            return [
+                'label' => $label,
+                'icon' => $type?->icon ?? Heroicon::OutlinedSquare3Stack3d,
+                'summary' => BlockBuilder::itemLabel('', $block) !== '' ? ltrim(BlockBuilder::itemLabel('', $block), ' ·') : '',
+            ];
+        }, $record->blockList());
+    }
+
+    /** Popis pod názvom: druhy blokov („Úvodný banner · Produkty“). */
+    public static function blockSummary(SavedBlock $record): ?string
+    {
+        return collect(self::blockTypes($record))->pluck('label')->unique()->take(3)->implode(' · ') ?: null;
+    }
+
+    /**
+     * Kde je sekcia vložená (úvodná stránka, oblasti, stránky, kategórie, články).
+     *
+     * @return list<array{label: string, icon: string}>
+     */
+    public static function usages(SavedBlock $record): array
     {
         $needles = ['"saved_block_id":'.$record->id.',', '"saved_block_id":'.$record->id.'}', '"saved_block_id":"'.$record->id.'"'];
-        $count = 0;
+        $sources = [
+            'block_layouts' => ['key', 'heroicon-o-home'],
+            'pages' => ['name', 'heroicon-o-document-text'],
+            'categories' => ['name', 'heroicon-o-tag'],
+            'blog_posts' => ['name', 'heroicon-o-newspaper'],
+        ];
+        $usages = [];
 
-        foreach (['block_layouts', 'pages', 'categories', 'blog_posts'] as $table) {
+        foreach ($sources as $table => [$column, $icon]) {
             if (! DB::getSchemaBuilder()->hasTable($table) || ! DB::getSchemaBuilder()->hasColumn($table, 'blocks')) {
                 continue;
             }
 
-            $count += DB::table($table)->where(function ($query) use ($needles): void {
+            $rows = DB::table($table)->where(function ($query) use ($needles): void {
                 foreach ($needles as $needle) {
                     $query->orWhere('blocks', 'like', '%'.$needle.'%');
                 }
-            })->count();
+            })->pluck($column);
+
+            foreach ($rows as $value) {
+                $usages[] = ['label' => self::usageLabel($table, (string) $value), 'icon' => $icon];
+            }
         }
 
-        return $count;
+        return $usages;
+    }
+
+    /** Názov miesta: „Úvodná stránka“, „Stránka Kontakt“, „Kategória Potraviny“, „Článok …“. */
+    private static function usageLabel(string $table, string $value): string
+    {
+        $decoded = json_decode($value, true);
+        $name = is_array($decoded) ? (string) ($decoded[app()->getLocale()] ?? $decoded[config('app.locale')] ?? reset($decoded) ?: '') : $value;
+
+        return match ($table) {
+            'block_layouts' => $value === 'home' ? __('admin.blocks.home') : __('admin.saved_blocks.usage_area', ['name' => str_replace('area:', '', $value)]),
+            'pages' => __('admin.saved_blocks.usage_page', ['name' => $name]),
+            'categories' => __('admin.saved_blocks.usage_category', ['name' => $name]),
+            default => __('admin.saved_blocks.usage_post', ['name' => $name]),
+        };
+    }
+
+    /**
+     * Na koľkých miestach je sekcia vložená.
+     */
+    public static function usageCount(SavedBlock $record): int
+    {
+        return count(self::usages($record));
     }
 
     public static function getPages(): array

@@ -3,19 +3,23 @@
 namespace Modules\Blog\Filament\Resources\Posts\Pages;
 
 use App\Filament\Concerns\FillsContentTranslations;
+use App\Filament\Concerns\HasHeaderSave;
+use App\Filament\Pages\RecordHeading;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Modules\Blog\Filament\Resources\Posts\PostResource;
 use Modules\Blog\Models\Post;
 use Modules\Blog\Models\PostVersion;
 
 class EditPost extends EditRecord
 {
-    use FillsContentTranslations;
+    use FillsContentTranslations, HasHeaderSave;
 
     protected static string $resource = PostResource::class;
 
@@ -32,6 +36,24 @@ class EditPost extends EditRecord
         return $data;
     }
 
+    /** Hlavička: titulný obrázok, názov, stav, dátum, kategória, pripnutie a čakajúce komentáre. */
+    public function getHeading(): string|Htmlable
+    {
+        /** @var Post $post */
+        $post = $this->getRecord();
+        $t = fn (string $key) => __('blog::admin.'.$key);
+        $status = PostResource::displayStatus($post);
+        $pending = $post->comments()->where('is_approved', false)->count();
+
+        return RecordHeading::make($post->name, [
+            ['text' => $t('statuses.'.$status), 'tone' => ['published' => 'success', 'scheduled' => 'warning', 'draft' => 'muted'][$status] ?? 'muted'],
+            $post->published_at?->format($status === 'scheduled' ? 'j. n. Y H:i' : 'j. n. Y'),
+            $post->category ? ['text' => $post->category->name, 'icon' => 'heroicon-o-folder'] : null,
+            $post->is_pinned ? ['text' => $t('pinned'), 'icon' => 'heroicon-o-map-pin'] : null,
+            $pending > 0 ? ['text' => trans_choice('blog::admin.pending_waiting', $pending, ['count' => $pending]), 'tone' => 'warning', 'icon' => 'heroicon-o-chat-bubble-left'] : null,
+        ], $post->coverUrl(), 'heroicon-o-newspaper');
+    }
+
     protected function getHeaderActions(): array
     {
         /** @var Post $post */
@@ -41,9 +63,9 @@ class EditPost extends EditRecord
         return [
             ...$this->localeSwitcherActions(),
             // Náhľad funguje aj pre koncept a naplánovaný článok (tajný odkaz, neindexuje sa).
-            Action::make('preview')->label($t('preview'))->icon(Heroicon::OutlinedEye)->color('gray')
+            Action::make('preview')->label($t('preview'))->icon(Heroicon::OutlinedEye)->color('gray')->link()
                 ->url(fn () => $post->isPublished() ? $post->url() : $post->previewUrl(), shouldOpenInNewTab: true),
-            Action::make('versions')->label($t('versions'))->icon(Heroicon::OutlinedClock)->color('gray')
+            Action::make('versions')->label($t('versions'))->icon(Heroicon::OutlinedClock)->color('gray')->link()
                 ->modalDescription($t('versions_help'))
                 ->schema([
                     Select::make('version')->label($t('version'))->required()
@@ -57,7 +79,8 @@ class EditPost extends EditRecord
                     Notification::make()->success()->title($t('restored'))->send();
                     $this->redirect(PostResource::getUrl('edit', ['record' => $post]));
                 }),
-            DeleteAction::make(),
+            ActionGroup::make([DeleteAction::make()])->color('gray')->button()->hiddenLabel()->icon(Heroicon::OutlinedEllipsisHorizontal),
+            $this->headerSaveAction(),
         ];
     }
 }

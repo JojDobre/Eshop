@@ -37,17 +37,41 @@ final class BlockBuilder
         return Builder::make($name)
             ->hiddenLabel()
             ->blocks(array_values(array_map(
-                fn (BlockType $type) => Block::make($type->key)->label(($type->label)())->icon($type->icon)
+                fn (BlockType $type) => Block::make($type->key)
+                    ->label(fn (?array $state) => self::itemLabel(($type->label)(), $state))
+                    ->icon($type->icon)
                     ->schema([...($type->schema)(), self::visibility()]),
                 array_diff_key(app(BlockTypes::class)->all(), array_flip($exclude)),
             )))
             ->addActionLabel(__('admin.blocks.add'))
             ->blockPickerColumns(2)
             ->collapsible()
+            // Bloky sú predvolene zbalené do riadkov s názvom a začiatkom textu (ako v návrhu).
+            ->collapsed(fn (string $operation) => $operation === 'edit')
+            ->blockNumbers(false)
             ->cloneable()
             ->reorderableWithButtons()
             ->extraItemActions(in_array('saved', $exclude, true) ? [] : [self::saveToLibraryAction()])
             ->belowContent($presets ? [self::insertPresetAction(in_array('section', $exclude, true))] : []);
+    }
+
+    /**
+     * Názov bloku v zbalenom riadku: typ a začiatok textu („Text · Zima je pre prepelice…“).
+     *
+     * @param  array<string, mixed>|null  $state
+     */
+    public static function itemLabel(string $type, ?array $state): string
+    {
+        $data = is_array($state['data'] ?? null) ? $state['data'] : ($state ?? []);
+        $summary = collect(['heading', 'title', 'name', 'content', 'text', 'body'])
+            ->map(fn (string $key) => $data[$key] ?? null)
+            ->first(fn ($value) => is_string($value) && filled(trim(strip_tags($value))));
+
+        if ($summary === null) {
+            return $type;
+        }
+
+        return $type.' · '.Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($summary)))), 60);
     }
 
     /** Sekcia „Bloky“ do formulára stránky alebo kategórie. */

@@ -4382,3 +4382,271 @@ body:has(.fi-modal-open) .admin-tabbar {
         background: var(--admin-surface); box-shadow: inset -1px 0 0 var(--admin-line);
     }
 }
+
+/* ---- 1.19.5: obsah, systém a rezervácie podľa finálneho návrhu ---- */
+
+/* Štítok stavu s bodkou (Publikovaný, Naplánovaný, Koncept). */
+.admin-pill.is-info { background: var(--info-50); color: var(--info-700); }
+.dark .admin-pill.is-info { background: color-mix(in oklab, var(--info-500) 16%, transparent); color: var(--info-300); }
+
+.admin-pill-dot {
+    gap: 0.3125rem;
+}
+
+.admin-pill-dot::before {
+    content: '';
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Čip s ikonou (úloha stránky, typ obsahu). */
+.admin-chip > svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex: none;
+}
+
+.admin-chip.is-standalone {
+    gap: 0.3125rem;
+    margin: 0;
+    border: 1px solid var(--admin-line);
+    background: var(--admin-surface);
+}
+
+.admin-thumb-img {
+    object-fit: cover;
+}
+
+/* Informačný riadok v hornej časti bočného editora („6 článkov“). */
+.admin-editor-info {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--admin-chip);
+    color: var(--admin-muted);
+    font-size: 0.8125rem;
+}
+
+/* Komentár v zozname komentárov blogu. */
+.admin-comment {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    white-space: normal;
+}
+
+.admin-comment-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--admin-muted);
+    font-size: 0.75rem;
+}
+
+.admin-comment-head strong {
+    color: var(--admin-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.admin-comment-text {
+    color: var(--admin-text);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.admin-comment-post {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+}
+
+.admin-comment-post svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* Podpoložka ponuky odsadená pod hlavnou položkou. */
+.admin-tree-child {
+    padding-inline-start: 2.25rem !important;
+}
+
+/* Zvýraznené upozornenie: fialové pozadie a výrazný okraj (na všetkých zariadeniach). */
+.admin-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.admin-notice > svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    margin-top: 0.0625rem;
+}
+
+.admin-notice.is-violet {
+    background: #f5f3ff;
+    color: #5b21b6;
+    box-shadow: inset 0 0 0 1.5px #c4b5fd;
+}
+
+.dark .admin-notice.is-violet {
+    background: color-mix(in oklab, #8b5cf6 14%, transparent);
+    color: #ddd6fe;
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, #8b5cf6 55%, transparent);
+}
+
+/* Detail uloženej sekcie. */
+.admin-saved-details {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.admin-detail-title {
+    margin-bottom: 0.5rem;
+    color: var(--admin-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.admin-block-rows {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.admin-block-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--admin-line);
+    border-radius: 0.625rem;
+}
+
+.admin-block-row-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.admin-block-row-sub {
+    color: var(--admin-muted);
+    font-size: 0.75rem;
+}
+
+.admin-usage-list {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+}
+
+.admin-usage-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-usage-list svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--admin-muted);
+}
+
+/* Knižnica súborov: mriežka náhľadov. */
+.admin-media-tile {
+    display: grid;
+    gap: 0.125rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.admin-media-preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 0.375rem;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--admin-chip);
+}
+
+.admin-media-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-media-preview.is-large {
+    aspect-ratio: 16 / 10;
+    margin-bottom: 0;
+}
+
+.admin-media-preview.is-large img {
+    object-fit: contain;
+}
+
+.admin-media-doc {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    color: var(--danger-600);
+    font-size: 0.6875rem;
+    font-weight: 700;
+}
+
+.admin-media-doc svg {
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+.admin-media-unused {
+    position: absolute;
+    top: 0.375rem;
+    right: 0.375rem;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 0.25rem;
+    background: rgb(17 24 39 / 0.75);
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 600;
+}
+
+.admin-media-name {
+    overflow: hidden;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-media-size {
+    color: var(--admin-muted);
+    font-size: 0.75rem;
+}
+
+.admin-media-info {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.375rem 1rem;
+    font-size: 0.8125rem;
+}
+
+.admin-media-info dt {
+    color: var(--admin-muted);
+}
+
+.admin-media-url {
+    overflow: hidden;
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

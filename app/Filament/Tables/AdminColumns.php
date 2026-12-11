@@ -65,6 +65,20 @@ final class AdminColumns
             ->extraCellAttributes(['data-mobile' => 'hidden']);
     }
 
+    /**
+     * Malý obrázok záznamu (napr. titulný obrázok článku); bez obrázka ikona v štvorčeku.
+     *
+     * @param  Closure(Model): ?string  $url
+     */
+    public static function thumb(Closure $url, BackedEnum|string $icon): ViewColumn
+    {
+        return ViewColumn::make('thumb')->label('')
+            ->state(fn (Model $record) => ['url' => $url($record), 'icon' => $icon])
+            ->view('filament.tables.thumb')
+            ->width('1%')
+            ->extraCellAttributes(['data-mobile' => 'hidden']);
+    }
+
     /** Farebná vzorka s hex kódom. */
     public static function swatch(string $name, string $label): TextColumn
     {

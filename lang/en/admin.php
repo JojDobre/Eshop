@@ -1352,6 +1352,10 @@ return [
     ],
 
     'side_panel' => [
+        'saved_block' => [
+            'add' => 'Saved section',
+            'edit' => ':name',
+        ],
         'media_file' => [
             'add' => 'File',
             'edit' => 'File',

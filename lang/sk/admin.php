@@ -1379,6 +1379,10 @@ return [
     ],
 
     'side_panel' => [
+        'saved_block' => [
+            'add' => 'Uložená sekcia',
+            'edit' => ':name',
+        ],
         'media_file' => [
             'add' => 'Súbor',
             'edit' => 'Súbor',

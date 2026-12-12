@@ -16,7 +16,6 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -34,6 +33,8 @@ use UnitEnum;
 class SavedBlockResource extends Resource
 {
     protected static ?string $model = SavedBlock::class;
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     protected static bool $hasTitleCaseModelLabel = false;
 
@@ -102,24 +103,7 @@ class SavedBlockResource extends Resource
             ])
             ->searchPlaceholder($t('search'))
             ->defaultSort('name')
-            ->recordAction('details')
             ->recordActions([
-                // Detail v bočnom paneli: upozornenie, bloky a kde je sekcia vložená.
-                ViewAction::make('details')->hiddenLabel()->extraAttributes(['class' => 'hidden'])
-                    ->modalHeading(fn (SavedBlock $record) => $record->name)
-                    ->schema(fn (SavedBlock $record) => [
-                        View::make('filament.saved-block-details')->viewData([
-                            'record' => $record,
-                            'usages' => self::usages($record),
-                            'types' => self::blockTypes($record),
-                        ]),
-                    ])
-                    ->modalFooterActions(fn (SavedBlock $record) => [
-                        Action::make('duplicate')->label($t('duplicate'))->icon(Heroicon::OutlinedDocumentDuplicate)->color('gray')
-                            ->action(fn () => self::duplicate($record)),
-                        Action::make('edit')->label($t('edit'))->icon(Heroicon::OutlinedPencilSquare)
-                            ->url(self::getUrl('edit', ['record' => $record])),
-                    ]),
                 ActionGroup::make([
                     EditAction::make(),
                     Action::make('duplicate')->label($t('duplicate'))->icon(Heroicon::OutlinedDocumentDuplicate)

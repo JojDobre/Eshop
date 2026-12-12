@@ -1352,6 +1352,10 @@ return [
     ],
 
     'side_panel' => [
+        'saved_block' => [
+            'add' => 'Uložená sekce',
+            'edit' => ':name',
+        ],
         'media_file' => [
             'add' => 'Soubor',
             'edit' => 'Soubor',

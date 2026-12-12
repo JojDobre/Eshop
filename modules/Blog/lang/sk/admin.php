@@ -14,6 +14,8 @@ return [
     'excerpt_help' => 'Krátky úvod v zozname článkov a vo výsledkoch vyhľadávania.',
     'content' => 'Obsah',
     'content_help' => 'Text, nadpisy, obrázky, galéria, video, citát, výzva s tlačidlom alebo produkty. Obsah článku sa vytvorí z nadpisov.',
+    'blocks_label' => 'Obsah článku',
+    'blocks_help' => 'Text, obrázky, produkty a ďalšie bloky. Obsah článku sa vytvorí z nadpisov.',
     'links' => 'Prepojenie s obchodom',
     'links_help' => 'Odporúčané produkty sa zobrazia pod článkom, článok sa zobrazí pri týchto produktoch a kategóriách.',
     'products' => 'Odporúčané produkty',

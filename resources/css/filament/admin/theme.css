@@ -5202,7 +5202,7 @@ a.admin-record-heading-item.is-link {
 }
 
 .admin-choice-cards.is-compact.fi-fo-checkbox-list-options {
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
 }
 
 .admin-choice-cards .fi-fo-radio-label,
@@ -6494,7 +6494,7 @@ a.admin-record-heading-item.is-link {
 }
 
 /* Zoskupené prepínacie tlačidlá v paneli ako segmentový ovládač (Percentá / Suma / Doprava zdarma). */
-.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group {
+:is(.admin-side-panel-body, .admin-segmented-toggle) .fi-fo-toggle-buttons.fi-btn-group {
     display: flex;
     width: 100%;
     gap: 0.125rem;
@@ -6504,7 +6504,7 @@ a.admin-record-heading-item.is-link {
     box-shadow: none;
 }
 
-.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-btn {
+:is(.admin-side-panel-body, .admin-segmented-toggle) .fi-fo-toggle-buttons.fi-btn-group .fi-btn {
     flex: 1 1 0;
     justify-content: center;
     min-height: 1.875rem;
@@ -6518,18 +6518,18 @@ a.admin-record-heading-item.is-link {
     white-space: nowrap;
 }
 
-.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-btn:not([aria-pressed='true']):not(.fi-fo-toggle-buttons-input:checked + .fi-btn) {
+:is(.admin-side-panel-body, .admin-segmented-toggle) .fi-fo-toggle-buttons.fi-btn-group .fi-btn:not([aria-pressed='true']):not(.fi-fo-toggle-buttons-input:checked + .fi-btn) {
     background: transparent !important;
     color: var(--admin-muted) !important;
 }
 
-.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-btn::before,
-.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-btn::after {
+:is(.admin-side-panel-body, .admin-segmented-toggle) .fi-fo-toggle-buttons.fi-btn-group .fi-btn::before,
+:is(.admin-side-panel-body, .admin-segmented-toggle) .fi-fo-toggle-buttons.fi-btn-group .fi-btn::after {
     display: none;
 }
 
-.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-fo-toggle-buttons-input:checked + .fi-btn,
-.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-btn[aria-pressed='true'] {
+:is(.admin-side-panel-body, .admin-segmented-toggle) .fi-fo-toggle-buttons.fi-btn-group .fi-fo-toggle-buttons-input:checked + .fi-btn,
+:is(.admin-side-panel-body, .admin-segmented-toggle) .fi-fo-toggle-buttons.fi-btn-group .fi-btn[aria-pressed='true'] {
     background: var(--admin-surface) !important;
     color: var(--admin-text) !important;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
@@ -7057,4 +7057,208 @@ a.admin-record-heading-item.is-link {
 .admin-voucher-preview-icon svg {
     width: 1.125rem;
     height: 1.125rem;
+}
+
+/* Prepínač mimo panela (Text / Bloky) – segmentový ovládač iba na šírku obsahu. */
+.admin-segmented-toggle .fi-fo-field-content-col .fi-fo-toggle-buttons.fi-btn-group.fi-btn-group {
+    display: inline-flex;
+    width: fit-content;
+    justify-self: start;
+}
+
+:is(.admin-side-panel-body, .admin-segmented-toggle) .fi-fo-toggle-buttons.fi-btn-group .fi-btn .fi-icon {
+    color: inherit !important;
+}
+
+.admin-segmented-toggle .fi-fo-field-content-col .fi-fo-toggle-buttons.fi-btn-group .fi-btn {
+    flex: 0 0 auto;
+    padding-inline: 0.75rem;
+}
+
+/* ---------- Bloky obsahu ako kompaktné riadky (Stránka, Článok, Sekcia) ---------- */
+.admin-block-list .fi-fo-builder-items {
+    gap: 0.5rem;
+}
+
+.admin-block-list .admin-block-row {
+    display: block;
+    padding: 0;
+    border-radius: 0.625rem;
+    box-shadow: 0 0 0 1px var(--admin-ring);
+    background: var(--admin-surface);
+}
+
+.admin-block-list .admin-block-row:not(.fi-collapsed) {
+    box-shadow: 0 0 0 1.5px var(--primary-500), 0 0 0 4px color-mix(in oklab, var(--primary-500) 12%, transparent);
+}
+
+.admin-block-list .admin-block-row-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.5rem 0.625rem 0.5rem 0.375rem;
+    border: 0;
+    cursor: pointer;
+}
+
+.admin-block-list .admin-block-row-drag .fi-icon-btn {
+    color: var(--gray-400);
+    cursor: grab;
+}
+
+.admin-block-list .admin-block-row-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: var(--admin-chip);
+    color: var(--gray-600);
+}
+
+.admin-block-list .admin-block-row-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.admin-block-list .admin-tone-violet { background: rgb(99 102 241 / 0.12); color: rgb(79 70 229); }
+.admin-block-list .admin-tone-purple { background: rgb(168 85 247 / 0.12); color: rgb(147 51 234); }
+.admin-block-list .admin-tone-green { background: rgb(34 197 94 / 0.12); color: rgb(22 163 74); }
+.admin-block-list .admin-tone-orange { background: rgb(249 115 22 / 0.12); color: rgb(234 88 12); }
+.admin-block-list .admin-tone-blue { background: rgb(59 130 246 / 0.12); color: rgb(37 99 235); }
+.admin-block-list .admin-tone-teal { background: rgb(20 184 166 / 0.12); color: rgb(13 148 136); }
+
+.admin-block-list .admin-block-row-text {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.admin-block-list .admin-block-row-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--admin-text);
+}
+
+.admin-block-list .admin-block-row-summary {
+    overflow: hidden;
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    color: var(--admin-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-block-list .admin-block-row-badge {
+    flex: none;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--admin-chip);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--gray-600);
+    white-space: nowrap;
+}
+
+.admin-block-list .admin-block-row-actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.125rem;
+}
+
+.admin-block-list .admin-block-row-head.is-hidden .admin-block-row-icon,
+.admin-block-list .admin-block-row-head.is-hidden .admin-block-row-text {
+    opacity: 0.5;
+}
+
+.admin-block-list .admin-block-row .fi-fo-builder-item-content {
+    padding: 0 0.875rem 0.875rem;
+    border-top: 0;
+}
+
+.admin-block-list-footer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.admin-block-list-footer > *,
+.admin-block-list-footer .fi-fo-builder-block-picker-ctn,
+.admin-block-list-footer .fi-dropdown,
+.admin-block-list-footer .fi-dropdown-trigger,
+.admin-block-list-footer .fi-btn {
+    width: 100%;
+}
+
+.admin-block-list-footer .fi-btn {
+    justify-content: center;
+    min-height: 2.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.dark .admin-block-list .admin-block-row-badge,
+.dark .admin-block-list .admin-block-row-icon { color: var(--gray-300); }
+
+.admin-block-list-footer > :first-child .fi-btn {
+    color: var(--primary-600);
+}
+
+.dark .admin-block-list-footer > :first-child .fi-btn {
+    color: var(--primary-400);
+}
+
+/* Kompaktný editor textu: menšie nástroje, aby sa lišta zmestila do jedného riadku
+   (rozbaľovacie ponuky nástrojov sa nesmú orezať, preto sa lišta pri úzkom poli zalomí). */
+.fi-fo-rich-editor-toolbar {
+    gap: 0.125rem;
+    row-gap: 0;
+    padding: 0.25rem 0.375rem;
+}
+
+.fi-fo-rich-editor-toolbar-group {
+    flex: none;
+}
+
+.fi-fo-rich-editor-toolbar .fi-fo-rich-editor-tool {
+    min-width: 1.75rem;
+    height: 1.75rem;
+    color: var(--gray-500);
+}
+
+/* Tlačidlá pod blokmi s prerušovaným okrajom (ako v návrhu). */
+.admin-block-list-footer .fi-btn {
+    box-shadow: none;
+    border: 1px dashed var(--gray-300);
+    background: transparent;
+}
+
+.dark .admin-block-list-footer .fi-btn {
+    border-color: var(--gray-700);
+}
+
+/* Voľba „Zobraziť na“ v bloku: popis vľavo, úzky výber vedľa neho. */
+.admin-block-visibility.fi-fo-field {
+    grid-template-columns: auto minmax(0, 16rem);
+    align-items: center;
+    column-gap: 0.75rem;
+}
+
+.admin-block-visibility .fi-fo-field-label-content {
+    font-weight: 400;
+    color: var(--admin-muted);
+}
+
+/* Užšia karta formulára (napr. úprava uloženej sekcie). */
+.admin-card-narrow {
+    max-width: 52rem;
 }

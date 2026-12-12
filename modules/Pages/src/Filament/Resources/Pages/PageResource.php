@@ -100,22 +100,23 @@ class PageResource extends Resource
                             ->options(['text' => $t('content_mode_text'), 'blocks' => $t('content_mode_blocks')])
                             ->icons(['text' => Heroicon::OutlinedDocumentText, 'blocks' => Heroicon::OutlinedSquares2x2])
                             ->inline()->grouped()->live()->dehydrated(false)
+                            ->extraFieldWrapperAttributes(['class' => 'admin-segmented-toggle'])
                             ->default('text')
                             ->helperText($h('content_mode'))
                             ->afterStateHydrated(function (ToggleButtons $component, Get $get): void {
                                 $hasText = filled(strip_tags((string) $get('content')));
                                 $component->state(! $hasText && filled($get('blocks')) ? 'blocks' : 'text');
                             }),
-                    ]),
-                    Section::make()->schema([
-                        RichText::make('content', 'pages')->hiddenLabel()
-                            ->visible(fn (Get $get) => $get('content_mode') !== 'blocks'),
-                        Text::make($t('content_mode_blocks_kept'))
-                            ->visible(fn (Get $get) => $get('content_mode') !== 'blocks' && filled($get('blocks'))),
+                        // Bloky sú v tej istej karte pod prepínačom (ako v návrhu).
                         Text::make($t('content_mode_text_kept'))
                             ->visible(fn (Get $get) => $get('content_mode') === 'blocks' && filled(strip_tags((string) $get('content')))),
-                        BlockBuilder::make()
+                        BlockBuilder::make()->columnSpanFull()->inlineLabel(false)
                             ->visible(fn (Get $get) => $get('content_mode') === 'blocks'),
+                    ]),
+                    Section::make()->visible(fn (Get $get) => $get('content_mode') !== 'blocks')->schema([
+                        RichText::make('content', 'pages')->hiddenLabel(),
+                        Text::make($t('content_mode_blocks_kept'))
+                            ->visible(fn (Get $get) => filled($get('blocks'))),
                     ]),
                 ]),
                 'display' => SideTabs::tab('display', $t('tab_display'), Heroicon::OutlinedEye, $h('tab_display'))->schema([

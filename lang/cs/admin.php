@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'save_changes' => 'Uložit změny',
     'navigation' => [
         'manage' => 'Správa',
         'reports' => 'Přehledy',
@@ -865,6 +866,11 @@ return [
         'imported_body' => 'Produkty: :products · stránky: :pages · články: :posts. Ukázkové texty a obrázky si upravte ve svém obchodě.',
     ],
     'saved_blocks' => [
+        'section_help' => 'Bloky se ukládají pro každý jazyk zvlášť.',
+        'blocks_help' => 'Stejné bloky jako na stránkách a v článcích.',
+        'blocks_count' => '{0} bez bloků|{1} :count blok|[2,4] :count bloky|[5,*] :count bloků',
+        'used_heading' => '{0} zatím nevložená|{1} vložená na :count místě|[2,*] vložená na :count místech',
+        'updated_heading' => 'upravená :time',
         'add' => 'Přidat sekci',
         'section' => 'Sekce',
         'used' => 'Vložená',
@@ -1012,6 +1018,14 @@ return [
         'visibility_all' => 'Všech zařízeních',
         'visibility_desktop' => 'Pouze na počítači (od 768 px)',
         'visibility_mobile' => 'Pouze na mobilu (do 767 px)',
+        'visibility_short_desktop' => 'Pouze na počítači',
+        'visibility_short_mobile' => 'Pouze na mobilu',
+        'show' => 'Zobrazit blok',
+        'hidden_badge' => 'Skrytý',
+        'more' => 'Další akce',
+        'insert_saved' => 'Vložit uloženou sekci',
+        'insert_saved_help' => 'Sekce se vloží jako odkaz – úprava v knihovně se projeví všude.',
+        'insert_saved_field' => 'Uložená sekce',
         'subtitle' => 'Podnadpis',
         'size' => 'Velikost',
         'size_small' => 'Malý',

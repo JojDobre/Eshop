@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'save_changes' => 'Uložiť zmeny',
     'navigation' => [
         'reports' => 'Prehľady',
         'catalog' => 'Katalóg',
@@ -892,6 +893,11 @@ return [
         'imported_body' => 'Produkty: :products · stránky: :pages · články: :posts. Ukážkové texty a obrázky si upravte vo svojom obchode.',
     ],
     'saved_blocks' => [
+        'section_help' => 'Bloky sa ukladajú pre každý jazyk zvlášť.',
+        'blocks_help' => 'Rovnaké bloky ako na stránkach a v článkoch.',
+        'blocks_count' => '{0} bez blokov|{1} :count blok|[2,4] :count bloky|[5,*] :count blokov',
+        'used_heading' => '{0} zatiaľ nevložená|{1} vložená na :count mieste|[2,*] vložená na :count miestach',
+        'updated_heading' => 'upravená :time',
         'add' => 'Pridať sekciu',
         'section' => 'Sekcia',
         'used' => 'Vložená',
@@ -1039,6 +1045,14 @@ return [
         'visibility_all' => 'Všetkých zariadeniach',
         'visibility_desktop' => 'Iba na počítači (od 768 px)',
         'visibility_mobile' => 'Iba na mobile (do 767 px)',
+        'visibility_short_desktop' => 'Iba na počítači',
+        'visibility_short_mobile' => 'Iba na mobile',
+        'show' => 'Zobraziť blok',
+        'hidden_badge' => 'Skrytý',
+        'more' => 'Ďalšie akcie',
+        'insert_saved' => 'Vložiť uloženú sekciu',
+        'insert_saved_help' => 'Sekcia sa vloží ako odkaz – úprava v knižnici sa prejaví všade.',
+        'insert_saved_field' => 'Uložená sekcia',
         'subtitle' => 'Podnadpis',
         'size' => 'Veľkosť',
         'size_small' => 'Malý',

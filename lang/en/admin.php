@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'save_changes' => 'Save changes',
     'navigation' => [
         'manage' => 'Manage',
         'reports' => 'Reports',
@@ -865,6 +866,11 @@ return [
         'imported_body' => 'Products: :products · pages: :pages · posts: :posts. Adjust the sample texts and images in your shop.',
     ],
     'saved_blocks' => [
+        'section_help' => 'Blocks are saved separately for each language.',
+        'blocks_help' => 'The same blocks as on pages and in posts.',
+        'blocks_count' => '{0} no blocks|{1} :count block|[2,*] :count blocks',
+        'used_heading' => '{0} not used yet|{1} used in :count place|[2,*] used in :count places',
+        'updated_heading' => 'edited :time',
         'add' => 'Add section',
         'section' => 'Section',
         'used' => 'Used',
@@ -1012,6 +1018,14 @@ return [
         'visibility_all' => 'All devices',
         'visibility_desktop' => 'Desktop only (768 px and up)',
         'visibility_mobile' => 'Mobile only (up to 767 px)',
+        'visibility_short_desktop' => 'Desktop only',
+        'visibility_short_mobile' => 'Mobile only',
+        'show' => 'Show block',
+        'hidden_badge' => 'Hidden',
+        'more' => 'More actions',
+        'insert_saved' => 'Insert saved section',
+        'insert_saved_help' => 'The section is inserted as a link – editing it in the library updates it everywhere.',
+        'insert_saved_field' => 'Saved section',
         'subtitle' => 'Subtitle',
         'size' => 'Size',
         'size_small' => 'Small',

@@ -14,6 +14,8 @@ return [
     'excerpt_help' => 'A short intro in the article list and search results.',
     'content' => 'Content',
     'content_help' => 'Text, headings, images, gallery, video, quote, call to action or products. The table of contents is built from headings.',
+    'blocks_label' => 'Post content',
+    'blocks_help' => 'Text, images, products and other blocks. The table of contents is built from headings.',
     'links' => 'Shop links',
     'links_help' => 'Recommended products are shown below the article; the article is shown with these products and categories.',
     'products' => 'Recommended products',

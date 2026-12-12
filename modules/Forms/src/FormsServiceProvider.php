@@ -35,7 +35,8 @@ class FormsServiceProvider extends ModuleServiceProvider
             TextInput::make('text')->label(__('admin.blocks.text'))->maxLength(500),
             CoreBlocks::hidden(),
         ], prepare: fn (array $data) => [...$data, 'form' => Form::query()->where('is_active', true)->find((int) ($data['form_id'] ?? 0))],
-            icon: 'heroicon-o-envelope'));
+            icon: 'heroicon-o-envelope',
+            summary: fn (array $data) => Form::query()->find((int) ($data['form_id'] ?? 0))?->name));
 
         $this->app->make(EmailTemplates::class)->register(new EmailTemplateDefinition('forms.submission', 'forms::mail_templates.submission',
             ['form_name', 'fields', 'admin_url', 'shop_name'],

@@ -20,7 +20,7 @@ trait HasHeaderSave
         return Action::make('headerSave')
             ->label(__($creating
                 ? 'filament-panels::resources/pages/create-record.form.actions.create.label'
-                : 'filament-panels::resources/pages/edit-record.form.actions.save.label'))
+                : 'admin.save_changes'))
             ->extraAttributes(['class' => 'admin-header-save'])
             ->action(fn () => $creating ? $this->create() : $this->save());
     }

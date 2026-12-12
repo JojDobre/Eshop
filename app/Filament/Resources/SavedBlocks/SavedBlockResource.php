@@ -72,16 +72,31 @@ class SavedBlockResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
+        $t = fn (string $key) => __('admin.saved_blocks.'.$key);
+
+        // Jedna karta „Sekcia“ s upozornením, názvom a blokmi v riadkoch (podľa návrhu).
         return $schema->columns(1)->components([
-            // Fialové upozornenie s okrajom: koľko miest úprava ovplyvní.
-            View::make('filament.notice')
-                ->viewData(fn (?SavedBlock $record) => ['text' => trans_choice('admin.saved_blocks.used_in', $count = $record ? self::usageCount($record) : 0, ['count' => $count])])
-                ->visible(fn (?SavedBlock $record) => $record !== null),
-            TextInput::make('name')->label(__('admin.saved_blocks.name'))->helperText(__('admin.saved_blocks.name_help'))->required()->maxLength(120),
-            Section::make(__('admin.blocks.section'))->description(__('admin.saved_blocks.intro'))
-                // Uložená sekcia nemôže obsahovať ďalšiu uloženú sekciu (zabráni cyklom).
-                ->schema([BlockBuilder::make('blocks', ['saved'])]),
+            Section::make($t('section'))->description($t('section_help'))->inlineLabel()
+                ->extraAttributes(['class' => 'admin-rows admin-card-narrow'])
+                ->schema([
+                    // Fialové upozornenie s okrajom: koľko a ktorých miest úprava ovplyvní.
+                    View::make('filament.notice')->columnSpanFull()
+                        ->viewData(fn (?SavedBlock $record) => ['text' => $record ? self::usageNotice($record) : ''])
+                        ->visible(fn (?SavedBlock $record) => $record !== null),
+                    TextInput::make('name')->label($t('name'))->belowLabel($t('name_help'))->required()->maxLength(120),
+                    // Uložená sekcia nemôže obsahovať ďalšiu uloženú sekciu (zabráni cyklom).
+                    BlockBuilder::make('blocks', ['saved'])->hiddenLabel(false)->label($t('blocks_title'))->belowLabel($t('blocks_help')),
+                ]),
         ]);
+    }
+
+    /** Text upozornenia: počet miest a ich zoznam („… – Stránka Kontakt, Kategória Potraviny“). */
+    public static function usageNotice(SavedBlock $record): string
+    {
+        $usages = self::usages($record);
+        $text = trans_choice('admin.saved_blocks.used_in', count($usages), ['count' => count($usages)]);
+
+        return $usages === [] ? $text : $text.' '.collect($usages)->pluck('label')->implode(', ').'.';
     }
 
     public static function table(Table $table): Table

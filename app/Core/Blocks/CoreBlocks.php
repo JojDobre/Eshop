@@ -8,6 +8,7 @@ use App\Filament\Resources\SavedBlocks\SavedBlockResource;
 use App\Models\SavedBlock;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -192,7 +193,8 @@ final class CoreBlocks
                     ->visible(fn (Get $get) => filled($get('saved_block_id')))
                     ->url(fn (Get $get) => filled($get('saved_block_id')) ? SavedBlockResource::getUrl('edit', ['record' => $get('saved_block_id')]) : null, shouldOpenInNewTab: true)),
             self::hidden(),
-        ], prepare: fn (array $data) => [...$data, 'html' => self::renderSaved((int) ($data['saved_block_id'] ?? 0))], icon: 'heroicon-o-bookmark'));
+        ], prepare: fn (array $data) => [...$data, 'html' => self::renderSaved((int) ($data['saved_block_id'] ?? 0))], icon: 'heroicon-o-bookmark',
+            summary: fn (array $data) => SavedBlock::query()->find((int) ($data['saved_block_id'] ?? 0))?->name));
 
         $types->register(new BlockType('html', fn () => $t('types.html'), fn () => [
             Textarea::make('html')->label($t('html'))->helperText($t('html_help'))->rows(8)->required(),
@@ -233,9 +235,10 @@ final class CoreBlocks
     }
 
     /** Prepínač „skryť blok“ (blok ostane uložený, ale nezobrazí sa). */
-    public static function hidden(): Toggle
+    public static function hidden(): Hidden
     {
-        return Toggle::make('hidden')->label(__('admin.blocks.hidden'));
+        // Prepína sa okom v riadku bloku (BlockList), vo formulári bloku sa nezobrazuje.
+        return Hidden::make('hidden')->default(false);
     }
 
     /**

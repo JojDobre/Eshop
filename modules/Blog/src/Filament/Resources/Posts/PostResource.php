@@ -84,8 +84,9 @@ class PostResource extends Resource
                     $rows($t('tab_content'), $h('section_content'))->schema([
                         TextInput::make('name')->label($t('name'))->belowLabel($h('name'))->required()->maxLength(200),
                         Textarea::make('excerpt')->label($t('excerpt'))->belowLabel($t('excerpt_help'))->rows(3)->maxLength(500),
+                        // Bloky článku v tej istej karte ako riadok „Obsah článku“ (ako v návrhu).
+                        BlockBuilder::make()->hiddenLabel(false)->label($t('blocks_label'))->belowLabel($t('blocks_help')),
                     ]),
-                    Section::make($t('content'))->description($t('content_help'))->schema([BlockBuilder::make()]),
                 ]),
                 'publishing' => SideTabs::tab('publishing', $t('tab_publishing'), Heroicon::OutlinedCalendar, $h('tab_publishing'))->schema([
                     $rows($t('tab_publishing'), $h('section_publishing'))->schema([

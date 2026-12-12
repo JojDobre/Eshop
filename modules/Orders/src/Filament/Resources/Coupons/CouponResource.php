@@ -11,10 +11,11 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -72,7 +73,9 @@ class CouponResource extends Resource
                 ->unique(ignoreRecord: true)
                 ->dehydrateStateUsing(fn (string $state) => Coupon::normalize($state)),
             TextInput::make('description')->label($t('description'))->helperText($t('description_help'))->maxLength(255),
-            Select::make('type')->label($t('type'))->options(CouponType::class)->required()->default(CouponType::Percent)->live()->native(false),
+            // Typ zľavy ako segmentový ovládač s krátkymi názvami.
+            ToggleButtons::make('type')->label($t('type'))->grouped()->required()->default(CouponType::Percent->value)->live()
+                ->options(collect(CouponType::cases())->mapWithKeys(fn (CouponType $case) => [$case->value => $t('types_short.'.$case->value)])->all()),
             TextInput::make('value')->label($t('percent'))->integer()->minValue(1)->maxValue(100)->suffix('%')->required()
                 ->visible(fn (Get $get) => $type($get) === CouponType::Percent),
             MoneyInput::make('value')->label($t('amount'))->required()
@@ -80,8 +83,10 @@ class CouponResource extends Resource
             MoneyInput::make('min_order_amount')->label($t('min_order_amount'))->helperText($t('min_order_amount_help')),
             TextInput::make('usage_limit')->label($t('usage_limit'))->helperText($t('usage_limit_help'))->integer()->minValue(1),
             Toggle::make('first_order_only')->label($t('first_order_only'))->helperText($t('first_order_only_help')),
-            DateTimePicker::make('starts_at')->label($t('starts_at'))->seconds(false),
-            DateTimePicker::make('ends_at')->label($t('ends_at'))->seconds(false)->after('starts_at'),
+            Group::make([
+                DateTimePicker::make('starts_at')->label($t('starts_at'))->seconds(false),
+                DateTimePicker::make('ends_at')->label($t('ends_at'))->seconds(false)->after('starts_at'),
+            ])->columns(2)->columnSpanFull()->extraAttributes(['class' => 'admin-panel-pair']),
             Toggle::make('is_active')->label($t('is_active'))->default(true),
         ]);
     }

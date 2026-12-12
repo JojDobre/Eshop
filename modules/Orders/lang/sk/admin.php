@@ -125,6 +125,11 @@ return [
         'description' => 'Popis',
         'description_help' => 'Interný popis, napr. „Kampaň na Facebooku".',
         'type' => 'Typ zľavy',
+        'types_short' => [
+            'percent' => 'Percentá',
+            'fixed' => 'Suma',
+            'free_shipping' => 'Doprava zdarma',
+        ],
         'types' => [
             'percent' => 'Percentá z tovaru',
             'fixed' => 'Pevná suma',

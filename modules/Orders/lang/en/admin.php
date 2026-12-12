@@ -125,6 +125,11 @@ return [
         'description' => 'Description',
         'description_help' => 'Internal description, e.g. “Facebook campaign”.',
         'type' => 'Discount type',
+        'types_short' => [
+            'percent' => 'Percent',
+            'fixed' => 'Amount',
+            'free_shipping' => 'Free shipping',
+        ],
         'types' => [
             'percent' => 'Percentage of goods',
             'fixed' => 'Fixed amount',

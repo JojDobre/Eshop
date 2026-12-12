@@ -6394,3 +6394,62 @@ a.admin-record-heading-item.is-link {
     margin-top: -0.375rem;
     padding-right: 3.5rem;
 }
+
+/* Bočný panel je úzky: polia idú pod seba (dvojice v jednom riadku iba cez .admin-panel-pair). */
+.admin-side-panel-body .fi-grid-col:not(.admin-panel-pair > .fi-sc > .fi-grid-col) {
+    grid-column: 1 / -1 !important;
+}
+
+.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label-col,
+.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label-ctn {
+    width: 100%;
+}
+
+/* Zoskupené prepínacie tlačidlá v paneli ako segmentový ovládač (Percentá / Suma / Doprava zdarma). */
+.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group {
+    display: flex;
+    width: 100%;
+    gap: 0.125rem;
+    padding: 0.1875rem;
+    border-radius: 0.5rem;
+    background: var(--admin-chip);
+    box-shadow: none;
+}
+
+.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-btn {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 1.875rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem !important;
+    background: transparent;
+    box-shadow: none;
+    color: var(--admin-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-btn:not([aria-pressed='true']):not(.fi-fo-toggle-buttons-input:checked + .fi-btn) {
+    background: transparent !important;
+    color: var(--admin-muted) !important;
+}
+
+.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-btn::before,
+.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-btn::after {
+    display: none;
+}
+
+.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-fo-toggle-buttons-input:checked + .fi-btn,
+.admin-side-panel-body .fi-fo-toggle-buttons.fi-btn-group .fi-btn[aria-pressed='true'] {
+    background: var(--admin-surface) !important;
+    color: var(--admin-text) !important;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+/* Dvojica polí v jednom riadku (napr. Platnosť od – do). */
+.admin-side-panel-body .admin-panel-pair > .fi-sc {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}

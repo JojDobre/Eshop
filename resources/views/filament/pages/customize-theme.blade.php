@@ -16,8 +16,8 @@
 <x-filament-panels::page class="admin-customize-page">
     <div class="admin-customizer"
          x-data="{
-             {{-- Na počítači je vždy otvorená jedna sekcia (zoznam sekcií je stále vedľa), na menších obrazovkách zoznam. --}}
-             group: window.innerWidth >= 1280 ? @js(array_key_first($groups)) : null,
+             {{-- Na počítači a telefóne je vždy otvorená jedna sekcia (sekcie sú vedľa alebo ako štítky), na tablete zoznam. --}}
+             group: (window.innerWidth >= 1280 || window.innerWidth < 640) ? @js(array_key_first($groups)) : null,
              dirty: false,
              device: (() => { try { return localStorage.getItem('admin:customize:device') || 'desktop' } catch (e) { return 'desktop' } })(),
              pane: 'settings',
@@ -53,6 +53,7 @@
             </a>
             <div class="admin-customizer-title">
                 <span class="admin-customizer-title-main">{{ $this->getTitle() }}</span>
+                <span class="admin-customizer-title-short">{{ $this->themeModel()->title() }}</span>
                 <span class="admin-customizer-title-sub" x-show="dirty" x-cloak>{{ __('admin.themes.unsaved') }}</span>
             </div>
 
@@ -101,6 +102,7 @@
                 <p class="admin-customizer-empty">{{ __('admin.themes.no_settings') }}</p>
             @endif
 
+            <span class="admin-customizer-grip" aria-hidden="true"></span>
             <nav aria-label="{{ __('admin.themes.sections') }}" class="admin-customizer-nav">
                 <p class="admin-customizer-nav-heading">{{ __('admin.themes.sections') }}</p>
                 @foreach ($groups as $key => $item)

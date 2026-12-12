@@ -211,7 +211,7 @@
     }
 
     /* Tlačidlá v hlavičke stránky bez ikon (okrem tlačidla „…“), aby sa zmestili do riadku. */
-    .fi-header-actions-ctn .fi-btn:not([aria-label]) > .fi-icon {
+    .fi-header-actions-ctn .fi-btn:not([aria-label], .admin-icon-mobile) > .fi-icon {
         display: none;
     }
 
@@ -7558,4 +7558,193 @@ a.admin-record-heading-item.is-link {
 
 .admin-segmented-full .fi-fo-field-content-col .fi-fo-toggle-buttons.fi-btn-group .fi-btn {
     flex: 1 1 0;
+}
+
+.admin-customizer-title-short,
+.admin-customizer-grip {
+    display: none;
+}
+
+/* Telefón podľa návrhu: kompaktná lišta, náhľad hore a nastavenia ako spodný panel
+   so sekciami v štítkoch. */
+@media (max-width: 40rem) {
+    .admin-customizer,
+    .admin-customizer[data-pane='preview'] {
+        grid-template-rows: auto auto minmax(0, 1fr);
+        grid-template-areas: 'bar' 'stage' 'side';
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+        overflow: visible;
+    }
+
+    body:has(.admin-customizer) .fi-main {
+        padding-inline: 0;
+    }
+
+    .admin-customizer-panes.admin-segmented {
+        display: none;
+    }
+
+    .admin-customizer[data-pane] .admin-customizer-side {
+        display: block;
+    }
+
+    .admin-customizer[data-pane] .admin-customizer-stage {
+        display: flex;
+    }
+
+    .admin-customizer-bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        gap: 0.5rem;
+        background: var(--admin-surface);
+    }
+
+    .admin-customizer-back span,
+    .admin-customizer-title-main {
+        display: none;
+    }
+
+    .admin-customizer-back {
+        padding: 0.375rem;
+        color: var(--primary-600);
+    }
+
+    .admin-customizer-title {
+        flex: 1;
+    }
+
+    .admin-customizer-title-short {
+        display: block;
+        font-weight: 700;
+        font-size: 0.9375rem;
+        color: var(--admin-text);
+    }
+
+    .admin-customizer-title-sub {
+        color: var(--admin-muted);
+    }
+
+    .admin-customizer-bar-actions {
+        width: auto;
+        order: 2;
+    }
+
+    .admin-customizer-bar-actions > * {
+        flex: none;
+    }
+
+    /* Obnovenie predvolených hodnôt iba ikonou */
+    .admin-customizer-bar-actions .fi-link .fi-link-label,
+    .admin-customizer-bar-actions .fi-btn .fi-icon {
+        display: none;
+    }
+
+    .admin-customizer-bar-center {
+        order: 3;
+        flex-wrap: nowrap;
+    }
+
+    .admin-customizer-select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .admin-customizer-stage {
+        height: 17rem;
+        padding: 0.75rem 1rem 1.75rem;
+        background: var(--admin-bg, transparent);
+    }
+
+    .admin-customizer-side {
+        position: relative;
+        margin-top: -1rem;
+        padding: 0.5rem 0 1rem;
+        border-radius: 1.25rem 1.25rem 0 0;
+        background: var(--admin-surface);
+        box-shadow: 0 -6px 20px -12px rgb(15 23 42 / 0.25);
+    }
+
+    .admin-customizer-grip {
+        display: block;
+        width: 2.25rem;
+        height: 0.25rem;
+        margin: 0 auto 0.625rem;
+        border-radius: 9999px;
+        background: var(--admin-line);
+    }
+
+    .admin-customizer-side.is-open .admin-customizer-nav,
+    .admin-customizer-side .admin-customizer-nav {
+        display: flex;
+        flex-direction: row;
+        gap: 0.375rem;
+        overflow-x: auto;
+        padding: 0 1rem 0.75rem;
+        scrollbar-width: none;
+    }
+
+    .admin-customizer-nav-heading,
+    .admin-customizer-nav-icon,
+    .admin-customizer-nav-count,
+    .admin-customizer-nav-chevron,
+    .admin-customizer-side .admin-customizer-group-head {
+        display: none;
+    }
+
+    .admin-customizer-nav-item {
+        flex: none;
+        width: auto;
+        padding: 0.4375rem 0.875rem;
+        border-radius: 9999px;
+        box-shadow: inset 0 0 0 1px var(--admin-line);
+        font-size: 0.8125rem;
+        white-space: nowrap;
+    }
+
+    .admin-customizer-nav-item.is-active {
+        background: var(--gray-900);
+        color: #fff;
+        box-shadow: none;
+    }
+
+    .admin-customizer-form {
+        padding-inline: 1rem;
+    }
+}
+
+@media (max-width: 40rem) {
+    .admin-customizer-devices.admin-segmented {
+        display: none;
+    }
+
+    /* Náhľad ako jednoduchá karta bez rámu telefónu */
+    .admin-customizer-frame[data-device='mobile'] {
+        margin-top: 0;
+        height: calc(100% / var(--frame-scale));
+        border-radius: calc(0.875rem / var(--frame-scale));
+        box-shadow: 0 0 0 calc(1px / var(--frame-scale)) var(--admin-line), 0 12px 32px -12px rgb(0 0 0 / 0.25);
+    }
+}
+
+/* Tlačidlá hlavičky, ktoré sa na telefóne zmenšia na okrúhlu ikonu */
+@media (max-width: 40rem) {
+    .fi-header-actions-ctn .fi-btn.admin-icon-mobile,
+    .fi-btn.admin-icon-mobile {
+        gap: 0;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        justify-content: center;
+        border-radius: 9999px;
+        font-size: 0;
+    }
+
+    .fi-btn.admin-icon-mobile .fi-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin: 0;
+    }
 }

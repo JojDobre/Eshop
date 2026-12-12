@@ -56,7 +56,7 @@ class Themes extends Page
 
     public function getTitle(): string
     {
-        return __('admin.themes.title');
+        return __('admin.themes.heading');
     }
 
     public static function canAccess(): bool
@@ -148,9 +148,10 @@ class Themes extends Page
             ])->color('gray')->button()->hiddenLabel()->icon(Heroicon::OutlinedEllipsisHorizontal),
             // Demo z iného obchodu alebo zo súboru (iba údaje a obrázky, žiadny kód).
             $this->demoImportAction(Action::make('importDemoFile'))
-                ->label(__('admin.demo.import_file'))
+                ->label(__('admin.demo.import_file_short'))
                 ->icon(Heroicon::OutlinedCube)
                 ->color('gray')
+                ->extraAttributes(['class' => 'admin-icon-mobile'])
                 ->schema(fn () => [
                     FileUpload::make('zip')->label(__('admin.demo.zip'))->disk('local')->directory('demo-uploads')
                         ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed'])->maxSize(512000)->required(),
@@ -170,6 +171,7 @@ class Themes extends Page
                 ->visible(fn (): bool => (bool) auth()->user()?->isSuperAdmin())
                 ->label(__('admin.themes.upload'))
                 ->icon(Heroicon::OutlinedArrowUpTray)
+                ->extraAttributes(['class' => 'admin-icon-mobile'])
                 ->modalDescription(__('admin.themes.upload_warning'))
                 ->schema([
                     FileUpload::make('zip')->label(__('admin.themes.zip'))

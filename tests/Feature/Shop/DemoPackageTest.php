@@ -196,6 +196,6 @@ class DemoPackageTest extends ShopTestCase
             ->get('/admin/themes')
             ->assertOk()
             ->assertSee(__('admin.demo.export'))
-            ->assertSee(__('admin.demo.import_file'));
+            ->assertSee(__('admin.demo.import_file_short'));
     }
 }

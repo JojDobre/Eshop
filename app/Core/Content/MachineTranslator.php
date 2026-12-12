@@ -19,6 +19,14 @@ interface MachineTranslator
      */
     public function translateModel(Model $record, string $from, string $to): int;
 
+    /**
+     * Preloží samostatné texty (napr. názov z formulára ešte pred uložením záznamu).
+     *
+     * @param  list<string>  $texts
+     * @return list<string>
+     */
+    public function translate(array $texts, string $from, string $to): array;
+
     /** Čaká strojový preklad v jazyku na kontrolu? */
     public function needsReview(Model $record, string $locale): bool;
 

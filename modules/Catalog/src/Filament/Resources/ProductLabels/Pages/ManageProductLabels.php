@@ -6,6 +6,7 @@ use App\Filament\Concerns\HasListSummary;
 use App\Filament\Concerns\HasSidePanel;
 use Filament\Resources\Pages\ManageRecords;
 use Modules\Catalog\Filament\Resources\ProductLabels\ProductLabelResource;
+use Modules\Catalog\Models\ProductLabel;
 
 class ManageProductLabels extends ManageRecords
 {
@@ -22,6 +23,14 @@ class ManageProductLabels extends ManageRecords
     protected function summaryKeys(): array
     {
         return ['catalog::admin.product_labels.summary', 'catalog::admin.product_labels.hint'];
+    }
+
+    /** Štítky s upozornením (mobilný podnadpis „2 potrebujú pozornosť“). */
+    protected function attentionCount(): ?int
+    {
+        return ProductLabel::query()->withCount('products')->get()
+            ->filter(fn (ProductLabel $label) => ProductLabelResource::warnings($label) !== [])
+            ->count();
     }
 
     protected function panelName(): string

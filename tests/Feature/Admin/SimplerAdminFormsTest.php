@@ -83,7 +83,7 @@ class SimplerAdminFormsTest extends ShopTestCase
         $this->actingAs($this->superAdmin());
 
         Livewire::test(ListProducts::class)
-            ->callAction(TestAction::make('quickEdit')->table($product), data: ['price' => '14,90', 'compare_at_price' => '', 'stock_quantity' => 7])
+            ->callAction(TestAction::make('quickEditPrice')->table($product), data: ['price' => '14,90', 'compare_at_price' => '', 'stock_quantity' => 7])
             ->assertHasNoFormErrors();
 
         $product->refresh();

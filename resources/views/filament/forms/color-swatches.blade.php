@@ -35,10 +35,12 @@
                 x-bind:style="isCustom ? { '--swatch': state } : {}"
                 title="{{ __('admin.forms.custom_color') }}"
             >
-                <span x-show="! isCustom">+</span>
+                <span x-show="! isCustom">{{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::Plus) }}</span>
                 <input type="color" class="fi-sr-only" x-bind:value="state || '#000000'" x-on:input="state = $event.target.value" @disabled($isDisabled())>
             </label>
-            <span class="admin-swatch-code" x-text="state"></span>
+            @unless ($isCodeHidden())
+                <span class="admin-swatch-code" x-text="state"></span>
+            @endunless
         @endif
     </div>
 </x-dynamic-component>

@@ -17,6 +17,7 @@ use App\Settings\BrandingSettings;
 use App\Settings\GeneralSettings;
 use Filament\Actions\BulkAction;
 use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\UserMenuPosition;
 use Filament\FontProviders\LocalFontProvider;
@@ -29,6 +30,7 @@ use Filament\Pages\BasePage;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Enums\ColumnManagerLayout;
 use Filament\Tables\Table;
@@ -41,6 +43,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Livewire\Livewire;
 use Throwable;
@@ -64,6 +67,8 @@ class AdminPanelProvider extends PanelProvider
         });
 
         // Samostatné hromadné akcie sa zobrazia v lište výberu (pozri háčik nižšie), nie v lište nad tabuľkou.
+        // Kôš ako obrysová ikona (návrh), aj v menu riadka.
+        DeleteAction::configureUsing(fn (DeleteAction $action) => $action->icon(Heroicon::OutlinedTrash));
         BulkAction::configureUsing(fn (BulkAction $action) => $action->extraAttributes(['data-admin-bulk' => true], merge: true));
 
         // Výber zobrazených stĺpcov sa otvára v okne (aj z ponuky „Nastavenia ⌄“ v hlavičke zoznamu).
@@ -114,6 +119,15 @@ class AdminPanelProvider extends PanelProvider
                 $page = collect($scopes)->first(fn (string $scope) => in_array(HasListSort::class, class_uses_recursive($scope), true));
 
                 return $page ? view('filament.hooks.list-sort', ['sorts' => $page::listSorts()]) : '';
+            })
+            // Tabuľky s úchytom na presúvanie: namiesto prepínača režimu radenia nápoveda „Poradie zmeníte potiahnutím“.
+            ->renderHook(TablesRenderHook::TOOLBAR_REORDER_TRIGGER_BEFORE, function () {
+                $table = Livewire::current();
+
+                return $table instanceof HasTable && $table->getTable()->getColumn('admin_drag') !== null && ! $table->isTableReordering()
+                    ? new HtmlString('<span class="admin-reorder-hint">'.e(__('admin.list.reorder_hint')).'</span>'
+                        .'<span class="admin-mrow-head"><span>'.e(__('admin.list.order_in_shop')).'</span><span>'.e(__('admin.list.reorder_hint_mobile')).'</span></span>')
+                    : '';
             })
             ->userMenu(position: UserMenuPosition::Sidebar)
             ->globalSearchKeyBindings(['mod+k'])

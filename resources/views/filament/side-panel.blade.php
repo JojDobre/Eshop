@@ -40,11 +40,12 @@
                         wire:click="mountAction('delete', {}, {{ \Illuminate\Support\Js::from(['table' => true, 'recordKey' => (string) $record->getKey()]) }})"
                     >
                         {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::OutlinedTrash) }}
-                        {{ __('admin.side_panel.delete') }}
+                        <span class="admin-mobile-hidden">{{ __('admin.side_panel.delete') }}</span>
+                        <span class="admin-mobile-only">{{ $page->panelDeleteLabel() }}</span>
                     </button>
                 @endif
                 <span class="admin-side-panel-spacer"></span>
-                <x-filament::button color="gray" wire:click="closePanel">{{ __('admin.side_panel.cancel') }}</x-filament::button>
+                <x-filament::button color="gray" wire:click="closePanel" class="admin-side-panel-cancel">{{ __('admin.side_panel.cancel') }}</x-filament::button>
                 <x-filament::button type="submit" wire:target="savePanel">{{ __('admin.side_panel.save') }}</x-filament::button>
             @else
                 <span class="admin-side-panel-spacer"></span>

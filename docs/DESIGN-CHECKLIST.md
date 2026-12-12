@@ -62,3 +62,9 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Produkty | Rýchla úprava v menu riadka | Odstránená z menu; ostáva kliknutím na cenu alebo sklad. |
 | Produkty | Duplikovať produkt | Pridané do menu riadka (kópia je skrytá, bez kódu a so skladom 0). |
 | Produkty (PC) | Voľba zoskupenia | Skrytá; zoskupenie podľa skladu iba na mobile podľa návrhu. |
+| Štítky | „Zobraziť produkty“ v menu riadka | Otvorí Produkty s novým filtrom podľa štítku (filter pridaný medzi filtre produktov). |
+| Štítky | Automatický preklad | Odkaz „Preložiť automaticky“ a doplnenie prázdnych prekladov po vyplnení názvu, iba ak je nastavený prekladač. |
+| Štítky | Vlastná farba textu zo starších údajov | Zobrazí sa ako tretia voľba vedľa Biely / Čierny, kým ju nezmeníte. |
+| Štítky (tablet) | Odkaz „Preložiť“ v upozornení | Nie je; preklad sa dopĺňa v riadkoch Preklady v paneli. |
+| Štítky | Náhľad karty | Názov produktu je ukážkový text „Ukážkový produkt“ (návrh: konkrétny produkt). |
+| Štítky (mobil) | Riadky Preklady v spodnom liste | Ponechané (návrh na mobile ukazuje iba upozornenie), inak by sa preklad na mobile nedal upraviť. |

@@ -107,8 +107,22 @@ trait HasSidePanel
                     ...$this->panelMainAfter(),
                 ])->extraAttributes(['class' => 'admin-panel-main']),
                 View::make('filament.side-panel'),
-            ])->extraAttributes(['class' => trim('admin-panel-layout '.$this->panelLayoutClass()), 'data-compact-width' => '480']),
+            ])->extraAttributes([
+                'class' => trim('admin-panel-layout '.$this->panelLayoutClass()),
+                'data-compact-width' => '480',
+                'style' => '--admin-panel-w: '.$this->panelWidths()[0].'; --admin-panel-w-t: '.$this->panelWidths()[1],
+            ]),
         ]);
+    }
+
+    /**
+     * Šírka panela na PC a na tablete podľa návrhu stránky (predvolene 380 px a 340 px).
+     *
+     * @return array{0: string, 1: string}
+     */
+    protected function panelWidths(): array
+    {
+        return ['23.75rem', '21.25rem'];
     }
 
     /** Doplnková trieda rozloženia, napr. is-reading (úzky zoznam a široký panel ako v pošte). */
@@ -251,7 +265,15 @@ trait HasSidePanel
         return $action->record($record)->isVisible();
     }
 
-    /** Kľúč v admin.side_panel s nadpismi panelu (add, edit, voliteľne button). */
+    /** Text odstránenia na mobile (napr. „Odstrániť štítok“); bez vlastného kľúča všeobecné „Odstrániť“. */
+    public function panelDeleteLabel(): string
+    {
+        $key = 'admin.side_panel.'.$this->panelName().'.delete';
+
+        return trans()->has($key) ? __($key) : __('admin.side_panel.delete');
+    }
+
+    /** Kľúč v admin.side_panel s nadpismi panelu (add, edit, voliteľne delete, button). */
     abstract protected function panelName(): string;
 
     public function panelHeading(): string|Htmlable

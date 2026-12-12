@@ -21,6 +21,8 @@ class ColorSwatches extends Field
 
     protected bool|Closure $allowsCustom = true;
 
+    protected bool|Closure $isCodeHidden = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -41,6 +43,19 @@ class ColorSwatches extends Field
         $this->allowsCustom = $condition;
 
         return $this;
+    }
+
+    /** Bez hex kódu pod vzorkami (štítky). */
+    public function hideCode(bool|Closure $condition = true): static
+    {
+        $this->isCodeHidden = $condition;
+
+        return $this;
+    }
+
+    public function isCodeHidden(): bool
+    {
+        return (bool) $this->evaluate($this->isCodeHidden);
     }
 
     /** @return list<string> */

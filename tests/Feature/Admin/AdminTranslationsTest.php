@@ -39,7 +39,7 @@ class AdminTranslationsTest extends ShopTestCase
             ->fillForm([
                 'name' => 'Novinka',
                 'color' => '#123456',
-                'text_color' => '#ffffff',
+                'text_color' => '#FFFFFF',
                 'translation_name_cs' => 'Novinka CZ',
                 'translation_name_en' => 'New',
             ], 'panelForm')->call('savePanel')

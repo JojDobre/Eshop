@@ -625,6 +625,9 @@ return [
     ],
 
     'translations' => [
+        'auto' => 'Translate automatically',
+        'auto_placeholder' => 'Translated once you enter the name',
+        'empty_placeholder' => 'Empty = text in the default language',
         'section' => 'Translations',
         'section_help' => 'Texts in the other shop languages. Leave empty to show the text in the default language.',
         'language_short' => 'Language',
@@ -1422,6 +1425,7 @@ return [
         'product_label' => [
             'add' => 'Add label',
             'edit' => 'Edit label',
+            'delete' => 'Delete label',
         ],
         'coupon' => [
             'add' => 'Add coupon',
@@ -1636,10 +1640,30 @@ return [
         'warnings_short' => 'Warn.',
         'no_warnings' => 'No warnings',
         'warnings_count' => '{1} :count warning|[0,*] :count warnings',
-        'missing_translation' => 'Missing translation: :locales',
+        'missing_translation' => 'Missing :languages translation',
+        // Názvy jazykov v tvare „do angličtiny“ pre upozornenie na chýbajúci preklad.
+        'language_to' => [
+            'sk' => 'Slovak',
+            'cs' => 'Czech',
+            'en' => 'English',
+            'de' => 'German',
+            'pl' => 'Polish',
+            'hu' => 'Hungarian',
+            'uk' => 'Ukrainian',
+            'it' => 'Italian',
+            'fr' => 'French',
+            'es' => 'Spanish',
+            'ro' => 'Romanian',
+            'hr' => 'Croatian',
+            'sl' => 'Slovenian',
+        ],
         'unused' => 'not used',
         'unused_warning' => 'No product uses it yet',
+        'no_products' => 'no products',
         'products_count' => '{1} :count product|[0,*] :count products',
+        'needs_attention' => '{1} :count needs attention|[0,*] :count need attention',
+        'order_in_shop' => 'Order in the shop',
+        'reorder_hint_mobile' => 'hold and drag',
         'reorder_hint' => 'Drag to change the order',
         'columns' => 'Visible columns',
         'sort' => [

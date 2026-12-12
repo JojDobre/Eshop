@@ -666,6 +666,9 @@ return [
     ],
 
     'translations' => [
+        'auto' => 'Preložiť automaticky',
+        'auto_placeholder' => 'Preloží sa po zadaní názvu',
+        'empty_placeholder' => 'Prázdne = text v predvolenom jazyku',
         'section' => 'Preklady',
         'section_help' => 'Texty v ďalších jazykoch obchodu. Prázdne pole = zobrazí sa text v predvolenom jazyku.',
         'language_short' => 'Jazyk',
@@ -1463,6 +1466,7 @@ return [
         'product_label' => [
             'add' => 'Pridať štítok',
             'edit' => 'Upraviť štítok',
+            'delete' => 'Odstrániť štítok',
         ],
         'coupon' => [
             'add' => 'Pridať kupón',
@@ -1636,10 +1640,30 @@ return [
         'warnings_short' => 'Upoz.',
         'no_warnings' => 'Bez upozornení',
         'warnings_count' => '{1} :count upozornenie|[2,4] :count upozornenia|[0,*] :count upozornení',
-        'missing_translation' => 'Chýba preklad: :locales',
+        'missing_translation' => 'Chýba preklad do :languages',
+        // Názvy jazykov v tvare „do angličtiny“ pre upozornenie na chýbajúci preklad.
+        'language_to' => [
+            'sk' => 'slovenčiny',
+            'cs' => 'češtiny',
+            'en' => 'angličtiny',
+            'de' => 'nemčiny',
+            'pl' => 'poľštiny',
+            'hu' => 'maďarčiny',
+            'uk' => 'ukrajinčiny',
+            'it' => 'taliančiny',
+            'fr' => 'francúzštiny',
+            'es' => 'španielčiny',
+            'ro' => 'rumunčiny',
+            'hr' => 'chorvátčiny',
+            'sl' => 'slovinčiny',
+        ],
         'unused' => 'nepoužíva sa',
         'unused_warning' => 'Zatiaľ ho nepoužíva žiadny produkt',
+        'no_products' => 'žiadny produkt',
         'products_count' => '{1} :count produkt|[2,4] :count produkty|[0,*] :count produktov',
+        'needs_attention' => '{1} :count potrebuje pozornosť|[2,4] :count potrebujú pozornosť|[0,*] :count potrebuje pozornosť',
+        'order_in_shop' => 'Poradie v obchode',
+        'reorder_hint_mobile' => 'podržte a potiahnite',
         'reorder_hint' => 'Poradie zmeníte potiahnutím',
         'columns' => 'Zobrazené stĺpce',
         'sort' => [

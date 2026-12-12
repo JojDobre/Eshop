@@ -89,6 +89,44 @@ final class AdminColumns
     }
 
     /**
+     * Úchyt na presunutie riadku (poradie sa mení potiahnutím bez prepínania režimu, ako v návrhu).
+     * Tabuľka musí byť ->reorderable(); prepínacie tlačidlo radenia skryje AdminPanelProvider.
+     */
+    public static function dragHandle(): ViewColumn
+    {
+        return ViewColumn::make('admin_drag')
+            ->label('')
+            ->state(fn (Model $record) => (string) $record->getKey())
+            ->view('filament.tables.drag-handle')
+            ->disabledClick()
+            ->extraHeaderAttributes(['class' => 'admin-drag-cell'])
+            ->extraCellAttributes(['class' => 'admin-drag-cell', 'data-mobile' => 'hidden']);
+    }
+
+    /**
+     * Riadok zoznamu na telefóne podľa návrhu F-M-*: farebná dlaždica, názov, údaj pod ním (alebo text prvého
+     * upozornenia), ikona upozornenia a šípka. Zobrazí sa iba v kompaktnom zozname (telefón); ostatné stĺpce sa tam skryjú.
+     *
+     * @param  Closure(Model): array{bg: string, fg?: string, icon?: string, text?: string, dot?: string}  $tile
+     * @param  Closure(Model): string  $meta
+     * @param  (Closure(Model): list<array{text: string}>)|null  $warnings
+     */
+    public static function mobileRow(Closure $tile, Closure $title, Closure $meta, ?Closure $warnings = null): ViewColumn
+    {
+        return ViewColumn::make('admin_mobile')
+            ->label('')
+            ->state(fn (Model $record) => [
+                'tile' => $tile($record),
+                'title' => (string) $title($record),
+                'meta' => (string) $meta($record),
+                'warning' => $warnings ? ($warnings($record)[0]['text'] ?? null) : null,
+            ])
+            ->view('filament.tables.mobile-row')
+            ->extraHeaderAttributes(['class' => 'admin-mrow-cell'])
+            ->extraCellAttributes(['class' => 'admin-mrow-cell', 'data-mobile' => 'primary']);
+    }
+
+    /**
      * Počet použití („12 produktov“, „žiadny produkt“) z withCount stĺpca.
      *
      * @param  string  $key  kľúč prekladu s tvarmi podľa počtu, napr. admin.list.products_count
@@ -96,8 +134,11 @@ final class AdminColumns
     public static function usage(string $name, string $label, string $key = 'admin.list.products_count'): TextColumn
     {
         return TextColumn::make($name)->label($label)
-            ->formatStateUsing(fn ($state) => (int) $state === 0 ? __('admin.list.unused') : trans_choice($key, (int) $state, ['count' => (int) $state]))
+            ->formatStateUsing(fn ($state) => (int) $state === 0
+                ? __($key === 'admin.list.products_count' ? 'admin.list.no_products' : 'admin.list.unused')
+                : trans_choice($key, (int) $state, ['count' => (int) $state]))
             ->color(fn ($state) => (int) $state === 0 ? 'gray' : null)
+            ->extraCellAttributes(['class' => 'admin-usage-cell'])
             ->sortable();
     }
 
@@ -113,6 +154,8 @@ final class AdminColumns
             ->label(new HtmlString('<span class="admin-tablet-hidden">'.e(__('admin.list.warnings')).'</span><span class="admin-tablet-only">'.e(__('admin.list.warnings_short')).'</span>'))
             ->state(fn (Model $record) => $warnings($record))
             ->view('filament.tables.warnings')
+            // Bez obalu kliknutia na riadok (tlačidlo v tlačidle by rozbilo bublinu).
+            ->disabledClick()
             ->alignCenter();
     }
 
@@ -131,9 +174,11 @@ final class AdminColumns
 
         $missing = collect($locales->enabled())
             ->reject(fn (string $locale) => filled($record->getTranslation($attribute, $locale, false)))
-            ->map(fn (string $locale) => strtoupper($locales->urlCode($locale)))
+            ->map(fn (string $locale) => trans()->has('admin.list.language_to.'.$locale)
+                ? __('admin.list.language_to.'.$locale)
+                : strtoupper($locales->urlCode($locale)))
             ->values();
 
-        return $missing->isEmpty() ? [] : [['text' => __('admin.list.missing_translation', ['locales' => $missing->implode(', ')]), 'tone' => 'warning']];
+        return $missing->isEmpty() ? [] : [['text' => __('admin.list.missing_translation', ['languages' => $missing->implode(', ')]), 'tone' => 'warning']];
     }
 }

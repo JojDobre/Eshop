@@ -2,15 +2,20 @@
 
 namespace App\Filament\Forms;
 
+use App\Core\Content\MachineTranslator;
 use App\Core\Content\ShopLocales;
 use App\Filament\Concerns\FillsContentTranslations;
 use Closure;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
+use Throwable;
 
 /**
  * Preklady textov priamo vo formulári – pre záznamy, ktoré sa upravujú v okne (štítky, položky menu,
@@ -47,6 +52,54 @@ final class TranslationFields
                     ))),
                 self::otherLocales(),
             )));
+    }
+
+    /**
+     * Preklady jedného poľa ako riadky „CZ [pole]“ pod nadpisom „Preklady“ s odkazom „Preložiť automaticky“
+     * (bočný panel štítkov, stavov…). Odkaz je iba pri zapnutom a nastavenom Prekladači.
+     *
+     * @param  Closure(string): Field  $factory
+     */
+    public static function rows(string $attribute, Closure $factory): Section
+    {
+        $locales = app(ShopLocales::class);
+        $translator = self::translator();
+
+        return Section::make(__('admin.translations.section'))
+            ->contained(false)
+            ->extraAttributes(['class' => 'admin-tr-rows'])
+            ->columnSpanFull()
+            ->visible(fn () => $locales->isMultilingual())
+            ->headerActions([
+                Action::make('autoTranslate_'.$attribute)
+                    ->label(__('admin.translations.auto'))
+                    ->link()
+                    ->visible(fn () => $translator !== null)
+                    ->action(fn (Get $get, Set $set) => self::fillTranslations($attribute, $get, $set, overwrite: true)),
+            ])
+            ->schema(fn () => array_map(
+                fn (string $locale) => self::field($factory, $attribute, $locale)
+                    ->label(strtoupper($locale))
+                    ->inlineLabel()
+                    // Prázdny preklad = zobrazí sa text v predvolenom jazyku; pred zadaním názvu nápoveda.
+                    ->placeholder(fn (Get $get) => filled($get($attribute))
+                        ? strip_tags((string) $get($attribute))
+                        : __($translator !== null ? 'admin.translations.auto_placeholder' : 'admin.translations.empty_placeholder')),
+                self::otherLocales(),
+            ));
+    }
+
+    /**
+     * Po zadaní textu v predvolenom jazyku doplní prázdne preklady strojovým prekladom (ak je Prekladač nastavený).
+     * Použitie: TextInput::make('name')->live(onBlur: true)->afterStateUpdated(TranslationFields::fillEmpty('name'))
+     */
+    public static function fillEmpty(string $attribute): Closure
+    {
+        return function (Get $get, Set $set) use ($attribute): void {
+            if (self::translator() !== null && app(ShopLocales::class)->isMultilingual()) {
+                self::fillTranslations($attribute, $get, $set, overwrite: false);
+            }
+        };
     }
 
     /**
@@ -106,6 +159,46 @@ final class TranslationFields
         $locales = app(ShopLocales::class);
 
         return array_values(array_filter($locales->enabled(), fn (string $locale) => $locale !== $locales->default()));
+    }
+
+    /** Strojový prekladač, ak je modul zapnutý a nastavený. */
+    private static function translator(): ?MachineTranslator
+    {
+        if (! app()->bound(MachineTranslator::class)) {
+            return null;
+        }
+
+        $translator = app(MachineTranslator::class);
+
+        return $translator->isConfigured() ? $translator : null;
+    }
+
+    private static function fillTranslations(string $attribute, Get $get, Set $set, bool $overwrite): void
+    {
+        $source = trim(strip_tags((string) $get($attribute)));
+        $translator = self::translator();
+
+        if ($source === '' || $translator === null) {
+            return;
+        }
+
+        $locales = app(ShopLocales::class);
+
+        foreach (self::otherLocales() as $locale) {
+            $name = self::fieldName($attribute, $locale);
+
+            if (! $overwrite && filled($get($name))) {
+                continue;
+            }
+
+            try {
+                $set($name, $translator->translate([$source], $locales->default(), $locale)[0] ?? null);
+            } catch (Throwable $e) {
+                Notification::make()->title(__('admin.translations.translate_failed'))->body($e->getMessage())->danger()->send();
+
+                return;
+            }
+        }
     }
 
     /** Meno poľa prekladu v okne, napr. „translation_name_cs“. */

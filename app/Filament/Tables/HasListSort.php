@@ -14,7 +14,7 @@ use Livewire\Attributes\Url;
  */
 trait HasListSort
 {
-    #[Url(as: 'sort', except: '')]
+    #[Url(as: 'order', except: '')]
     public string $listSort = '';
 
     /**

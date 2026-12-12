@@ -625,6 +625,9 @@ return [
     ],
 
     'translations' => [
+        'auto' => 'Přeložit automaticky',
+        'auto_placeholder' => 'Přeloží se po zadání názvu',
+        'empty_placeholder' => 'Prázdné = text ve výchozím jazyce',
         'section' => 'Překlady',
         'section_help' => 'Texty v dalších jazycích obchodu. Prázdné pole = zobrazí se text ve výchozím jazyce.',
         'language_short' => 'Jazyk',
@@ -1422,6 +1425,7 @@ return [
         'product_label' => [
             'add' => 'Přidat štítek',
             'edit' => 'Upravit štítek',
+            'delete' => 'Odstranit štítek',
         ],
         'coupon' => [
             'add' => 'Přidat kupón',
@@ -1636,10 +1640,30 @@ return [
         'warnings_short' => 'Upoz.',
         'no_warnings' => 'Bez upozornění',
         'warnings_count' => '{1} :count upozornění|[2,4] :count upozornění|[0,*] :count upozornění',
-        'missing_translation' => 'Chybí překlad: :locales',
+        'missing_translation' => 'Chybí překlad do :languages',
+        // Názvy jazykov v tvare „do angličtiny“ pre upozornenie na chýbajúci preklad.
+        'language_to' => [
+            'sk' => 'slovenštiny',
+            'cs' => 'češtiny',
+            'en' => 'angličtiny',
+            'de' => 'němčiny',
+            'pl' => 'polštiny',
+            'hu' => 'maďarštiny',
+            'uk' => 'ukrajinštiny',
+            'it' => 'italštiny',
+            'fr' => 'francouzštiny',
+            'es' => 'španělštiny',
+            'ro' => 'rumunštiny',
+            'hr' => 'chorvatštiny',
+            'sl' => 'slovinštiny',
+        ],
         'unused' => 'nepoužívá se',
         'unused_warning' => 'Zatím ho nepoužívá žádný produkt',
+        'no_products' => 'žádný produkt',
         'products_count' => '{1} :count produkt|[2,4] :count produkty|[0,*] :count produktů',
+        'needs_attention' => '{1} :count potřebuje pozornost|[2,4] :count potřebují pozornost|[0,*] :count potřebuje pozornost',
+        'order_in_shop' => 'Pořadí v obchodě',
+        'reorder_hint_mobile' => 'podržte a přetáhněte',
         'reorder_hint' => 'Pořadí změníte přetažením',
         'columns' => 'Zobrazené sloupce',
         'sort' => [

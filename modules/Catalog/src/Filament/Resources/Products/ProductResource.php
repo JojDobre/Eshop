@@ -68,6 +68,7 @@ use Modules\Catalog\Models\Addon;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
 use Modules\Catalog\Models\ProductFile;
+use Modules\Catalog\Models\ProductLabel;
 use Modules\Catalog\Models\ProductType;
 use Modules\Catalog\Models\ProductVariant;
 use Modules\Catalog\ProductBulkEditor;
@@ -595,6 +596,11 @@ class ProductResource extends Resource
                 SelectFilter::make('categories')->label($t('categories'))
                     ->relationship('categories', 'id')
                     ->getOptionLabelFromRecordUsing(fn (Category $record) => $record->pathName())
+                    ->multiple()->preload(),
+                // Produkty so štítkom (odkaz „Zobraziť produkty“ zo zoznamu štítkov).
+                SelectFilter::make('labels')->label(__('catalog::admin.product_labels.plural'))
+                    ->relationship('labels', 'id')
+                    ->getOptionLabelFromRecordUsing(fn (ProductLabel $record) => $record->name)
                     ->multiple()->preload(),
                 TernaryFilter::make('is_visible')->label($t('is_visible')),
                 Filter::make('sold_out')->label($t('sold_out'))

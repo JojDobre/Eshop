@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MediaFiles\Pages;
 
 use App\Core\Content\MediaLibrary;
+use App\Filament\Concerns\HasSidePanel;
 use App\Filament\Resources\MediaFiles\MediaFileResource;
 use App\Models\MediaFile;
 use Filament\Actions\Action;
@@ -16,7 +17,25 @@ use Illuminate\Support\Number;
 
 class ManageMediaFiles extends ManageRecords
 {
+    use HasSidePanel;
+
     protected static string $resource = MediaFileResource::class;
+
+    protected function panelName(): string
+    {
+        return 'media_file';
+    }
+
+    /** Súbory sa nahrávajú tlačidlom v hlavičke, panel slúži na detail vybraného súboru. */
+    public function panelCanCreate(): bool
+    {
+        return false;
+    }
+
+    public function panelFooterView(): ?string
+    {
+        return 'filament.media-panel-foot';
+    }
 
     public function mount(): void
     {

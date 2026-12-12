@@ -95,7 +95,7 @@ class MediaFileResource extends Resource
                         ->searchable(['name']),
                 ]),
             ])
-            ->contentGrid(['default' => 2, 'md' => 3, 'xl' => 5])
+            ->contentGrid(['default' => 2, 'md' => 3, 'xl' => 4, '2xl' => 5])
             ->searchPlaceholder($t('search'))
             ->recordAction('edit')
             ->recordActions([

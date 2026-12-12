@@ -1352,6 +1352,10 @@ return [
     ],
 
     'side_panel' => [
+        'media_file' => [
+            'add' => 'File',
+            'edit' => 'File',
+        ],
         'submission' => [
             'add' => 'Message',
             'edit' => 'Message',

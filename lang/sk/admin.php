@@ -1379,6 +1379,10 @@ return [
     ],
 
     'side_panel' => [
+        'media_file' => [
+            'add' => 'Súbor',
+            'edit' => 'Súbor',
+        ],
         'submission' => [
             'add' => 'Správa',
             'edit' => 'Správa',

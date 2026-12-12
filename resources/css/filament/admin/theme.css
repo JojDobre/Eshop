@@ -6966,3 +6966,55 @@ a.admin-record-heading-item.is-link {
         gap: 0.125rem;
     }
 }
+
+/* Knižnica súborov: náhľad cez celú šírku dlaždice, zaškrtávanie v ľavom hornom rohu, vybraný súbor orámovaný. */
+.fi-ta-content-grid:has(.admin-media-tile) .fi-ta-record {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+}
+
+.fi-ta-content-grid:has(.admin-media-tile) .fi-ta-record-checkbox {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2;
+    margin: 0;
+    background-color: var(--admin-surface);
+}
+
+.fi-ta-content-grid:has(.admin-media-tile) .fi-ta-record-content-ctn {
+    width: 100%;
+    padding: 0;
+}
+
+.fi-ta-content-grid:has(.admin-media-tile) .fi-ta-record-content,
+.fi-ta-content-grid:has(.admin-media-tile) .fi-ta-record-content > .fi-grid-col {
+    width: 100%;
+    padding: 0 !important;
+}
+
+.fi-ta-content-grid:has(.admin-media-tile) .fi-ta-record-content-ctn > .fi-ta-actions:not(:has(:not(.hidden))) {
+    display: none;
+}
+
+.fi-ta-content-grid .admin-media-preview {
+    border-radius: 0;
+}
+
+.fi-ta-content-grid .admin-media-name,
+.fi-ta-content-grid .admin-media-size {
+    padding-inline: 0.625rem;
+}
+
+.fi-ta-content-grid .admin-media-size {
+    padding-bottom: 0.5rem;
+}
+
+.fi-ta-content-grid:has(.admin-media-tile) .fi-ta-record.admin-row-selected {
+    box-shadow: 0 0 0 2px var(--primary-600);
+}
+
+.admin-side-panel-foot .fi-btn {
+    white-space: nowrap;
+}

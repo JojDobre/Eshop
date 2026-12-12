@@ -12,17 +12,27 @@
     <form class="admin-side-panel-card" wire:submit="savePanel" wire:key="side-panel-{{ $page->panelKey ?? 'new' }}">
         <div class="admin-side-panel-head">
             <h2>{{ $page->panelHeading() }}</h2>
+            @if ($page->panelHeaderView() && $record !== null)
+                @include($page->panelHeaderView(), ['record' => $record])
+            @endif
             <button type="button" class="admin-side-panel-close" wire:click="closePanel" aria-label="{{ __('admin.side_panel.close') }}">
                 {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::XMark) }}
             </button>
         </div>
 
         <div class="admin-side-panel-body">
-            {{ $page->panelForm }}
+            @if ($record === null && ! $page->panelCanCreate())
+                <p class="admin-side-panel-empty">{{ __('admin.side_panel.pick') }}</p>
+            @else
+                {{ $page->panelForm }}
+            @endif
         </div>
 
         <div class="admin-side-panel-foot">
-            @if ($record !== null)
+            @if ($page->panelFooterView() && $record !== null)
+                @include($page->panelFooterView(), ['record' => $record])
+            @elseif ($record === null && ! $page->panelCanCreate())
+            @elseif ($record !== null)
                 @if ($page->panelDeleteVisible())
                     <button
                         type="button"

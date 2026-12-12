@@ -1352,6 +1352,12 @@ return [
     ],
 
     'side_panel' => [
+        'pick' => 'Vyberte záznam v seznamu.',
+        'review' => [
+            'add' => 'Hodnocení',
+            'edit' => 'Hodnocení',
+            'full_edit' => 'Upravit hodnocení',
+        ],
         'saved' => 'Uloženo',
         'created' => 'Přidáno',
         'cancel' => 'Zrušit',

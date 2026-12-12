@@ -10,6 +10,9 @@ return [
     'rating' => 'Rating',
     'review' => 'Text',
     'author' => 'Author',
+    'of_five' => ':rating of 5',
+    'product_average' => 'Average :avg',
+    'product_count' => '{1} :count review|[0,*] :count reviews',
     'verified' => 'Verified purchase',
     'status' => 'Status',
     'statuses' => [

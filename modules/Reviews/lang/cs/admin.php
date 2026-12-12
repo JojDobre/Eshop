@@ -10,6 +10,9 @@ return [
     'rating' => 'Hodnocení',
     'review' => 'Text',
     'author' => 'Autor',
+    'of_five' => ':rating z 5',
+    'product_average' => 'Průměr :avg',
+    'product_count' => '{1} :count hodnocení|[2,4] :count hodnocení|[0,*] :count hodnocení',
     'verified' => 'Ověřený nákup',
     'status' => 'Stav',
     'statuses' => [

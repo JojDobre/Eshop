@@ -1352,6 +1352,12 @@ return [
     ],
 
     'side_panel' => [
+        'pick' => 'Pick a record in the list.',
+        'review' => [
+            'add' => 'Review',
+            'edit' => 'Review',
+            'full_edit' => 'Edit review',
+        ],
         'saved' => 'Saved',
         'created' => 'Added',
         'cancel' => 'Cancel',

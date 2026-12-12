@@ -132,8 +132,14 @@ class ReviewsTest extends ShopTestCase
         $this->get('/admin/reviews')->assertOk()->assertSee('Eva');
         $this->get('/admin/settings/reviews')->assertOk();
 
-        Livewire::test(ManageReviews::class)->callTableAction('approve', $review);
+        // Detail v bočnom paneli: odpoveď obchodu a zverejnenie jedným tlačidlom.
+        Livewire::test(ManageReviews::class)
+            ->assertSet('panelKey', (string) $review->id)
+            ->fillForm(['reply' => 'Ďakujeme'], 'panelForm')
+            ->call('setReviewStatus', Review::APPROVED);
         $this->assertSame(Review::APPROVED, $review->fresh()->status);
+        $this->assertSame('Ďakujeme', $review->fresh()->reply);
+        $this->assertNotNull($review->fresh()->replied_at);
         $this->assertSame(1, $product->fresh()->reviews_count);
 
         app(ReviewSettings::class)->fill(['enabled' => false])->save();

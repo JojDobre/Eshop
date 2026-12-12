@@ -16,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -47,6 +48,30 @@ trait HasSidePanel
         $this->fillNewPanel();
     }
 
+    /** Dá sa v paneli pridať nový záznam? Inak panel slúži len na detail a úpravu. */
+    public function panelCanCreate(): bool
+    {
+        return true;
+    }
+
+    /** Vlastná päta panelu (Blade view), napr. tlačidlá Schváliť / Zamietnuť; null = Uložiť a Zrušiť. */
+    public function panelFooterView(): ?string
+    {
+        return null;
+    }
+
+    /** Ikonové akcie v hlavičke panelu (Blade view), napr. ceruzka na úplnú úpravu. */
+    public function panelHeaderView(): ?string
+    {
+        return null;
+    }
+
+    /** Polia panelu; predvolene formulár zdroja. */
+    protected function panelSchema(Schema $schema): Schema
+    {
+        return static::getResource()::form($schema);
+    }
+
     /** Prázdny formulár s predvolenými hodnotami polí a hodnotami stránky (panelDefaults). */
     private function fillNewPanel(): void
     {
@@ -64,7 +89,7 @@ trait HasSidePanel
     {
         $record = $this->panelRecord();
 
-        return static::getResource()::form($schema)
+        return $this->panelSchema($schema)
             ->statePath('panelData')
             ->model($record ?? static::getResource()::getModel())
             ->operation($record ? 'edit' : 'create');
@@ -101,7 +126,9 @@ trait HasSidePanel
      */
     public function table(Table $table): Table
     {
-        $table = parent::table($table)->recordAction('editInPanel')->recordUrl(null);
+        $table = parent::table($table)->recordAction('editInPanel')->recordUrl(null)
+            // Záznam otvorený v paneli je v zozname zvýraznený.
+            ->recordClasses(fn (Model $record) => $this->panelKey !== null && (string) $record->getKey() === $this->panelKey ? 'admin-row-selected' : null);
 
         $redirect = function (array $actions) use (&$redirect): void {
             foreach ($actions as $action) {
@@ -130,7 +157,13 @@ trait HasSidePanel
         return $this->panelRecordCache = static::getResource()::getEloquentQuery()->find($this->panelKey);
     }
 
-    public function editInPanel(string $key): void
+    public function editInPanel(string $key, bool $open = true): void
+    {
+        $this->openInPanel($key, $open);
+    }
+
+    /** Naplní panel záznamom (stránka môže editInPanel prepísať a volať túto metódu). */
+    protected function openInPanel(string $key, bool $open = true): void
     {
         $this->panelKey = $key;
         $this->panelRecordCache = null;
@@ -144,7 +177,7 @@ trait HasSidePanel
             return;
         }
 
-        $this->panelOpen = true;
+        $this->panelOpen = $open;
         $this->resetValidation();
         $this->panelForm->fill($this->panelRecordData($record->attributesToArray(), $record));
     }
@@ -172,7 +205,7 @@ trait HasSidePanel
             $this->panelPersist($record, $this->panelUpdateData($this->panelForm->getState(), $record));
 
             Notification::make()->success()->title(__('admin.side_panel.saved'))->send();
-            $this->editInPanel((string) $record->getKey());
+            $this->editInPanel((string) $record->getKey(), $this->panelOpen);
 
             return;
         }
@@ -215,7 +248,7 @@ trait HasSidePanel
     /** Kľúč v admin.side_panel s nadpismi panelu (add, edit, voliteľne button). */
     abstract protected function panelName(): string;
 
-    public function panelHeading(): string
+    public function panelHeading(): string|Htmlable
     {
         $record = $this->panelRecord();
         $key = 'admin.side_panel.'.$this->panelName();
@@ -271,6 +304,11 @@ trait HasSidePanel
     {
         if ($this->panelKey !== null && $this->panelRecord() === null) {
             $this->newInPanel(open: false);
+        }
+
+        // Bez možnosti pridania (napr. hodnotenia) ukáže panel na desktope prvý záznam zoznamu.
+        if ($this->panelKey === null && ! $this->panelCanCreate() && ($first = $this->getFilteredSortedTableQuery()?->first()) !== null) {
+            $this->editInPanel((string) $first->getKey(), open: false);
         }
     }
 }

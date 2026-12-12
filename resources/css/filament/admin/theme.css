@@ -6706,3 +6706,161 @@ a.admin-record-heading-item.is-link {
     color: var(--admin-text);
     font-weight: 600;
 }
+
+/* Hlavička panelu: ikona nástroja (ceruzka) pred zatváracím krížikom, štítok stavu vedľa nadpisu. */
+.admin-side-panel-head h2 .admin-pill {
+    margin-left: 0.375rem;
+    vertical-align: 0.0625rem;
+}
+
+.admin-side-panel-head .admin-side-panel-tool {
+    display: grid !important;
+    margin-left: auto;
+}
+
+.admin-side-panel-head .admin-side-panel-tool + .admin-side-panel-close {
+    margin-left: 0.25rem;
+}
+
+.admin-side-panel-empty {
+    padding: 2rem 0;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--admin-muted);
+}
+
+/* Detail hodnotenia v paneli. */
+.admin-review-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.admin-review-panel-stars {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--admin-muted);
+}
+
+.admin-review-panel-stars .admin-stars {
+    font-size: 1rem;
+}
+
+.admin-review-panel h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.admin-review-panel-body {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--admin-muted);
+    white-space: pre-line;
+}
+
+.admin-review-panel-pro,
+.admin-review-panel-con {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+}
+
+.admin-review-panel-pro { background: var(--success-50); color: var(--success-700); }
+.admin-review-panel-con { background: var(--danger-50); color: var(--danger-700); }
+.admin-review-panel-pro::before { content: '+ '; font-weight: 600; }
+.admin-review-panel-con::before { content: '− '; font-weight: 600; }
+.dark .admin-review-panel-pro { background: color-mix(in oklab, var(--success-500) 12%, transparent); color: var(--success-300); }
+.dark .admin-review-panel-con { background: color-mix(in oklab, var(--danger-500) 12%, transparent); color: var(--danger-300); }
+
+.admin-review-panel-author {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--admin-line-soft);
+    font-size: 0.8125rem;
+}
+
+.admin-review-panel-author > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-review-panel-author span {
+    color: var(--admin-muted);
+    font-size: 0.75rem;
+}
+
+.admin-review-panel-author .admin-avatar {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    background: var(--admin-chip);
+    color: var(--admin-text);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.admin-review-panel-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--success-600) !important;
+}
+
+.admin-review-panel-verified svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.admin-review-panel-product {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--admin-line);
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+}
+
+.admin-review-panel-product > span:nth-child(2) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-review-panel-product small {
+    color: var(--admin-muted);
+    font-size: 0.75rem;
+}
+
+.admin-review-panel-product > svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--admin-muted);
+}
+
+.admin-review-panel-thumb {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: color-mix(in oklab, var(--primary-500) 12%, transparent);
+    color: var(--primary-600);
+}
+
+.admin-review-panel-thumb svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Záznam otvorený v bočnom paneli: zvýraznený riadok s farebným pruhom vľavo. */
+.admin-panel-layout .fi-ta-row.admin-row-selected > td:first-child {
+    box-shadow: inset 3px 0 0 var(--primary-600);
+}

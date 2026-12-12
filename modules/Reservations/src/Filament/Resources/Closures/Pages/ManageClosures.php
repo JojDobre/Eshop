@@ -18,8 +18,10 @@ class ManageClosures extends ManageRecords
     /** Zobrazený mesiac kalendára pod tabuľkou (RRRR-MM). */
     public string $calendarMonth = '';
 
-    public function mountManageClosures(): void
+    public function mount(): void
     {
+        parent::mount();
+
         $this->calendarMonth = now()->format('Y-m');
     }
 

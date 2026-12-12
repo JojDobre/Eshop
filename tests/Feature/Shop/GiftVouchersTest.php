@@ -128,8 +128,10 @@ class GiftVouchersTest extends ShopTestCase
         $this->get('/admin/settings/gift-vouchers')->assertOk();
 
         Livewire::test(ManageGiftVouchers::class)
-            ->callAction('issue', data: ['currency' => 'EUR', 'amount' => '30', 'recipient_email' => 'darcek@example.com', 'send' => true])
-            ->assertHasNoActionErrors();
+            ->fillForm(['preset' => '30', 'recipient_email' => 'darcek@example.com', 'send' => true], 'issueForm')
+            ->assertSchemaStateSet(['amount' => '30'], 'issueForm')
+            ->call('issue')
+            ->assertHasNoFormErrors([], 'issueForm');
 
         $voucher = GiftVoucher::query()->sole();
         $this->assertSame(3000, $voucher->balance);

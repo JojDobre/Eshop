@@ -92,12 +92,14 @@ class GiftVoucherResource extends Resource
         $currencies = app(Currencies::class);
 
         return [
+            // Mena len pri viacerých menách obchodu.
             Select::make('currency')->label($t('currency'))->required()->selectablePlaceholder(false)->live()
                 ->options(collect($currencies->enabled())->mapWithKeys(fn (string $code) => [$code => $code])->all())
-                ->default($currencies->default()),
-            MoneyInput::make('amount')->label($t('amount'))->required(),
-            TextInput::make('recipient_email')->label($t('recipient_email'))->email()->maxLength(255),
-            Toggle::make('send')->label($t('send'))->default(true),
+                ->default($currencies->default())
+                ->visible(count($currencies->enabled()) > 1)->dehydratedWhenHidden(),
+            MoneyInput::make('amount')->label($t('amount'))->hiddenLabel()->placeholder($t('custom_amount'))->required()->live(onBlur: true),
+            TextInput::make('recipient_email')->label($t('recipient_email'))->email()->maxLength(255)->placeholder($t('email_placeholder')),
+            Toggle::make('send')->label($t('send'))->helperText($t('send_help'))->default(true),
             TextInput::make('note')->label($t('note'))->maxLength(255)->columnSpanFull(),
         ];
     }

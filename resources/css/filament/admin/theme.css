@@ -7018,3 +7018,43 @@ a.admin-record-heading-item.is-link {
 .admin-side-panel-foot .fi-btn {
     white-space: nowrap;
 }
+
+/* Náhľad poukážky v paneli „Vytvoriť poukážku“. */
+.admin-voucher-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--primary-500) 8%, transparent);
+}
+
+.admin-voucher-preview > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-voucher-preview strong {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.admin-voucher-preview span {
+    font-size: 0.75rem;
+    color: var(--admin-muted);
+}
+
+.admin-voucher-preview-icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    background: var(--admin-surface);
+    color: var(--primary-600) !important;
+}
+
+.admin-voucher-preview-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}

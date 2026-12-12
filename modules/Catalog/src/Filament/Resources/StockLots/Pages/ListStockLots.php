@@ -28,8 +28,10 @@ class ListStockLots extends ListRecords
     /** Na užšej obrazovke je panel príjmu skrytý, kým ho tlačidlo neotvorí. */
     public bool $receiveOpen = false;
 
-    public function mountListStockLots(): void
+    public function mount(): void
     {
+        parent::mount();
+
         $this->receiveForm->fill();
     }
 

@@ -110,6 +110,30 @@ class AdminPanelTest extends InstalledTestCase
         $this->assertTrue(User::where('email', 'eva@obchod.sk')->firstOrFail()->isSuperAdmin());
     }
 
+    public function test_users_are_created_and_edited_in_side_panel(): void
+    {
+        $this->actingAs($this->superAdmin());
+        $role = Role::findOrCreate(User::ROLE_SUPER_ADMIN, 'web');
+
+        Livewire::test(ListUsers::class)
+            ->fillForm(['name' => 'Ivan', 'email' => 'ivan@obchod.sk', 'password' => 'Heslo12345', 'locale' => 'sk', 'roles' => [$role->id], 'is_active' => true], 'panelForm')
+            ->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
+
+        $user = User::where('email', 'ivan@obchod.sk')->firstOrFail();
+        $this->assertTrue($user->isSuperAdmin());
+
+        Livewire::test(ListUsers::class)
+            ->call('editInPanel', (string) $user->id)
+            ->assertSchemaStateSet(['name' => 'Ivan', 'roles' => [$role->id]], 'panelForm')
+            ->fillForm(['name' => 'Ivan Nový', 'password' => ''], 'panelForm')
+            ->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
+
+        $this->assertSame('Ivan Nový', $user->fresh()->name);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Heslo12345', $user->fresh()->password));
+    }
+
     public function test_admin_cannot_delete_self_or_last_super_admin(): void
     {
         $admin = $this->superAdmin();

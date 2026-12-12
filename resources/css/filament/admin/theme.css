@@ -6668,3 +6668,41 @@ a.admin-record-heading-item.is-link {
     .admin-closure-cal-day { min-height: 3rem; padding: 0.25rem; }
     .admin-closure-cal-pill { font-size: 0; height: 0.375rem; padding: 0; }
 }
+
+/* Sekcia formulára v bočnom paneli bez vlastnej karty (panel je už karta). */
+.admin-side-panel-body > .fi-sc > .fi-grid-col > .fi-sc-component > .fi-sc-section > .fi-section:not(.fi-collapsible):not(:has(> .fi-section-header)) {
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+}
+
+.admin-side-panel-body > .fi-sc > .fi-grid-col > .fi-sc-component > .fi-sc-section > .fi-section:not(.fi-collapsible):not(:has(> .fi-section-header)) > .fi-section-content-ctn {
+    border: 0;
+}
+
+.admin-side-panel-body > .fi-sc > .fi-grid-col > .fi-sc-component > .fi-sc-section > .fi-section:not(.fi-collapsible):not(:has(> .fi-section-header)) > .fi-section-content-ctn > .fi-section-content {
+    padding: 0;
+}
+
+/* Informačný riadok v paneli (napr. Posledné prihlásenie). */
+.admin-panel-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--admin-chip);
+    font-size: 0.8125rem;
+    color: var(--admin-muted);
+}
+
+.admin-panel-info svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.admin-panel-info strong {
+    margin-left: auto;
+    color: var(--admin-text);
+    font-weight: 600;
+}

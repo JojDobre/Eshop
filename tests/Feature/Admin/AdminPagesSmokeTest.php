@@ -112,6 +112,20 @@ class AdminPagesSmokeTest extends ShopTestCase
 
             $instance = Livewire::test($page)->instance();
             $record = $page::getResource()::getModel()::query()->first();
+
+            // Zoznamy so stálym bočným panelom: pridanie aj úprava v paneli.
+            if (in_array(\App\Filament\Concerns\HasSidePanel::class, class_uses_recursive($page), true)) {
+                $failures = [...$failures, ...$this->attempt($page.' panel', fn () => Livewire::test($page)->call('newInPanel')->assertHasNoErrors())];
+                $checked++;
+
+                if ($record !== null) {
+                    $failures = [...$failures, ...$this->attempt($page.' panel edit', fn () => Livewire::test($page)->call('editInPanel', (string) $record->getKey())->assertHasNoErrors())];
+                    $checked++;
+                }
+
+                continue;
+            }
+
             $create = $instance->getAction('create');
 
             if ($create !== null && $create->isVisible() && ! $create->getUrl()) {

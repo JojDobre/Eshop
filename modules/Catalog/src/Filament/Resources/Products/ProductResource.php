@@ -44,6 +44,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -524,17 +525,20 @@ class ProductResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => ProductWarnings::withCounts($query->with(['prices', 'categories'])))
             ->columns([
                 // Hlavička „Produkt“ patrí nad náhľad aj názov (názov má prázdnu hlavičku), ako v návrhu.
-                ImageColumn::make('images')->label($t('column_product'))->disk('public')
+                ImageColumn::make('images')->label(new HtmlString('<span>'.e($t('column_product')).'</span>'))->disk('public')
                     ->extraHeaderAttributes(['class' => 'admin-th-span'])->width('58px')->limit(1)->square()->imageSize(44)
                     // Produkt bez fotky: neutrálny zástupný obrázok, aby riadky v zozname neposkakovali.
                     ->defaultImageUrl(self::PLACEHOLDER_IMAGE),
                 TextColumn::make('name')->label('')
-                    ->extraCellAttributes(['class' => 'admin-name-cell'])
+                    ->extraCellAttributes(['class' => 'admin-name-cell', 'data-mobile' => 'primary'])
                     // Pod názvom: SKU alebo počet variantov; na mobile cena a kategória (ostatné stĺpce sú skryté).
                     ->description(fn (Product $record) => new HtmlString(
                         '<span class="admin-wide-only">'.e($record->variants_count > 0
                             ? trans_choice('catalog::admin.product.variants_count', $record->variants_count, ['count' => $record->variants_count])
-                            : $record->sku).'</span>'
+                            : $record->sku)
+                        // Na tablete nie je stĺpec Kategória – kategória je za kódom („FP-060 · Kuchyňa“).
+                        .($record->categories->isNotEmpty() ? '<span class="admin-tablet-only">'.($record->variants_count > 0 || filled($record->sku) ? ' · ' : '').e($record->categories->first()->name).'</span>' : '')
+                        .'</span>'
                         .'<span class="admin-compact-only">'.e(self::mobileSummary($record)).'</span>'
                     ))
                     ->weight('semibold')
@@ -545,7 +549,7 @@ class ProductResource extends Resource
                     ->wrap(),
                 TextColumn::make('category_names')->label($t('column_category'))
                     ->state(fn (Product $record) => $record->categories->map(fn (Category $category) => $category->name)->all())
-                    ->badge()->color('gray')->limitList(1)->toggleable()->visibleFrom('lg')->width('147px')
+                    ->badge()->color('gray')->limitList(1)->toggleable()->visibleFrom('xl')->width('147px')
                     ->extraCellAttributes(['class' => 'admin-cat-cell']),
                 TextColumn::make('price')->label($t('column_price'))
                     ->state(fn (Product $record) => $record->priceIn())
@@ -672,6 +676,13 @@ class ProductResource extends Resource
             ->label(__('catalog::admin.product.stock'))->titlePrefixedWithLabel(false)
             ->getKeyFromRecordUsing(fn (Product $record) => $keys[self::stockState($record)['tone']] ?? '2')
             ->getTitleFromRecordUsing(fn (Product $record) => __('catalog::admin.product.'.$titles[$keys[self::stockState($record)['tone']] ?? '2']))
+            // Počet produktov skupiny podľa aktuálneho filtra, záložky a hľadania („VYPREDANÉ 2“ v návrhu).
+            ->getDescriptionFromRecordUsing(function (Product $record, HasTable $livewire) use ($keys): string {
+                $key = (int) ($keys[self::stockState($record)['tone']] ?? '2');
+                $query = $livewire->getFilteredTableQuery()->clone()->reorder();
+
+                return (string) $query->whereRaw(self::stockGroupSql($query).' = ?', [self::defaultLowStockThreshold(), $key])->count();
+            })
             ->orderQueryUsing(fn (Builder $query, string $direction) => $query->orderByRaw(self::stockGroupSql($query).' '.($direction === 'desc' ? 'desc' : 'asc'), [self::defaultLowStockThreshold()]))
             ->scopeQueryByKeyUsing(fn (Builder $query, ?string $key) => $query->whereRaw(self::stockGroupSql($query).' = ?', [self::defaultLowStockThreshold(), (int) $key]));
     }

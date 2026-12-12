@@ -108,7 +108,9 @@ final class AdminColumns
      */
     public static function warnings(Closure $warnings): ViewColumn
     {
-        return ViewColumn::make('warnings')->label(__('admin.list.warnings'))
+        // Na tablete skrátená hlavička „Upoz.“ (úzky stĺpec), ako v návrhu.
+        return ViewColumn::make('warnings')
+            ->label(new HtmlString('<span class="admin-tablet-hidden">'.e(__('admin.list.warnings')).'</span><span class="admin-tablet-only">'.e(__('admin.list.warnings_short')).'</span>'))
             ->state(fn (Model $record) => $warnings($record))
             ->view('filament.tables.warnings')
             ->alignCenter();

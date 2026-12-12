@@ -53,6 +53,12 @@ class ListProducts extends ListRecords
         ];
     }
 
+    /** Na mobile je počet produktov nad nadpisom (hlavné stránky spodnej lišty, ako v návrhu). */
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'admin-mhead-top', 'admin-mobile-nofilters'];
+    }
+
     /** Triedenie tlačidlom v lište zoznamu; prvé je predvolené. */
     public static function listSorts(): array
     {
@@ -75,16 +81,14 @@ class ListProducts extends ListRecords
         $counts = $this->counts();
         $categories = Category::query()->count();
 
-        $tail = collect([
-            $counts['sold_out'] > 0 ? __('catalog::admin.product.summary_sold_out', ['count' => $counts['sold_out']]) : null,
-            $counts['warnings'] > 0 ? __('catalog::admin.product.summary_warnings', ['count' => $counts['warnings']]) : null,
-        ])->filter()->map(fn (string $part) => ' · '.e($part))->implode('');
+        $part = fn (string $class, string $text) => '<span class="'.$class.'">'.e($text).'</span>';
 
+        // Na tablete „48 produktov · 6 s upozornením“, na mobile iba počet produktov.
         return new HtmlString(
             e(trans_choice('catalog::admin.product.summary_total', $counts['all'], ['count' => $counts['all']]))
-            .'<span class="admin-mobile-hidden">'
-            .($categories > 0 ? ' '.e(trans_choice('catalog::admin.product.summary_categories', $categories, ['count' => $categories])) : '')
-            .$tail.'</span>'
+            .($categories > 0 ? $part('admin-desktop-only', ' '.trans_choice('catalog::admin.product.summary_categories', $categories, ['count' => $categories])) : '')
+            .($counts['sold_out'] > 0 ? $part('admin-desktop-only', ' · '.__('catalog::admin.product.summary_sold_out', ['count' => $counts['sold_out']])) : '')
+            .($counts['warnings'] > 0 ? $part('admin-mobile-hidden', ' · '.__('catalog::admin.product.summary_warnings', ['count' => $counts['warnings']])) : '')
         );
     }
 
@@ -100,15 +104,16 @@ class ListProducts extends ListRecords
 
         return [
             'all' => Tab::make($t('all'))->badge($counts['all']),
-            'in_stock' => Tab::make($t('in_stock'))->badge($counts['in_stock'])
+            // Na mobile návrh ukazuje iba Všetky, S upozornením, Málo a Skryté; na tablete chýba S upozornením.
+            'in_stock' => Tab::make($t('in_stock'))->badge($counts['in_stock'])->extraAttributes(['class' => 'admin-mobile-hidden'])
                 ->modifyQueryUsing(fn (Builder $query) => self::inStock($query)),
-            'low' => Tab::make($t('low'))->badge($counts['low'])
+            'low' => Tab::make($t('low'))->badge($counts['low'])->extraAttributes(['class' => 'admin-tab-order-2'])
                 ->modifyQueryUsing(fn (Builder $query) => self::lowStock($query)),
-            'sold_out' => Tab::make($t('sold_out'))->badge($counts['sold_out'])
+            'sold_out' => Tab::make($t('sold_out'))->badge($counts['sold_out'])->extraAttributes(['class' => 'admin-mobile-hidden'])
                 ->modifyQueryUsing(fn (Builder $query) => self::soldOut($query)),
             'hidden' => Tab::make($t('hidden'))->badge($counts['hidden'])
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('is_visible', false)),
-            'warnings' => Tab::make($t('warnings'))->badge($counts['warnings'])
+            'warnings' => Tab::make($t('warnings'))->badge($counts['warnings'])->extraAttributes(['class' => 'admin-tablet-hidden admin-tab-order-1'])
                 ->modifyQueryUsing(fn (Builder $query) => app(ProductWarnings::class)->scope($query)),
         ];
     }

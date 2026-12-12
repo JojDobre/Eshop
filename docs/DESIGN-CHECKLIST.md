@@ -55,3 +55,10 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Nástenka (mobil) | Spustenie obchodu | Na mobile pod zoznamom na vybavenie, aby neodsúval hlavné údaje. |
 | Ponuka „Viac“ (mobil) | Všetky položky menu | Návrh ukazuje výber 12 dlaždíc; ponuka má všetky položky (inak by na mobile neboli dostupné). Štýl, poradie skupín a ikony podľa návrhu. |
 | Bočný pás (tablet) | Zákazníci | Doplnené podľa návrhu. |
+| Produkty | Možnosti radenia (Najstaršie, Názov A–Z, Najmenej na sklade) | Návrh ukazuje iba tlačidlo „Najnovšie“; ďalšie voľby sú v jeho ponuke. |
+| Produkty | Hromadná akcia „Zobraziť“ | Biele tlačidlo v lište výberu vedľa „Skryť“. |
+| Produkty | Odkazy „Vybrať všetko / Zrušiť výber“ v lište výberu | Skryté (nie sú v návrhu), výber cez zaškrtávacie pole v hlavičke. |
+| Produkty (mobil) | Filtre | Skryté, návrh ich na mobile nemá; ostávajú čipy. |
+| Produkty | Rýchla úprava v menu riadka | Odstránená z menu; ostáva kliknutím na cenu alebo sklad. |
+| Produkty | Duplikovať produkt | Pridané do menu riadka (kópia je skrytá, bez kódu a so skladom 0). |
+| Produkty (PC) | Voľba zoskupenia | Skrytá; zoskupenie podľa skladu iba na mobile podľa návrhu. |

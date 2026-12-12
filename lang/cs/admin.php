@@ -1633,6 +1633,7 @@ return [
         'no' => 'Ne',
         'usage' => 'Použití',
         'warnings' => 'Upozornění',
+        'warnings_short' => 'Upoz.',
         'no_warnings' => 'Bez upozornění',
         'warnings_count' => '{1} :count upozornění|[2,4] :count upozornění|[0,*] :count upozornění',
         'missing_translation' => 'Chybí překlad: :locales',

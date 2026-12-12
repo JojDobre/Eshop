@@ -1633,6 +1633,7 @@ return [
         'no' => 'No',
         'usage' => 'Usage',
         'warnings' => 'Warnings',
+        'warnings_short' => 'Warn.',
         'no_warnings' => 'No warnings',
         'warnings_count' => '{1} :count warning|[0,*] :count warnings',
         'missing_translation' => 'Missing translation: :locales',

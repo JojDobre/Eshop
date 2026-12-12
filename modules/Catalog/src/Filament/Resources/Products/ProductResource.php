@@ -617,6 +617,12 @@ class ProductResource extends Resource
                     ->query(fn ($query, array $data) => filled($data['value'] ?? null)
                         ? $query->whereHas('customFieldValues', fn ($values) => $values->where('custom_field_id', $data['value']))
                         : $query),
+                // Produkty typu (odkaz „Zobraziť produkty“ zo zoznamu typov produktov).
+                SelectFilter::make('product_type_id')->label(__('catalog::admin.product_type.plural'))
+                    ->relationship('productType', 'name')
+                    ->getOptionLabelFromRecordUsing(fn (ProductType $record) => $record->name)
+                    ->visible(fn () => CatalogFeatures::enabled('product_types'))
+                    ->preload(),
                 TernaryFilter::make('is_visible')->label($t('is_visible')),
                 Filter::make('sold_out')->label($t('sold_out'))
                     ->query(fn (Builder $query) => $query->where('track_stock', true)->where('stock_quantity', '<=', 0)),

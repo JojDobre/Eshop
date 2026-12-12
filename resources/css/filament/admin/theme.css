@@ -10805,3 +10805,255 @@ a.admin-record-heading-item.is-link {
         row-gap: 0.875rem;
     }
 }
+
+/* ==========================================================================
+   Sklady (F-Sklady): ikona upozornenia za názvom, karty Na sklade / Šarže v úprave,
+   riadok „Zásoby v tomto sklade · Otvoriť“, názov a kód 1fr + 110 px.
+   ========================================================================== */
+.admin-initials-title .admin-inline-warn {
+    display: inline-flex;
+    margin-left: 0.375rem;
+    vertical-align: -0.125rem;
+    color: #d97706;
+}
+
+.admin-panel-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+}
+
+.admin-panel-stats > div {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.875rem;
+    background: #f4f5f8;
+}
+
+.admin-panel-stats span {
+    font-size: 0.78125rem;
+    line-height: 1.125rem;
+    color: var(--admin-muted);
+}
+
+.admin-panel-stats strong {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.6875rem;
+    color: var(--admin-text);
+}
+
+.admin-panel-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.75rem;
+    box-shadow: inset 0 0 0 1px var(--admin-line);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--admin-text);
+}
+
+.admin-panel-link svg {
+    flex: none;
+    color: var(--admin-muted);
+}
+
+.admin-panel-link span {
+    flex: 1;
+}
+
+.admin-panel-link b {
+    font-weight: 600;
+    color: var(--primary-600);
+}
+
+@media (min-width: 48rem) {
+    .admin-pair-code > .fi-sc:has(> .fi-grid-col:nth-child(2):not(.fi-hidden)) {
+        grid-template-columns: minmax(0, 1fr) 6.875rem;
+        column-gap: 0.625rem;
+    }
+}
+
+.dark .admin-panel-stats > div {
+    background: var(--admin-input);
+}
+
+/* Sklady: riadok 64 px, prvý stĺpec odsadený 16 px, dlaždica s polomerom 11 a písmom 12,5 px. */
+:is(.fi-resource-warehouses) .fi-ta-table:not(.admin-compact) :is(td, th):first-child {
+    padding-inline-start: 1rem;
+}
+
+:is(.fi-resource-warehouses, .fi-resource-product-types) .fi-ta-table:not(.admin-compact) .fi-ta-row > td {
+    height: 4rem;
+}
+
+:is(.fi-resource-warehouses, .fi-resource-product-types) .admin-initials-tile {
+    border-radius: 0.6875rem;
+    font-size: 0.78125rem;
+}
+
+/* Poradie výdaja sa mení v ponuke triedenia (F-Sklady má v lište iba „Najnovšie“). */
+.fi-resource-warehouses .fi-ta-header-toolbar > .fi-ta-actions {
+    display: none;
+}
+
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .fi-resource-warehouses .fi-ta-table {
+        table-layout: fixed;
+    }
+
+    .fi-resource-warehouses .fi-ta-table th.fi-ta-header-cell-lots-sum-quantity,
+    .fi-resource-warehouses .fi-ta-table th.fi-ta-header-cell-is-active {
+        width: 7.125rem !important;
+    }
+}
+
+/* F-T-Sklady: na tablete je triedenie iba ikona. */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .fi-resource-warehouses .admin-list-sort-btn > span {
+        display: none;
+    }
+}
+
+/* F-M-Sklady: zoznam bez hlavičky poradia, preto 12 px pod vyhľadávaním. */
+@media (max-width: 47.99rem) {
+    .fi-resource-warehouses .fi-ta-content-ctn {
+        margin-top: 0.75rem;
+    }
+}
+
+@media (min-width: 80rem) {
+    .admin-desktop-hidden { display: none !important; }
+}
+
+/* Typy produktov (F-TypyProduktov): náhľad ceny v paneli, upozornenie s odkazom, jednotka na 4 stĺpce. */
+.admin-pt-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.875rem;
+    background: #f4f5f8;
+}
+
+.admin-pt-preview > div {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-pt-preview strong {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.375rem;
+}
+
+.admin-pt-preview > div > span {
+    font-size: 0.78125rem;
+    line-height: 1.125rem;
+    color: var(--admin-muted, #6b7280);
+}
+
+.admin-pt-preview-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 2rem;
+    padding: 0 0.875rem;
+    border-radius: 0.5625rem;
+    background: var(--primary-600);
+    color: #ffffff;
+    font-size: 0.78125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.admin-panel-warning {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.75rem;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+}
+
+.admin-panel-warning > svg {
+    flex: none;
+}
+
+.admin-panel-warning > span {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-panel-warning > a {
+    font-weight: 600;
+    color: var(--primary-600);
+}
+
+.admin-side-panel-body .admin-seg-4.fi-fo-toggle-buttons.fi-btn-group {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 0.6875rem;
+}
+
+.admin-side-panel-body .admin-seg-4.fi-fo-toggle-buttons.fi-btn-group .fi-btn {
+    height: 2rem;
+    border-radius: 0.5rem;
+}
+
+/* Doprava/Jedinečný: ikona 15 px a medzera 6 px ako v návrhu. */
+.admin-pt-yn .fi-ta-text-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+}
+
+.admin-pt-yn .fi-ta-text-item .fi-icon {
+    width: 0.9375rem;
+    height: 0.9375rem;
+}
+
+.fi-resource-product-types .fi-ta-table:not(.admin-compact) {
+    table-layout: fixed;
+}
+
+.fi-resource-product-types .fi-ta-table:not(.admin-compact) th.fi-ta-header-cell-products-count {
+    width: 7.75rem !important;
+}
+
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .fi-resource-product-types .fi-ta-table {
+        table-layout: fixed;
+    }
+
+    .fi-resource-product-types .fi-ta-table th.fi-ta-header-cell-requires-shipping {
+        width: 5.875rem !important;
+    }
+
+    /* Na tablete je v lište iba vyhľadávanie (F-T-TypyProduktov). */
+    .fi-resource-product-types .admin-reorder-hint {
+        display: none;
+    }
+}
+
+@media (max-width: 47.99rem) {
+    .fi-resource-product-types .fi-ta-content-ctn {
+        margin-top: 0.75rem;
+    }
+
+    /* F-M-TypyProduktov: bez hlavičky poradia a bez úchytov (poradie sa mení na počítači). */
+    .fi-resource-product-types .fi-ta-header-toolbar > .fi-ta-actions,
+    .fi-resource-product-types .fi-ta-table.admin-compact > tbody > tr.fi-ta-row:has(.admin-mrow) > td.admin-drag-cell.fi-ta-cell {
+        display: none !important;
+    }
+}

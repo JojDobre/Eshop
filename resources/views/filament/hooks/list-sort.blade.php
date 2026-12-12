@@ -27,5 +27,14 @@
                 </x-filament::dropdown.list.item>
             @endforeach
         </x-filament::dropdown.list>
+
+        {{-- Zoznam s poradím (napr. poradie výdaja skladov): prepnutie do režimu presúvania. --}}
+        @if ($reorderLabel ?? null)
+            <x-filament::dropdown.list>
+                <x-filament::dropdown.list.item tag="button" x-on:click="$wire.toggleTableReordering(); close()">
+                    {{ $reorderLabel }}
+                </x-filament::dropdown.list.item>
+            </x-filament::dropdown.list>
+        @endif
     </x-filament::dropdown>
 </div>

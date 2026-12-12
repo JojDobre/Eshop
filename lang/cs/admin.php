@@ -1418,6 +1418,7 @@ return [
         'warehouse' => [
             'add' => 'Přidat sklad',
             'edit' => 'Upravit sklad',
+            'delete' => 'Odstranit sklad',
         ],
         'stock_lot' => [
             'add' => 'Příjem zboží',
@@ -1466,6 +1467,7 @@ return [
         'product_type' => [
             'add' => 'Přidat typ',
             'edit' => 'Upravit typ',
+            'delete' => 'Odstranit typ',
         ],
         'post_category' => [
             'add' => 'Přidat kategorii',

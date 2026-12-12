@@ -81,3 +81,11 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Výrobcovia | Poradie výrobcov | Nový stĺpec `position` (migrácia); poradie sa mení potiahnutím a platí aj vo výbere výrobcu pri produkte. |
 | Výrobcovia | Web bez „https://“ | Dá sa zadať „vyrobca.sk“ ako v návrhu; uloží sa s „https://“. |
 | Výrobcovia | „Zobraziť produkty“ v menu riadka, „Doplniť adresu“ a „Priradiť produkty“ v upozornení | Filter produktov podľa výrobcu (nový), úprava v paneli, zoznam produktov. |
+| Sklady | Poradie výdaja | V ponuke triedenia sú „Poradie výdaja“ a „Zmeniť poradie výdaja“ (presúvanie riadkov); návrh má iba „Najnovšie“. |
+| Sklady | Text pri prepínači Aktívny | „Z vypnutého skladu sa v obchode nepredáva“ namiesto „Do vypnutého skladu sa nedá prijať tovar“, lebo tak to naozaj funguje. |
+| Sklady | Riadok Preklady pri úprave | Názov skladu sa prekladá; pri pridávaní sa riadok nezobrazuje (ako v návrhu). |
+| Sklady | „Odstrániť sklad“ | Ponúka sa iba pri sklade bez zásob, ak existuje ďalší sklad (inak by sa stratili šarže). |
+| Sklady | „Zobraziť zásoby“ v menu riadka | Otvorí Zásoby a šarže filtrované na sklad. |
+| Typy produktov | Vlastné polia typu | Zbalený riadok v paneli (v návrhu nie je); pole Poradie nahradilo potiahnutie riadku. |
+| Typy produktov | Preklady pri pridávaní | Ak obchod nemá automatický preklad, riadok ukazuje jazyky namiesto „Preloží sa po uložení“. |
+| Typy produktov | Filter produktov podľa typu | Nový filter v Produktoch pre „Zobraziť produkty“ v menu riadka. |

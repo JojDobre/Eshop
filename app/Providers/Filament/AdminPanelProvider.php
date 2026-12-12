@@ -120,6 +120,20 @@ class AdminPanelProvider extends PanelProvider
 
                 return $page ? view('filament.hooks.list-sort', ['sorts' => $page::listSorts()]) : '';
             })
+            // Tabuľka bez filtrov a správcu stĺpcov (F-Sklady): miesto pre tlačidlá vpravo sa nevykreslí, triedenie ide za vyhľadávanie.
+            ->renderHook(TablesRenderHook::TOOLBAR_SEARCH_AFTER, function (array $scopes) {
+                $page = collect($scopes)->first(fn (string $scope) => in_array(HasListSort::class, class_uses_recursive($scope), true));
+                $table = Livewire::current();
+
+                if (! $page || ! $table instanceof HasTable || $table->getTable()->isFilterable() || $table->getTable()->hasColumnManager()) {
+                    return '';
+                }
+
+                return view('filament.hooks.list-sort', [
+                    'sorts' => $page::listSorts(),
+                    'reorderLabel' => $table->getTable()->isReorderable() && method_exists($table, 'reorderLabel') ? $table->reorderLabel() : null,
+                ]);
+            })
             // Tabuľky s úchytom na presúvanie: namiesto prepínača režimu radenia nápoveda „Poradie zmeníte potiahnutím“.
             ->renderHook(TablesRenderHook::TOOLBAR_REORDER_TRIGGER_BEFORE, function () {
                 $table = Livewire::current();

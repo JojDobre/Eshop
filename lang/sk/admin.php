@@ -1459,6 +1459,7 @@ return [
         'warehouse' => [
             'add' => 'Pridať sklad',
             'edit' => 'Upraviť sklad',
+            'delete' => 'Odstrániť sklad',
         ],
         'stock_lot' => [
             'add' => 'Príjem tovaru',
@@ -1507,6 +1508,7 @@ return [
         'product_type' => [
             'add' => 'Pridať typ',
             'edit' => 'Upraviť typ',
+            'delete' => 'Odstrániť typ',
         ],
         'post_category' => [
             'add' => 'Pridať kategóriu',

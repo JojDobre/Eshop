@@ -1418,6 +1418,7 @@ return [
         'warehouse' => [
             'add' => 'Add warehouse',
             'edit' => 'Edit warehouse',
+            'delete' => 'Delete warehouse',
         ],
         'stock_lot' => [
             'add' => 'Receive stock',
@@ -1466,6 +1467,7 @@ return [
         'product_type' => [
             'add' => 'Add type',
             'edit' => 'Edit type',
+            'delete' => 'Delete type',
         ],
         'post_category' => [
             'add' => 'Add category',

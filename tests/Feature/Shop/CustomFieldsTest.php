@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Shop;
 
+use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 use Modules\Catalog\CustomFields\CustomField;
 use Modules\Catalog\CustomFields\CustomFieldType;
@@ -135,5 +136,21 @@ class CustomFieldsTest extends ShopTestCase
 
         $this->assertDatabaseHas('custom_fields', ['key' => 'rozmery', 'unit' => 'cm', 'entity' => 'product']);
         $this->get('/admin/custom-fields')->assertOk()->assertSee('Rozmery');
+    }
+
+    public function test_custom_field_can_be_duplicated_and_shows_unused_warning(): void
+    {
+        $this->actingAs($this->superAdmin());
+        $field = CustomField::query()->create(['name' => 'Materiál', 'type' => CustomFieldType::Select, 'options' => [['label' => 'Sklo']]]);
+
+        Livewire::test(ManageCustomFields::class)
+            ->callAction(TestAction::make('replicate')->table($field))
+            ->assertHasNoErrors();
+
+        $this->assertSame(2, CustomField::query()->where('type', 'select')->count());
+        $this->assertSame(2, CustomField::query()->distinct()->count('key'));
+
+        // Parameter, ktorý nevyplnil žiadny produkt, má upozornenie s odkazom na produkty.
+        $this->get('/admin/custom-fields')->assertOk()->assertSee(__('catalog::admin.custom_fields.unused_warning'));
     }
 }

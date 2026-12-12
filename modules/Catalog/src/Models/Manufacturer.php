@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $website
  * @property string|null $eu_responsible_person
  * @property string|null $safety_info
+ * @property int $position
  */
 class Manufacturer extends Model
 {
@@ -25,6 +26,16 @@ class Manufacturer extends Model
 
     /** @var list<string> */
     public array $translatable = ['safety_info'];
+
+    protected static function booted(): void
+    {
+        // Nový výrobca na koniec poradia.
+        static::creating(function (Manufacturer $manufacturer): void {
+            if ((int) $manufacturer->position === 0) {
+                $manufacturer->position = (int) static::query()->max('position') + 1;
+            }
+        });
+    }
 
     /**
      * @return HasMany<Product, $this>

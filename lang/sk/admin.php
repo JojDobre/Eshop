@@ -1485,6 +1485,8 @@ return [
         'custom_field' => [
             'add' => 'Pridať parameter',
             'edit' => 'Upraviť parameter',
+            'new' => 'Nový parameter',
+            'delete' => 'Odstrániť parameter',
         ],
         'availability_status' => [
             'add' => 'Pridať stav',
@@ -1495,6 +1497,8 @@ return [
         'manufacturer' => [
             'add' => 'Pridať výrobcu',
             'edit' => 'Upraviť výrobcu',
+            'new' => 'Nový výrobca',
+            'delete' => 'Odstrániť výrobcu',
         ],
         'customer_group' => [
             'add' => 'Pridať skupinu',

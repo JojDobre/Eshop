@@ -15,6 +15,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -60,7 +61,7 @@ final class TranslationFields
      *
      * @param  Closure(string): Field  $factory
      */
-    public static function rows(string $attribute, Closure $factory, bool $collapsedBelowDesktop = false): Section
+    public static function rows(string $attribute, Closure $factory, bool $collapsedBelowDesktop = false, bool $collapsed = false): Section
     {
         $locales = app(ShopLocales::class);
         $translator = self::translator();
@@ -87,6 +88,15 @@ final class TranslationFields
                         : __($translator !== null ? 'admin.translations.auto_placeholder' : 'admin.translations.empty_placeholder')),
                 self::otherLocales(),
             ));
+
+        // Zbalený riadok „Preklady“ na všetkých šírkach (F-Vyrobcovia): popis s jazykmi alebo „Preloží sa po uložení“.
+        if ($collapsed) {
+            return $section->extraAttributes(['class' => 'admin-tr-rows admin-acc'])
+                ->collapsible()->collapsed()->icon(Heroicon::OutlinedLanguage)
+                ->description(fn (?Model $record) => $record === null && $translator !== null
+                    ? __('admin.translations.collapsed_auto')
+                    : self::otherLocalesLabel());
+        }
 
         // Tablet a mobil (napr. F-T-Stavy): zbalený riadok „Preklady“ s popisom a šípkou; na PC CSS riadky vždy ukáže.
         return $collapsedBelowDesktop
@@ -165,6 +175,18 @@ final class TranslationFields
         $locales = app(ShopLocales::class);
 
         return array_values(array_filter($locales->enabled(), fn (string $locale) => $locale !== $locales->default()));
+    }
+
+    /** Ostatné jazyky obchodu v jazyku administrácie („Čeština, angličtina“); bez rozšírenia intl názvy z konfigurácie. */
+    public static function otherLocalesLabel(): string
+    {
+        $locales = app(ShopLocales::class);
+
+        return Str::ucfirst(Str::lower(collect(self::otherLocales())
+            ->map(fn (string $locale) => class_exists(\Locale::class)
+                ? \Locale::getDisplayLanguage($locale, app()->getLocale())
+                : $locales->label($locale))
+            ->implode(', ')));
     }
 
     /** Strojový prekladač, ak je modul zapnutý a nastavený. */

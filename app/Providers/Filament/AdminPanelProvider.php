@@ -125,7 +125,7 @@ class AdminPanelProvider extends PanelProvider
                 $table = Livewire::current();
 
                 return $table instanceof HasTable && $table->getTable()->getColumn('admin_drag') !== null && ! $table->isTableReordering()
-                    ? new HtmlString('<span class="admin-reorder-hint">'.e(__('admin.list.reorder_hint')).'</span>'
+                    ? new HtmlString('<span class="admin-reorder-hint">'.e(method_exists($table, 'reorderHint') ? $table->reorderHint() : __('admin.list.reorder_hint')).'</span>'
                         .'<span class="admin-mrow-head"><span>'.e(__('admin.list.order_in_shop')).'</span><span>'.e(__('admin.list.reorder_hint_mobile')).'</span></span>')
                     : '';
             })

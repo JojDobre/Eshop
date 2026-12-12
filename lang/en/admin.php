@@ -1444,6 +1444,8 @@ return [
         'custom_field' => [
             'add' => 'Add parameter',
             'edit' => 'Edit parameter',
+            'new' => 'New parameter',
+            'delete' => 'Delete parameter',
         ],
         'availability_status' => [
             'add' => 'Add status',
@@ -1454,6 +1456,8 @@ return [
         'manufacturer' => [
             'add' => 'Add manufacturer',
             'edit' => 'Edit manufacturer',
+            'new' => 'New manufacturer',
+            'delete' => 'Delete manufacturer',
         ],
         'customer_group' => [
             'add' => 'Add group',

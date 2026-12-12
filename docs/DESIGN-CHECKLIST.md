@@ -71,4 +71,13 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Stavy | „Zobraziť produkty“ v menu riadka | Otvorí Produkty s novým filtrom podľa stavu dostupnosti (filter pridaný medzi filtre produktov). |
 | Stavy | Odkaz „Priradiť produkty“ v upozornení | Otvorí zoznam produktov (stav sa priraďuje v produkte). |
 | Stavy (tablet, mobil) | Popis pod „Preklady“ | Bez prekladača „Prázdne = text v predvolenom jazyku“, s prekladačom „Preloží sa po uložení“ ako v návrhu. |
-| Štítky, Stavy | Odkaz „Preložiť“ v upozornení | Otvorí záznam v paneli (adresa `?edit=ID`). |
+| Štítky, Stavy, Parametre | Odkaz „Preložiť“ v upozornení | Otvorí záznam v paneli (adresa `?edit=ID`). |
+| Parametre | Riadok „Zobrazenie“ obsahuje doterajšie nastavenia | Miesto zobrazenia, zobraziť zákazníkom, skupina, nápoveda, najlepšia hodnota v porovnávači, hodnota v každom jazyku a „Pre“ (pri funkcii Vlastné polia pre ďalšie objekty). |
+| Parametre | Riadok „Preklady“ | Pri úprave výber jazyka, v ktorom sa upravuje názov, nápoveda a možnosti; pri pridaní „Preklady doplníte po uložení“ (obchod nemá automatický preklad pri uložení). |
+| Parametre (tablet) | Prepínač „Povinný“ | V F-T-Parametre chýba, ponechaný ako na PC a mobile (inak by sa na tablete nedal nastaviť). |
+| Parametre (mobil) | Pole „Jednotka“ vedľa typu | V F-M-Parametre-uprava chýba, ponechané ako na PC (inak by sa na mobile nedala zmeniť). |
+| Parametre | Poradie možností | Čipy sa nedajú presúvať; nová možnosť sa pridá na koniec. |
+| Parametre | Typy mimo návrhu | Dlhý text, viacnásobný výber, dátum a odkaz majú vlastnú ikonu a farbu dlaždice v štýle návrhu. |
+| Výrobcovia | Poradie výrobcov | Nový stĺpec `position` (migrácia); poradie sa mení potiahnutím a platí aj vo výbere výrobcu pri produkte. |
+| Výrobcovia | Web bez „https://“ | Dá sa zadať „vyrobca.sk“ ako v návrhu; uloží sa s „https://“. |
+| Výrobcovia | „Zobraziť produkty“ v menu riadka, „Doplniť adresu“ a „Priradiť produkty“ v upozornení | Filter produktov podľa výrobcu (nový), úprava v paneli, zoznam produktov. |

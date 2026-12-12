@@ -80,6 +80,51 @@ final class AdminColumns
             ->extraCellAttributes(['data-mobile' => 'hidden']);
     }
 
+    /** Iniciály názvu (najviac dve písmená), napr. „Keramika Modra“ → „KM“. */
+    public static function initials(string $name): string
+    {
+        $parts = preg_split('/\s+/u', trim($name)) ?: [];
+
+        return mb_strtoupper(collect($parts)->filter()->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('')) ?: '?';
+    }
+
+    /**
+     * Farby dlaždice podľa poradia (indigo, tyrkys, zelená, ružová, oranžová, fialová) ako v F-Vyrobcovia.
+     *
+     * @return array{bg: string, fg: string}
+     */
+    public static function paletteTone(int $index): array
+    {
+        $tones = [
+            ['bg' => '#eef2ff', 'fg' => '#4f46e5'],
+            ['bg' => '#ecfeff', 'fg' => '#0891b2'],
+            ['bg' => '#ecfdf5', 'fg' => '#059669'],
+            ['bg' => '#fdf2f8', 'fg' => '#db2777'],
+            ['bg' => '#fff7ed', 'fg' => '#ea580c'],
+            ['bg' => '#f5f3ff', 'fg' => '#7c3aed'],
+        ];
+
+        return $tones[(($index % 6) + 6) % 6];
+    }
+
+    /**
+     * Názov s dlaždicou iniciál a údajom pod ním (výrobca, sklad): dlaždica 36 px s polomerom 10, medzera 12 px.
+     *
+     * @param  Closure(Model): string  $meta
+     */
+    public static function initialsName(string $name, string $label, Closure $meta): TextColumn
+    {
+        return TextColumn::make($name)->label($label)
+            ->formatStateUsing(function (Model $record) use ($name, $meta) {
+                $tone = self::paletteTone((int) $record->getKey() - 1);
+
+                return new HtmlString('<span class="admin-initials-name"><span class="admin-initials-tile" style="background:'.$tone['bg'].';color:'.$tone['fg'].'">'
+                    .e(self::initials((string) $record->{$name})).'</span><span class="admin-initials-text"><span class="admin-initials-title">'
+                    .e((string) $record->{$name}).'</span><span class="admin-initials-meta">'.e($meta($record)).'</span></span></span>');
+            })
+            ->extraCellAttributes(['data-mobile' => 'hidden']);
+    }
+
     /** Farebná vzorka s hex kódom. */
     public static function swatch(string $name, string $label): TextColumn
     {

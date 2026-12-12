@@ -30,6 +30,22 @@ class ManageCustomFields extends ManageRecords
         return ['catalog::admin.custom_fields.summary', 'catalog::admin.custom_fields.hint'];
     }
 
+    /** Parametre s upozornením (mobilný podnadpis „2 potrebujú pozornosť“). */
+    protected function attentionCount(): ?int
+    {
+        return CustomField::query()
+            ->when(! CatalogFeatures::enabled('extra_custom_fields'), fn ($query) => $query->where('entity', CustomField::PRODUCT))
+            ->withCount('values')->get()
+            ->filter(fn (CustomField $field) => CustomFieldResource::warnings($field) !== [])
+            ->count();
+    }
+
+    /** Nápoveda v lište zoznamu (F-Parametre). */
+    public function reorderHint(): string
+    {
+        return __('catalog::admin.custom_fields.reorder_hint');
+    }
+
     protected function panelName(): string
     {
         return 'custom_field';

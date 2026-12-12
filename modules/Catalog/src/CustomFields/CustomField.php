@@ -5,6 +5,7 @@ namespace Modules\Catalog\CustomFields;
 use App\Core\Content\HasContentTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -73,7 +74,15 @@ class CustomField extends Model
     {
         static::saving(function (CustomField $field): void {
             if (blank($field->key)) {
-                $field->key = Str::slug((string) $field->getTranslation('name', $field->getLocale(), false), '_') ?: 'field';
+                $base = Str::slug((string) $field->getTranslation('name', $field->getLocale(), false), '_') ?: 'field';
+                $key = $base;
+
+                // Jedinečný kľúč v rámci objektu (napr. pri duplikovaní parametra „material_2“).
+                for ($i = 2; static::query()->where('entity', $field->entity)->where('key', $key)->exists(); $i++) {
+                    $key = $base.'_'.$i;
+                }
+
+                $field->key = $key;
             }
 
             // Kľúče možností sa vytvoria z názvov (pri zmene názvu sa kľúč nemení, hodnoty zostanú platné).
@@ -108,6 +117,16 @@ class CustomField extends Model
         }
 
         return [];
+    }
+
+    /**
+     * Vyplnené hodnoty parametra (pri produktoch, kategóriách…).
+     *
+     * @return HasMany<CustomFieldValue, $this>
+     */
+    public function values(): HasMany
+    {
+        return $this->hasMany(CustomFieldValue::class);
     }
 
     /**

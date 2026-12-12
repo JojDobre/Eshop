@@ -1444,6 +1444,8 @@ return [
         'custom_field' => [
             'add' => 'Přidat parametr',
             'edit' => 'Upravit parametr',
+            'new' => 'Nový parametr',
+            'delete' => 'Odstranit parametr',
         ],
         'availability_status' => [
             'add' => 'Přidat stav',
@@ -1454,6 +1456,8 @@ return [
         'manufacturer' => [
             'add' => 'Přidat výrobce',
             'edit' => 'Upravit výrobce',
+            'new' => 'Nový výrobce',
+            'delete' => 'Odstranit výrobce',
         ],
         'customer_group' => [
             'add' => 'Přidat skupinu',

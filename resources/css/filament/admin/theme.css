@@ -9815,6 +9815,19 @@ a.admin-record-heading-item.is-link {
     .fi-resource-availability-statuses .fi-ta-table th.fi-ta-header-cell-warnings {
         width: 3.625rem !important;
     }
+
+    /* Výrobcovia na tablete (F-T-Vyrobcovia): Produkty 114, Upoz. 58. */
+    .fi-resource-manufacturers .fi-ta-table {
+        table-layout: fixed;
+    }
+
+    .fi-resource-manufacturers .fi-ta-table th.fi-ta-header-cell-products-count {
+        width: 7.125rem !important;
+    }
+
+    .fi-resource-manufacturers .fi-ta-table th.fi-ta-header-cell-warnings {
+        width: 3.625rem !important;
+    }
 }
 
 /* ==========================================================================
@@ -10104,6 +10117,7 @@ a.admin-record-heading-item.is-link {
 
     /* Polia 44 px so zaoblením 12 px. */
     .admin-side-panel-body .fi-fo-text-input.fi-input-wrp,
+    .admin-side-panel-body .fi-fo-select.fi-input-wrp,
     .admin-side-panel-body .fi-fo-select .fi-input-wrp {
         min-height: 2.75rem;
         border-radius: 0.75rem;
@@ -10364,6 +10378,78 @@ a.admin-record-heading-item.is-link {
     }
 }
 
+/* Zbalený riadok (.acc v návrhu) na všetkých šírkach, napr. „Zobrazenie“ a „Preklady“ v F-Parametre. */
+.admin-acc > .fi-section {
+    gap: 0;
+    border-top: 1px solid var(--admin-line-soft);
+    border-bottom: 1px solid var(--admin-line-soft);
+}
+
+.admin-acc .fi-section-header-text-ctn {
+    gap: 0;
+}
+
+.admin-acc > .fi-section > .fi-section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6875rem 0;
+}
+
+.admin-acc > .fi-section > .fi-section-header > .fi-icon {
+    width: 1.0625rem;
+    height: 1.0625rem;
+    color: var(--admin-muted);
+}
+
+.admin-acc .fi-section-header-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-acc .fi-section-header-heading {
+    font-size: inherit;
+    font-weight: 500;
+    line-height: 1.25rem;
+}
+
+.admin-acc .fi-section-header-description {
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.78125rem;
+    line-height: 1.125rem;
+    color: var(--admin-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Zbalené: bez odkazu „Preložiť automaticky“ (ten je až po rozbalení). */
+.admin-acc > .fi-section.fi-collapsed .fi-section-header-after-ctn {
+    display: none;
+}
+
+.admin-acc > .fi-section > .fi-section-header > .fi-section-collapse-btn {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    padding: 0;
+    color: #c0c4cc;
+    rotate: 180deg;
+}
+
+.admin-acc > .fi-section.fi-collapsed > .fi-section-header > .fi-section-collapse-btn {
+    rotate: 90deg;
+}
+
+.admin-acc > .fi-section > .fi-section-header > .fi-section-collapse-btn .fi-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.admin-acc > .fi-section > .fi-section-content-ctn {
+    padding-bottom: 0.75rem;
+}
+
 /* Mobil: posledný riadok „+ Nový …“ (56 px, fialový text, dlaždica #eef2ff). */
 .admin-mrow-new {
     display: none;
@@ -10411,4 +10497,311 @@ a.admin-record-heading-item.is-link {
 /* F-M-Stitky má riadok „Nový štítok“ o 2 px vyšší. */
 .fi-resource-product-labels .fi-ta-ctn:has(.fi-ta-table.admin-compact) .admin-mrow-new {
     min-height: 3.625rem;
+}
+
+/* ==========================================================================
+   Parametre (F-Parametre, F-T-Parametre, F-M-Parametre)
+   ========================================================================== */
+
+/* Zbalené riadky idú tesne pod sebou: deliaca čiara hore, posledný má čiaru aj dole. */
+.admin-acc > .fi-section {
+    border-bottom: 0 !important;
+}
+
+.fi-grid-col:has(> .fi-sc-component > .admin-acc) + .fi-grid-col:has(> .fi-sc-component > .admin-acc) {
+    margin-top: -0.875rem;
+}
+
+.fi-grid-col:has(> .fi-sc-component > .admin-acc):not(:has(~ .fi-grid-col:not(.fi-hidden))) .admin-acc > .fi-section {
+    border-bottom: 1px solid var(--admin-line-soft) !important;
+}
+
+/* Typ hodnoty a jednotka v jednom riadku (.admin-panel-pair): 1fr + 96 px, medzera 10 px. */
+.admin-pair > .fi-grid:has(> .fi-grid-col:nth-child(2):not(.fi-hidden)) {
+    grid-template-columns: minmax(0, 1fr) 6rem !important;
+    column-gap: 0.625rem !important;
+}
+
+.admin-pair > .fi-sc:not(:has(> .fi-grid-col:nth-child(2):not(.fi-hidden))) {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* Názov parametra a pod ním ikona s typom hodnoty. */
+.admin-cf-name {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-cf-title {
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: var(--admin-text);
+}
+
+.admin-cf-type {
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+    font-size: 0.78125rem;
+    line-height: 1.125rem;
+    color: var(--admin-muted);
+    white-space: nowrap;
+}
+
+.admin-cf-entity .fi-ta-text-item-label,
+.admin-cf-entity .fi-ta-text {
+    font-size: 0.84375rem;
+}
+
+.admin-cf-filter svg {
+    display: block;
+    margin-inline: auto;
+}
+
+.admin-cf-funnel {
+    color: #4f46e5;
+}
+
+.admin-cf-nofilter {
+    color: #d1d5db;
+}
+
+/* Možnosti ako čipy (28 px, polomer 8, krížik 12 px #c0c4cc) a čip „+ Pridať“ vo farbe akcentu. */
+.admin-cf-options > .fi-section {
+    gap: 0.375rem;
+}
+
+.admin-cf-options .fi-section-header-heading {
+    font-size: 0.8125rem;
+}
+
+.admin-cf-options .fi-fo-repeater {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.admin-cf-options .fi-fo-repeater-items {
+    display: contents;
+}
+
+.admin-cf-options .fi-fo-repeater-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.75rem;
+    padding: 0 0.375rem 0 0.625rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--admin-surface);
+    box-shadow: inset 0 0 0 1px var(--admin-line);
+    font-size: 0.8125rem;
+}
+
+.admin-cf-options .fi-fo-repeater-item-header {
+    order: 2;
+    padding: 0;
+    border: 0;
+}
+
+.admin-cf-options .fi-fo-repeater-item-header-end-actions {
+    margin: 0;
+}
+
+.admin-cf-options .fi-fo-repeater-item-header .fi-icon-btn {
+    width: auto;
+    height: auto;
+    margin: 0;
+    color: #c0c4cc;
+}
+
+.admin-cf-options .fi-fo-repeater-item-header .fi-icon-btn .fi-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+.admin-cf-options .fi-fo-repeater-item-content {
+    padding: 0;
+    border: 0;
+}
+
+.admin-cf-options .fi-fo-repeater-item .fi-input-wrp {
+    min-height: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.admin-cf-options .fi-fo-repeater-item .fi-input {
+    field-sizing: content;
+    min-width: 2.5rem;
+    height: 1.75rem;
+    min-height: 0;
+    padding: 0;
+    font-size: 0.8125rem;
+    line-height: 1.75rem;
+    background: none;
+}
+
+.admin-cf-options .fi-fo-repeater-add {
+    display: flex;
+    width: auto;
+    margin: 0;
+}
+
+.admin-cf-options .fi-fo-repeater-add .fi-btn {
+    gap: 0.375rem;
+    height: 1.75rem;
+    min-height: 0;
+    padding: 0 0.625rem;
+    border-radius: 0.5rem;
+    background: var(--admin-surface);
+    box-shadow: inset 0 0 0 1px var(--primary-600, #4f46e5);
+    color: var(--primary-600, #4f46e5);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.admin-cf-options .fi-fo-repeater-add .fi-btn .fi-icon {
+    width: 0.8125rem;
+    height: 0.8125rem;
+    color: inherit;
+}
+
+/* Nápoveda pod poľom v paneli (F-Vyrobcovia „Zobrazí sa zákazníkom…“): 12,5 px, 6 px pod poľom. */
+.admin-side-panel-body .fi-fo-field:not(:has(.fi-fo-toggle)) .fi-fo-field-content-col .fi-sc-text {
+    display: block;
+    margin-top: 0.375rem;
+    font-size: 0.78125rem;
+    line-height: 1.125rem;
+}
+
+/* Nápoveda pod zamknutým typom hodnoty (F-Parametre): 12 px, 4 px pod poľom. */
+.admin-side-panel-body .admin-pair .fi-fo-field .fi-fo-field-content-col .fi-sc-text {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.0625rem;
+}
+
+/* Typ hodnoty: ikona 15 px vo farbe textu 13 px od okraja, text 8 px za ňou (F-Parametre). */
+.admin-pair .fi-input-wrp-prefix {
+    padding-inline: 0.75rem 0;
+}
+
+.admin-pair .fi-input-wrp-prefix .fi-icon {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    color: var(--admin-text);
+}
+
+.admin-pair .fi-input-wrp-prefix + .fi-input-wrp-content-ctn .fi-select-input-btn {
+    padding-inline-start: 0.5rem;
+}
+
+.admin-pair .fi-disabled .fi-input-wrp-prefix .fi-icon,
+.admin-pair .fi-disabled .fi-input-wrp-suffix .fi-icon {
+    color: var(--admin-muted);
+}
+
+/* Pridanie v stálom paneli (PC, tablet): krížik je skrytý, ako v návrhu (na mobile list sa zatvára krížikom). */
+@media (min-width: 48rem) {
+    .admin-side-panel:not(.is-editing) .admin-side-panel-close {
+        visibility: hidden;
+    }
+}
+
+/* Tablet a mobil (F-T-Parametre): „Možnosti“ ako zbalený riadok pod prepínačmi, tesne nad „Zobrazenie“. */
+@media (max-width: 79.99rem) {
+    .fi-grid-col:has(> .fi-sc-component > .admin-cf-options) {
+        order: 1;
+    }
+
+    .fi-grid-col:has(> .fi-sc-component > .admin-acc) {
+        order: 2;
+    }
+
+    .admin-cf-options > .fi-section {
+        border-bottom: 0 !important;
+    }
+
+    .fi-grid:has(> .fi-grid-col > .fi-sc-component > .admin-cf-options) > .fi-grid-col:has(> .fi-sc-component > .admin-cf-display) {
+        margin-top: -0.875rem;
+    }
+}
+
+/* Zamknutý typ hodnoty pri úprave: svetlé pozadie, tlmený text a zámok 14 px namiesto šípky. */
+.admin-pair .fi-input-wrp.fi-disabled {
+    background: #fafbfc;
+}
+
+.admin-pair .fi-select-input-btn.fi-disabled {
+    background-image: none;
+    color: var(--admin-muted);
+}
+
+.admin-pair .fi-input-wrp-suffix {
+    padding-inline: 0 0.875rem;
+    border: 0;
+    background: none;
+}
+
+.admin-pair .fi-input-wrp-suffix .fi-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+
+/* ==========================================================================
+   Výrobcovia (F-Vyrobcovia): dlaždica s iniciálami 36 px (polomer 10, 13 px tučne), názov a web pod ním.
+   ========================================================================== */
+.admin-initials-name {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.admin-initials-tile {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.admin-initials-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-initials-title {
+    overflow: hidden;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: var(--admin-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-initials-meta {
+    overflow: hidden;
+    font-size: 0.78125rem;
+    line-height: 1.125rem;
+    color: var(--admin-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* E-mail a web vedľa seba; na mobile pod sebou (F-M-Vyrobcovia-uprava). */
+@media (max-width: 47.99rem) {
+    .admin-side-panel-body .admin-pair-stack-mobile > .fi-sc {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0.875rem;
+    }
 }

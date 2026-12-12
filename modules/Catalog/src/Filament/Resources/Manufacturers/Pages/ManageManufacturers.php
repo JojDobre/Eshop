@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\Catalog\CustomFields\CustomField;
 use Modules\Catalog\CustomFields\CustomFieldValues;
 use Modules\Catalog\Filament\Resources\Manufacturers\ManufacturerResource;
+use Modules\Catalog\Models\Manufacturer;
 
 class ManageManufacturers extends ManageRecords
 {
@@ -25,6 +26,20 @@ class ManageManufacturers extends ManageRecords
     protected function summaryKeys(): array
     {
         return ['catalog::admin.manufacturer.summary', 'catalog::admin.manufacturer.hint'];
+    }
+
+    /** Výrobcovia s upozornením (mobilný podnadpis „2 potrebujú pozornosť“). */
+    protected function attentionCount(): ?int
+    {
+        return Manufacturer::query()->withCount('products')->get()
+            ->filter(fn (Manufacturer $manufacturer) => ManufacturerResource::warnings($manufacturer) !== [])
+            ->count();
+    }
+
+    /** Nápoveda v lište zoznamu (F-Vyrobcovia). */
+    public function reorderHint(): string
+    {
+        return __('catalog::admin.manufacturer.reorder_hint');
     }
 
     protected function panelName(): string

@@ -392,7 +392,7 @@ class ProductResource extends Resource
         return [
             self::rows($t('section_safety'), $t('section_safety_help'))->schema([
                 Select::make('manufacturer_id')->label($t('manufacturer'))
-                    ->relationship('manufacturer', 'name')
+                    ->relationship('manufacturer', 'name', fn ($query) => $query->orderBy('position'))
                     ->searchable()->preload()
                     ->createOptionForm(ManufacturerResource::formFields()),
                 Textarea::make('safety_info')->label($t('safety_info'))->belowLabel($t('safety_info_help'))->rows(3)->maxLength(5000),
@@ -607,6 +607,16 @@ class ProductResource extends Resource
                     ->relationship('availabilityStatus', 'id')
                     ->getOptionLabelFromRecordUsing(fn (AvailabilityStatus $record) => $record->name)
                     ->multiple()->preload(),
+                // Produkty výrobcu (odkaz „Zobraziť produkty“ zo zoznamu výrobcov).
+                SelectFilter::make('manufacturer')->label(__('catalog::admin.manufacturer.plural'))
+                    ->relationship('manufacturer', 'name')
+                    ->multiple()->preload(),
+                // Produkty s vyplneným parametrom (odkaz „Zobraziť produkty“ zo zoznamu parametrov).
+                SelectFilter::make('customField')->label(__('catalog::admin.custom_fields.plural'))
+                    ->options(fn () => CustomField::query()->forEntity(CustomField::PRODUCT)->get()->mapWithKeys(fn (CustomField $field) => [$field->getKey() => $field->name])->all())
+                    ->query(fn ($query, array $data) => filled($data['value'] ?? null)
+                        ? $query->whereHas('customFieldValues', fn ($values) => $values->where('custom_field_id', $data['value']))
+                        : $query),
                 TernaryFilter::make('is_visible')->label($t('is_visible')),
                 Filter::make('sold_out')->label($t('sold_out'))
                     ->query(fn (Builder $query) => $query->where('track_stock', true)->where('stock_quantity', '<=', 0)),

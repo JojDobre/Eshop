@@ -7823,3 +7823,22 @@ a.admin-record-heading-item.is-link {
         display: none;
     }
 }
+
+/* Tablet: vedľa bočných záložiek je málo miesta, popis poľa ide nad pole (podľa návrhu). */
+@media (min-width: 40rem) and (max-width: 79.99rem) {
+    .admin-side-tabs .admin-rows .fi-fo-field.fi-fo-field-has-inline-label {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0.5rem;
+    }
+
+    .admin-side-tabs .admin-rows .fi-fo-field-has-inline-label > .fi-fo-field-label-col {
+        grid-column: 1;
+        grid-row: 1;
+        padding-top: 0;
+    }
+
+    .admin-side-tabs .admin-rows .fi-fo-field-has-inline-label > .fi-fo-field-content-col {
+        grid-column: 1;
+        grid-row: 2;
+    }
+}

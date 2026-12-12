@@ -1352,6 +1352,14 @@ return [
     ],
 
     'side_panel' => [
+        'submission' => [
+            'add' => 'Zpráva',
+            'edit' => 'Zpráva',
+        ],
+        'invoice' => [
+            'add' => '',
+            'edit' => ':name',
+        ],
         'pick' => 'Vyberte záznam v seznamu.',
         'review' => [
             'add' => 'Hodnocení',

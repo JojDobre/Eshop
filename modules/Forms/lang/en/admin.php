@@ -74,6 +74,7 @@ return [
     'submissions_summary' => '{0} No messages|{1} :count message from :forms forms|[2,*] :count messages from :forms forms',
     'summary_unread_short' => '{1} :count unread|[2,*] :count unread',
     'mark_all_read' => 'Mark all as read',
+    'marked_unread' => 'Message marked as unread.',
     'marked_read' => 'All messages are marked as read.',
     'search_submissions' => 'Search',
 ];

@@ -107,8 +107,14 @@ trait HasSidePanel
                     ...$this->panelMainAfter(),
                 ])->extraAttributes(['class' => 'admin-panel-main']),
                 View::make('filament.side-panel'),
-            ])->extraAttributes(['class' => 'admin-panel-layout', 'data-compact-width' => '480']),
+            ])->extraAttributes(['class' => trim('admin-panel-layout '.$this->panelLayoutClass()), 'data-compact-width' => '480']),
         ]);
+    }
+
+    /** Doplnková trieda rozloženia, napr. is-reading (úzky zoznam a široký panel ako v pošte). */
+    protected function panelLayoutClass(): string
+    {
+        return '';
     }
 
     /**

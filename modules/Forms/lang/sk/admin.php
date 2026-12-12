@@ -74,6 +74,7 @@ return [
     'submissions_summary' => '{0} Žiadna správa|{1} :count správa z :forms formulárov|[2,4] :count správy z :forms formulárov|[5,*] :count správ z :forms formulárov',
     'summary_unread_short' => '{1} :count neprečítaná|[2,4] :count neprečítané|[5,*] :count neprečítaných',
     'mark_all_read' => 'Označiť všetky ako prečítané',
+    'marked_unread' => 'Správa je označená ako neprečítaná.',
     'marked_read' => 'Všetky správy sú označené ako prečítané.',
     'search_submissions' => 'Hľadať',
 ];

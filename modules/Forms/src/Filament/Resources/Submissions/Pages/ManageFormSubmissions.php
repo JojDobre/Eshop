@@ -2,10 +2,13 @@
 
 namespace Modules\Forms\Filament\Resources\Submissions\Pages;
 
+use App\Filament\Concerns\HasSidePanel;
 use App\Filament\Concerns\HasStatusTabs;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Forms\Filament\Resources\Forms\FormResource;
@@ -15,6 +18,7 @@ use Modules\Forms\Models\FormSubmission;
 
 class ManageFormSubmissions extends ManageRecords
 {
+    use HasSidePanel;
     use HasStatusTabs;
 
     protected static string $resource = FormSubmissionResource::class;
@@ -52,5 +56,47 @@ class ManageFormSubmissions extends ManageRecords
             trans_choice('forms::admin.submissions_summary', $total, ['count' => $total, 'forms' => $forms]),
             $unread > 0 ? trans_choice('forms::admin.summary_unread_short', $unread, ['count' => $unread]) : null,
         ])->filter()->implode(' · ');
+    }
+
+    protected function panelName(): string
+    {
+        return 'submission';
+    }
+
+    public function panelCanCreate(): bool
+    {
+        return false;
+    }
+
+    protected function panelLayoutClass(): string
+    {
+        return 'is-reading';
+    }
+
+    /** Správa na čítanie (ako v pošte), formulár sa neupravuje. */
+    protected function panelSchema(Schema $schema): Schema
+    {
+        return $schema->components([View::make('forms::filament.submission-pane')]);
+    }
+
+    public function panelFooterView(): ?string
+    {
+        return 'forms::filament.submission-pane-foot';
+    }
+
+    /** Otvorením v paneli sa správa označí ako prečítaná. */
+    public function editInPanel(string $key, bool $open = true): void
+    {
+        $this->openInPanel($key, $open);
+
+        if ($open && ($submission = $this->panelRecord()) instanceof FormSubmission && $submission->read_at === null) {
+            $submission->update(['read_at' => now()]);
+        }
+    }
+
+    public function markPanelUnread(): void
+    {
+        $this->panelRecord()?->update(['read_at' => null]);
+        Notification::make()->success()->title(__('forms::admin.marked_unread'))->send();
     }
 }

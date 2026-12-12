@@ -1352,6 +1352,14 @@ return [
     ],
 
     'side_panel' => [
+        'submission' => [
+            'add' => 'Message',
+            'edit' => 'Message',
+        ],
+        'invoice' => [
+            'add' => '',
+            'edit' => ':name',
+        ],
         'pick' => 'Pick a record in the list.',
         'review' => [
             'add' => 'Review',

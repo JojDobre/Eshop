@@ -6864,3 +6864,105 @@ a.admin-record-heading-item.is-link {
 .admin-panel-layout .fi-ta-row.admin-row-selected > td:first-child {
     box-shadow: inset 3px 0 0 var(--primary-600);
 }
+
+/* Čítačka správ (Odoslané formuláre): úzky zoznam vľavo, správa vpravo bez hlavičky panelu. */
+@media (min-width: 80rem) {
+    .admin-panel-layout.is-reading > .fi-sc {
+        grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    }
+}
+
+.admin-panel-layout.is-reading .admin-side-panel-head {
+    display: none;
+}
+
+@media (max-width: 79.99rem) {
+    .admin-panel-layout.is-reading .admin-side-panel-head {
+        display: flex;
+    }
+}
+
+.admin-mail-pane-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--admin-line-soft);
+}
+
+.admin-mail-pane-head > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-mail-pane-head strong {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.admin-mail-pane-head span {
+    font-size: 0.75rem;
+    color: var(--admin-muted);
+}
+
+.admin-mail-pane-head .admin-chip {
+    gap: 0.25rem;
+    flex-shrink: 0;
+}
+
+.admin-mail-pane-head .admin-chip svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.admin-mail-pane-avatar {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--success-50);
+    color: var(--success-700) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600;
+}
+
+.admin-mail-pane-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-top: 1rem;
+    font-size: 0.8125rem;
+}
+
+.admin-mail-pane-fields > div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.admin-mail-pane-fields dt {
+    color: var(--admin-muted);
+}
+
+.admin-mail-pane-fields dd {
+    overflow-wrap: anywhere;
+}
+
+.admin-mail-pane-text {
+    white-space: pre-line;
+}
+
+.admin-mail-pane-fields a {
+    color: var(--primary-600);
+}
+
+@media (max-width: 40rem) {
+    .admin-mail-pane-fields > div {
+        grid-template-columns: 1fr;
+        gap: 0.125rem;
+    }
+}

@@ -7748,3 +7748,14 @@ a.admin-record-heading-item.is-link {
         margin: 0;
     }
 }
+
+/* Hlavička záznamu na telefóne: ikona pri nadpise a iba dva najdôležitejšie údaje */
+@media (max-width: 40rem) {
+    .admin-record-heading {
+        align-items: flex-start;
+    }
+
+    .admin-record-heading-item.is-default:nth-child(n + 3 of .admin-record-heading-item) {
+        display: none;
+    }
+}

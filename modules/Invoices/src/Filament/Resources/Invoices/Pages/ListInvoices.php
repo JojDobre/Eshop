@@ -2,11 +2,16 @@
 
 namespace Modules\Invoices\Filament\Resources\Invoices\Pages;
 
+use App\Filament\Concerns\HasSidePanel;
 use App\Filament\Settings\SettingsLinkAction;
 use App\Settings\InvoiceSettings;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Modules\Invoices\Filament\Pages\ManageInvoiceSettings;
 use Modules\Invoices\Filament\Resources\Invoices\InvoiceResource;
 use Modules\Invoices\InvoiceType;
@@ -14,7 +19,39 @@ use Modules\Invoices\Models\Invoice;
 
 class ListInvoices extends ListRecords
 {
+    use HasSidePanel;
+
     protected static string $resource = InvoiceResource::class;
+
+    protected function panelName(): string
+    {
+        return 'invoice';
+    }
+
+    public function panelCanCreate(): bool
+    {
+        return false;
+    }
+
+    /** Náhľad dokladu namiesto formulára (doklady sa neupravujú). */
+    protected function panelSchema(Schema $schema): Schema
+    {
+        return $schema->components([View::make('invoices::filament.panel-preview')]);
+    }
+
+    public function panelHeading(): string|Htmlable
+    {
+        $invoice = $this->panelRecord();
+
+        return $invoice instanceof Invoice
+            ? new HtmlString(e($invoice->type->getLabel()).' <span class="admin-doc-number">'.e($invoice->number).'</span>')
+            : '';
+    }
+
+    public function panelFooterView(): ?string
+    {
+        return 'invoices::filament.panel-foot';
+    }
 
     protected function getHeaderActions(): array
     {

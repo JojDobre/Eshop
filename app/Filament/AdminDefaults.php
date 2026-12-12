@@ -2,11 +2,13 @@
 
 namespace App\Filament;
 
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Support\Enums\Size;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
@@ -51,8 +53,15 @@ final class AdminDefaults
         // Tlačidlo pre nový záznam so znamienkom plus ako v návrhu.
         CreateAction::configureUsing(fn (CreateAction $action) => $action->icon(Heroicon::Plus));
 
+        // Lišta tabuľky podľa návrhu: tlačidlo „Filtre“ s textom, zoskupenie skryté v ponuke.
         Table::configureUsing(fn (Table $table) => $table
             ->paginationPageOptions([10, 25, 50, 100])
-            ->defaultPaginationPageOption(25));
+            ->defaultPaginationPageOption(25)
+            ->groupingSettingsInDropdownOnDesktop()
+            ->filtersTriggerAction(fn (Action $action) => $action
+                ->button()
+                ->outlined()
+                ->size(Size::Small)
+                ->icon(Heroicon::AdjustmentsHorizontal)));
     }
 }

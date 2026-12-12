@@ -9,7 +9,6 @@ use App\Filament\Tables\AdminColumns;
 use App\Models\CustomerGroup;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -247,7 +246,7 @@ class CustomerResource extends Resource
             ->emptyStateHeading(__('customers::admin.empty'))
             ->emptyStateDescription(__('customers::admin.empty_help'))
             ->emptyStateIcon(Heroicon::OutlinedUsers)
-            ->recordActions([EditAction::make()]);
+            ->recordActions([]);
     }
 
     public static function getPages(): array

@@ -10,9 +10,11 @@
             {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::Check) }}
         </span>
     @else
-        <button type="button" class="admin-warn-badge admin-tone-{{ $tone }}" x-on:click="open = ! open" x-bind:aria-expanded="open">
+        <button type="button" class="admin-warn-badge admin-tone-{{ $tone }}" aria-label="{{ trans_choice('admin.list.warnings_count', count($warnings), ['count' => count($warnings)]) }}" x-on:click="open = ! open" x-bind:aria-expanded="open">
             {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::OutlinedExclamationTriangle) }}
-            <span>{{ count($warnings) }}</span>
+            @if (count($warnings) > 1)
+                <span>{{ count($warnings) }}</span>
+            @endif
         </button>
         <div class="admin-warn-pop" x-show="open" x-cloak x-transition.opacity>
             <p class="admin-warn-title">{{ trans_choice('admin.list.warnings_count', count($warnings), ['count' => count($warnings)]) }}</p>

@@ -49,10 +49,10 @@ class AdminPanelProvider extends PanelProvider
         // Tlačidlo Uložiť zostáva pri dlhých formulároch stále na dosah (aj na mobile).
         BasePage::stickyFormActions();
 
-        // Tlačidlo a okno pre nový záznam s prirodzeným textom („Nový produkt“), ak je preložený.
+        // Tlačidlo „Pridať produkt“ a okno „Nový produkt“ s prirodzeným textom, ak je preložený.
         CreateAction::configureUsing(function (CreateAction $action): void {
             $action
-                ->label(fn () => NewRecordTitle::for($action->getModel()) ?? __('filament-actions::create.single.label'))
+                ->label(fn () => NewRecordTitle::addLabel($action->getModel()) ?? __('filament-actions::create.single.label'))
                 ->modalHeading(fn () => NewRecordTitle::for($action->getModel()) ?? __('filament-actions::create.single.modal.heading', ['label' => $action->getTitleCaseModelLabel()]));
         });
 

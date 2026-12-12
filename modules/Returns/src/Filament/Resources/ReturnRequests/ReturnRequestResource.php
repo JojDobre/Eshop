@@ -6,7 +6,6 @@ use App\Filament\AdminGroup;
 use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -187,7 +186,7 @@ class ReturnRequestResource extends Resource
             ])
             ->defaultSort('deadline_at')
             ->searchPlaceholder($t('search'))
-            ->recordActions([ViewAction::make()]);
+            ->recordActions([]);
     }
 
     public static function getPages(): array

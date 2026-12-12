@@ -9,7 +9,10 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -53,10 +56,21 @@ class ClosureResource extends Resource
         $t = fn (string $key) => __('reservations::admin.closures.'.$key);
 
         return $schema->columns(2)->components([
-            DatePicker::make('from_date')->label($t('from'))->required()->native(false),
-            DatePicker::make('to_date')->label($t('to'))->required()->native(false)->afterOrEqual('from_date'),
-            Select::make('booking_resource_id')->label($t('resource'))->relationship('resource', 'name')->placeholder($t('everyone')),
-            TextInput::make('note')->label($t('note'))->maxLength(255),
+            // Pre koho: celá prevádzka alebo jeden zamestnanec či miestnosť (segmentový ovládač ako v návrhu).
+            ToggleButtons::make('scope')->label($t('resource'))->grouped()->live()->dehydrated(false)->columnSpanFull()
+                ->options(['everyone' => $t('everyone'), 'resource' => $t('one_resource')])
+                ->default('everyone')
+                ->afterStateHydrated(fn (ToggleButtons $component, Get $get) => $component->state(filled($get('booking_resource_id')) ? 'resource' : 'everyone')),
+            Select::make('booking_resource_id')->label($t('one_resource'))->relationship('resource', 'name')->columnSpanFull()
+                ->visible(fn (Get $get) => $get('scope') === 'resource')
+                ->required(fn (Get $get) => $get('scope') === 'resource')
+                ->dehydratedWhenHidden()
+                ->dehydrateStateUsing(fn ($state, Get $get) => $get('scope') === 'resource' ? $state : null),
+            Group::make([
+                DatePicker::make('from_date')->label($t('from'))->required()->native(false),
+                DatePicker::make('to_date')->label($t('to'))->required()->native(false)->afterOrEqual('from_date'),
+            ])->columns(2)->columnSpanFull()->extraAttributes(['class' => 'admin-panel-pair']),
+            TextInput::make('note')->label($t('note'))->helperText($t('note_help'))->maxLength(255)->columnSpanFull(),
         ]);
     }
 

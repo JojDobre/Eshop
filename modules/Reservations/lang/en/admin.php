@@ -80,6 +80,9 @@ return [
         'add_hours' => 'Add range',
     ],
     'closures' => [
+        'one_resource' => 'Staff member or room',
+        'note_help' => 'Shown only in the admin.',
+        'closed' => 'Closed',
         'period' => 'Period',
         'days_count' => '{1} :count day|[2,*] :count days',
         'subheading' => 'No bookings on these days – for the whole business or one staff member or room.',

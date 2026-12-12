@@ -21,4 +21,16 @@ final class NewRecordTitle
 
         return trans()->has($key) ? __($key) : null;
     }
+
+    /** Text tlačidla na pridanie záznamu v zozname („Pridať produkt“) podľa kľúča add_record. */
+    public static function addLabel(?string $modelClass): ?string
+    {
+        if (blank($modelClass)) {
+            return null;
+        }
+
+        $key = 'admin.add_record.'.Str::snake(class_basename($modelClass));
+
+        return trans()->has($key) ? __($key) : self::for($modelClass);
+    }
 }

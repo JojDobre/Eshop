@@ -307,10 +307,84 @@
     flex: 1 1 14rem;
 }
 
+/* Stránkovanie podľa návrhu: vľavo „1 – 25 z 2 431“, vpravo „Na stránku: 25“ a šípky < >. */
 .fi-pagination {
+    display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.fi-pagination .fi-pagination-overview {
+    display: inline;
+    margin-right: auto;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--admin-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.fi-pagination .fi-pagination-previous-btn,
+.fi-pagination .fi-pagination-next-btn,
+.fi-pagination .fi-pagination-records-per-page-select.fi-compact {
+    display: none !important;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select:not(.fi-compact) {
+    display: inline !important;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp {
+    min-height: 2rem;
+    font-size: 0.8125rem;
+    background: transparent;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+/* „Na stránku: 25“ ako nenápadný text s rozbaľovacím číslom. */
+.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp-prefix {
+    border: 0;
+    padding-inline-end: 0;
+    color: var(--admin-muted);
+    font-size: 0.8125rem;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp-label::after {
+    content: ':';
+}
+
+.fi-pagination .fi-pagination-records-per-page-select .fi-select-input {
+    padding-inline-start: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--admin-text);
+}
+
+.fi-pagination .fi-pagination-items {
+    display: flex !important;
+    gap: 0.25rem;
+    background: transparent;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-pagination .fi-pagination-item:not([rel='prev']):not([rel='next']) {
+    display: none;
+}
+
+.fi-pagination .fi-pagination-item {
+    border: 0 !important;
+}
+
+.fi-pagination .fi-pagination-item-btn {
+    width: 2rem;
+    height: 2rem;
     justify-content: center;
+    align-items: center;
+    padding: 0;
+    border: 1px solid var(--admin-line);
+    border-radius: 0.5rem !important;
+    background: var(--admin-surface);
 }
 
 /*
@@ -3775,8 +3849,22 @@ body:has(.fi-modal-open) .admin-tabbar {
     .fi-ta-header-toolbar > div:last-child .fi-ta-search-field {
         width: 100%;
         max-width: 22rem;
-        margin-inline-end: auto;
     }
+
+    /* Tlačidlo „Filtre“ hneď za hľadaním, správca stĺpcov až vpravo (ako v návrhu). */
+    .fi-ta-header-toolbar > div:last-child {
+        justify-content: flex-start;
+    }
+
+    .fi-ta-header-toolbar > div:last-child > .fi-ta-col-manager-dropdown {
+        margin-inline-start: auto;
+    }
+}
+
+/* Počet aktívnych filtrov netreba na tlačidle – aktívne filtre sú vypísané pod lištou. */
+.fi-ta-filters-dropdown .fi-badge,
+.fi-ta-filters-trigger-action-ctn .fi-badge {
+    display: none;
 }
 
 /* Náhľady položiek objednávky v zozname. */
@@ -6452,4 +6540,131 @@ a.admin-record-heading-item.is-link {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
+}
+
+/* Šípka triedenia len pri aktívnom stĺpci; pri ostatných sa ukáže až pri prejdení myšou. */
+.fi-ta-header-cell:not(.fi-ta-header-cell-sorted) .fi-ta-header-cell-sort-btn .fi-icon {
+    opacity: 0;
+    transition: opacity 0.1s;
+}
+
+.fi-ta-header-cell:not(.fi-ta-header-cell-sorted) .fi-ta-header-cell-sort-btn:is(:hover, :focus-visible) .fi-icon {
+    opacity: 1;
+}
+
+/* Mesačný kalendár voľna pod tabuľkou (Sviatky a dovolenky). */
+.admin-closure-cal {
+    margin-top: 1.25rem;
+    padding: 1rem 1rem 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--admin-surface);
+    box-shadow: inset 0 0 0 1px var(--admin-line-soft);
+}
+
+.admin-closure-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.admin-closure-cal-head h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.admin-closure-cal-nav {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.admin-closure-cal-nav button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--admin-line);
+    border-radius: 0.5rem;
+    color: var(--admin-muted);
+}
+
+.admin-closure-cal-nav svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.admin-closure-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 1px solid var(--admin-line-soft);
+    border-left: 1px solid var(--admin-line-soft);
+}
+
+.admin-closure-cal-dow {
+    padding: 0.375rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--admin-muted);
+    border-right: 1px solid var(--admin-line-soft);
+    border-bottom: 1px solid var(--admin-line-soft);
+}
+
+.admin-closure-cal-day {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-height: 4.5rem;
+    padding: 0.375rem;
+    border-right: 1px solid var(--admin-line-soft);
+    border-bottom: 1px solid var(--admin-line-soft);
+    min-width: 0;
+}
+
+.admin-closure-cal-day.is-out .admin-closure-cal-num {
+    color: var(--admin-faint, var(--admin-muted));
+    opacity: 0.5;
+}
+
+.admin-closure-cal-day.is-closed {
+    background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in oklab, var(--danger-500) 6%, transparent) 6px 12px);
+}
+
+.admin-closure-cal-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 999px;
+}
+
+.admin-closure-cal-num.is-today {
+    background: var(--primary-600);
+    color: #fff;
+}
+
+.admin-closure-cal-pill {
+    overflow: hidden;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: color-mix(in oklab, var(--danger-500) 14%, transparent);
+    color: var(--danger-700);
+}
+
+.admin-closure-cal-pill.is-resource {
+    background: color-mix(in oklab, var(--dot) 16%, transparent);
+    color: color-mix(in oklab, var(--dot) 80%, black);
+}
+
+.dark .admin-closure-cal-pill { color: var(--danger-300); }
+.dark .admin-closure-cal-pill.is-resource { color: color-mix(in oklab, var(--dot) 70%, white); }
+
+@media (max-width: 40rem) {
+    .admin-closure-cal-day { min-height: 3rem; padding: 0.25rem; }
+    .admin-closure-cal-pill { font-size: 0; height: 0.375rem; padding: 0; }
 }

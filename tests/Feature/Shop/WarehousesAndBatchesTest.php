@@ -143,8 +143,9 @@ class WarehousesAndBatchesTest extends ShopTestCase
         $this->get('/admin/products/'.$product->id.'/edit')->assertOk();
 
         Livewire::test(ListStockLots::class)
-            ->callAction('receive', ['product_id' => $product->id, 'warehouse_id' => Warehouse::default()->id, 'batch_number' => 'S1', 'expires_at' => today()->subDay()->toDateString(), 'quantity' => 6])
-            ->assertHasNoActionErrors();
+            ->fillForm(['product_id' => $product->id, 'warehouse_id' => Warehouse::default()->id, 'batch_number' => 'S1', 'expires_at' => today()->subDay()->toDateString(), 'quantity' => 6], 'receiveForm')
+            ->call('receive')
+            ->assertHasNoFormErrors([], 'receiveForm');
 
         $lot = StockLot::query()->where('batch_number', 'S1')->sole();
         $this->assertSame(6, $product->fresh()->stock_quantity);

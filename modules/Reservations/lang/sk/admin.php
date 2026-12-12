@@ -80,6 +80,9 @@ return [
         'add_hours' => 'Pridať úsek',
     ],
     'closures' => [
+        'one_resource' => 'Zamestnanec alebo miestnosť',
+        'note_help' => 'Zobrazí sa iba v administrácii.',
+        'closed' => 'Zatvorené',
         'period' => 'Obdobie',
         'days_count' => '{1} :count deň|[2,4] :count dni|[5,*] :count dní',
         'subheading' => 'V týchto dňoch sa nedá rezervovať – pre celú prevádzku alebo jedného zamestnanca či miestnosť.',

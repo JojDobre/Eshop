@@ -7,10 +7,12 @@ use App\Settings\CatalogSettings;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
-use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Enums\FontFamily;
@@ -42,7 +44,7 @@ final class StockLotTable
         return (int) rescue(fn () => app(CatalogSettings::class)->expiration_warning_days, 0, false);
     }
 
-    private static function t(string $key): string
+    public static function t(string $key): string
     {
         return __('catalog::admin.lots.'.$key);
     }
@@ -130,48 +132,62 @@ final class StockLotTable
             ->icon('heroicon-o-arrow-down-tray')
             ->slideOver()->modalWidth(Width::Large)->extraModalWindowAttributes(['class' => 'admin-side-editor'])
             ->modalSubmitActionLabel(self::t('receive'))
-            ->schema([
-                Select::make('product_id')->label(self::t('product'))
-                    ->options(fn () => Product::query()->where('track_stock', true)->where('is_bundle', false)->orderBy('id')->get()->mapWithKeys(fn (Product $item) => [$item->id => $item->name])->all())
-                    ->searchable()->required()->live()
-                    ->visible($product === null),
-                Select::make('product_variant_id')->label(__('catalog::admin.variants.variant'))
-                    ->options(fn (Get $get) => ProductVariant::query()->where('product_id', $product?->id ?? $get('product_id'))->get()->mapWithKeys(fn (ProductVariant $variant) => [$variant->id => $variant->name()])->all())
-                    ->visible(fn (Get $get) => ProductVariant::query()->where('product_id', $product?->id ?? $get('product_id'))->exists())
-                    ->required(fn (Get $get) => ProductVariant::query()->where('product_id', $product?->id ?? $get('product_id'))->exists()),
-                // Sklad a počet vedľa seba, dátumy šarže vedľa seba (ako v návrhu).
-                Grid::make(2)->schema([
-                    Select::make('warehouse_id')->label(self::t('warehouse'))
-                        ->options(fn () => Warehouse::query()->ordered()->get()->mapWithKeys(fn (Warehouse $warehouse) => [$warehouse->id => $warehouse->name])->all())
-                        ->default(fn () => Warehouse::default()->id)->required()->selectablePlaceholder(false)
-                        ->visible(fn () => CatalogFeatures::enabled('warehouses')),
-                    TextInput::make('quantity')->label(self::t('quantity'))->integer()->minValue(1)->required(),
-                ]),
-                TextInput::make('batch_number')->label(self::t('batch_number'))->maxLength(64)
-                    ->visible(fn () => CatalogFeatures::enabled('batches')),
-                Grid::make(2)->schema([
-                    DatePicker::make('produced_at')->label(self::t('produced_at'))
-                        ->visible(fn () => CatalogFeatures::enabled('batches')),
-                    DatePicker::make('expires_at')->label(self::t('expires_at'))
-                        ->visible(fn () => CatalogFeatures::enabled('batches')),
-                ]),
-                TextInput::make('note')->label(__('catalog::admin.stock.note'))->maxLength(255),
-                Text::make(self::t('fefo_hint'))->color('gray')
-                    ->visible(fn () => CatalogFeatures::enabled('batches')),
-            ])
-            ->action(function (array $data) use ($product): void {
-                $target = $product ?? Product::query()->findOrFail($data['product_id']);
-                $variant = filled($data['product_variant_id'] ?? null) ? ProductVariant::query()->findOrFail($data['product_variant_id'])->setRelation('product', $target) : null;
-                $warehouse = filled($data['warehouse_id'] ?? null) ? Warehouse::query()->findOrFail($data['warehouse_id']) : Warehouse::default();
+            ->schema(self::receiveFields($product))
+            ->action(fn (array $data) => self::receive($data, $product));
+    }
 
-                DB::transaction(fn () => app(StockLots::class)->receive(
-                    $target, $variant, $warehouse, (int) $data['quantity'],
-                    $data['batch_number'] ?? null, $data['produced_at'] ?? null, $data['expires_at'] ?? null,
-                    $data['note'] ?? null, self::user(),
-                ));
+    /**
+     * Polia príjmu tovaru (okno na detaile produktu aj stály panel v zozname zásob).
+     *
+     * @return array<Component|Field>
+     */
+    public static function receiveFields(?Product $product = null): array
+    {
+        return [
+            Select::make('product_id')->label(self::t('product'))
+                ->options(fn () => Product::query()->where('track_stock', true)->where('is_bundle', false)->orderBy('id')->get()->mapWithKeys(fn (Product $item) => [$item->id => $item->name])->all())
+                ->searchable()->required()->live()
+                ->visible($product === null),
+            Select::make('product_variant_id')->label(__('catalog::admin.variants.variant'))
+                ->options(fn (Get $get) => ProductVariant::query()->where('product_id', $product?->id ?? $get('product_id'))->get()->mapWithKeys(fn (ProductVariant $variant) => [$variant->id => $variant->name()])->all())
+                ->visible(fn (Get $get) => ProductVariant::query()->where('product_id', $product?->id ?? $get('product_id'))->exists())
+                ->required(fn (Get $get) => ProductVariant::query()->where('product_id', $product?->id ?? $get('product_id'))->exists()),
+            // Sklad a počet vedľa seba, dátumy šarže vedľa seba (ako v návrhu).
+            Group::make([
+                Select::make('warehouse_id')->label(self::t('warehouse'))
+                    ->options(fn () => Warehouse::query()->ordered()->get()->mapWithKeys(fn (Warehouse $warehouse) => [$warehouse->id => $warehouse->name])->all())
+                    ->default(fn () => Warehouse::default()->id)->required()->selectablePlaceholder(false)
+                    ->visible(fn () => CatalogFeatures::enabled('warehouses')),
+                TextInput::make('quantity')->label(self::t('quantity'))->integer()->minValue(1)->required(),
+            ])->columns(2)->columnSpanFull()->extraAttributes(['class' => 'admin-panel-pair']),
+            TextInput::make('batch_number')->label(self::t('batch_number'))->maxLength(64)
+                ->visible(fn () => CatalogFeatures::enabled('batches')),
+            Group::make([
+                DatePicker::make('produced_at')->label(self::t('produced_at'))
+                    ->visible(fn () => CatalogFeatures::enabled('batches')),
+                DatePicker::make('expires_at')->label(self::t('expires_at'))
+                    ->visible(fn () => CatalogFeatures::enabled('batches')),
+            ])->columns(2)->columnSpanFull()->extraAttributes(['class' => 'admin-panel-pair']),
+            TextInput::make('note')->label(__('catalog::admin.stock.note'))->maxLength(255),
+            Text::make(self::t('fefo_hint'))->color('gray')
+                ->visible(fn () => CatalogFeatures::enabled('batches')),
+        ];
+    }
 
-                Notification::make()->success()->title(self::t('received'))->send();
-            });
+    /** Naskladnenie podľa vyplnených polí príjmu. */
+    public static function receive(array $data, ?Product $product = null): void
+    {
+        $target = $product ?? Product::query()->findOrFail($data['product_id']);
+        $variant = filled($data['product_variant_id'] ?? null) ? ProductVariant::query()->findOrFail($data['product_variant_id'])->setRelation('product', $target) : null;
+        $warehouse = filled($data['warehouse_id'] ?? null) ? Warehouse::query()->findOrFail($data['warehouse_id']) : Warehouse::default();
+
+        DB::transaction(fn () => app(StockLots::class)->receive(
+            $target, $variant, $warehouse, (int) $data['quantity'],
+            $data['batch_number'] ?? null, $data['produced_at'] ?? null, $data['expires_at'] ?? null,
+            $data['note'] ?? null, self::user(),
+        ));
+
+        Notification::make()->success()->title(self::t('received'))->send();
     }
 
     /**

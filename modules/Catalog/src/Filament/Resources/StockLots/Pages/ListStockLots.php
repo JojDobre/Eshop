@@ -2,8 +2,16 @@
 
 namespace Modules\Catalog\Filament\Resources\StockLots\Pages;
 
+use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\RenderHook;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Catalog\CatalogFeatures;
 use Modules\Catalog\Filament\Resources\StockLots\StockLotResource;
@@ -14,9 +22,57 @@ class ListStockLots extends ListRecords
 {
     protected static string $resource = StockLotResource::class;
 
+    /** Údaje formulára príjmu tovaru v stálom bočnom paneli. */
+    public ?array $receiveData = [];
+
+    /** Na užšej obrazovke je panel príjmu skrytý, kým ho tlačidlo neotvorí. */
+    public bool $receiveOpen = false;
+
+    public function mountListStockLots(): void
+    {
+        $this->receiveForm->fill();
+    }
+
     protected function getHeaderActions(): array
     {
-        return [StockLotTable::receiveAction()];
+        return [
+            Action::make('openReceive')->label(StockLotTable::t('receive'))->icon(Heroicon::OutlinedInboxArrowDown)
+                ->action(fn () => $this->receiveOpen = true),
+        ];
+    }
+
+    public function receiveForm(Schema $schema): Schema
+    {
+        return $schema->components(StockLotTable::receiveFields())->statePath('receiveData');
+    }
+
+    /** Naskladní tovar z panelu a vyprázdni formulár pre ďalší príjem. */
+    public function receive(): void
+    {
+        StockLotTable::receive($this->receiveForm->getState());
+        $this->receiveForm->fill();
+        $this->receiveOpen = false;
+    }
+
+    /** Tabuľka vľavo, stály panel príjmu tovaru vpravo (ako v návrhu). */
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            Group::make([
+                Group::make([
+                    $this->getTabsContentComponent(),
+                    RenderHook::make(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE),
+                    EmbeddedTable::make(),
+                    RenderHook::make(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_AFTER),
+                ])->extraAttributes(['class' => 'admin-panel-main']),
+                View::make('filament.form-side-panel')->viewData([
+                    'form' => 'receiveForm',
+                    'submit' => 'receive',
+                    'heading' => StockLotTable::t('receive'),
+                    'open' => 'receiveOpen',
+                ]),
+            ])->extraAttributes(['class' => 'admin-panel-layout', 'data-compact-width' => '480']),
+        ]);
     }
 
     /** Prehľad: kusy na sklade, počet šarží a koľko z nich čoskoro expiruje. */

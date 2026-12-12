@@ -8,7 +8,6 @@ use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
@@ -148,7 +147,8 @@ class OrderResource extends Resource
                 SelectFilter::make('payment_status')->label($t('payment_status'))->options(PaymentStatus::class),
             ])
             ->recordUrl(fn (Order $record) => static::getUrl('view', ['record' => $record]))
-            ->recordActions([ViewAction::make()])
+            // Celý riadok je odkaz na detail, samostatná ikona v riadku netreba.
+            ->recordActions([])
             ->toolbarActions([BulkActionGroup::make([ShipmentActions::bulk()])]);
     }
 

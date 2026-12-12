@@ -7,6 +7,7 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\RenderHook;
@@ -78,10 +79,21 @@ trait HasSidePanel
                     RenderHook::make(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE),
                     EmbeddedTable::make(),
                     RenderHook::make(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_AFTER),
+                    ...$this->panelMainAfter(),
                 ])->extraAttributes(['class' => 'admin-panel-main']),
                 View::make('filament.side-panel'),
             ])->extraAttributes(['class' => 'admin-panel-layout', 'data-compact-width' => '480']),
         ]);
+    }
+
+    /**
+     * Ďalší obsah pod tabuľkou (napr. mesačný kalendár voľna).
+     *
+     * @return array<Component>
+     */
+    protected function panelMainAfter(): array
+    {
+        return [];
     }
 
     /**

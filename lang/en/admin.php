@@ -1640,5 +1640,12 @@ return [
         'unused_warning' => 'No product uses it yet',
         'products_count' => '{1} :count product|[0,*] :count products',
         'reorder_hint' => 'Drag to change the order',
+        'columns' => 'Visible columns',
+        'sort' => [
+            'by_column' => 'By column',
+            'newest' => 'Newest',
+            'oldest' => 'Oldest',
+            'name' => 'Name A – Z',
+        ],
     ],
 ];

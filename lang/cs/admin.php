@@ -1640,5 +1640,12 @@ return [
         'unused_warning' => 'Zatím ho nepoužívá žádný produkt',
         'products_count' => '{1} :count produkt|[2,4] :count produkty|[0,*] :count produktů',
         'reorder_hint' => 'Pořadí změníte přetažením',
+        'columns' => 'Zobrazené sloupce',
+        'sort' => [
+            'by_column' => 'Podle sloupce',
+            'newest' => 'Nejnovější',
+            'oldest' => 'Nejstarší',
+            'name' => 'Název A – Z',
+        ],
     ],
 ];

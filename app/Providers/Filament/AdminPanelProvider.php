@@ -9,11 +9,13 @@ use App\Filament\BrandPalette;
 use App\Filament\NewRecordTitle;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Dashboard;
+use App\Filament\Tables\HasListSort;
 use App\Http\Controllers\Admin\GoogleDriveCallbackController;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\SetAdminLocale;
 use App\Settings\BrandingSettings;
 use App\Settings\GeneralSettings;
+use Filament\Actions\BulkAction;
 use Filament\Actions\CreateAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\UserMenuPosition;
@@ -27,6 +29,10 @@ use Filament\Pages\BasePage;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\ColumnManagerLayout;
+use Filament\Tables\Table;
+use Filament\Tables\View\TablesRenderHook;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -36,6 +42,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Livewire\Livewire;
 use Throwable;
 
 class AdminPanelProvider extends PanelProvider
@@ -55,6 +62,12 @@ class AdminPanelProvider extends PanelProvider
                 ->label(fn () => NewRecordTitle::addLabel($action->getModel()) ?? __('filament-actions::create.single.label'))
                 ->modalHeading(fn () => NewRecordTitle::for($action->getModel()) ?? __('filament-actions::create.single.modal.heading', ['label' => $action->getTitleCaseModelLabel()]));
         });
+
+        // Samostatné hromadné akcie sa zobrazia v lište výberu (pozri háčik nižšie), nie v lište nad tabuľkou.
+        BulkAction::configureUsing(fn (BulkAction $action) => $action->extraAttributes(['data-admin-bulk' => true], merge: true));
+
+        // Výber zobrazených stĺpcov sa otvára v okne (aj z ponuky „Nastavenia ⌄“ v hlavičke zoznamu).
+        Table::configureUsing(fn (Table $table) => $table->columnManagerLayout(ColumnManagerLayout::Modal));
 
         return $panel
             ->path('admin')
@@ -87,6 +100,21 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.hooks.sidebar-groups'))
             ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_BEFORE, fn () => view('filament.hooks.brand-mark'))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => filament()->auth()->check() ? view('filament.hooks.mobile-nav') : '')
+            // Lišta výberu: zaškrtávacie pole (zrušiť výber) a hromadné akcie vpravo, ako v návrhu.
+            ->renderHook(TablesRenderHook::SELECTION_INDICATOR_ACTIONS_AFTER, function () {
+                $table = Livewire::current();
+                $actions = $table instanceof HasTable && ! $table->isTableReordering()
+                    ? array_filter($table->getTable()->getToolbarActions(), fn ($action) => $action instanceof BulkAction && $action->isVisible())
+                    : [];
+
+                return $actions === [] ? '' : view('filament.hooks.bulk-bar', ['actions' => $actions]);
+            })
+            // Triedenie zoznamu tlačidlom vpravo v lište („Najnovšie“), ak ho stránka zoznamu ponúka.
+            ->renderHook(TablesRenderHook::TOOLBAR_COLUMN_MANAGER_TRIGGER_BEFORE, function (array $scopes) {
+                $page = collect($scopes)->first(fn (string $scope) => in_array(HasListSort::class, class_uses_recursive($scope), true));
+
+                return $page ? view('filament.hooks.list-sort', ['sorts' => $page::listSorts()]) : '';
+            })
             ->userMenu(position: UserMenuPosition::Sidebar)
             ->globalSearchKeyBindings(['mod+k'])
             ->globalSearchFieldSuffix(fn () => __('admin.shell.search_shortcut'))

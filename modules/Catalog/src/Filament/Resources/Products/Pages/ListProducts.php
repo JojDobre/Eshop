@@ -3,19 +3,28 @@
 namespace Modules\Catalog\Filament\Resources\Products\Pages;
 
 use App\Filament\Settings\SettingsLinkAction;
+use App\Filament\Tables\HasListSort;
+use App\Filament\Tables\ListSettingsMenu;
 use App\Settings\CatalogSettings;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Modules\Catalog\Filament\Pages\ManageCatalogSettings;
 use Modules\Catalog\Filament\Resources\Products\ProductResource;
+use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
 use Modules\Catalog\ProductWarnings;
+use Modules\Transfer\Filament\Pages\DataExport;
+use Modules\Transfer\Filament\Pages\DataImportPage;
 use Throwable;
 
 class ListProducts extends ListRecords
 {
+    use HasListSort;
+
     protected static string $resource = ProductResource::class;
 
     /** @var array<string, int>|null Počty produktov v záložkách (počítajú sa raz za požiadavku). */
@@ -23,24 +32,64 @@ class ListProducts extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [SettingsLinkAction::make(ManageCatalogSettings::class), CreateAction::make()->label(__('catalog::admin.product.new'))->icon('heroicon-m-plus')];
+        $t = fn (string $key) => __('catalog::admin.product.'.$key);
+        $link = fn (string $name, string $page, string $label, string $icon) => SettingsLinkAction::available($page)
+            ? [Action::make($name)->label($label)->icon($icon)->url($page::getUrl())]
+            : [];
+
+        return [
+            // „Nastavenia ⌄“: import a export produktov, zobrazené stĺpce a nastavenia katalógu.
+            ListSettingsMenu::make([
+                $t('menu_products') => [
+                    ...$link('import', DataImportPage::class, $t('menu_import'), 'heroicon-o-arrow-up-tray'),
+                    ...$link('export', DataExport::class, $t('menu_export'), 'heroicon-o-arrow-down-tray'),
+                ],
+                $t('menu_list') => [
+                    ListSettingsMenu::columns(),
+                    ...$link('catalogSettings', ManageCatalogSettings::class, $t('menu_settings'), 'heroicon-o-cog-6-tooth'),
+                ],
+            ]),
+            CreateAction::make()->icon('heroicon-m-plus'),
+        ];
     }
 
-    /** Prehľad pod nadpisom: počet produktov, koľko je v obchode a koľko je vypredaných. */
-    public function getSubheading(): ?string
+    /** Triedenie tlačidlom v lište zoznamu; prvé je predvolené. */
+    public static function listSorts(): array
     {
-        $counts = $this->counts();
+        $t = fn (string $key) => __('catalog::admin.product.'.$key);
 
-        return collect([
-            trans_choice('catalog::admin.product.summary_total', $counts['all'], ['count' => $counts['all']]),
-            __('catalog::admin.product.summary_visible', ['count' => $counts['visible']]),
-            $counts['sold_out'] > 0 ? __('catalog::admin.product.summary_sold_out', ['count' => $counts['sold_out']]) : null,
-            $counts['warnings'] > 0 ? __('catalog::admin.product.summary_warnings', ['count' => $counts['warnings']]) : null,
-        ])->filter()->implode(' · ');
+        return [
+            'newest' => ['label' => __('admin.list.sort.newest'), 'column' => 'created_at', 'direction' => 'desc'],
+            'oldest' => ['label' => __('admin.list.sort.oldest'), 'column' => 'created_at', 'direction' => 'asc'],
+            'name' => ['label' => __('admin.list.sort.name'), 'query' => fn (Builder $query) => $query->orderBy('name->'.app(Product::class)->getLocale())],
+            'stock' => ['label' => $t('sort_stock'), 'query' => fn (Builder $query) => $query->orderByRaw('track_stock desc')->orderBy('stock_quantity')],
+        ];
     }
 
     /**
-     * Záložky nad tabuľkou: všetky, v obchode, dochádza, vypredané, skryté – s počtami.
+     * Prehľad pod nadpisom ako v návrhu: „48 produktov v 6 kategóriách · 2 vypredané · 6 s upozornením“.
+     * Na mobile iba počet produktov.
+     */
+    public function getSubheading(): HtmlString
+    {
+        $counts = $this->counts();
+        $categories = Category::query()->count();
+
+        $tail = collect([
+            $counts['sold_out'] > 0 ? __('catalog::admin.product.summary_sold_out', ['count' => $counts['sold_out']]) : null,
+            $counts['warnings'] > 0 ? __('catalog::admin.product.summary_warnings', ['count' => $counts['warnings']]) : null,
+        ])->filter()->map(fn (string $part) => ' · '.e($part))->implode('');
+
+        return new HtmlString(
+            e(trans_choice('catalog::admin.product.summary_total', $counts['all'], ['count' => $counts['all']]))
+            .'<span class="admin-mobile-hidden">'
+            .($categories > 0 ? ' '.e(trans_choice('catalog::admin.product.summary_categories', $categories, ['count' => $categories])) : '')
+            .$tail.'</span>'
+        );
+    }
+
+    /**
+     * Záložky nad tabuľkou ako v návrhu: všetky, na sklade, málo, vypredané, skryté, s upozornením – s počtami.
      *
      * @return array<string, Tab>
      */
@@ -51,8 +100,8 @@ class ListProducts extends ListRecords
 
         return [
             'all' => Tab::make($t('all'))->badge($counts['all']),
-            'visible' => Tab::make($t('visible'))->badge($counts['visible'])
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('is_visible', true)),
+            'in_stock' => Tab::make($t('in_stock'))->badge($counts['in_stock'])
+                ->modifyQueryUsing(fn (Builder $query) => self::inStock($query)),
             'low' => Tab::make($t('low'))->badge($counts['low'])
                 ->modifyQueryUsing(fn (Builder $query) => self::lowStock($query)),
             'sold_out' => Tab::make($t('sold_out'))->badge($counts['sold_out'])
@@ -69,7 +118,7 @@ class ListProducts extends ListRecords
     {
         return $this->counts ??= [
             'all' => Product::query()->count(),
-            'visible' => Product::query()->where('is_visible', true)->count(),
+            'in_stock' => self::inStock(Product::query())->count(),
             'low' => self::lowStock(Product::query())->count(),
             'sold_out' => self::soldOut(Product::query())->count(),
             'hidden' => Product::query()->where('is_visible', false)->count(),
@@ -88,6 +137,14 @@ class ListProducts extends ListRecords
 
         return $query->where('track_stock', true)->where('stock_quantity', '>', 0)
             ->whereRaw('stock_quantity <= COALESCE(low_stock_threshold, ?)', [$default]);
+    }
+
+    /** Na sklade: neobmedzený sklad alebo zásoba nad hranicou upozornenia (nie „málo“ ani „vypredané“). */
+    private static function inStock(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $query) => $query->where('track_stock', false)
+            ->orWhereNotIn('id', self::lowStock(Product::query())->select('id'))
+            ->whereNotIn('id', self::soldOut(Product::query())->select('id')));
     }
 
     private static function soldOut(Builder $query): Builder

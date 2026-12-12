@@ -8577,3 +8577,439 @@ a.admin-record-heading-item.is-link {
     .fi-page-dashboard .fi-grid > .fi-sc-liberated > .admin-dash-setup { order: 10; }
     .fi-page-dashboard .admin-dash-setup > * { border-radius: 1.125rem; }
 }
+
+/* ==========================================================================
+   Zoznamy (tabuľky) na PC a tablete podľa finálneho návrhu (F-Zoznam a ďalšie)
+   hlavička 40 px so svetlým pozadím, riadky 60 px, odsadenie buniek 14 px,
+   záložky 36 px s medzerou 22 px, karta tabuľky 16 px pod záložkami.
+   ========================================================================== */
+.fi-header-subheading {
+    margin-top: 0.25rem;
+}
+
+.fi-header > div:first-child {
+    row-gap: 0;
+}
+
+@media (min-width: 40rem) {
+    .fi-resource-list-records-page .fi-sc-tabs .fi-tabs,
+    .fi-resource-manage-records-page .fi-sc-tabs .fi-tabs {
+        gap: 1.375rem;
+    }
+
+    .fi-resource-list-records-page .fi-tabs .fi-tabs-item,
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item {
+        height: 2.25rem;
+        padding-block: 0;
+        font-weight: 500;
+    }
+
+    .fi-resource-list-records-page .fi-tabs .fi-tabs-item .fi-badge,
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item .fi-badge {
+        font-size: 0.75rem;
+        opacity: 0.7;
+    }
+
+    .fi-resource-list-records-page .fi-page-content > .fi-grid:has(.fi-ta),
+    .fi-resource-manage-records-page .fi-page-content > .fi-grid:has(.fi-ta) {
+        row-gap: 1rem;
+    }
+
+    .fi-ta-table:not(.admin-compact) > thead > tr > th {
+        height: 2.5rem;
+        padding-block: 0;
+        padding-inline: 0.875rem;
+        background: #fafbfc;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .dark .fi-ta-table:not(.admin-compact) > thead > tr > th {
+        background: var(--admin-bg);
+    }
+
+    .fi-ta-table:not(.admin-compact) > thead > tr > th.fi-ta-selection-cell,
+    .fi-ta-table:not(.admin-compact) > tbody > tr > td.fi-ta-selection-cell {
+        width: 2.875rem;
+        padding: 0 0 0 0.875rem;
+    }
+
+    .fi-ta-table:not(.admin-compact) > tbody > tr.fi-ta-row > td {
+        height: 3.75rem;
+        padding-block: 0;
+    }
+
+    .fi-ta-table:not(.admin-compact) > tbody > tr.fi-ta-row > td > .fi-ta-col > :is(.fi-ta-text, .fi-ta-image, .fi-ta-icon, .fi-ta-color, .fi-ta-checkbox, .fi-ta-toggle, .fi-ta-select, .fi-ta-text-input, div),
+    .fi-ta-table:not(.admin-compact) > tbody > tr.fi-ta-row > td > :is(.fi-ta-text, .fi-ta-image, .fi-ta-icon, .fi-ta-color) {
+        padding-block: 0;
+        padding-inline: 0.875rem;
+    }
+
+    .fi-ta-table:not(.admin-compact) > tbody > tr.fi-ta-row > td.fi-ta-cell-images .fi-ta-image {
+        padding-inline-end: 0;
+    }
+
+    .fi-ta-table:not(.admin-compact) > tbody > tr.fi-ta-row > td.fi-ta-actions-cell,
+    .fi-ta-table:not(.admin-compact) > tbody > tr.fi-ta-row > td:last-child {
+        padding-inline: 0.875rem;
+    }
+
+    .fi-ta-row:hover > td,
+    .dark .fi-ta-row:hover > td {
+        background: #fafbff;
+    }
+
+    .dark .fi-ta-row:hover > td {
+        background: color-mix(in oklab, var(--admin-active) 55%, transparent);
+    }
+
+    .fi-ta-row.fi-selected > td {
+        background: #f5f7ff;
+    }
+
+    .dark .fi-ta-row.fi-selected > td {
+        background: color-mix(in oklab, var(--primary-500) 10%, transparent);
+    }
+
+    /* Stránkovanie: „1 – 8 z 48 · Na stránku: 25 ‹ ›“ */
+    .fi-ta-ctn .fi-pagination {
+        padding: 0.75rem 1rem;
+        font-size: 0.8125rem;
+    }
+}
+
+/* „Nastavenia ⌄“ v hlavičke zoznamu: ozubené koliesko, text a šípka; ponuka so sekciami (návrh F-Zoznam). */
+.admin-menu-btn::after {
+    content: "";
+    width: 0.875rem;
+    height: 0.875rem;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.admin-list-menu .fi-dropdown-panel {
+    min-width: 15rem;
+}
+
+.admin-list-menu .fi-dropdown-list::before {
+    display: block;
+    padding: 0.375rem 0.625rem 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+}
+
+.admin-list-menu .fi-dropdown-list:nth-child(1)::before {
+    content: var(--admin-menu-h1);
+}
+
+.admin-list-menu .fi-dropdown-list:nth-child(2)::before {
+    content: var(--admin-menu-h2);
+}
+
+.admin-list-menu .fi-dropdown-list:nth-child(3)::before {
+    content: var(--admin-menu-h3);
+}
+
+/* Výber stĺpcov sa otvára z ponuky „Nastavenia“; tlačidlo v lište je vtedy zbytočné. */
+.fi-page:has(.admin-list-menu) .fi-ta-header-toolbar .fi-modal-trigger:has(+ .fi-ta-col-manager-modal),
+.fi-page:has(.admin-list-menu) .fi-ta-header-toolbar .fi-ta-col-manager-modal .fi-modal-trigger {
+    display: none;
+}
+
+/* Triedenie vpravo v lište: „⇅ Najnovšie“ (šedý text bez rámika). */
+.admin-list-sort {
+    margin-inline-start: auto;
+}
+
+.admin-list-sort ~ * {
+    margin-inline-start: 0 !important;
+}
+
+.admin-list-sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 0.5625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--gray-500);
+}
+
+.admin-list-sort-btn:hover {
+    color: var(--gray-900);
+    background: var(--gray-50);
+}
+
+.dark .admin-list-sort-btn:hover {
+    color: var(--gray-100);
+    background: rgb(255 255 255 / 0.05);
+}
+
+.admin-list-sort-active {
+    font-weight: 600;
+    color: var(--primary-600);
+}
+
+/* Hlavička „Produkt“ nad náhľadom aj názvom: text presahuje do susedného (prázdneho) stĺpca. */
+.fi-ta-table th.admin-th-span {
+    position: relative;
+    overflow: visible;
+}
+
+.fi-ta-table th.admin-th-span > * {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0.875rem;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+/* Upozornenia v zoznamoch podľa návrhu: odznak 30 px, šedá fajka 18 px, bublina 300 px. */
+.admin-warn-ok .fi-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.admin-warn-ok {
+    color: #c0c4cc;
+}
+
+.admin-warn-badge {
+    height: 1.875rem;
+    min-width: 1.875rem;
+    justify-content: center;
+    padding: 0 0.4375rem;
+    border-radius: 0.5625rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.admin-warn-badge.admin-tone-warning {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.admin-warn-badge.admin-tone-danger {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.dark .admin-warn-badge.admin-tone-warning {
+    background: color-mix(in oklab, var(--warning-500) 14%, transparent);
+    color: var(--warning-400);
+}
+
+.dark .admin-warn-badge.admin-tone-danger {
+    background: color-mix(in oklab, var(--danger-500) 12%, transparent);
+    color: var(--danger-400);
+}
+
+.admin-warn-pop {
+    top: calc(100% + 0.5rem);
+    inset-inline-end: -0.75rem;
+    width: 18.75rem;
+    padding: 0.75rem;
+    border: 0;
+    border-radius: 0.875rem;
+    box-shadow: 0 16px 40px rgb(17 24 39 / 0.16), 0 0 0 1px rgb(17 24 39 / 0.06);
+}
+
+.admin-warn-title {
+    margin-bottom: 0.4375rem;
+    font-size: 0.8125rem;
+    line-height: 1.1875rem;
+}
+
+.admin-warn-item {
+    padding: 0.5rem;
+    border-radius: 0.5625rem;
+    background: #fafbfc;
+    line-height: 1.1875rem;
+}
+
+.dark .admin-warn-item {
+    background: var(--admin-bg);
+}
+
+.admin-warn-item .admin-link {
+    display: block;
+    font-size: 0.78125rem;
+}
+
+/* Zoznam produktov: názov 550, kód 12,5 px, kategória ako šedá pilulka (výška 24, polomer 7). */
+.fi-ta-table td.admin-name-cell .fi-ta-text-item {
+    font-weight: 550;
+}
+
+.fi-ta-table td.admin-name-cell .fi-ta-text-description {
+    font-size: 0.78125rem;
+    line-height: 1.125rem;
+    color: var(--gray-500);
+}
+
+.fi-ta-table td.admin-cat-cell .fi-badge {
+    height: 1.5rem;
+    padding: 0 0.5625rem;
+    border-radius: 0.4375rem;
+    background: #f3f4f6;
+    box-shadow: none;
+    color: #374151;
+    font-size: 0.78125rem;
+    font-weight: 500;
+}
+
+.dark .fi-ta-table td.admin-cat-cell .fi-badge {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--gray-300);
+}
+
+@media (min-width: 40rem) {
+    .fi-ta-table:not(.admin-compact) > tbody > tr.fi-ta-row > td.fi-ta-cell-images .fi-ta-image {
+        padding-inline-end: 0;
+    }
+
+    .fi-ta-table:not(.admin-compact) th.fi-ta-actions-header-cell,
+    .fi-ta-table:not(.admin-compact) td.fi-ta-actions-cell {
+        width: 3.875rem;
+    }
+}
+
+/* Stĺpec za náhľadom (názov) zaberie zvyšnú šírku; náhľad má presne 14 + 44 px. */
+.fi-ta-table th.admin-th-span + th {
+    width: 100%;
+}
+
+/* Lišta výberu podľa návrhu: 44 px, svetlomodré pozadie, „☑ 1 vybraný“ vľavo a biele tlačidlá vpravo. */
+.fi-ta-header-toolbar .fi-ta-actions > [data-admin-bulk] {
+    display: none;
+}
+
+.fi-ta-selection-indicator {
+    min-height: 2.75rem;
+    padding: 0.4375rem 0.875rem;
+    gap: 0.5rem;
+    background: #f5f7ff;
+    border-block: 1px solid var(--admin-line);
+    font-size: 0.8125rem;
+}
+
+.dark .fi-ta-selection-indicator {
+    background: color-mix(in oklab, var(--primary-500) 10%, transparent);
+}
+
+.fi-ta-selection-indicator > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fi-ta-selection-indicator > div:first-child > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--admin-text);
+}
+
+.fi-ta-selection-indicator > div:first-child > span::before {
+    content: "";
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    border-radius: 0.3125rem;
+    background: var(--primary-600) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E") center / 0.75rem no-repeat;
+}
+
+.fi-ta-selection-indicator:has(.admin-bulk-bar) .fi-ta-selection-indicator-actions-ctn {
+    display: none;
+}
+
+.admin-bulk-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-bulk-bar .fi-btn {
+    height: 1.875rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--admin-line);
+    border-radius: 0.5625rem;
+    background: var(--admin-surface);
+    box-shadow: none;
+    color: var(--admin-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.admin-bulk-bar .fi-btn:hover {
+    background: var(--gray-50);
+}
+
+.dark .admin-bulk-bar .fi-btn:hover {
+    background: rgb(255 255 255 / 0.05);
+}
+
+.admin-bulk-bar .fi-btn.fi-color-danger {
+    color: var(--danger-600);
+}
+
+.admin-bulk-bar .fi-btn > .fi-icon {
+    display: none;
+}
+
+/* Vybraný riadok iba so svetlomodrým pozadím (bez zvislého pruhu), tlačidlá lišty výberu biele. */
+@media (min-width: 40rem) {
+    .fi-ta-table:not(.admin-compact) > tbody > tr.fi-selected > td:first-child {
+        box-shadow: none;
+    }
+}
+
+.admin-bulk-bar .fi-btn {
+    background: var(--admin-surface) !important;
+    color: var(--admin-text) !important;
+}
+
+.admin-bulk-bar .fi-btn.fi-color-danger {
+    color: var(--danger-600) !important;
+}
+
+.admin-bulk-bar .fi-btn:hover {
+    background: var(--gray-50) !important;
+}
+
+/* Ponuka „Nastavenia ⌄“: nadpisy sekcií 11,5 px šedé, položky 13,5 px, tieň ako v návrhu. */
+.admin-list-menu .fi-dropdown-panel {
+    border-radius: 0.75rem;
+    box-shadow: 0 16px 40px rgb(17 24 39 / 0.16), 0 0 0 1px rgb(17 24 39 / 0.06);
+}
+
+.admin-list-menu .fi-dropdown-list::before {
+    padding: 0.375rem 0.625rem 0.125rem;
+    font-size: 0.71875rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--gray-500);
+}
+
+.admin-list-menu .fi-dropdown-list-item {
+    min-height: 2.1875rem;
+    padding-block: 0;
+    padding-inline: 0.625rem;
+    border-radius: 0.5rem;
+    font-size: 0.84375rem;
+    color: #374151;
+}
+
+.dark .admin-list-menu .fi-dropdown-list-item {
+    color: var(--gray-300);
+}

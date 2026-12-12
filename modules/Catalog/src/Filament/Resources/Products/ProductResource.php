@@ -19,7 +19,6 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -71,6 +70,7 @@ use Modules\Catalog\Models\ProductFile;
 use Modules\Catalog\Models\ProductType;
 use Modules\Catalog\Models\ProductVariant;
 use Modules\Catalog\ProductBulkEditor;
+use Modules\Catalog\ProductDuplicator;
 use Modules\Catalog\ProductWarnings;
 use Modules\Catalog\StockLots;
 use Modules\Catalog\StockService;
@@ -523,10 +523,13 @@ class ProductResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => ProductWarnings::withCounts($query->with(['prices', 'categories'])))
             ->columns([
-                ImageColumn::make('images')->label('')->disk('public')->limit(1)->square()->imageSize(44)
+                // Hlavička „Produkt“ patrí nad náhľad aj názov (názov má prázdnu hlavičku), ako v návrhu.
+                ImageColumn::make('images')->label($t('column_product'))->disk('public')
+                    ->extraHeaderAttributes(['class' => 'admin-th-span'])->width('58px')->limit(1)->square()->imageSize(44)
                     // Produkt bez fotky: neutrálny zástupný obrázok, aby riadky v zozname neposkakovali.
                     ->defaultImageUrl(self::PLACEHOLDER_IMAGE),
-                TextColumn::make('name')->label($t('name'))
+                TextColumn::make('name')->label('')
+                    ->extraCellAttributes(['class' => 'admin-name-cell'])
                     // Pod názvom: SKU alebo počet variantov; na mobile cena a kategória (ostatné stĺpce sú skryté).
                     ->description(fn (Product $record) => new HtmlString(
                         '<span class="admin-wide-only">'.e($record->variants_count > 0
@@ -540,10 +543,11 @@ class ProductResource extends Resource
                     ->searchable(query: fn (Builder $query, string $search) => $query->search($search))
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('name->'.app(Product::class)->getLocale(), $direction))
                     ->wrap(),
-                TextColumn::make('category_names')->label($t('categories'))
+                TextColumn::make('category_names')->label($t('column_category'))
                     ->state(fn (Product $record) => $record->categories->map(fn (Category $category) => $category->name)->all())
-                    ->badge()->color('gray')->limitList(1)->toggleable()->visibleFrom('lg'),
-                TextColumn::make('price')->label($t('price'))
+                    ->badge()->color('gray')->limitList(1)->toggleable()->visibleFrom('lg')->width('147px')
+                    ->extraCellAttributes(['class' => 'admin-cat-cell']),
+                TextColumn::make('price')->label($t('column_price'))
                     ->state(fn (Product $record) => $record->priceIn())
                     ->formatStateUsing(fn (?int $state) => $state === null ? '—' : Price::format($state, app(CurrencyContext::class)->current()))
                     ->weight('semibold')->alignEnd()
@@ -551,18 +555,20 @@ class ProductResource extends Resource
                     ->description(fn (Product $record) => self::compareAtLabel($record))
                     ->color(fn (Product $record) => self::compareAtLabel($record) === null ? null : 'danger')
                     ->action(self::quickEditAction('quickEditPrice'))
+                    ->width('116px')
                     ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('stock_quantity')->label($t('stock'))
                     ->state(fn (Product $record) => self::stockState($record)['label'])
                     ->formatStateUsing(fn (string $state, Product $record) => '<span class="admin-dot admin-dot-'.e(self::stockState($record)['tone']).'">'.e($state).'</span>')
                     ->html()
                     ->action(self::quickEditAction('quickEditStock'))
+                    ->width('168px')
                     ->extraCellAttributes(['data-mobile' => 'hidden'])
                     ->sortable(),
                 AdminColumns::warnings(fn (Product $record) => array_map(
                     fn (array $warning) => $warning + ['url' => self::getUrl('edit', ['record' => $record])],
                     app(ProductWarnings::class)->for($record),
-                ))->extraCellAttributes(['data-mobile' => 'icon']),
+                ))->width('145px')->extraCellAttributes(['data-mobile' => 'icon']),
                 TextColumn::make('is_visible')->label($t('status'))->toggleable(isToggledHiddenByDefault: true)
                     // Na mobile iba výnimka „Skrytý“; „V obchode“ je bežný stav a riadok by zbytočne zahlcoval.
                     ->extraCellAttributes(fn (Product $record) => $record->is_visible ? ['data-mobile' => 'hidden'] : [])
@@ -574,9 +580,11 @@ class ProductResource extends Resource
             ->defaultSort('created_at', 'desc')
             // Na mobile vedie riadok na detail (šípka), menu akcií je na väčšej obrazovke.
             ->extraAttributes(['data-mobile-linked' => true, 'data-mobile-group' => true])
-            ->searchPlaceholder($t('search_placeholder'))
-            // Zoskupenie podľa skladu je voliteľné: najprv vypredané, potom dochádzajúce, nakoniec ostatné.
+            ->searchPlaceholder(fn () => AdminViewport::isPhone() ? $t('search_placeholder_mobile') : $t('search_placeholder_full'))
+            // Zoskupenie podľa skladu (najprv vypredané, potom dochádzajúce, nakoniec ostatné) je predvolené
+            // na telefóne; na väčšej obrazovke návrh tlačidlo zoskupenia v lište nemá.
             ->groups([self::stockGroup()])
+            ->groupingSettingsHidden()
             // Na telefóne sú produkty podľa návrhu rozdelené na vypredané, dochádzajúce a ostatné.
             ->defaultGroup(AdminViewport::isPhone() ? 'stock' : null)
             ->filters([
@@ -589,59 +597,65 @@ class ProductResource extends Resource
                     ->query(fn (Builder $query) => $query->where('track_stock', true)->where('stock_quantity', '<=', 0)),
             ])
             ->recordActions([
-                // Akcie v menu „…“: upraviť, zobraziť/skryť, otvoriť v obchode, zmazať.
+                // Akcie v menu „…“ podľa návrhu: upraviť, duplikovať, otvoriť v obchode, skryť/zobraziť, odstrániť.
                 ActionGroup::make([
-                    self::quickEditAction(),
-                    EditAction::make(),
-                    Action::make('toggleVisibility')
-                        ->label(fn (Product $record) => $record->is_visible ? $t('bulk_hide') : $t('bulk_show'))
-                        ->icon(fn (Product $record) => $record->is_visible ? Heroicon::OutlinedEyeSlash : Heroicon::OutlinedEye)
-                        ->action(fn (Product $record) => $record->update(['is_visible' => ! $record->is_visible])),
-                    Action::make('viewInShop')->label($t('view_in_shop'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)
-                        ->url(fn (Product $record) => $record->url(), shouldOpenInNewTab: true)
-                        ->visible(fn (Product $record) => $record->is_visible),
+                    ActionGroup::make([
+                        EditAction::make()->icon(Heroicon::OutlinedPencil)->color('gray'),
+                        Action::make('duplicate')->label($t('duplicate'))->icon(Heroicon::OutlinedDocumentDuplicate)
+                            ->action(function (Product $record, ProductDuplicator $duplicator, $livewire) use ($t): void {
+                                $copy = $duplicator->duplicate($record);
+                                Notification::make()->success()->title($t('duplicated'))->send();
+                                $livewire->redirect(self::getUrl('edit', ['record' => $copy]), navigate: true);
+                            }),
+                        Action::make('viewInShop')->label($t('open_in_shop'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                            ->url(fn (Product $record) => $record->url(), shouldOpenInNewTab: true)
+                            ->visible(fn (Product $record) => $record->is_visible),
+                        Action::make('toggleVisibility')
+                            ->label(fn (Product $record) => $record->is_visible ? $t('bulk_hide') : $t('bulk_show'))
+                            ->icon(fn (Product $record) => $record->is_visible ? Heroicon::OutlinedEyeSlash : Heroicon::OutlinedEye)
+                            ->action(fn (Product $record) => $record->update(['is_visible' => ! $record->is_visible])),
+                    ])->dropdown(false),
                     DeleteAction::make(),
                 ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
             ])
             ->recordUrl(fn (Product $record) => self::getUrl('edit', ['record' => $record]))
+            // Hromadné akcie ako tlačidlá v lište výberu („1 vybraný · Zmeniť cenu · Kategória · Skryť · Odstrániť“).
             ->toolbarActions([
-                BulkActionGroup::make([
-                    BulkAction::make('show')->label($t('bulk_show'))->icon(Heroicon::OutlinedEye)
-                        ->action(fn (Collection $records) => $records->each->update(['is_visible' => true]))
-                        ->deselectRecordsAfterCompletion(),
-                    BulkAction::make('hide')->label($t('bulk_hide'))->icon(Heroicon::OutlinedEyeSlash)
-                        ->action(fn (Collection $records) => $records->each->update(['is_visible' => false]))
-                        ->deselectRecordsAfterCompletion(),
-                    BulkAction::make('categories')->label($t('bulk_categories'))->icon(Heroicon::OutlinedFolder)
-                        ->modalWidth('lg')
-                        ->schema([
-                            Select::make('categories')->label($t('categories'))
-                                ->options(fn () => Category::query()->get()->mapWithKeys(fn (Category $category) => [$category->id => $category->pathName()])->sort()->all())
-                                ->multiple()->searchable()->required(),
-                            Toggle::make('replace')->label($t('bulk_categories_replace'))->helperText($t('bulk_categories_replace_help')),
-                        ])
-                        ->action(function (Collection $records, array $data, ProductBulkEditor $editor) use ($t): void {
-                            $editor->assignCategories($records, array_map('intval', $data['categories']), (bool) ($data['replace'] ?? false));
-                            Notification::make()->success()->title($t('bulk_done'))->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
-                    BulkAction::make('changePrice')->label($t('bulk_price'))->icon(Heroicon::OutlinedReceiptPercent)
-                        ->modalWidth('lg')
-                        ->modalDescription($t('bulk_price_help'))
-                        ->schema([
-                            TextInput::make('percent')->label($t('bulk_price_percent'))
-                                ->helperText($t('bulk_price_percent_help'))
-                                ->numeric()->required()->minValue(-90)->maxValue(500)->notIn(['0'])->suffix('%')->live(onBlur: true),
-                            Toggle::make('keep_compare_at')->label($t('bulk_price_keep'))->helperText($t('bulk_price_keep_help'))
-                                ->visible(fn (Get $get) => (float) $get('percent') < 0),
-                        ])
-                        ->action(function (Collection $records, array $data, ProductBulkEditor $editor) use ($t): void {
-                            $editor->changePrices($records, (float) $data['percent'], (bool) ($data['keep_compare_at'] ?? false));
-                            Notification::make()->success()->title($t('bulk_done'))->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
-                    DeleteBulkAction::make(),
-                ]),
+                BulkAction::make('changePrice')->label($t('bulk_price_short'))->modalHeading($t('bulk_price'))->icon(Heroicon::OutlinedReceiptPercent)
+                    ->modalWidth('lg')
+                    ->modalDescription($t('bulk_price_help'))
+                    ->schema([
+                        TextInput::make('percent')->label($t('bulk_price_percent'))
+                            ->helperText($t('bulk_price_percent_help'))
+                            ->numeric()->required()->minValue(-90)->maxValue(500)->notIn(['0'])->suffix('%')->live(onBlur: true),
+                        Toggle::make('keep_compare_at')->label($t('bulk_price_keep'))->helperText($t('bulk_price_keep_help'))
+                            ->visible(fn (Get $get) => (float) $get('percent') < 0),
+                    ])
+                    ->action(function (Collection $records, array $data, ProductBulkEditor $editor) use ($t): void {
+                        $editor->changePrices($records, (float) $data['percent'], (bool) ($data['keep_compare_at'] ?? false));
+                        Notification::make()->success()->title($t('bulk_done'))->send();
+                    })
+                    ->deselectRecordsAfterCompletion(),
+                BulkAction::make('categories')->label($t('bulk_categories_short'))->modalHeading($t('bulk_categories'))->icon(Heroicon::OutlinedFolder)
+                    ->modalWidth('lg')
+                    ->schema([
+                        Select::make('categories')->label($t('categories'))
+                            ->options(fn () => Category::query()->get()->mapWithKeys(fn (Category $category) => [$category->id => $category->pathName()])->sort()->all())
+                            ->multiple()->searchable()->required(),
+                        Toggle::make('replace')->label($t('bulk_categories_replace'))->helperText($t('bulk_categories_replace_help')),
+                    ])
+                    ->action(function (Collection $records, array $data, ProductBulkEditor $editor) use ($t): void {
+                        $editor->assignCategories($records, array_map('intval', $data['categories']), (bool) ($data['replace'] ?? false));
+                        Notification::make()->success()->title($t('bulk_done'))->send();
+                    })
+                    ->deselectRecordsAfterCompletion(),
+                BulkAction::make('show')->label($t('bulk_show_short'))->icon(Heroicon::OutlinedEye)
+                    ->action(fn (Collection $records) => $records->each->update(['is_visible' => true]))
+                    ->deselectRecordsAfterCompletion(),
+                BulkAction::make('hide')->label($t('bulk_hide_short'))->icon(Heroicon::OutlinedEyeSlash)
+                    ->action(fn (Collection $records) => $records->each->update(['is_visible' => false]))
+                    ->deselectRecordsAfterCompletion(),
+                DeleteBulkAction::make()->label($t('bulk_delete_short')),
             ]);
     }
 
@@ -652,7 +666,7 @@ class ProductResource extends Resource
     private static function stockGroup(): TableGroup
     {
         $keys = ['bad' => '0', 'warn' => '1'];
-        $titles = ['0' => 'tabs.sold_out', '1' => 'tabs.low', '2' => 'tabs.in_stock'];
+        $titles = ['0' => 'tabs.sold_out', '1' => 'group_low', '2' => 'tabs.in_stock'];
 
         return TableGroup::make('stock')
             ->label(__('catalog::admin.product.stock'))->titlePrefixedWithLabel(false)
@@ -700,7 +714,7 @@ class ProductResource extends Resource
     }
 
     /** Zástupný obrázok produktu bez fotky (sivý rámik s ikonou fotky). */
-    public const PLACEHOLDER_IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 44 44%27%3E%3Crect width=%2744%27 height=%2744%27 rx=%2710%27 fill=%27%23f1f1f4%27/%3E%3Cpath d=%27M15 27l4-5 3 3.5 2.5-3L29 27z%27 fill=%27%23b4b4bd%27/%3E%3Ccircle cx=%2718%27 cy=%2718%27 r=%272%27 fill=%27%23b4b4bd%27/%3E%3C/svg%3E';
+    public const PLACEHOLDER_IMAGE = 'data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2044%2044%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23e0e7ff%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%23eef2ff%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2744%27%20height=%2744%27%20rx=%2710%27%20fill=%27url%28%23g%29%27/%3E%3Cg%20transform=%27translate%2813%2013%29%20scale%28.75%29%27%20fill=%27none%27%20stroke=%27%236366f1%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Crect%20x=%273%27%20y=%274%27%20width=%2718%27%20height=%2716%27%20rx=%272%27/%3E%3Ccircle%20cx=%279%27%20cy=%2710%27%20r=%272%27/%3E%3Cpath%20d=%27m21%2017-5-5-9%208%27/%3E%3C/g%3E%3C/svg%3E';
 
     /**
      * Rýchla úprava ceny a skladu priamo zo zoznamu (kliknutím na cenu alebo sklad).

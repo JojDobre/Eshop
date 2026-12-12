@@ -1,5 +1,34 @@
 # Prehľad zmien
 
+## 1.19.6 – Administrácia zladená s návrhom
+
+- **Tabuľky:** spoločná lišta s Filtrami a triedením, nové stránkovanie, ikony upozornení, štítky stavov
+  a jednotná výška riadkov.
+- **Stály bočný panel vpravo** na pridanie a úpravu záznamov v číselníkoch (výrobcovia, stavy, parametre,
+  kupóny, darčekové poukážky, používatelia, …). Polia sú pod sebou, prepínače vpravo.
+- **Detaily v bočnom paneli:** hodnotenia (odpoveď, Zverejniť, Zamietnuť), doklady s náhľadom,
+  odoslané formuláre ako čítačka správ, súbory v knižnici, uložené sekcie a príjem tovaru.
+- **Bloky ako kompaktné riadky** v stránke, článku a uloženej sekcii: ikona, názov, krátky obsah,
+  viditeľnosť, skrytie ikonou oka a ponuka „…“ (presunúť, duplikovať, uložiť do knižnice, odstrániť).
+  **Vloženie uloženej sekcie** priamo pod zoznamom blokov. Kompaktnejší panel nástrojov textového editora.
+- **Uložená sekcia:** hlavička s počtom blokov, miestami použitia a poslednou úpravou, Ďalšie akcie
+  (duplikovať, odstrániť).
+- **Objednávka:** poradie tlačidiel podľa návrhu (Ďalšie akcie, Tlačiť, Zaplatené, odoslanie, ďalší krok).
+- **Formuláre:** zelené ikony, stav Zapnutý/Vypnutý a odkaz na kontaktnú stránku.
+- **Vzhľad (šablóny):** aktívna šablóna s kontrolami (lišta cookies, právne dokumenty, prístupnosť),
+  karty ostatných šablón s verziou a štítkom Odvodená, Prispôsobiť v ponuke. Na telefóne tlačidlá ako ikony.
+- **Prispôsobiť šablónu:**
+  - Na počítači editor na celú obrazovku v troch stĺpcoch (sekcie, nastavenia, náhľad).
+  - Na tablete výber sekcie z rozbaľovacieho zoznamu.
+  - Na telefóne náhľad hore a nastavenia v spodnom paneli so sekciami v štítkoch.
+  - Upozornenie na neuložené zmeny a krátke voľby ako segmentový prepínač.
+- **Môj profil:** voľba vzhľadu Podľa systému / Svetlý / Tmavý, polia hesla vždy viditeľné.
+- **Aktualizácie a zálohy:** nastavenia priamo na stránke prepínačmi, ukladajú sa hneď. Externé úložisko
+  sa nastavuje v karte úložiska.
+- **Menu administrácie:** položky v poradí ako v menu, prvé skupiny rozbalené.
+- **Telefón a tablet:** hlavička záznamu zobrazí na telefóne iba dva hlavné údaje (upozornenia ostanú).
+  Formuláre s bočnými záložkami majú na tablete popis nad poľom.
+
 ## 1.19.5 – Nový vzhľad ďalších obrazoviek administrácie
 
 - **Obsah:** stránky, články, kategórie blogu, komentáre, ponuky (menu), uložené sekcie a knižnica súborov

@@ -2,7 +2,7 @@
 
 namespace Modules\Blog\Filament\Resources\PostCategories\Pages;
 
-use Filament\Actions\CreateAction;
+use App\Filament\Concerns\HasSidePanel;
 use Filament\Resources\Pages\ManageRecords;
 use Modules\Blog\Filament\Resources\PostCategories\PostCategoryResource;
 use Modules\Blog\Models\Post;
@@ -10,11 +10,13 @@ use Modules\Blog\Models\PostCategory;
 
 class ManagePostCategories extends ManageRecords
 {
+    use HasSidePanel;
+
     protected static string $resource = PostCategoryResource::class;
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label(__('blog::admin.add_category'))];
+        return [$this->panelCreateAction()];
     }
 
     /** Podnadpis: počet kategórií a článkov. */
@@ -25,5 +27,10 @@ class ManagePostCategories extends ManageRecords
 
         return trans_choice('blog::admin.categories_summary', $categories, ['count' => $categories])
             .' · '.trans_choice('blog::admin.posts_count', $posts, ['count' => $posts]);
+    }
+
+    protected function panelName(): string
+    {
+        return 'post_category';
     }
 }

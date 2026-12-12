@@ -38,8 +38,8 @@ class ProductTypesTest extends ShopTestCase
         $this->get('/admin/product-types')->assertOk()->assertSee('Potraviny');
 
         Livewire::test(ManageProductTypes::class)
-            ->callAction('create', ['name' => 'Víno', 'unit' => 'l', 'requires_shipping' => true, 'is_unique' => false, 'position' => 9])
-            ->assertHasNoActionErrors();
+            ->fillForm(['name' => 'Víno', 'unit' => 'l', 'requires_shipping' => true, 'is_unique' => false, 'position' => 9], 'panelForm')->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
         $this->assertNotNull($this->type('Víno'));
     }
 

@@ -1348,6 +1348,91 @@ return [
         ],
     ],
 
+    'side_panel' => [
+        'saved' => 'Uloženo',
+        'created' => 'Přidáno',
+        'cancel' => 'Zrušit',
+        'save' => 'Uložit',
+        'delete' => 'Odstranit',
+        'close' => 'Zavřít',
+        'warehouse' => [
+            'add' => 'Přidat sklad',
+            'edit' => 'Upravit sklad',
+        ],
+        'stock_lot' => [
+            'add' => 'Příjem zboží',
+            'edit' => 'Upravit zásobu',
+        ],
+        'product_label' => [
+            'add' => 'Přidat štítek',
+            'edit' => 'Upravit štítek',
+        ],
+        'coupon' => [
+            'add' => 'Přidat kupón',
+            'edit' => 'Upravit kupón',
+        ],
+        'gift_voucher' => [
+            'add' => 'Vytvořit poukaz',
+            'edit' => 'Upravit poukaz',
+        ],
+        'addon' => [
+            'add' => 'Přidat doplněk',
+            'edit' => 'Upravit doplněk',
+        ],
+        'custom_field' => [
+            'add' => 'Přidat parametr',
+            'edit' => 'Upravit parametr',
+        ],
+        'availability_status' => [
+            'add' => 'Přidat stav',
+            'edit' => 'Upravit stav',
+        ],
+        'manufacturer' => [
+            'add' => 'Přidat výrobce',
+            'edit' => 'Upravit výrobce',
+        ],
+        'customer_group' => [
+            'add' => 'Přidat skupinu',
+            'edit' => 'Upravit skupinu',
+        ],
+        'product_type' => [
+            'add' => 'Přidat typ',
+            'edit' => 'Upravit typ',
+        ],
+        'post_category' => [
+            'add' => 'Přidat kategorii',
+            'edit' => 'Upravit kategorii',
+        ],
+        'menu_item' => [
+            'add' => 'Přidat položku',
+            'edit' => 'Upravit položku',
+        ],
+        'redirect' => [
+            'add' => 'Přidat přesměrování',
+            'edit' => 'Upravit přesměrování',
+        ],
+        'user' => [
+            'add' => 'Přidat uživatele',
+            'edit' => 'Upravit uživatele',
+        ],
+        'booking_service' => [
+            'add' => 'Přidat službu',
+            'edit' => 'Upravit službu',
+        ],
+        'booking_resource' => [
+            'add' => 'Přidat zaměstnance nebo místnost',
+            'edit' => 'Upravit: :name',
+            'button' => 'Přidat',
+        ],
+        'booking_closure' => [
+            'add' => 'Přidat volno',
+            'edit' => 'Upravit volno',
+        ],
+        'tax_rate' => [
+            'add' => 'Přidat sazbu',
+            'edit' => 'Upravit sazbu',
+        ],
+    ],
     'new_record' => [
         'booking_closure' => 'Nové uzavření',
         'booking_resource' => 'Nový zdroj',

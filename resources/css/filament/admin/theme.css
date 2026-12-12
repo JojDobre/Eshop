@@ -6194,3 +6194,203 @@ a.admin-record-heading-item.is-link {
 .admin-locale-checks .fi-fo-checkbox-list-option-label { flex: 1; width: 100%; display: flex; justify-content: space-between; gap: 0.5rem; }
 .admin-locale-checks code { font-size: 0.75rem; color: var(--admin-muted); background: none; }
 .admin-locale-checks .fi-fo-checkbox-list-option:has(input:checked) { border-color: var(--primary-600); background: color-mix(in srgb, var(--primary-600) 5%, transparent); }
+
+/* ==========================================================================
+   Bočný panel vedľa zoznamu (HasSidePanel): na desktope stále viditeľný vpravo,
+   na tablete panel vysúvaný sprava, na mobile spodný panel.
+   ========================================================================== */
+.admin-panel-layout > .fi-sc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.admin-panel-layout > .fi-sc > .fi-grid-col {
+    min-width: 0;
+}
+
+.admin-side-panel-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-line);
+    border-radius: var(--admin-radius);
+}
+
+.admin-side-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.75rem;
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--admin-line-soft);
+}
+
+.admin-side-panel-head h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.admin-side-panel-close {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    color: var(--admin-muted);
+}
+
+.admin-side-panel-close:hover {
+    background: var(--admin-chip);
+    color: var(--admin-text);
+}
+
+.admin-side-panel-close svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Na desktope pri pridávaní nie je čo zavrieť. */
+.admin-side-panel:not(.is-editing):not(.is-open) .admin-side-panel-close {
+    visibility: hidden;
+}
+
+.admin-side-panel-body {
+    padding: 1rem 1.25rem;
+}
+
+.admin-side-panel-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding: 0.875rem 1.25rem;
+    border-top: 1px solid var(--admin-line-soft);
+}
+
+.admin-side-panel-spacer {
+    flex: 1;
+}
+
+.admin-side-panel-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--danger-600);
+}
+
+.admin-side-panel-delete svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.admin-side-panel-backdrop {
+    display: none;
+}
+
+@media (min-width: 80rem) {
+    .admin-panel-layout > .fi-sc {
+        grid-template-columns: minmax(0, 1fr) 23.75rem;
+    }
+
+    .admin-panel-layout > .fi-sc > .fi-grid-col:has(.admin-side-panel) {
+        position: sticky;
+        top: 5rem;
+    }
+
+    .admin-side-panel-card {
+        max-height: calc(100dvh - 6.5rem);
+    }
+
+    .admin-side-panel-body {
+        overflow-y: auto;
+    }
+}
+
+/* Tablet a mobil: panel sa otvorí až tlačidlom alebo klikom na riadok. */
+@media (max-width: 79.99rem) {
+    .admin-side-panel:not(.is-open) {
+        display: none;
+    }
+
+    .admin-side-panel.is-open {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+    }
+
+    .admin-side-panel-backdrop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: rgb(17 24 39 / 0.35);
+    }
+
+    .admin-side-panel.is-open .admin-side-panel-card {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        inset-inline-end: 0;
+        width: min(26rem, 100%);
+        border-radius: 0;
+        box-shadow: -18px 0 40px -20px rgb(17 24 39 / 0.35);
+    }
+
+    .admin-side-panel-body {
+        flex: 1;
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 47.99rem) {
+    .admin-side-panel.is-open .admin-side-panel-card {
+        top: auto;
+        width: 100%;
+        max-height: 92dvh;
+        border-radius: 1.25rem 1.25rem 0 0;
+        padding-top: 0.5rem;
+    }
+
+    .admin-side-panel.is-open .admin-side-panel-card::before {
+        content: '';
+        display: block;
+        width: 2.5rem;
+        height: 0.3rem;
+        margin: 0 auto;
+        border-radius: 999px;
+        background: var(--admin-line);
+    }
+}
+
+/* Polia v bočnom paneli: menšie popisy, hustejšie rozostupy, prepínač vpravo vedľa textu. */
+.admin-side-panel-body .fi-sc-has-gap:not(.fi-sc-dense) {
+    gap: 0.875rem;
+}
+
+.admin-side-panel-body .fi-fo-field-label-content {
+    font-size: 0.8125rem;
+}
+
+.admin-side-panel-body .fi-fo-field-wrp-helper-text,
+.admin-side-panel-body .fi-fo-field-content-col .fi-sc-text {
+    font-size: 0.75rem;
+    color: var(--admin-muted);
+}
+
+.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-content-col .fi-sc-text {
+    display: block;
+    margin-top: -0.375rem;
+    padding-right: 3.5rem;
+}

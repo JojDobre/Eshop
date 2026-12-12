@@ -4,8 +4,8 @@ namespace Modules\Orders\Filament\Resources\Coupons\Pages;
 
 use App\Core\Support\CurrencyContext;
 use App\Core\Support\Price;
+use App\Filament\Concerns\HasSidePanel;
 use Closure;
-use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,11 +15,13 @@ use Modules\Orders\Models\Order;
 
 class ManageCoupons extends ManageRecords
 {
+    use HasSidePanel;
+
     protected static string $resource = CouponResource::class;
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()];
+        return [$this->panelCreateAction()];
     }
 
     /** Prehľad: počet aktívnych kupónov a použitie za tento mesiac so súčtom zliav. */
@@ -63,5 +65,10 @@ class ManageCoupons extends ManageRecords
             'ended' => fn (Builder $query) => $query->where(fn (Builder $q) => $q->where('is_active', false)->orWhere('ends_at', '<=', now())),
             'all' => null,
         ];
+    }
+
+    protected function panelName(): string
+    {
+        return 'coupon';
     }
 }

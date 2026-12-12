@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\Redirects\Pages;
 
+use App\Filament\Concerns\HasSidePanel;
 use App\Filament\Resources\Redirects\RedirectResource;
 use App\Models\Redirect;
-use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,11 +12,13 @@ use Illuminate\Support\Number;
 
 class ManageRedirects extends ManageRecords
 {
+    use HasSidePanel;
+
     protected static string $resource = RedirectResource::class;
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label(__('admin.redirects.add'))];
+        return [$this->panelCreateAction()];
     }
 
     /** Podnadpis: počet presmerovaní, čo robia a koľkokrát sa použili. */
@@ -46,5 +48,10 @@ class ManageRedirects extends ManageRecords
             'automatic' => Tab::make($t('automatic'))->badge($count($automatic))->modifyQueryUsing($automatic),
             'unused' => Tab::make($t('unused'))->badge($count($unused))->modifyQueryUsing($unused),
         ];
+    }
+
+    protected function panelName(): string
+    {
+        return 'redirect';
     }
 }

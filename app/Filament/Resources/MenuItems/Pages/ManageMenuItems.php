@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\MenuItems\Pages;
 
+use App\Filament\Concerns\HasSidePanel;
 use App\Filament\Resources\MenuItems\MenuItemResource;
 use App\Models\MenuItem;
 use Filament\Actions\Action;
-use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ManageMenuItems extends ManageRecords
 {
+    use HasSidePanel;
+
     protected static string $resource = MenuItemResource::class;
 
     public function getSubheading(): ?string
@@ -25,9 +27,7 @@ class ManageMenuItems extends ManageRecords
         return [
             Action::make('preview')->label(__('admin.menus.preview'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
                 ->url(url('/'), shouldOpenInNewTab: true),
-            CreateAction::make()->label(__('admin.menus.add'))
-                ->fillForm(fn () => ['location' => $this->activeTab && $this->activeTab !== 'all' ? $this->activeTab : array_key_first(MenuItemResource::locations()), 'type' => 'url'])
-                ->mutateDataUsing(fn (array $data) => [...$data, 'position' => (int) MenuItem::query()->where('location', $data['location'] ?? '')->max('position') + 1]),
+            $this->panelCreateAction(),
         ];
     }
 
@@ -44,5 +44,20 @@ class ManageMenuItems extends ManageRecords
     public function getDefaultActiveTab(): string|int|null
     {
         return array_key_first(MenuItemResource::locations());
+    }
+
+    protected function panelName(): string
+    {
+        return 'menu_item';
+    }
+
+    protected function panelDefaults(): array
+    {
+        return ['location' => $this->activeTab && $this->activeTab !== 'all' ? $this->activeTab : array_key_first(MenuItemResource::locations()), 'type' => 'url'];
+    }
+
+    protected function panelCreateData(array $data): array
+    {
+        return [...$data, 'position' => (int) MenuItem::query()->where('location', $data['location'] ?? '')->max('position') + 1];
     }
 }

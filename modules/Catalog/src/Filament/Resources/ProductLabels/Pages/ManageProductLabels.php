@@ -3,23 +3,29 @@
 namespace Modules\Catalog\Filament\Resources\ProductLabels\Pages;
 
 use App\Filament\Concerns\HasListSummary;
-use Filament\Actions\CreateAction;
+use App\Filament\Concerns\HasSidePanel;
 use Filament\Resources\Pages\ManageRecords;
 use Modules\Catalog\Filament\Resources\ProductLabels\ProductLabelResource;
 
 class ManageProductLabels extends ManageRecords
 {
     use HasListSummary;
+    use HasSidePanel;
 
     protected static string $resource = ProductLabelResource::class;
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()];
+        return [$this->panelCreateAction()];
     }
 
     protected function summaryKeys(): array
     {
         return ['catalog::admin.product_labels.summary', 'catalog::admin.product_labels.hint'];
+    }
+
+    protected function panelName(): string
+    {
+        return 'product_label';
     }
 }

@@ -1,0 +1,264 @@
+<?php
+
+namespace App\Filament\Concerns;
+
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\RenderHook;
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Bočný panel vpravo vedľa zoznamu (podľa návrhu): na desktope je stále viditeľný a ponúka pridanie
+ * nového záznamu, klik na riadok v ňom otvorí úpravu. Na tablete a mobile sa panel otvorí až tlačidlom
+ * alebo klikom na riadok (ako spodný panel).
+ *
+ * Formulár je formulár zdroja (Resource::form), takže polia, preklady a vzťahy sa ukladajú rovnako
+ * ako v doterajších oknách pridania a úpravy. Stránka môže upraviť dáta pred uložením
+ * (panelCreateData, panelUpdateData) a pred naplnením formulára (panelRecordData).
+ *
+ * @mixin ListRecords
+ */
+trait HasSidePanel
+{
+    /** Kľúč upravovaného záznamu (null = pridanie nového). */
+    public ?string $panelKey = null;
+
+    /** Panel otvorený na úzkej obrazovke (na desktope je viditeľný stále). */
+    public bool $panelOpen = false;
+
+    /** @var array<string, mixed>|null */
+    public ?array $panelData = [];
+
+    private ?Model $panelRecordCache = null;
+
+    public function mountHasSidePanel(): void
+    {
+        $this->fillNewPanel();
+    }
+
+    /** Prázdny formulár s predvolenými hodnotami polí a hodnotami stránky (panelDefaults). */
+    private function fillNewPanel(): void
+    {
+        $this->panelForm->fill();
+        $this->panelData = [...($this->panelData ?? []), ...$this->panelDefaults()];
+    }
+
+    /** @return array<string, mixed> */
+    protected function panelDefaults(): array
+    {
+        return [];
+    }
+
+    public function panelForm(Schema $schema): Schema
+    {
+        $record = $this->panelRecord();
+
+        return static::getResource()::form($schema)
+            ->statePath('panelData')
+            ->model($record ?? static::getResource()::getModel())
+            ->operation($record ? 'edit' : 'create');
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            Group::make([
+                Group::make([
+                    $this->getTabsContentComponent(),
+                    RenderHook::make(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE),
+                    EmbeddedTable::make(),
+                    RenderHook::make(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_AFTER),
+                ])->extraAttributes(['class' => 'admin-panel-main']),
+                View::make('filament.side-panel'),
+            ])->extraAttributes(['class' => 'admin-panel-layout', 'data-compact-width' => '480']),
+        ]);
+    }
+
+    /**
+     * Klik na riadok otvorí záznam v paneli; akcia „Upraviť“ v menu riadku tiež (namiesto okna).
+     */
+    public function table(Table $table): Table
+    {
+        $table = parent::table($table)->recordAction('editInPanel')->recordUrl(null);
+
+        $redirect = function (array $actions) use (&$redirect): void {
+            foreach ($actions as $action) {
+                if ($action instanceof ActionGroup) {
+                    $redirect($action->getActions());
+                } elseif ($action instanceof EditAction) {
+                    $action->modalHidden()->action(fn (Model $record) => $this->editInPanel((string) $record->getKey()));
+                }
+            }
+        };
+        $redirect($table->getRecordActions());
+
+        return $table;
+    }
+
+    public function panelRecord(): ?Model
+    {
+        if ($this->panelKey === null) {
+            return null;
+        }
+
+        if ($this->panelRecordCache?->getKey() == $this->panelKey) {
+            return $this->panelRecordCache;
+        }
+
+        return $this->panelRecordCache = static::getResource()::getEloquentQuery()->find($this->panelKey);
+    }
+
+    public function editInPanel(string $key): void
+    {
+        $this->panelKey = $key;
+        $this->panelRecordCache = null;
+        // Formulár sa zostaví znova s novým záznamom (model, operácia, viditeľnosť polí).
+        unset($this->cachedSchemas['panelForm']);
+        $record = $this->panelRecord();
+
+        if ($record === null) {
+            $this->newInPanel();
+
+            return;
+        }
+
+        $this->panelOpen = true;
+        $this->resetValidation();
+        $this->panelForm->fill($this->panelRecordData($record->attributesToArray(), $record));
+    }
+
+    public function newInPanel(bool $open = true): void
+    {
+        $this->panelKey = null;
+        $this->panelRecordCache = null;
+        unset($this->cachedSchemas['panelForm']);
+        $this->panelOpen = $open;
+        $this->resetValidation();
+        $this->fillNewPanel();
+    }
+
+    public function closePanel(): void
+    {
+        $this->newInPanel(open: false);
+    }
+
+    public function savePanel(): void
+    {
+        $record = $this->panelRecord();
+
+        if ($record !== null) {
+            $this->panelPersist($record, $this->panelUpdateData($this->panelForm->getState(), $record));
+
+            Notification::make()->success()->title(__('admin.side_panel.saved'))->send();
+            $this->editInPanel((string) $record->getKey());
+
+            return;
+        }
+
+        $model = static::getResource()::getModel();
+        $record = $this->panelPersist(new $model, $this->panelCreateData($this->panelForm->getState()));
+        $this->panelForm->model($record)->saveRelationships();
+
+        Notification::make()->success()->title(__('admin.side_panel.created'))->send();
+        $this->newInPanel(open: false);
+    }
+
+    /** Tlačidlo „Pridať …“ v hlavičke: vyčistí panel (na mobile ho otvorí). */
+    protected function panelCreateAction(): Action
+    {
+        $key = 'admin.side_panel.'.$this->panelName();
+
+        return Action::make('panelNew')
+            ->label(__(trans()->has($key.'.button') ? $key.'.button' : $key.'.add'))
+            ->icon(Heroicon::Plus)
+            ->action(fn () => $this->newInPanel());
+    }
+
+    /** Akcia odstránenia z menu riadku (ak ju tabuľka má a záznam sa dá zmazať). */
+    public function panelDeleteVisible(): bool
+    {
+        $record = $this->panelRecord();
+        $action = $record ? $this->getTable()->getAction('delete') : null;
+
+        if ($action === null) {
+            return false;
+        }
+
+        // Akcia v menu riadku: záznam treba nastaviť aj skupine, ktorá kontroluje ostatné akcie.
+        $action->getGroup()?->record($record);
+
+        return $action->record($record)->isVisible();
+    }
+
+    /** Kľúč v admin.side_panel s nadpismi panelu (add, edit, voliteľne button). */
+    abstract protected function panelName(): string;
+
+    public function panelHeading(): string
+    {
+        $record = $this->panelRecord();
+        $key = 'admin.side_panel.'.$this->panelName();
+
+        return $record
+            ? __($key.'.edit', ['name' => static::getResource()::getRecordTitle($record)])
+            : __($key.'.add');
+    }
+
+    /**
+     * Dáta záznamu pre formulár: preložiteľné stĺpce v jazyku obsahu (ako v okne úpravy).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function panelRecordData(array $data, Model $record): array
+    {
+        return FillsContentTranslations::contentTranslationsForForm($record, $data);
+    }
+
+    /**
+     * Uloží nový alebo existujúci záznam (stránka môže prepísať, napr. pri vlastných poliach).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function panelPersist(Model $record, array $data): Model
+    {
+        $record->fill($data)->save();
+
+        return $record;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function panelCreateData(array $data): array
+    {
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function panelUpdateData(array $data, Model $record): array
+    {
+        return $data;
+    }
+
+    /** Po zmazaní záznamu, ktorý je otvorený v paneli, sa panel vráti na pridanie. */
+    public function renderingHasSidePanel(): void
+    {
+        if ($this->panelKey !== null && $this->panelRecord() === null) {
+            $this->newInPanel(open: false);
+        }
+    }
+}

@@ -70,8 +70,8 @@ class FirstOrderDiscountTest extends ShopTestCase
         $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageCoupons::class)
-            ->callAction('create', ['code' => 'PRVY', 'type' => CouponType::Percent->value, 'value' => 10, 'first_order_only' => true])
-            ->assertHasNoActionErrors();
+            ->fillForm(['code' => 'PRVY', 'type' => CouponType::Percent->value, 'value' => 10, 'first_order_only' => true], 'panelForm')->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
         $this->assertTrue(Coupon::query()->where('code', 'PRVY')->sole()->first_order_only);
 
         Livewire::test(ManageMarketingSettings::class)

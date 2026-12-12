@@ -8,7 +8,6 @@ use App\Filament\Resources\MenuItems\MenuItemResource;
 use App\Filament\Resources\MenuItems\Pages\ManageMenuItems;
 use App\Models\MenuItem;
 use App\Settings\GeneralSettings;
-use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 use Modules\Catalog\Filament\Resources\ProductLabels\Pages\ManageProductLabels;
 use Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
@@ -37,14 +36,14 @@ class AdminTranslationsTest extends ShopTestCase
         $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageProductLabels::class)
-            ->callAction('create', data: [
+            ->fillForm([
                 'name' => 'Novinka',
                 'color' => '#123456',
                 'text_color' => '#ffffff',
                 'translation_name_cs' => 'Novinka CZ',
                 'translation_name_en' => 'New',
-            ])
-            ->assertHasNoFormErrors();
+            ], 'panelForm')->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
 
         $label = ProductLabel::query()->sole();
         $this->assertSame('Novinka', $label->getTranslation('name', 'sk', false));
@@ -53,11 +52,11 @@ class AdminTranslationsTest extends ShopTestCase
 
         // Vymazaný preklad = v danom jazyku sa zobrazí predvolený text.
         Livewire::test(ManageProductLabels::class)
-            ->mountAction(TestAction::make('edit')->table($label))
-            ->assertSchemaStateSet(['translation_name_cs' => 'Novinka CZ', 'translation_name_en' => 'New'])
-            ->setActionData(['translation_name_cs' => 'Nové zboží', 'translation_name_en' => ''])
-            ->callMountedAction()
-            ->assertHasNoFormErrors();
+            ->call('editInPanel', (string) $label->id)
+            ->assertSchemaStateSet(['translation_name_cs' => 'Novinka CZ', 'translation_name_en' => 'New'], 'panelForm')
+            ->fillForm(['translation_name_cs' => 'Nové zboží', 'translation_name_en' => ''], 'panelForm')
+            ->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
 
         $label->refresh();
         $this->assertSame('Nové zboží', $label->getTranslation('name', 'cs', false));
@@ -83,14 +82,14 @@ class AdminTranslationsTest extends ShopTestCase
         $this->assertSame('Blue', $option->values->sole()->getTranslation('value', 'en', false));
 
         Livewire::test(ManageMenuItems::class)
-            ->callAction('create', data: [
+            ->fillForm([
                 'location' => array_key_first(MenuItemResource::locations()),
                 'type' => 'url',
                 'target' => '/kontakt',
                 'label' => 'Kontakt',
                 'translation_label_en' => 'Contact',
-            ])
-            ->assertHasNoFormErrors();
+            ], 'panelForm')->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
 
         $this->assertSame('Contact', MenuItem::query()->sole()->getTranslation('label', 'en', false));
     }

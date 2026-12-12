@@ -132,8 +132,8 @@ class CouponsAndShippingTest extends ShopTestCase
         $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageCoupons::class)
-            ->callAction('create', ['code' => 'vianoce', 'type' => 'fixed', 'value' => '5,50', 'is_active' => true])
-            ->assertHasNoActionErrors();
+            ->fillForm(['code' => 'vianoce', 'type' => 'fixed', 'value' => '5,50', 'is_active' => true], 'panelForm')->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
 
         $coupon = Coupon::query()->firstOrFail();
         $this->assertSame('VIANOCE', $coupon->code);

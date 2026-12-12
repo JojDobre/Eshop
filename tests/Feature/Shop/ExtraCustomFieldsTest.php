@@ -57,14 +57,14 @@ class ExtraCustomFieldsTest extends ShopTestCase
         $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageCustomFields::class)
-            ->callAction('create', ['entity' => 'category', 'name' => 'Ikona', 'type' => 'text'])
-            ->assertHasNoActionErrors();
+            ->fillForm(['entity' => 'category', 'name' => 'Ikona', 'type' => 'text'], 'panelForm')->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
         $this->assertSame('product', CustomField::query()->firstOrFail()->entity);
 
         $this->enable();
         Livewire::test(ManageCustomFields::class)
-            ->callAction('create', ['entity' => 'category', 'name' => 'Farba sekcie', 'type' => 'text'])
-            ->assertHasNoActionErrors();
+            ->fillForm(['entity' => 'category', 'name' => 'Farba sekcie', 'type' => 'text'], 'panelForm')->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
         $this->assertTrue(CustomField::query()->where('entity', 'category')->exists());
     }
 

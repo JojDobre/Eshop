@@ -3,24 +3,42 @@
 namespace Modules\Catalog\Filament\Resources\Manufacturers\Pages;
 
 use App\Filament\Concerns\HasListSummary;
-use Filament\Actions\CreateAction;
+use App\Filament\Concerns\HasSidePanel;
 use Filament\Resources\Pages\ManageRecords;
+use Illuminate\Database\Eloquent\Model;
+use Modules\Catalog\CustomFields\CustomField;
+use Modules\Catalog\CustomFields\CustomFieldValues;
 use Modules\Catalog\Filament\Resources\Manufacturers\ManufacturerResource;
-use Modules\Catalog\Models\Manufacturer;
 
 class ManageManufacturers extends ManageRecords
 {
     use HasListSummary;
+    use HasSidePanel;
 
     protected static string $resource = ManufacturerResource::class;
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->using(fn (array $data) => ManufacturerResource::saveWithCustomFields(new Manufacturer, $data))];
+        return [$this->panelCreateAction()];
     }
 
     protected function summaryKeys(): array
     {
         return ['catalog::admin.manufacturer.summary', 'catalog::admin.manufacturer.hint'];
+    }
+
+    protected function panelName(): string
+    {
+        return 'manufacturer';
+    }
+
+    protected function panelRecordData(array $data, Model $record): array
+    {
+        return [...$data, 'custom_fields' => app(CustomFieldValues::class)->get(CustomField::MANUFACTURER, $record->getKey())];
+    }
+
+    protected function panelPersist(Model $record, array $data): Model
+    {
+        return ManufacturerResource::saveWithCustomFields($record, $data);
     }
 }

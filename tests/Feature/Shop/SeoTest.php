@@ -41,8 +41,8 @@ class SeoTest extends ShopTestCase
         $this->get('/admin/settings/seo')->assertOk();
 
         Livewire::test(ManageRedirects::class)
-            ->callAction('create', data: ['from_path' => 'https://stary-eshop.sk/shop/kava.html', 'to_url' => '/produkt/kava', 'status_code' => 302])
-            ->assertHasNoActionErrors();
+            ->fillForm(['from_path' => 'https://stary-eshop.sk/shop/kava.html', 'to_url' => '/produkt/kava', 'status_code' => 302], 'panelForm')->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
 
         $this->assertSame('/shop/kava.html', Redirect::query()->sole()->from_path);
         $this->get('/shop/kava.html')->assertStatus(302)->assertRedirect(url('/produkt/kava'));

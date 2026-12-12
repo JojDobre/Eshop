@@ -1348,6 +1348,91 @@ return [
         ],
     ],
 
+    'side_panel' => [
+        'saved' => 'Saved',
+        'created' => 'Added',
+        'cancel' => 'Cancel',
+        'save' => 'Save',
+        'delete' => 'Delete',
+        'close' => 'Close',
+        'warehouse' => [
+            'add' => 'Add warehouse',
+            'edit' => 'Edit warehouse',
+        ],
+        'stock_lot' => [
+            'add' => 'Receive stock',
+            'edit' => 'Edit stock',
+        ],
+        'product_label' => [
+            'add' => 'Add label',
+            'edit' => 'Edit label',
+        ],
+        'coupon' => [
+            'add' => 'Add coupon',
+            'edit' => 'Edit coupon',
+        ],
+        'gift_voucher' => [
+            'add' => 'Create voucher',
+            'edit' => 'Edit voucher',
+        ],
+        'addon' => [
+            'add' => 'Add add-on',
+            'edit' => 'Edit add-on',
+        ],
+        'custom_field' => [
+            'add' => 'Add parameter',
+            'edit' => 'Edit parameter',
+        ],
+        'availability_status' => [
+            'add' => 'Add status',
+            'edit' => 'Edit status',
+        ],
+        'manufacturer' => [
+            'add' => 'Add manufacturer',
+            'edit' => 'Edit manufacturer',
+        ],
+        'customer_group' => [
+            'add' => 'Add group',
+            'edit' => 'Edit group',
+        ],
+        'product_type' => [
+            'add' => 'Add type',
+            'edit' => 'Edit type',
+        ],
+        'post_category' => [
+            'add' => 'Add category',
+            'edit' => 'Edit category',
+        ],
+        'menu_item' => [
+            'add' => 'Add item',
+            'edit' => 'Edit item',
+        ],
+        'redirect' => [
+            'add' => 'Add redirect',
+            'edit' => 'Edit redirect',
+        ],
+        'user' => [
+            'add' => 'Add user',
+            'edit' => 'Edit user',
+        ],
+        'booking_service' => [
+            'add' => 'Add service',
+            'edit' => 'Edit service',
+        ],
+        'booking_resource' => [
+            'add' => 'Add staff member or room',
+            'edit' => 'Edit: :name',
+            'button' => 'Add',
+        ],
+        'booking_closure' => [
+            'add' => 'Add time off',
+            'edit' => 'Edit time off',
+        ],
+        'tax_rate' => [
+            'add' => 'Add rate',
+            'edit' => 'Edit rate',
+        ],
+    ],
     'new_record' => [
         'booking_closure' => 'New closure',
         'booking_resource' => 'New resource',

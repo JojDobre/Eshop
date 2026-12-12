@@ -128,8 +128,8 @@ class ThemesTest extends ShopTestCase
         $this->get('/admin/menus')->assertOk();
 
         Livewire::test(ManageMenuItems::class)
-            ->callAction('create', ['location' => 'header', 'type' => 'category', 'target' => (string) $coffee->id])
-            ->assertHasNoActionErrors();
+            ->fillForm(['location' => 'header', 'type' => 'category', 'target' => (string) $coffee->id], 'panelForm')->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
 
         $this->assertDatabaseHas('menu_items', ['location' => 'header', 'type' => 'category', 'target' => (string) $coffee->id]);
     }

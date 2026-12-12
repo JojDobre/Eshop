@@ -172,8 +172,9 @@ class ReservationsTest extends ShopTestCase
         }
 
         Livewire::test(ManageBookingResources::class)
-            ->callAction('create', data: ['name' => 'Miestnosť A', 'type' => 'room', 'schedule' => ['1' => [['0' => '10:00', '1' => '12:00']]]])
-            ->assertHasNoActionErrors();
+            ->fillForm(['name' => 'Miestnosť A', 'type' => 'room', 'schedule' => ['1' => [['0' => '10:00', '1' => '12:00']]]], 'panelForm')
+            ->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
         $this->assertSame([['10:00', '12:00']], BookingResource::query()->where('name', 'Miestnosť A')->sole()->hoursFor(1));
 
         Livewire::test(ListBookings::class)

@@ -1375,6 +1375,91 @@ return [
         ],
     ],
 
+    'side_panel' => [
+        'saved' => 'Uložené',
+        'created' => 'Pridané',
+        'cancel' => 'Zrušiť',
+        'save' => 'Uložiť',
+        'delete' => 'Odstrániť',
+        'close' => 'Zavrieť',
+        'warehouse' => [
+            'add' => 'Pridať sklad',
+            'edit' => 'Upraviť sklad',
+        ],
+        'stock_lot' => [
+            'add' => 'Príjem tovaru',
+            'edit' => 'Upraviť zásobu',
+        ],
+        'product_label' => [
+            'add' => 'Pridať štítok',
+            'edit' => 'Upraviť štítok',
+        ],
+        'coupon' => [
+            'add' => 'Pridať kupón',
+            'edit' => 'Upraviť kupón',
+        ],
+        'gift_voucher' => [
+            'add' => 'Vytvoriť poukážku',
+            'edit' => 'Upraviť poukážku',
+        ],
+        'addon' => [
+            'add' => 'Pridať doplnok',
+            'edit' => 'Upraviť doplnok',
+        ],
+        'custom_field' => [
+            'add' => 'Pridať parameter',
+            'edit' => 'Upraviť parameter',
+        ],
+        'availability_status' => [
+            'add' => 'Pridať stav',
+            'edit' => 'Upraviť stav',
+        ],
+        'manufacturer' => [
+            'add' => 'Pridať výrobcu',
+            'edit' => 'Upraviť výrobcu',
+        ],
+        'customer_group' => [
+            'add' => 'Pridať skupinu',
+            'edit' => 'Upraviť skupinu',
+        ],
+        'product_type' => [
+            'add' => 'Pridať typ',
+            'edit' => 'Upraviť typ',
+        ],
+        'post_category' => [
+            'add' => 'Pridať kategóriu',
+            'edit' => 'Upraviť kategóriu',
+        ],
+        'menu_item' => [
+            'add' => 'Pridať položku',
+            'edit' => 'Upraviť položku',
+        ],
+        'redirect' => [
+            'add' => 'Pridať presmerovanie',
+            'edit' => 'Upraviť presmerovanie',
+        ],
+        'user' => [
+            'add' => 'Pridať používateľa',
+            'edit' => 'Upraviť používateľa',
+        ],
+        'booking_service' => [
+            'add' => 'Pridať službu',
+            'edit' => 'Upraviť službu',
+        ],
+        'booking_resource' => [
+            'add' => 'Pridať zamestnanca alebo miestnosť',
+            'edit' => 'Upraviť: :name',
+            'button' => 'Pridať',
+        ],
+        'booking_closure' => [
+            'add' => 'Pridať voľno',
+            'edit' => 'Upraviť voľno',
+        ],
+        'tax_rate' => [
+            'add' => 'Pridať sadzbu',
+            'edit' => 'Upraviť sadzbu',
+        ],
+    ],
     'new_record' => [
         'booking_closure' => 'Nové zatvorenie',
         'booking_resource' => 'Nový zdroj',

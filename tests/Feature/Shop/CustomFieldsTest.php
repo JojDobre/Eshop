@@ -130,8 +130,8 @@ class CustomFieldsTest extends ShopTestCase
         $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageCustomFields::class)
-            ->callAction('create', ['name' => 'Rozmery', 'type' => 'text', 'unit' => 'cm', 'is_visible' => true])
-            ->assertHasNoActionErrors();
+            ->fillForm(['name' => 'Rozmery', 'type' => 'text', 'unit' => 'cm', 'is_visible' => true], 'panelForm')->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
 
         $this->assertDatabaseHas('custom_fields', ['key' => 'rozmery', 'unit' => 'cm', 'entity' => 'product']);
         $this->get('/admin/custom-fields')->assertOk()->assertSee('Rozmery');

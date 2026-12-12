@@ -211,7 +211,7 @@
     }
 
     /* Tlačidlá v hlavičke stránky bez ikon (okrem tlačidla „…“), aby sa zmestili do riadku. */
-    .fi-header-actions-ctn .fi-btn:not([aria-label], .admin-icon-mobile) > .fi-icon {
+    :not(:is(.fi-resource-list-records-page, .fi-resource-manage-records-page)) > .fi-page-header-main-ctn .fi-header-actions-ctn .fi-btn:not([aria-label], .admin-icon-mobile) > .fi-icon {
         display: none;
     }
 
@@ -7841,4 +7841,293 @@ a.admin-record-heading-item.is-link {
         grid-column: 1;
         grid-row: 2;
     }
+}
+
+/* ==========================================================================
+   Zoznamy na telefóne podľa návrhu: nadpis vľavo a akcie ako okrúhle ikony vpravo,
+   pod tým vyhľadávanie na celú šírku, potom ikona filtrov a štítky, nakoniec riadky.
+   ========================================================================== */
+@media (max-width: 39.99rem) {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header > :first-child {
+        min-width: 0;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-heading {
+        font-size: 1.625rem;
+        line-height: 2rem;
+        font-weight: 700;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-subheading {
+        margin-top: 0.125rem;
+        font-size: 0.8125rem;
+        line-height: 1.25rem;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn {
+        flex: none;
+        margin: 0;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn .fi-ac {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
+
+    /* Tlačidlo s ikonou: okrúhla ikona bez textu (text ostáva pre čítačky v názve tlačidla). */
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn .fi-btn:has(> .fi-icon) {
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        gap: 0;
+        justify-content: center;
+        border-radius: 9999px;
+        font-size: 0;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn .fi-btn:has(> .fi-icon) > .fi-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin: 0;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn .fi-btn.fi-color-gray:has(> .fi-icon),
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn .fi-btn.fi-outlined:has(> .fi-icon) {
+        background: var(--admin-surface);
+        box-shadow: 0 0 0 1px var(--admin-line), 0 1px 2px rgb(15 23 42 / 0.05);
+    }
+
+    /* Obsah: tabuľka „rozpustená“ do mriežky stránky, aby sa dalo meniť poradie prvkov. */
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid:has(.fi-ta) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 0.5rem;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid:has(.fi-ta) > .fi-grid-col {
+        order: -1;
+        width: 100%;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid > .fi-grid-col:has(> .fi-sc-component > .fi-ta),
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid > .fi-grid-col > .fi-sc-component:has(> .fi-ta),
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid .fi-ta:not(.fi-ta .fi-ta),
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid .fi-ta:not(.fi-ta .fi-ta) > .fi-ta-ctn,
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid .fi-ta:not(.fi-ta .fi-ta) > .fi-ta-ctn > .fi-ta-main,
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid .fi-ta:not(.fi-ta .fi-ta) > .fi-ta-ctn > .fi-ta-main > .fi-ta-header-ctn,
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid .fi-ta:not(.fi-ta .fi-ta) .fi-ta-header-toolbar,
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid .fi-ta:not(.fi-ta .fi-ta) .fi-ta-header-toolbar > div:has(> .fi-ta-search-field, > .fi-ta-filters-dropdown) {
+        display: contents;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-header-toolbar > .fi-ta-actions,
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-header-toolbar .fi-ta-col-manager-dropdown,
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-header-toolbar .fi-ta-grouping-settings {
+        display: none;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-search-field {
+        order: 0;
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: none;
+    }
+
+    /* Bez štítkov je ikona filtrov hneď vedľa vyhľadávania. */
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-grid:not(:has(.fi-sc-tabs)) .fi-ta-search-field {
+        flex-basis: 0;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-search-field .fi-input-wrp {
+        height: 2.75rem;
+        border-radius: 0.875rem;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-filters-dropdown {
+        order: 1;
+        flex: none;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-filters-dropdown .fi-btn {
+        width: 2.25rem;
+        height: 2.25rem;
+        padding: 0;
+        gap: 0;
+        justify-content: center;
+        border-radius: 9999px;
+        font-size: 0;
+        background: var(--admin-surface);
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-filters-dropdown .fi-btn .fi-icon {
+        width: 1.125rem;
+        height: 1.125rem;
+        margin: 0;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-filters-dropdown .fi-btn .fi-badge {
+        position: absolute;
+        top: -0.25rem;
+        right: -0.25rem;
+        font-size: 0.625rem;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-page-content > .fi-grid > .fi-grid-col:has(> .fi-sc-component > .fi-sc-tabs) {
+        order: 2;
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-selection-indicator,
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-content-ctn,
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-ctn > .fi-ta-main > .fi-pagination,
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-ctn > .fi-pagination,
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-ta-ctn > .fi-ta-main > :not(.fi-ta-header-ctn) {
+        order: 3;
+        width: 100%;
+    }
+
+    /* Štítky: tmavá aktívna pilulka, počet hneď za textom. */
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-tabs {
+        gap: 0.375rem;
+        padding: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-tabs-item {
+        height: 2rem;
+        padding-inline: 0.75rem;
+        gap: 0.3rem;
+        border-radius: 9999px;
+        font-size: 0.8125rem;
+        background: var(--admin-surface);
+        box-shadow: inset 0 0 0 1px var(--admin-line);
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-tabs-item.fi-active {
+        background: var(--gray-900);
+        box-shadow: none;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-tabs-item .fi-badge {
+        min-width: 0;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: inherit;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-tabs-item.fi-active :is(.fi-tabs-item-label, .fi-badge) {
+        color: #fff;
+    }
+}
+
+/* Text iba pre širokú tabuľku alebo iba pre kompaktný riadok (napr. kód produktu vs. cena · kategória). */
+.admin-compact-only {
+    display: none;
+}
+
+.fi-ta-table.admin-compact .admin-compact-only {
+    display: inline;
+}
+
+.fi-ta-table.admin-compact .admin-wide-only {
+    display: none;
+}
+
+/* Ikona upozornenia vpravo pred šípkou riadku. */
+.fi-ta-table.admin-compact tr.fi-ta-row:has(> td.admin-icon-cell) {
+    --admin-title-end: 2rem;
+}
+
+.fi-ta-table.admin-compact tr.fi-ta-row > td.admin-icon-cell {
+    position: absolute;
+    top: 50%;
+    right: var(--admin-row-end);
+    transform: translateY(-50%);
+    order: 0;
+}
+
+.fi-ta-table.admin-compact tr.fi-ta-row > td.admin-icon-cell .admin-warn-badge {
+    padding: 0.25rem;
+    background: transparent;
+    box-shadow: none;
+}
+
+.fi-ta-table.admin-compact tr.fi-ta-row > td.admin-icon-cell .admin-warn-badge > span,
+.fi-ta-table.admin-compact tr.fi-ta-row > td.admin-icon-cell .admin-warn-ok {
+    display: none;
+}
+
+/* Údaj, z ktorého sa na mobile ukáže iba doplňujúci text (napr. „Zaplatená“ namiesto spôsobu platby). */
+.fi-ta-table.admin-compact tr.fi-ta-row > td[data-mobile='note'] .fi-ta-text-item {
+    display: none;
+}
+
+.fi-ta-table.admin-compact tr.fi-ta-row > td[data-mobile='note'] .fi-ta-text-description {
+    display: block;
+    margin: 0;
+    font-size: 0.75rem;
+}
+
+/* Údaj zarovnaný na koniec riadku štítkov (napr. doprava pri objednávke). */
+.fi-ta-table.admin-compact tr.fi-ta-row > td[data-mobile-end] {
+    order: 4;
+    margin-inline-start: auto;
+    margin-inline-end: 0;
+}
+
+.fi-ta-table.admin-compact tr.fi-ta-row > td[data-mobile-end] .fi-ta-text-item {
+    font-size: 0.75rem;
+}
+
+/* Podnadpis riadku (napr. číslo objednávky) bežným písmom. */
+.fi-ta-table.admin-compact tr.fi-ta-row > td.admin-subtitle-cell .fi-ta-text-item {
+    font-weight: 400;
+}
+
+/* Zoznam ako samostatné karty (objednávky na mobile). */
+.fi-ta:has([data-mobile-cards]) .fi-ta-table.admin-compact tr.fi-ta-row,
+[data-mobile-cards] .fi-ta-table.admin-compact tr.fi-ta-row {
+    margin-bottom: 0.625rem;
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
+    border: 1px solid var(--admin-ring);
+    border-radius: 0.875rem;
+}
+
+[data-mobile-cards] .fi-ta-table.admin-compact tr.fi-ta-row.admin-linked {
+    --admin-row-end: 1rem;
+}
+
+[data-mobile-cards] .fi-ta-table.admin-compact tr.fi-ta-row.admin-linked::after {
+    display: none;
+}
+
+[data-mobile-cards] .fi-ta-table.admin-compact tr.fi-ta-row > td.admin-aside-cell {
+    top: 0.875rem;
+}
+
+/* Nadpis skupiny s farebnou bodkou (Vypredané, Málo na sklade, Na sklade). */
+.fi-ta-table.admin-compact tr.fi-ta-group-header-row[data-tone]:not([data-tone='gray']) .fi-ta-group-heading::before {
+    content: '';
+    display: inline-block;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-inline-end: 0.4375rem;
+    border-radius: 9999px;
+    background: currentColor;
+    vertical-align: 0.1em;
 }

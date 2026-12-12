@@ -104,13 +104,15 @@ class OrderResource extends Resource
             ->columns([
                 TextColumn::make('number')->label($t('list.order'))->searchable()->weight('semibold')
                     ->formatStateUsing(fn (string $state) => '#'.$state)
-                    ->description(fn (Order $record) => OrdersToProcess::when($record->created_at)),
+                    ->description(fn (Order $record) => OrdersToProcess::when($record->created_at))
+                    // Na mobile je hlavné meno zákazníka, číslo a čas sú pod ním.
+                    ->extraCellAttributes(['data-mobile' => 'subtitle']),
                 TextColumn::make('created_at')->label($t('created_at'))->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('billing_name')->label($t('customer'))
-                    ->description(fn (Order $record) => $record->billing_company ?: ($record->shipping_city ?: $record->billing_city))
+                    ->description(fn (Order $record) => new HtmlString('<span class="admin-wide-only">'.e($record->billing_company ?: ($record->shipping_city ?: $record->billing_city)).'</span>'))
                     ->searchable(['billing_name', 'billing_company', 'email', 'phone'])
-                    // Na mobile hneď pod číslom objednávky.
-                    ->extraCellAttributes(['data-mobile' => 'subtitle']),
+                    // Na mobile hlavný údaj riadku.
+                    ->extraCellAttributes(['data-mobile' => 'primary']),
                 TextColumn::make('status')->label($t('status'))->badge()
                     ->extraAttributes(['class' => 'admin-dot-badge']),
                 ViewColumn::make('items')->label($t('list.items'))
@@ -125,9 +127,12 @@ class OrderResource extends Resource
                         default => Heroicon::OutlinedTruck,
                     })
                     ->iconColor('gray')
+                    ->extraCellAttributes(['data-mobile-end' => true])
                     ->toggleable(),
                 TextColumn::make('payment_method_name')->label($t('list.payment'))
                     ->description(fn (Order $record) => self::paymentNote($record))
+                    // Na mobile iba stav platby (Zaplatená, Čaká na platbu).
+                    ->extraCellAttributes(['data-mobile' => 'note'])
                     ->toggleable(),
                 TextColumn::make('total')->label($t('total'))
                     ->formatStateUsing(fn (Order $record) => Price::format($record->total, $record->currency))
@@ -147,6 +152,8 @@ class OrderResource extends Resource
                 SelectFilter::make('payment_status')->label($t('payment_status'))->options(PaymentStatus::class),
             ])
             ->recordUrl(fn (Order $record) => static::getUrl('view', ['record' => $record]))
+            // Na mobile je každá objednávka samostatná karta.
+            ->extraAttributes(['data-mobile-cards' => true])
             // Celý riadok je odkaz na detail, samostatná ikona v riadku netreba.
             ->recordActions([])
             ->toolbarActions([BulkActionGroup::make([ShipmentActions::bulk()])]);

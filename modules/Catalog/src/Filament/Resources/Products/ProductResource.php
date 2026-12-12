@@ -8,6 +8,7 @@ use App\Core\Support\Currencies;
 use App\Core\Support\CurrencyContext;
 use App\Core\Support\Price;
 use App\Filament\AdminGroup;
+use App\Filament\AdminViewport;
 use App\Filament\Forms\MoneyInput;
 use App\Filament\Forms\RichText;
 use App\Filament\Forms\SideTabs;
@@ -504,6 +505,17 @@ class ProductResource extends Resource
         return $components;
     }
 
+    /** Riadok produktu na mobile: „12,50 € · Kategória“. */
+    private static function mobileSummary(Product $record): string
+    {
+        $price = $record->priceIn();
+
+        return collect([
+            $price === null ? null : Price::format($price, app(CurrencyContext::class)->current()),
+            $record->categories->first()?->name,
+        ])->filter()->implode(' · ');
+    }
+
     public static function table(Table $table): Table
     {
         $t = fn (string $key) => __('catalog::admin.product.'.$key);
@@ -515,10 +527,13 @@ class ProductResource extends Resource
                     // Produkt bez fotky: neutrálny zástupný obrázok, aby riadky v zozname neposkakovali.
                     ->defaultImageUrl(self::PLACEHOLDER_IMAGE),
                 TextColumn::make('name')->label($t('name'))
-                    // Pod názvom: SKU alebo počet variantov.
-                    ->description(fn (Product $record) => $record->variants_count > 0
-                        ? trans_choice('catalog::admin.product.variants_count', $record->variants_count, ['count' => $record->variants_count])
-                        : $record->sku)
+                    // Pod názvom: SKU alebo počet variantov; na mobile cena a kategória (ostatné stĺpce sú skryté).
+                    ->description(fn (Product $record) => new HtmlString(
+                        '<span class="admin-wide-only">'.e($record->variants_count > 0
+                            ? trans_choice('catalog::admin.product.variants_count', $record->variants_count, ['count' => $record->variants_count])
+                            : $record->sku).'</span>'
+                        .'<span class="admin-compact-only">'.e(self::mobileSummary($record)).'</span>'
+                    ))
                     ->weight('semibold')
                     // Skrytý produkt má pri názve štítok „Skrytý“.
                     ->formatStateUsing(fn (?string $state, Product $record) => new HtmlString(e($state).($record->is_visible ? '' : ' <span class="admin-chip">'.e($t('hidden_badge')).'</span>')))
@@ -535,17 +550,19 @@ class ProductResource extends Resource
                     // Pri zľave je pod cenou prečiarknutá pôvodná cena.
                     ->description(fn (Product $record) => self::compareAtLabel($record))
                     ->color(fn (Product $record) => self::compareAtLabel($record) === null ? null : 'danger')
-                    ->action(self::quickEditAction('quickEditPrice')),
+                    ->action(self::quickEditAction('quickEditPrice'))
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('stock_quantity')->label($t('stock'))
                     ->state(fn (Product $record) => self::stockState($record)['label'])
                     ->formatStateUsing(fn (string $state, Product $record) => '<span class="admin-dot admin-dot-'.e(self::stockState($record)['tone']).'">'.e($state).'</span>')
                     ->html()
                     ->action(self::quickEditAction('quickEditStock'))
+                    ->extraCellAttributes(['data-mobile' => 'hidden'])
                     ->sortable(),
                 AdminColumns::warnings(fn (Product $record) => array_map(
                     fn (array $warning) => $warning + ['url' => self::getUrl('edit', ['record' => $record])],
                     app(ProductWarnings::class)->for($record),
-                )),
+                ))->extraCellAttributes(['data-mobile' => 'icon']),
                 TextColumn::make('is_visible')->label($t('status'))->toggleable(isToggledHiddenByDefault: true)
                     // Na mobile iba výnimka „Skrytý“; „V obchode“ je bežný stav a riadok by zbytočne zahlcoval.
                     ->extraCellAttributes(fn (Product $record) => $record->is_visible ? ['data-mobile' => 'hidden'] : [])
@@ -555,9 +572,13 @@ class ProductResource extends Resource
                 TextColumn::make('updated_at')->label($t('updated_at'))->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
+            // Na mobile vedie riadok na detail (šípka), menu akcií je na väčšej obrazovke.
+            ->extraAttributes(['data-mobile-linked' => true, 'data-mobile-group' => true])
             ->searchPlaceholder($t('search_placeholder'))
             // Zoskupenie podľa skladu je voliteľné: najprv vypredané, potom dochádzajúce, nakoniec ostatné.
             ->groups([self::stockGroup()])
+            // Na telefóne sú produkty podľa návrhu rozdelené na vypredané, dochádzajúce a ostatné.
+            ->defaultGroup(AdminViewport::isPhone() ? 'stock' : null)
             ->filters([
                 SelectFilter::make('categories')->label($t('categories'))
                     ->relationship('categories', 'id')

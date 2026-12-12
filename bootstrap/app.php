@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\AdminViewport;
 use App\Http\Middleware\ApplyThemePreview;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\ResolveLocalePrefix;
@@ -25,7 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Predpona jazyka (/en/…) sa spracuje ešte pred výberom trasy.
         $middleware->prepend(ResolveLocalePrefix::class);
         // Voľbu cookies nastavuje lišta v prehliadači (JavaScript), preto nie je šifrovaná.
-        $middleware->encryptCookies(except: ['eshop_consent']);
+        $middleware->encryptCookies(except: ['eshop_consent', AdminViewport::COOKIE]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

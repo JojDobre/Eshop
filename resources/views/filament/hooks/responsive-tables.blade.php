@@ -2,7 +2,8 @@
     Responzívne tabuľky: v úzkom priestore (podľa skutočnej šírky tabuľky, nie obrazovky) pridá tabuľke triedu
     admin-compact a bunkám rolu pre kompaktné riadky (pozri resources/css/filament/admin/theme.css):
     názov, podnadpis, suma vpravo, štítky stavov, ostatné údaje s popiskom, fotka a menu akcií.
-    Stĺpec môže rolu určiť sám: ->extraCellAttributes(['data-mobile' => 'subtitle|aside|labeled|hidden']).
+    Stĺpec môže rolu určiť sám: ->extraCellAttributes(['data-mobile' => 'primary|subtitle|aside|icon|labeled|hidden']).
+    Tabuľka s ->extraAttributes(['data-mobile-linked' => true]) má na mobile namiesto menu akcií šípku na detail.
     Ikonovým akciám v riadku doplní bublinku s názvom.
     Pri zoskupenej tabuľke (napr. produkty podľa skladu) označí prvý a posledný riadok skupiny, nadpisu skupiny
     doplní farbu podľa stavu a štítok, ktorý len opakuje názov skupiny, v riadku skryje.
@@ -47,7 +48,7 @@
             // Stĺpec viditeľný až od väčšej obrazovky (->visibleFrom('lg')) sa v úzkom zozname nezobrazí.
             if ([...cell.classList].some((name) => /^\w+:fi-visible$/.test(name))) return 'empty';
             if (/image|avatar/.test(header?.className ?? '')) return cell.querySelector('img') ? 'image' : 'empty';
-            if (['subtitle', 'aside', 'hidden'].includes(hint)) return hint;
+            if (['subtitle', 'aside', 'icon', 'hidden'].includes(hint)) return hint;
 
             const hasControl = cell.querySelector('input, button:not(.fi-ta-col), [role=switch], svg, img');
 
@@ -67,7 +68,10 @@
 
         const enhanceRow = (row, headers, labels, primary, group) => {
             const cells = [...row.children];
-            const roles = cells.map((cell, i) => i === primary ? 'primary' : roleOf(cell, headers[i], group));
+            // Stĺpec označený ako hlavný (napr. meno zákazníka pri objednávke) má prednosť pred prvým stĺpcom.
+            const marked = cells.findIndex((cell) => cell.dataset.mobile === 'primary');
+            const main = marked === -1 ? primary : marked;
+            const roles = cells.map((cell, i) => i === main ? 'primary' : roleOf(cell, headers[i], group));
 
             // Suma vpravo: stĺpec označený ako „aside“, inak prvý stĺpec s cenou.
             if (! roles.includes('aside')) {
@@ -81,7 +85,8 @@
             const link = row.querySelector('td a.fi-ta-col[href]')?.getAttribute('href');
             const actionsIndex = roles.indexOf('actions');
             const actions = actionsIndex === -1 ? [] : [...cells[actionsIndex].querySelectorAll('.fi-ta-actions > *')];
-            const linked = !! link && (actionsIndex === -1 || (actions.length === 1 && actions[0].getAttribute('href') === link));
+            const linkedTable = !! row.closest('[data-mobile-linked]');
+            const linked = !! link && (actionsIndex === -1 || linkedTable || (actions.length === 1 && actions[0].getAttribute('href') === link));
 
             if (linked && actionsIndex !== -1) roles[actionsIndex] = 'empty';
             row.classList.toggle('admin-linked', linked);
@@ -92,7 +97,7 @@
                 const hint = cell.dataset.mobile || headers[i]?.dataset.mobile || '';
                 cell.dataset.label = numeric || hint === 'labeled' ? (labels[i] ?? '') : '';
 
-                for (const role of ['primary', 'subtitle', 'aside', 'badge', 'meta', 'image', 'actions', 'empty']) {
+                for (const role of ['primary', 'subtitle', 'aside', 'icon', 'badge', 'meta', 'image', 'actions', 'empty']) {
                     cell.classList.toggle('admin-' + role + '-cell', roles[i] === role);
                 }
             });
@@ -156,6 +161,20 @@
             }
         };
 
+        // Šírku obrazovky pozná aj server (cookie), napr. kvôli zoskupeniu produktov na telefóne.
+        // Ak sa zmenila a zoznam od nej závisí, stránka sa raz načíta znova.
+        const rememberViewport = () => {
+            const value = window.innerWidth < 640 ? '1' : '0';
+            const previous = (document.cookie.match(/(?:^|; )admin_compact=([01])/) || [])[1];
+
+            if (previous === value) return;
+            document.cookie = 'admin_compact=' + value + '; path=/; max-age=31536000; SameSite=Lax';
+
+            if (document.querySelector('[data-mobile-group]')) window.location.reload();
+        };
+
+        document.addEventListener('DOMContentLoaded', rememberViewport);
+        document.addEventListener('livewire:navigated', rememberViewport);
         document.addEventListener('DOMContentLoaded', schedule);
         document.addEventListener('livewire:navigated', schedule);
         window.addEventListener('resize', schedule);

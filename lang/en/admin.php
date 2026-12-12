@@ -1396,7 +1396,7 @@ return [
             'edit' => 'Message',
         ],
         'invoice' => [
-            'add' => '',
+            'add' => 'Document',
             'edit' => ':name',
         ],
         'pick' => 'Pick a record in the list.',

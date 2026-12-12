@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Settings\BrandingSettings;
 use App\Settings\CompanySettings;
 use App\Settings\GeneralSettings;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\Feature\InstalledTestCase;
@@ -131,7 +132,7 @@ class AdminPanelTest extends InstalledTestCase
             ->assertHasNoFormErrors([], 'panelForm');
 
         $this->assertSame('Ivan Nový', $user->fresh()->name);
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Heslo12345', $user->fresh()->password));
+        $this->assertTrue(Hash::check('Heslo12345', $user->fresh()->password));
     }
 
     public function test_admin_cannot_delete_self_or_last_super_admin(): void

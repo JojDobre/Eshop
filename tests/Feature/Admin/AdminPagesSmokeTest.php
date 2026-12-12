@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Core\Events\EshopInstalled;
 use App\Core\Features\FeatureToggles;
 use App\Core\Features\ShopSize;
+use App\Filament\Concerns\HasSidePanel;
 use App\Models\SavedBlock;
 use App\Settings\GeneralSettings;
 use Filament\Resources\Pages\EditRecord;
@@ -114,7 +115,7 @@ class AdminPagesSmokeTest extends ShopTestCase
             $record = $page::getResource()::getModel()::query()->first();
 
             // Zoznamy so stálym bočným panelom: pridanie aj úprava v paneli.
-            if (in_array(\App\Filament\Concerns\HasSidePanel::class, class_uses_recursive($page), true)) {
+            if (in_array(HasSidePanel::class, class_uses_recursive($page), true)) {
                 $failures = [...$failures, ...$this->attempt($page.' panel', fn () => Livewire::test($page)->call('newInPanel')->assertHasNoErrors())];
                 $checked++;
 

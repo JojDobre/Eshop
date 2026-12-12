@@ -1396,7 +1396,7 @@ return [
             'edit' => 'Zpráva',
         ],
         'invoice' => [
-            'add' => '',
+            'add' => 'Doklad',
             'edit' => ':name',
         ],
         'pick' => 'Vyberte záznam v seznamu.',

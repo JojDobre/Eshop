@@ -1423,7 +1423,7 @@ return [
             'edit' => 'Správa',
         ],
         'invoice' => [
-            'add' => '',
+            'add' => 'Doklad',
             'edit' => ':name',
         ],
         'pick' => 'Vyberte záznam v zozname.',

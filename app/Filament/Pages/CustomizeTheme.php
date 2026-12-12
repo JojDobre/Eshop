@@ -19,6 +19,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
@@ -278,7 +279,11 @@ class CustomizeTheme extends Page implements HasSchemas
 
         $field = match ($definition['type']) {
             'color' => ColorPicker::make($key)->live(debounce: 400),
-            'select' => Select::make($key)->options(collect($definition['options'])->map(fn ($labels, $value) => Theme::label($labels, (string) $value))->all())->selectablePlaceholder(false)->native(false)->live(),
+            // Do troch možností segmentový prepínač (napr. Tvar tlačidiel), inak rozbaľovací zoznam.
+            'select' => count($definition['options']) <= 3
+                ? ToggleButtons::make($key)->options(collect($definition['options'])->map(fn ($labels, $value) => Theme::label($labels, (string) $value))->all())
+                    ->inline()->grouped()->live()->extraFieldWrapperAttributes(['class' => 'admin-segmented-toggle admin-segmented-full'])
+                : Select::make($key)->options(collect($definition['options'])->map(fn ($labels, $value) => Theme::label($labels, (string) $value))->all())->selectablePlaceholder(false)->native(false)->live(),
             'toggle' => Toggle::make($key)->live(),
             'number' => TextInput::make($key)->numeric()->live(debounce: 600),
             'textarea' => Textarea::make($key)->rows(3)->maxLength(5000)->live(debounce: 600)->placeholder(fn () => $this->defaultText($key)),
@@ -388,12 +393,13 @@ class CustomizeTheme extends Page implements HasSchemas
         session()->put(ApplyThemePreview::SESSION_VALUES.'.'.$this->theme, $this->withTranslations($this->form->getRawState()));
 
         Notification::make()->success()->title(__('admin.themes.saved'))->send();
+        $this->dispatch('theme-saved');
     }
 
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('reset')->label(__('admin.themes.reset'))->icon('heroicon-m-arrow-uturn-left')->color('gray')->requiresConfirmation()
+            Action::make('reset')->label(__('admin.themes.reset'))->icon('heroicon-m-arrow-uturn-left')->color('gray')->link()->requiresConfirmation()
                 ->modalDescription(__('admin.themes.reset_confirm'))
                 ->action(function (): void {
                     app(ThemeOptions::class)->reset($this->themeModel());

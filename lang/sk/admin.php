@@ -762,6 +762,8 @@ return [
         'types' => ['url' => 'Vlastná adresa'],
     ],
     'themes' => [
+        'back_short' => 'Šablóny',
+        'unsaved' => 'Neuložené zmeny',
         'child_badge' => 'Odvodená',
         'check_cookies' => 'Lišta cookies',
         'check_legal' => 'Odkazy na právne dokumenty',

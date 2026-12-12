@@ -16,7 +16,9 @@
 <x-filament-panels::page class="admin-customize-page">
     <div class="admin-customizer"
          x-data="{
-             group: null,
+             {{-- Na počítači je vždy otvorená jedna sekcia (zoznam sekcií je stále vedľa), na menších obrazovkách zoznam. --}}
+             group: window.innerWidth >= 1280 ? @js(array_key_first($groups)) : null,
+             dirty: false,
              device: (() => { try { return localStorage.getItem('admin:customize:device') || 'desktop' } catch (e) { return 'desktop' } })(),
              pane: 'settings',
              scale: 1,
@@ -39,17 +41,19 @@
                  window.addEventListener('pagehide', () => $store.sidebar.open(), { once: true });
              }
          "
-         x-on:theme-preview-refresh.window="$refs.frame.contentWindow.location.reload()"
+         x-on:theme-preview-refresh.window="dirty = true; $refs.frame.contentWindow.location.reload()"
+         x-on:theme-saved.window="dirty = false"
          x-bind:data-pane="pane">
 
         {{-- Horná lišta --}}
         <div class="admin-customizer-bar">
-            <a href="{{ \App\Filament\Pages\Themes::getUrl() }}" class="admin-customizer-icon-btn" aria-label="{{ __('admin.themes.back') }}" x-tooltip="{ content: @js(__('admin.themes.back')), theme: $store.theme }">
-                <x-filament::icon icon="heroicon-m-arrow-left" class="size-5" />
+            <a href="{{ \App\Filament\Pages\Themes::getUrl() }}" class="admin-customizer-back" aria-label="{{ __('admin.themes.back') }}">
+                <x-filament::icon icon="heroicon-m-chevron-left" class="size-4" />
+                <span>{{ __('admin.themes.back_short') }}</span>
             </a>
             <div class="admin-customizer-title">
-                <span class="admin-customizer-title-main">{{ $this->themeModel()->title() }}</span>
-                <span class="admin-customizer-title-sub">{{ __('admin.themes.customize') }}</span>
+                <span class="admin-customizer-title-main">{{ $this->getTitle() }}</span>
+                <span class="admin-customizer-title-sub" x-show="dirty" x-cloak>{{ __('admin.themes.unsaved') }}</span>
             </div>
 
             <div class="admin-customizer-bar-center">
@@ -92,15 +96,15 @@
         </div>
 
         {{-- Ľavý panel: zoznam sekcií alebo nastavenia otvorenej sekcie --}}
-        <aside x-ref="side" class="admin-customizer-side">
+        <aside x-ref="side" class="admin-customizer-side" x-bind:class="group === null ? 'is-list' : 'is-open'">
             @if (! $hasSettings)
                 <p class="admin-customizer-empty">{{ __('admin.themes.no_settings') }}</p>
             @endif
 
-            <nav x-show="group === null" aria-label="{{ __('admin.themes.sections') }}" class="admin-customizer-nav">
+            <nav aria-label="{{ __('admin.themes.sections') }}" class="admin-customizer-nav">
                 <p class="admin-customizer-nav-heading">{{ __('admin.themes.sections') }}</p>
                 @foreach ($groups as $key => $item)
-                    <button type="button" x-on:click="group = '{{ $key }}'; $nextTick(() => $refs.side.scrollTo({ top: 0 }))" class="admin-customizer-nav-item">
+                    <button type="button" x-on:click="group = '{{ $key }}'; $nextTick(() => $refs.side.scrollTo({ top: 0 }))" class="admin-customizer-nav-item" x-bind:class="group === '{{ $key }}' && 'is-active'">
                         <span class="admin-customizer-nav-icon"><x-filament::icon :icon="$item['icon']" class="size-5" /></span>
                         <span class="admin-customizer-nav-label">{{ $item['label'] }}</span>
                         @if ($item['count'])
@@ -111,7 +115,7 @@
                 @endforeach
             </nav>
 
-            <div x-show="group !== null" x-cloak class="admin-customizer-group-head">
+            <div class="admin-customizer-group-head">
                 <button type="button" x-on:click="group = null" class="admin-customizer-icon-btn" aria-label="{{ __('admin.themes.all_sections') }}">
                     <x-filament::icon icon="heroicon-m-chevron-left" class="size-5" />
                 </button>
@@ -123,7 +127,7 @@
                 </button>
             </div>
 
-            <div x-show="group !== null" x-cloak class="admin-customizer-form">
+            <div class="admin-customizer-form">
                 {{ $this->form }}
             </div>
         </aside>

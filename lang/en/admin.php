@@ -735,6 +735,8 @@ return [
         'types' => ['url' => 'Custom address'],
     ],
     'themes' => [
+        'back_short' => 'Themes',
+        'unsaved' => 'Unsaved changes',
         'child_badge' => 'Child',
         'check_cookies' => 'Cookie bar',
         'check_legal' => 'Legal document links',

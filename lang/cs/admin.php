@@ -735,6 +735,8 @@ return [
         'types' => ['url' => 'Vlastní adresa'],
     ],
     'themes' => [
+        'back_short' => 'Šablony',
+        'unsaved' => 'Neuložené změny',
         'child_badge' => 'Odvozená',
         'check_cookies' => 'Lišta cookies',
         'check_legal' => 'Odkazy na právní dokumenty',

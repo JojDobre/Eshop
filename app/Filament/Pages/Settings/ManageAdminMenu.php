@@ -122,7 +122,22 @@ class ManageAdminMenu extends Page implements SettingsTile
         $manager = app(NavigationManager::class);
         $groups = [];
 
-        foreach ($manager instanceof EshopNavigationManager ? $manager->getAllNavigationItems() : [] as $item) {
+        $items = collect($manager instanceof EshopNavigationManager ? $manager->getAllNavigationItems() : []);
+        $label = function ($item): string {
+            $label = $item->getLabel();
+
+            return $label instanceof Htmlable ? strip_tags($label->toHtml()) : (string) $label;
+        };
+        // Poradie ako v menu: podľa poradia položky (podpoložky hneď za svojím rodičom).
+        $sorts = $items->mapWithKeys(fn ($item) => [$label($item) => $item->getSort() ?? 0]);
+        $items = $items->sortBy(fn ($item) => [
+            $item->getParentItem() ? ($sorts[$item->getParentItem()] ?? 0) : ($item->getSort() ?? 0),
+            $item->getParentItem() ? 1 : 0,
+            $item->getSort() ?? 0,
+            $label($item),
+        ]);
+
+        foreach ($items as $item) {
             $key = EshopNavigationManager::key($item);
 
             if (in_array($key, EshopNavigationManager::ALWAYS_VISIBLE, true)) {
@@ -131,20 +146,15 @@ class ManageAdminMenu extends Page implements SettingsTile
 
             $group = $item->getGroup();
             $groupLabel = $group instanceof UnitEnum && method_exists($group, 'label') ? $group->label() : (string) $group;
-            $label = $item->getLabel();
-            $label = $label instanceof Htmlable ? strip_tags($label->toHtml()) : (string) $label;
-            $groups[$groupLabel ?: __('admin.admin_menu.other')][$key] = $item->getParentItem() ? $item->getParentItem().' → '.$label : $label;
+            // Podpoložky sa zobrazia vlastným názvom (ako v menu).
+            $groups[$groupLabel ?: __('admin.admin_menu.other')][$key] = $label($item);
         }
 
-        // Skupiny v poradí ako v menu, položky abecedne.
+        // Skupiny aj položky v poradí ako v menu.
         $order = array_map(fn (AdminGroup $group) => $group->label(), AdminGroup::cases());
         uksort($groups, fn ($a, $b) => (array_search($a, $order, true) === false ? 99 : array_search($a, $order, true)) <=> (array_search($b, $order, true) === false ? 99 : array_search($b, $order, true)));
 
-        return array_map(function (array $options): array {
-            asort($options, SORT_NATURAL | SORT_FLAG_CASE);
-
-            return $options;
-        }, $groups);
+        return $groups;
     }
 
     public function save(): void
@@ -157,6 +167,12 @@ class ManageAdminMenu extends Page implements SettingsTile
 
         Notification::make()->success()->title(__('admin.admin_menu.saved'))->send();
         $this->redirect(self::getUrl());
+    }
+
+    /** Bez bočného podmenu nastavení – karty skupín potrebujú celú šírku (ako v návrhu). */
+    public function getSubNavigation(): array
+    {
+        return [];
     }
 
     public static function settingsSection(): SettingsSection

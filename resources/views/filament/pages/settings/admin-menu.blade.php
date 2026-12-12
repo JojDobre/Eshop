@@ -5,12 +5,12 @@
 <x-filament-panels::page>
     <div class="admin-report-layout">
         <div class="admin-backups-main">
-            <div class="admin-notice is-info">{{ __('admin.admin_menu.notice') }}</div>
+            <div class="admin-notice is-info">{{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::OutlinedInformationCircle) }}<p>{{ __('admin.admin_menu.notice') }}</p></div>
 
             <div class="admin-menu-groups">
                 @foreach ($groups as $hash => $group)
                     @php $hidden = $data['hidden'][$hash] ?? []; @endphp
-                    <section class="admin-menu-group" x-data="{ open: true }">
+                    <section class="admin-menu-group" x-data="{ open: @js($loop->index < 2 || count($hidden) > 0) }">
                         <header x-on:click="open = ! open">
                             {{ $icon($group['icon']) }}
                             <strong>{{ $group['label'] }}</strong>

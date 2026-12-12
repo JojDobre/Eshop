@@ -7378,3 +7378,47 @@ a.admin-record-heading-item.is-link {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Môj profil: obsah užší ako celá stránka (ako v návrhu). */
+.admin-profile-grid {
+    max-width: 64rem;
+}
+
+.admin-theme-modes button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* Riadky s prepínačom vpravo (Nastavenia aktualizácií, Záloh). */
+.admin-toggle-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.admin-toggle-rows li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.admin-toggle-rows strong {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--admin-text);
+}
+
+.admin-toggle-rows .admin-muted-text {
+    font-size: 0.75rem;
+}
+
+.admin-toggle-rows .fi-toggle {
+    flex: none;
+    margin-top: 0.125rem;
+}
+
+.admin-field-narrow .fi-input-wrp {
+    max-width: 8rem;
+}

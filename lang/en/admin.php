@@ -21,6 +21,11 @@ return [
         'dark' => 'Dark mode',
     ],
     'profile' => [
+        'theme_system' => 'System',
+        'theme_light' => 'Light',
+        'theme_dark' => 'Dark',
+        'current_placeholder' => 'To confirm the change',
+        'current_help' => 'Enter your current password when changing the e-mail or password.',
         'title' => 'My profile',
         'subheading' => 'Your sign-in details and admin preferences.',
         'personal' => 'Personal details',
@@ -230,6 +235,9 @@ return [
     ],
 
     'backups' => [
+        'remote_settings' => 'Set up storage',
+        'include_files_toggle' => 'Back up uploaded files too',
+        'setting_saved' => 'The setting was saved.',
         'subheading' => 'Database, uploaded files and settings. Keep them somewhere safe.',
         'backup' => 'Backup',
         'never' => 'none yet',

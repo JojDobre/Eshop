@@ -33,7 +33,7 @@
                     </div>
                 </div>
                 <div class="admin-side-actions">
-                    @foreach ([$this->testRemoteAction, $this->connectGoogleAction, $this->disconnectGoogleAction] as $action)
+                    @foreach ([$this->testRemoteAction, $this->connectGoogleAction, $this->disconnectGoogleAction, $this->settingsAction] as $action)
                         @if ($action->isVisible())
                             {{ $action->size('sm') }}
                         @endif
@@ -42,12 +42,7 @@
             </x-filament::section>
 
             <x-filament::section :heading="$t('settings')">
-                <dl class="admin-summary-rows">
-                    @foreach ($o['settings'] as $label => $value)
-                        <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
-                    @endforeach
-                </dl>
-                <div class="admin-side-actions">{{ $this->settingsAction }}</div>
+                {{ $this->settingsForm }}
             </x-filament::section>
         </div>
     </div>

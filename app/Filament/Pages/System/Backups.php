@@ -22,6 +22,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
@@ -77,6 +78,73 @@ class Backups extends Page implements HasTable
      *
      * @return array<string, mixed>
      */
+    /** @var array<string, mixed> */
+    public ?array $settingsData = [];
+
+    public function mount(): void
+    {
+        $settings = app(SystemSettings::class);
+        $this->settingsForm->fill([
+            'backups_enabled' => $settings->backups_enabled,
+            'backups_frequency' => $settings->backups_frequency,
+            'backups_keep' => $settings->backups_keep,
+            'backups_include_files' => $settings->backups_include_files,
+        ]);
+    }
+
+    /**
+     * Nastavenia záloh priamo v karte (ako v návrhu): každá zmena sa uloží hneď.
+     * Vzdialené úložisko sa nastavuje tlačidlom v karte Externé úložisko.
+     */
+    public function settingsForm(Schema $schema): Schema
+    {
+        $t = fn (string $key) => __('admin.backups.'.$key);
+        $save = fn (string $key) => fn ($state) => $this->saveSetting($key, $state);
+
+        return $schema->statePath('settingsData')->components([
+            Toggle::make('backups_enabled')->label($t('enabled'))->helperText($t('enabled_help'))
+                ->extraFieldWrapperAttributes(['class' => 'admin-toggle-end'])->live()->afterStateUpdated($save('backups_enabled')),
+            Select::make('backups_frequency')->label($t('frequency'))->selectablePlaceholder(false)->native(false)
+                ->options(['daily' => $t('frequency_daily'), 'weekly' => $t('frequency_weekly')])
+                ->live()->afterStateUpdated($save('backups_frequency')),
+            TextInput::make('backups_keep')->label($t('keep'))->integer()->minValue(1)->maxValue(60)->required()
+                ->extraFieldWrapperAttributes(['class' => 'admin-field-narrow'])
+                ->live(onBlur: true)->afterStateUpdated($save('backups_keep')),
+            Toggle::make('backups_include_files')->label($t('include_files_toggle'))
+                ->extraFieldWrapperAttributes(['class' => 'admin-toggle-end'])->live()->afterStateUpdated($save('backups_include_files')),
+            TextInput::make('backups_password')->label($t('password'))->helperText($t('password_help'))
+                ->password()->revealable()->maxLength(100)->placeholder(fn () => filled(app(SystemSettings::class)->backups_password) ? '••••••••' : null)
+                ->live(onBlur: true)->afterStateUpdated($save('backups_password')),
+        ]);
+    }
+
+    private function saveSetting(string $key, mixed $value): void
+    {
+        $settings = app(SystemSettings::class);
+
+        // Prázdne heslo = ponechať uložené heslo.
+        if ($key === 'backups_password' && blank($value)) {
+            return;
+        }
+
+        if ($key === 'backups_keep' && ((int) $value < 1 || (int) $value > 60)) {
+            return;
+        }
+
+        $settings->{$key} = match ($key) {
+            'backups_enabled', 'backups_include_files' => (bool) $value,
+            'backups_keep' => (int) $value,
+            default => (string) $value,
+        };
+        $settings->save();
+
+        if ($key === 'backups_password') {
+            $this->settingsData['backups_password'] = null;
+        }
+
+        Notification::make()->success()->title(__('admin.backups.setting_saved'))->send();
+    }
+
     public function overview(): array
     {
         $settings = app(SystemSettings::class);
@@ -174,7 +242,7 @@ class Backups extends Page implements HasTable
         $t = fn (string $key) => __('admin.backups.'.$key);
 
         return Action::make('settings')
-            ->label($t('settings'))
+            ->label($t('remote_settings'))
             ->icon(Heroicon::OutlinedCog6Tooth)
             ->color('gray')
             ->fillForm(fn () => collect(app(SystemSettings::class)->toArray())->except(['backups_last_check', 'backups_password', 'backups_remote_password', 'backups_gdrive_client_secret', 'backups_gdrive_refresh_token'])->all())

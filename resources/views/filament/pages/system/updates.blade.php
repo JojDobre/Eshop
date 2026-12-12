@@ -82,11 +82,18 @@
             </x-filament::section>
 
             <x-filament::section :heading="$t('settings')">
-                <dl class="admin-summary-rows">
-                    <div><dt>{{ $t('notify') }}</dt><dd>{{ $notify ? __('admin.backups.yes') : __('admin.backups.no') }}</dd></div>
-                    <div><dt>{{ $t('auto_install') }}</dt><dd>{{ $autoInstall ? __('admin.backups.yes') : __('admin.backups.no') }}</dd></div>
-                </dl>
-                <div class="admin-side-actions">{{ $this->settingsAction }}</div>
+                {{-- Prepínače sa uložia hneď po kliknutí. --}}
+                <ul class="admin-toggle-rows">
+                    @foreach (['updates_notify' => [$notify, 'notify'], 'updates_auto_install' => [$autoInstall, 'auto_install']] as $key => [$on, $label])
+                        <li>
+                            <div>
+                                <strong>{{ $t($label) }}</strong>
+                                <p class="admin-muted-text">{{ $t($label.'_help') }}</p>
+                            </div>
+                            <x-filament::toggle :state="$on ? 'true' : 'false'" wire:click="toggleSetting('{{ $key }}')" :aria-label="$t($label)" />
+                        </li>
+                    @endforeach
+                </ul>
             </x-filament::section>
         </div>
     </div>

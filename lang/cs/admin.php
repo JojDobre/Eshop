@@ -21,6 +21,11 @@ return [
         'dark' => 'Noční režim',
     ],
     'profile' => [
+        'theme_system' => 'Podle systému',
+        'theme_light' => 'Světlý',
+        'theme_dark' => 'Tmavý',
+        'current_placeholder' => 'Pro ověření změny',
+        'current_help' => 'Při změně e-mailu nebo hesla zadejte současné heslo.',
         'title' => 'Můj profil',
         'subheading' => 'Vaše přihlašovací údaje a nastavení administrace.',
         'personal' => 'Osobní údaje',
@@ -230,6 +235,9 @@ return [
     ],
 
     'backups' => [
+        'remote_settings' => 'Nastavit úložiště',
+        'include_files_toggle' => 'Zálohovat i nahrané soubory',
+        'setting_saved' => 'Nastavení bylo uloženo.',
         'subheading' => 'Databáze, nahrané soubory a nastavení. Uschovejte je na bezpečném místě.',
         'backup' => 'Záloha',
         'never' => 'zatím žádná',

@@ -173,6 +173,20 @@ class Updates extends Page
             });
     }
 
+    /** Prepínač v karte Nastavenia aktualizácií: uloží sa hneď po kliknutí. */
+    public function toggleSetting(string $key): void
+    {
+        if (! in_array($key, ['updates_notify', 'updates_auto_install'], true)) {
+            return;
+        }
+
+        $settings = app(SystemSettings::class);
+        $settings->{$key} = ! $settings->{$key};
+        $settings->save();
+
+        Notification::make()->success()->title(__('admin.updates.settings_saved'))->send();
+    }
+
     public function uploadAction(): Action
     {
         $t = fn (string $key, array $replace = []) => __('admin.updates.'.$key, $replace);

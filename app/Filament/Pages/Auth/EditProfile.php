@@ -8,6 +8,7 @@ use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
@@ -19,6 +20,11 @@ use Illuminate\Support\Arr;
 class EditProfile extends BaseEditProfile
 {
     public function getTitle(): string|Htmlable
+    {
+        return __('admin.profile.title');
+    }
+
+    public static function getNavigationLabel(): string
     {
         return __('admin.profile.title');
     }
@@ -37,7 +43,7 @@ class EditProfile extends BaseEditProfile
     {
         return [
             Action::make('headerSave')
-                ->label(__('filament-panels::auth/pages/edit-profile.form.actions.save.label'))
+                ->label(__('admin.save_changes'))
                 ->action(fn () => $this->save()),
         ];
     }
@@ -51,7 +57,7 @@ class EditProfile extends BaseEditProfile
     public function content(Schema $schema): Schema
     {
         return $schema->components([
-            Grid::make(['default' => 1, 'lg' => 4])->schema([
+            Grid::make(['default' => 1, 'lg' => 4])->extraAttributes(['class' => 'admin-profile-grid'])->schema([
                 View::make('filament.pages.profile-card')
                     ->viewData(['user' => $this->getUser()]),
                 Group::make([
@@ -73,13 +79,20 @@ class EditProfile extends BaseEditProfile
                     ->helperText(__('admin.profile.locale_help'))
                     ->options(config('eshop.locales'))
                     ->required()
+                    ->selectablePlaceholder(false)
                     ->native(false),
                 View::make('filament.pages.profile-theme')->columnSpanFull(),
             ]),
+            // Polia hesla sú viditeľné stále (ako v návrhu), povinné iba pri zmene hesla alebo e-mailu.
             Section::make(__('admin.profile.password'))->description(__('admin.profile.password_help'))->columns(2)->schema([
-                $this->getPasswordFormComponent(),
-                $this->getPasswordConfirmationFormComponent(),
-                $this->getCurrentPasswordFormComponent(),
+                $this->getPasswordFormComponent()->placeholder('••••••••'),
+                $this->getPasswordConfirmationFormComponent()->placeholder('••••••••')
+                    ->visible(true)->required(fn (Get $get): bool => filled($get('password'))),
+                $this->getCurrentPasswordFormComponent()
+                    ->visible(true)
+                    ->required(fn (Get $get): bool => filled($get('password')) || ($get('email') !== $this->getUser()->getAttributeValue('email')))
+                    ->placeholder(__('admin.profile.current_placeholder'))
+                    ->belowContent(__('admin.profile.current_help')),
             ]),
         ]);
     }

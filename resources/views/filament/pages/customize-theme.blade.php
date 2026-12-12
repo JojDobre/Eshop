@@ -16,8 +16,8 @@
 <x-filament-panels::page class="admin-customize-page">
     <div class="admin-customizer"
          x-data="{
-             {{-- Na počítači a telefóne je vždy otvorená jedna sekcia (sekcie sú vedľa alebo ako štítky), na tablete zoznam. --}}
-             group: (window.innerWidth >= 1280 || window.innerWidth < 640) ? @js(array_key_first($groups)) : null,
+             {{-- Na počítači, tablete na šírku a telefóne je vždy otvorená jedna sekcia (sekcie sú vedľa, v rozbaľovacom zozname alebo ako štítky), inak zoznam. --}}
+             group: (window.innerWidth >= 1024 || window.innerWidth < 640) ? @js(array_key_first($groups)) : null,
              dirty: false,
              device: (() => { try { return localStorage.getItem('admin:customize:device') || 'desktop' } catch (e) { return 'desktop' } })(),
              pane: 'settings',
@@ -103,6 +103,16 @@
             @endif
 
             <span class="admin-customizer-grip" aria-hidden="true"></span>
+            {{-- Tablet na šírku: výber sekcie z rozbaľovacieho zoznamu --}}
+            <div class="admin-customizer-group-select">
+                <label for="customizer-group" class="sr-only">{{ __('admin.themes.sections') }}</label>
+                <select id="customizer-group" x-model="group" class="admin-customizer-select">
+                    @foreach ($groups as $key => $item)
+                        <option value="{{ $key }}">{{ $item['label'] }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             <nav aria-label="{{ __('admin.themes.sections') }}" class="admin-customizer-nav">
                 <p class="admin-customizer-nav-heading">{{ __('admin.themes.sections') }}</p>
                 @foreach ($groups as $key => $item)

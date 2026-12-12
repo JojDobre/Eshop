@@ -7759,3 +7759,67 @@ a.admin-record-heading-item.is-link {
         display: none;
     }
 }
+
+.admin-customizer-group-select {
+    display: none;
+}
+
+/* Tablet na šírku podľa návrhu: editor na celú plochu, vľavo nastavenia s výberom sekcie, vpravo náhľad. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+    body:has(.admin-customizer) .fi-topbar-ctn {
+        display: none;
+    }
+
+    body:has(.admin-customizer) .fi-main {
+        max-width: none;
+        padding: 0;
+    }
+
+    body:has(.admin-customizer) .fi-page,
+    body:has(.admin-customizer) .fi-page-header-main-ctn,
+    body:has(.admin-customizer) .fi-page-main {
+        padding: 0;
+        gap: 0;
+    }
+
+    .admin-customizer {
+        grid-template-columns: 17.5rem minmax(0, 1fr);
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .admin-customizer-group-select {
+        display: block;
+        padding: 0.75rem 0.875rem 0;
+    }
+
+    .admin-customizer-group-select .admin-customizer-select {
+        width: 100%;
+    }
+
+    .admin-customizer-side .admin-customizer-nav,
+    .admin-customizer-side .admin-customizer-group-head {
+        display: none;
+    }
+
+    .admin-customizer-side.is-list .admin-customizer-form,
+    .admin-customizer-side .admin-customizer-form {
+        display: block;
+    }
+}
+
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+    .admin-customizer .admin-customizer-group-select .admin-customizer-select {
+        width: 100%;
+        max-width: none;
+    }
+
+    .admin-customizer-bar-center {
+        flex-wrap: nowrap;
+    }
+
+    .admin-customizer-bar-actions .fi-link .fi-link-label {
+        display: none;
+    }
+}

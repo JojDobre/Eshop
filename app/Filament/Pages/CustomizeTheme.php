@@ -177,6 +177,22 @@ class CustomizeTheme extends Page implements HasSchemas
         return __('admin.themes.customize_title', ['theme' => $this->themeModel()->title()]);
     }
 
+    /** Segmentový prepínač sa hodí iba pre najviac tri krátke voľby, dlhšie by sa v paneli nezmestili. */
+    private function fitsSegmented(array $options): bool
+    {
+        if (count($options) > 3) {
+            return false;
+        }
+
+        foreach ($options as $value => $labels) {
+            if (mb_strlen(Theme::label($labels, (string) $value)) > 12) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function themeModel(): Theme
     {
         return app(ThemeManager::class)->find($this->theme) ?? abort(404);
@@ -279,8 +295,8 @@ class CustomizeTheme extends Page implements HasSchemas
 
         $field = match ($definition['type']) {
             'color' => ColorPicker::make($key)->live(debounce: 400),
-            // Do troch možností segmentový prepínač (napr. Tvar tlačidiel), inak rozbaľovací zoznam.
-            'select' => count($definition['options']) <= 3
+            // Do troch krátkych možností segmentový prepínač (napr. Tvar tlačidiel), inak rozbaľovací zoznam.
+            'select' => $this->fitsSegmented($definition['options'])
                 ? ToggleButtons::make($key)->options(collect($definition['options'])->map(fn ($labels, $value) => Theme::label($labels, (string) $value))->all())
                     ->inline()->grouped()->live()->extraFieldWrapperAttributes(['class' => 'admin-segmented-toggle admin-segmented-full'])
                 : Select::make($key)->options(collect($definition['options'])->map(fn ($labels, $value) => Theme::label($labels, (string) $value))->all())->selectablePlaceholder(false)->native(false)->live(),

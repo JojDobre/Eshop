@@ -10,6 +10,7 @@
             {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::Check) }}
         </span>
     @else
+        <span class="admin-warn-anchor">
         <button type="button" class="admin-warn-badge admin-tone-{{ $tone }}" aria-label="{{ trans_choice('admin.list.warnings_count', count($warnings), ['count' => count($warnings)]) }}" x-on:click="open = ! open" x-bind:aria-expanded="open">
             {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::OutlinedExclamationTriangle) }}
             @if (count($warnings) > 1)
@@ -30,5 +31,6 @@
                 </div>
             @endforeach
         </div>
+        </span>
     @endif
 </div>

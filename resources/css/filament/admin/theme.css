@@ -9791,6 +9791,30 @@ a.admin-record-heading-item.is-link {
     .fi-resource-product-labels .fi-ta-table th.fi-ta-header-cell-warnings {
         width: 3.375rem !important;
     }
+
+    /* Dlhší text použitia („žiadny produkt“) sa radšej zalomí, než aby tabuľka pretiekla. */
+    .admin-usage-cell .fi-ta-text {
+        overflow: visible;
+        line-height: 1.0625rem;
+        white-space: normal;
+    }
+
+    /* Stavy dostupnosti na tablete (F-T-Stavy): Stav 174, Dá sa kúpiť 104, Upoz. 58. */
+    .fi-resource-availability-statuses .fi-ta-table {
+        table-layout: fixed;
+    }
+
+    .fi-resource-availability-statuses .fi-ta-table th.fi-ta-header-cell-name {
+        width: 10.875rem !important;
+    }
+
+    .fi-resource-availability-statuses .fi-ta-table th.fi-ta-header-cell-is-purchasable {
+        width: 6.5rem !important;
+    }
+
+    .fi-resource-availability-statuses .fi-ta-table th.fi-ta-header-cell-warnings {
+        width: 3.625rem !important;
+    }
 }
 
 /* ==========================================================================
@@ -10070,7 +10094,7 @@ a.admin-record-heading-item.is-link {
 
     .admin-side-panel-delete {
         justify-content: center;
-        margin-top: 0.75rem;
+        margin-top: 1.625rem;
         line-height: 1.25rem;
     }
 
@@ -10105,7 +10129,7 @@ a.admin-record-heading-item.is-link {
     }
 
     /* Náhľad: karta 150 px, obrázok 92 px, názov bez ceny; pod ním 16 px. */
-    .admin-side-panel-body .admin-preview {
+    .admin-side-panel-body .admin-preview:has(.admin-preview-card) {
         margin-bottom: 0.125rem;
     }
 
@@ -10130,7 +10154,261 @@ a.admin-record-heading-item.is-link {
         line-height: 1.125rem;
     }
 
-    .admin-side-panel-body .admin-preview-price {
+    .admin-side-panel-body .admin-preview-card .admin-preview-price {
         display: none;
     }
+}
+
+/* ==========================================================================
+   Prepínač podľa návrhu (.sw): 34×20 px, guľka 16 px.
+   ========================================================================== */
+.fi-toggle {
+    width: 2.125rem;
+    height: 1.25rem;
+}
+
+.fi-toggle > :first-child {
+    width: 1rem;
+    height: 1rem;
+}
+
+.fi-toggle.fi-toggle-on > :first-child {
+    --tw-translate-x: 0.875rem;
+}
+
+[dir='rtl'] .fi-toggle.fi-toggle-on > :first-child {
+    --tw-translate-x: -0.875rem;
+}
+
+/* Riadok s prepínačom v paneli: názov 14 px, pod ním vysvetlivka 12,5 px, prepínač v strede vpravo. */
+.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) {
+    position: relative;
+}
+
+.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label-content {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label {
+    justify-content: flex-end;
+}
+
+.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label .fi-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    margin-top: -0.625rem;
+}
+
+/* Prepínač bez vysvetlivky: v strede 20 px riadka. */
+.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle):not(:has(.fi-sc-text)) .fi-fo-field-label .fi-toggle {
+    top: 0;
+    margin-top: 0;
+}
+
+.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-content-col .fi-sc-text {
+    font-size: 0.78125rem;
+    line-height: 1.125rem;
+}
+
+/* Ikona v tlačidle päty panela 15 px (napr. „+ Pridať stav“). */
+.admin-side-panel-foot .fi-btn .fi-icon {
+    width: 0.9375rem;
+    height: 0.9375rem;
+}
+
+/* Náhľad stavu: cena a stav priamo na sivom podklade (66 px), tlačidlo 88×32. */
+.admin-preview:has(> .admin-preview-buy) {
+    padding: 0.75rem 0.875rem;
+}
+
+.admin-preview-buy {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.admin-preview-buy .admin-preview-price {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+}
+
+.admin-preview-buy .admin-dot-text {
+    font-size: 0.8125rem;
+    line-height: 1.1875rem;
+}
+
+.admin-preview-cart {
+    display: inline-flex;
+    align-items: center;
+    height: 2rem;
+    padding: 0 0.9375rem;
+    border-radius: 0.5625rem;
+    font-size: 0.78125rem;
+    font-weight: 500;
+}
+
+/* Tlačidlá v hlavičke stránky (napr. „+ Pridať stav“): ikona 16 px, odsadenie 15 px. */
+.fi-header .fi-ac-btn-action.fi-btn {
+    gap: 0.375rem;
+    padding-inline: 0.9375rem;
+}
+
+.fi-header .fi-ac-btn-action.fi-btn .fi-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Bublina upozornení sa zarovná k ikone (12 px za jej pravým okrajom), nie k okraju stĺpca. */
+.admin-warn-anchor {
+    position: relative;
+    display: inline-flex;
+}
+
+/* ==========================================================================
+   Preklady ako zbalený riadok (F-T-Stavy, F-M-Stavy-uprava): ikona jazyka 17 px,
+   „Preklady“ a popis 12,5 px, šípka vpravo; po kliknutí sa ukážu riadky jazykov.
+   Na PC sú riadky vždy otvorené ako v F-Stavy.
+   ========================================================================== */
+@media (min-width: 80rem) {
+    .admin-tr-rows-collapsible > .fi-section > .fi-section-content-ctn {
+        display: block !important;
+    }
+
+    .admin-tr-rows-collapsible > .fi-section > .fi-section-header {
+        cursor: default;
+        pointer-events: none;
+    }
+
+    .admin-tr-rows-collapsible > .fi-section > .fi-section-header :is(.fi-section-header-after-ctn, .fi-link) {
+        pointer-events: auto;
+    }
+
+    .admin-tr-rows-collapsible > .fi-section > .fi-section-header > :is(.fi-icon, .fi-section-collapse-btn),
+    .admin-tr-rows-collapsible .fi-section-header-description {
+        display: none;
+    }
+}
+
+@media (max-width: 79.99rem) {
+    .admin-tr-rows-collapsible > .fi-section {
+        gap: 0;
+        border-top: 1px solid var(--admin-line-soft);
+        border-bottom: 1px solid var(--admin-line-soft);
+    }
+
+    .admin-tr-rows-collapsible .fi-section-header-text-ctn {
+        gap: 0;
+    }
+
+    .admin-tr-rows-collapsible > .fi-section > .fi-section-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6875rem 0;
+    }
+
+    .admin-tr-rows-collapsible > .fi-section > .fi-section-header > .fi-icon {
+        width: 1.0625rem;
+        height: 1.0625rem;
+        color: var(--admin-muted);
+    }
+
+    .admin-tr-rows-collapsible .fi-section-header-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .admin-tr-rows-collapsible .fi-section-header-heading {
+        font-size: inherit;
+        font-weight: 500;
+        line-height: 1.25rem;
+    }
+
+    .admin-tr-rows-collapsible .fi-section-header-description {
+        margin: 0;
+        overflow: hidden;
+        font-size: 0.78125rem;
+        line-height: 1.125rem;
+        color: var(--admin-muted);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Zbalené: bez odkazu „Preložiť automaticky“ (ten je až po rozbalení). */
+    .admin-tr-rows-collapsible > .fi-section.fi-collapsed .fi-section-header-after-ctn {
+        display: none;
+    }
+
+    .admin-tr-rows-collapsible > .fi-section > .fi-section-header > .fi-section-collapse-btn {
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        padding: 0;
+        color: #c0c4cc;
+        rotate: 180deg;
+    }
+
+    .admin-tr-rows-collapsible > .fi-section.fi-collapsed > .fi-section-header > .fi-section-collapse-btn {
+        rotate: 90deg;
+    }
+
+    .admin-tr-rows-collapsible > .fi-section > .fi-section-header > .fi-section-collapse-btn .fi-icon {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .admin-tr-rows-collapsible > .fi-section > .fi-section-content-ctn {
+        padding-bottom: 0.75rem;
+    }
+}
+
+/* Mobil: posledný riadok „+ Nový …“ (56 px, fialový text, dlaždica #eef2ff). */
+.admin-mrow-new {
+    display: none;
+}
+
+.fi-ta-ctn:has(.fi-ta-table.admin-compact) .admin-mrow-new {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0 0.875rem;
+    border-top: 1px solid var(--admin-line-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary-600);
+    text-align: start;
+}
+
+.admin-mrow-new-spacer {
+    flex: none;
+    width: 1rem;
+}
+
+.admin-mrow-new-tile {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: 0.6875rem;
+    background: #eef2ff;
+}
+
+/* Mobil: otvorený záznam má len jemný podklad #f5f7ff (bez pruhu vľavo). */
+.fi-ta-table.admin-compact .fi-ta-row.admin-row-selected > td {
+    background: #f5f7ff;
+}
+
+.admin-panel-layout .fi-ta-table.admin-compact .fi-ta-row.admin-row-selected > td:first-child {
+    box-shadow: none;
+}
+
+/* F-M-Stitky má riadok „Nový štítok“ o 2 px vyšší. */
+.fi-resource-product-labels .fi-ta-ctn:has(.fi-ta-table.admin-compact) .admin-mrow-new {
+    min-height: 3.625rem;
 }

@@ -60,14 +60,14 @@ final class TranslationFields
      *
      * @param  Closure(string): Field  $factory
      */
-    public static function rows(string $attribute, Closure $factory): Section
+    public static function rows(string $attribute, Closure $factory, bool $collapsedBelowDesktop = false): Section
     {
         $locales = app(ShopLocales::class);
         $translator = self::translator();
 
-        return Section::make(__('admin.translations.section'))
+        $section = Section::make(__('admin.translations.section'))
             ->contained(false)
-            ->extraAttributes(['class' => 'admin-tr-rows'])
+            ->extraAttributes(['class' => 'admin-tr-rows'.($collapsedBelowDesktop ? ' admin-tr-rows-collapsible' : '')])
             ->columnSpanFull()
             ->visible(fn () => $locales->isMultilingual())
             ->headerActions([
@@ -87,6 +87,12 @@ final class TranslationFields
                         : __($translator !== null ? 'admin.translations.auto_placeholder' : 'admin.translations.empty_placeholder')),
                 self::otherLocales(),
             ));
+
+        // Tablet a mobil (napr. F-T-Stavy): zbalený riadok „Preklady“ s popisom a šípkou; na PC CSS riadky vždy ukáže.
+        return $collapsedBelowDesktop
+            ? $section->collapsible()->collapsed()->icon(Heroicon::OutlinedLanguage)
+                ->description(__($translator !== null ? 'admin.translations.collapsed_auto' : 'admin.translations.empty_placeholder'))
+            : $section;
     }
 
     /**

@@ -68,3 +68,7 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Štítky (tablet) | Odkaz „Preložiť“ v upozornení | Nie je; preklad sa dopĺňa v riadkoch Preklady v paneli. |
 | Štítky | Náhľad karty | Názov produktu je ukážkový text „Ukážkový produkt“ (návrh: konkrétny produkt). |
 | Štítky (mobil) | Riadky Preklady v spodnom liste | Ponechané (návrh na mobile ukazuje iba upozornenie), inak by sa preklad na mobile nedal upraviť. |
+| Stavy | „Zobraziť produkty“ v menu riadka | Otvorí Produkty s novým filtrom podľa stavu dostupnosti (filter pridaný medzi filtre produktov). |
+| Stavy | Odkaz „Priradiť produkty“ v upozornení | Otvorí zoznam produktov (stav sa priraďuje v produkte). |
+| Stavy (tablet, mobil) | Popis pod „Preklady“ | Bez prekladača „Prázdne = text v predvolenom jazyku“, s prekladačom „Preloží sa po uložení“ ako v návrhu. |
+| Štítky, Stavy | Odkaz „Preložiť“ v upozornení | Otvorí záznam v paneli (adresa `?edit=ID`). |

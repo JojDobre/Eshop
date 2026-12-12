@@ -626,6 +626,13 @@ return [
         'show_products' => 'Zobrazit produkty',
     ],
     'availability' => [
+        'unused_warning' => 'Stav nepoužívá žádný produkt',
+        'assign_products' => 'Přiřadit produkty',
+        'show_products' => 'Zobrazit produkty',
+        'column_name' => 'Stav',
+        'is_purchasable_short_help' => 'Vypnuté skryje tlačítko Do košíku',
+        'purchasable_yes' => 'Lze koupit',
+        'purchasable_no' => 'Nelze koupit',
         'name_placeholder' => 'Například Skladem',
         'search' => 'Hledat stav',
         'preview_name' => 'Nový stav',

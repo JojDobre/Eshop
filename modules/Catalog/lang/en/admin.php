@@ -626,6 +626,13 @@ return [
         'show_products' => 'Show products',
     ],
     'availability' => [
+        'unused_warning' => 'No product uses this status',
+        'assign_products' => 'Assign products',
+        'show_products' => 'Show products',
+        'column_name' => 'Status',
+        'is_purchasable_short_help' => 'When off, the Add to cart button is hidden',
+        'purchasable_yes' => 'Can be bought',
+        'purchasable_no' => 'Cannot be bought',
         'name_placeholder' => 'For example In stock',
         'search' => 'Search statuses',
         'preview_name' => 'New status',

@@ -65,6 +65,7 @@ use Modules\Catalog\Filament\Resources\Products\RelationManagers\OptionsRelation
 use Modules\Catalog\Filament\Resources\Products\RelationManagers\StockMovementsRelationManager;
 use Modules\Catalog\Filament\Resources\Products\RelationManagers\VariantsRelationManager;
 use Modules\Catalog\Models\Addon;
+use Modules\Catalog\Models\AvailabilityStatus;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
 use Modules\Catalog\Models\ProductFile;
@@ -601,6 +602,10 @@ class ProductResource extends Resource
                 SelectFilter::make('labels')->label(__('catalog::admin.product_labels.plural'))
                     ->relationship('labels', 'id')
                     ->getOptionLabelFromRecordUsing(fn (ProductLabel $record) => $record->name)
+                    ->multiple()->preload(),
+                SelectFilter::make('availabilityStatus')->label(__('catalog::admin.availability.plural'))
+                    ->relationship('availabilityStatus', 'id')
+                    ->getOptionLabelFromRecordUsing(fn (AvailabilityStatus $record) => $record->name)
                     ->multiple()->preload(),
                 TernaryFilter::make('is_visible')->label($t('is_visible')),
                 Filter::make('sold_out')->label($t('sold_out'))

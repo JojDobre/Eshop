@@ -98,7 +98,7 @@ class ProductLabelResource extends Resource
     {
         return [
             ...((int) $record->products_count === 0 ? [['text' => __('catalog::admin.product_labels.unused_warning')]] : []),
-            ...AdminColumns::missingTranslation($record),
+            ...AdminColumns::missingTranslation($record, url: self::getUrl('index', ['edit' => $record->getKey()])),
         ];
     }
 

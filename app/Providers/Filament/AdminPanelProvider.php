@@ -129,6 +129,13 @@ class AdminPanelProvider extends PanelProvider
                         .'<span class="admin-mrow-head"><span>'.e(__('admin.list.order_in_shop')).'</span><span>'.e(__('admin.list.reorder_hint_mobile')).'</span></span>')
                     : '';
             })
+            // Mobil (F-M-Stitky, F-M-Stavy…): posledný riadok zoznamu „+ Nový …“ otvorí pridanie v paneli.
+            ->renderHook(TablesRenderHook::CONTENT_AFTER, function () {
+                $page = Livewire::current();
+                $label = $page !== null && method_exists($page, 'panelMobileNewLabel') ? $page->panelMobileNewLabel() : null;
+
+                return $label === null ? '' : view('filament.tables.mobile-new-row', ['label' => $label]);
+            })
             ->userMenu(position: UserMenuPosition::Sidebar)
             ->globalSearchKeyBindings(['mod+k'])
             ->globalSearchFieldSuffix(fn () => __('admin.shell.search_shortcut'))

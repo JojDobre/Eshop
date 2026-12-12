@@ -626,6 +626,13 @@ return [
         'show_products' => 'Zobraziť produkty',
     ],
     'availability' => [
+        'unused_warning' => 'Stav nepoužíva žiadny produkt',
+        'assign_products' => 'Priradiť produkty',
+        'show_products' => 'Zobraziť produkty',
+        'column_name' => 'Stav',
+        'is_purchasable_short_help' => 'Vypnuté skryje tlačidlo Do košíka',
+        'purchasable_yes' => 'Dá sa kúpiť',
+        'purchasable_no' => 'Nedá sa kúpiť',
         'name_placeholder' => 'Napríklad Skladom',
         'search' => 'Hľadať stav',
         'preview_name' => 'Nový stav',

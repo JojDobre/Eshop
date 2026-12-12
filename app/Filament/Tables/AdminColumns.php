@@ -162,9 +162,10 @@ final class AdminColumns
     /**
      * Upozornenie na chýbajúci preklad atribútu (iba pri viacjazyčnom obchode).
      *
-     * @return list<array{text: string, tone: string}>
+     * @param  ?string  $url  odkaz „Preložiť“ (napr. úprava záznamu v paneli)
+     * @return list<array{text: string, tone: string, fix?: string, url?: string}>
      */
-    public static function missingTranslation(Model $record, string $attribute = 'name'): array
+    public static function missingTranslation(Model $record, string $attribute = 'name', ?string $url = null): array
     {
         $locales = app(ShopLocales::class);
 
@@ -179,6 +180,12 @@ final class AdminColumns
                 : strtoupper($locales->urlCode($locale)))
             ->values();
 
-        return $missing->isEmpty() ? [] : [['text' => __('admin.list.missing_translation', ['languages' => $missing->implode(', ')]), 'tone' => 'warning']];
+        if ($missing->isEmpty()) {
+            return [];
+        }
+
+        $warning = ['text' => __('admin.list.missing_translation', ['languages' => $missing->implode(', ')]), 'tone' => 'warning'];
+
+        return [$url === null ? $warning : $warning + ['fix' => __('admin.list.translate'), 'url' => $url]];
     }
 }

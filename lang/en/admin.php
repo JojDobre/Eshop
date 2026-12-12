@@ -626,6 +626,7 @@ return [
 
     'translations' => [
         'auto' => 'Translate automatically',
+        'collapsed_auto' => 'Translated after saving',
         'auto_placeholder' => 'Translated once you enter the name',
         'empty_placeholder' => 'Empty = text in the default language',
         'section' => 'Translations',
@@ -1425,6 +1426,7 @@ return [
         'product_label' => [
             'add' => 'Add label',
             'edit' => 'Edit label',
+            'new' => 'New label',
             'delete' => 'Delete label',
         ],
         'coupon' => [
@@ -1446,6 +1448,8 @@ return [
         'availability_status' => [
             'add' => 'Add status',
             'edit' => 'Edit status',
+            'new' => 'New status',
+            'delete' => 'Delete status',
         ],
         'manufacturer' => [
             'add' => 'Add manufacturer',
@@ -1640,6 +1644,7 @@ return [
         'warnings_short' => 'Warn.',
         'no_warnings' => 'No warnings',
         'warnings_count' => '{1} :count warning|[0,*] :count warnings',
+        'translate' => 'Translate',
         'missing_translation' => 'Missing :languages translation',
         // Názvy jazykov v tvare „do angličtiny“ pre upozornenie na chýbajúci preklad.
         'language_to' => [

@@ -626,6 +626,7 @@ return [
 
     'translations' => [
         'auto' => 'Přeložit automaticky',
+        'collapsed_auto' => 'Přeloží se po uložení',
         'auto_placeholder' => 'Přeloží se po zadání názvu',
         'empty_placeholder' => 'Prázdné = text ve výchozím jazyce',
         'section' => 'Překlady',
@@ -1425,6 +1426,7 @@ return [
         'product_label' => [
             'add' => 'Přidat štítek',
             'edit' => 'Upravit štítek',
+            'new' => 'Nový štítek',
             'delete' => 'Odstranit štítek',
         ],
         'coupon' => [
@@ -1446,6 +1448,8 @@ return [
         'availability_status' => [
             'add' => 'Přidat stav',
             'edit' => 'Upravit stav',
+            'new' => 'Nový stav',
+            'delete' => 'Odstranit stav',
         ],
         'manufacturer' => [
             'add' => 'Přidat výrobce',
@@ -1640,6 +1644,7 @@ return [
         'warnings_short' => 'Upoz.',
         'no_warnings' => 'Bez upozornění',
         'warnings_count' => '{1} :count upozornění|[2,4] :count upozornění|[0,*] :count upozornění',
+        'translate' => 'Přeložit',
         'missing_translation' => 'Chybí překlad do :languages',
         // Názvy jazykov v tvare „do angličtiny“ pre upozornenie na chýbajúci preklad.
         'language_to' => [

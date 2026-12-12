@@ -46,6 +46,13 @@ trait HasSidePanel
     public function mountHasSidePanel(): void
     {
         $this->fillNewPanel();
+
+        // Odkaz „?edit=ID“ (napr. „Preložiť“ v upozornení) otvorí záznam rovno v paneli.
+        $key = request()->query('edit');
+
+        if (is_string($key) && $key !== '') {
+            $this->openInPanel($key);
+        }
     }
 
     /** Dá sa v paneli pridať nový záznam? Inak panel slúži len na detail a úpravu. */
@@ -263,6 +270,14 @@ trait HasSidePanel
         $action->getGroup()?->record($record);
 
         return $action->record($record)->isVisible();
+    }
+
+    /** Posledný riadok zoznamu na mobile („Nový stav“) z kľúča admin.side_panel.{name}.new; null = bez riadka. */
+    public function panelMobileNewLabel(): ?string
+    {
+        $key = 'admin.side_panel.'.$this->panelName().'.new';
+
+        return $this->panelCanCreate() && trans()->has($key) ? __($key) : null;
     }
 
     /** Text odstránenia na mobile (napr. „Odstrániť štítok“); bez vlastného kľúča všeobecné „Odstrániť“. */

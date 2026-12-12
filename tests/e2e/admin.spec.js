@@ -66,10 +66,12 @@ test.describe('Administrácia', () => {
         // Hlavné menu sa na počítači zbalí, aby mal náhľad viac miesta.
         await expect(page.locator('.fi-sidebar-item-label:visible')).toHaveCount(0);
 
-        await page.locator('.admin-customizer-nav-item').first().click();
-        await expect(page.locator('.admin-customizer-group-title:visible')).toBeVisible();
-        await page.getByRole('button', { name: 'Všetky sekcie' }).click();
+        // Na počítači sú sekcie stále vľavo a jedna je otvorená; klik prepne nastavenia.
         await expect(page.locator('.admin-customizer-nav')).toBeVisible();
+        await expect(page.locator('.admin-customizer-nav-item').first()).toHaveClass(/is-active/);
+        await page.locator('.admin-customizer-nav-item').nth(1).click();
+        await expect(page.locator('.admin-customizer-nav-item').nth(1)).toHaveClass(/is-active/);
+        await expect(page.locator('.admin-customizer-form')).toBeVisible();
 
         await page.getByRole('button', { name: 'Mobil' }).click();
         await expect(page.locator('.admin-customizer-frame')).toHaveAttribute('data-device', 'mobile');

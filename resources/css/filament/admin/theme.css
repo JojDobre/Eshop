@@ -8627,6 +8627,14 @@ a.admin-record-heading-item.is-link {
     .fi-resource-manage-records-page .fi-tabs .fi-tabs-item .fi-badge {
         font-size: 0.75rem;
         opacity: 0.7;
+        /* Počet ako obyčajný text 6 px za názvom (návrh: „Všetky 12“). */
+        min-width: 0;
+        padding-inline: 0;
+    }
+
+    .fi-resource-list-records-page .fi-tabs .fi-tabs-item,
+    .fi-resource-manage-records-page .fi-tabs .fi-tabs-item {
+        column-gap: 0.375rem;
     }
 
     .fi-resource-list-records-page .fi-page-content > .fi-grid:has(.fi-ta),
@@ -9193,6 +9201,7 @@ a.admin-record-heading-item.is-link {
     .fi-tabs .fi-tabs-item:first-child { order: 0; }
     .fi-tabs .fi-tabs-item.admin-tab-order-1 { order: 1; }
     .fi-tabs .fi-tabs-item.admin-tab-order-2 { order: 2; }
+    .fi-tabs .fi-tabs-item.admin-tab-order-3 { order: 3; }
 }
 
 /* Mobil – zoznam produktov podľa F-M-Zoznam: hlavička, hľadanie 42 px, štítky 32 px, skupiny, riadky 64 px. */
@@ -11056,4 +11065,258 @@ a.admin-record-heading-item.is-link {
     .fi-resource-product-types .fi-ta-table.admin-compact > tbody > tr.fi-ta-row:has(.admin-mrow) > td.admin-drag-cell.fi-ta-cell {
         display: none !important;
     }
+}
+
+/* Kategórie (F-Kategorie): strom so šípkami, dlaždica s obrázkom, rýchla akcia „+ Podkategória“. */
+
+.fi-resource-categories .fi-ta-table:not(.admin-compact) .fi-ta-row > td {
+    height: 3.625rem;
+}
+
+.admin-cat-name {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+}
+
+.admin-cat-chev,
+.admin-cat-chev-space {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.admin-cat-chev {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--admin-muted, #6b7280);
+}
+
+.admin-cat-chev:hover {
+    background: #f3f4f6;
+}
+
+.admin-cat-chev svg {
+    transition: transform 0.2s;
+}
+
+.admin-cat-tile {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5625rem;
+    object-fit: cover;
+}
+
+.admin-cat-tile.is-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+    color: #c0c4cc;
+    box-shadow: inset 0 0 0 1px #e5e7eb;
+}
+
+.admin-cat-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-cat-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: var(--admin-text, #111827);
+}
+
+.admin-cat-title.is-child {
+    font-weight: 500;
+}
+
+.admin-cat-meta {
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    color: var(--admin-muted, #6b7280);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-cat-hidden-chip {
+    display: none;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 0.375rem;
+    background: #f3f4f6;
+    color: #4b5563;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.125rem;
+}
+
+.admin-cat-quick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 1.75rem;
+    padding: 0 0.625rem;
+    border-radius: 0.5rem;
+    background: var(--admin-soft, #eef2ff);
+    color: var(--primary-600);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.fi-ta-row:hover .admin-cat-quick,
+.admin-cat-quick:focus-visible {
+    opacity: 1;
+}
+
+/* Text pri prepínači: „Viditeľná“ / „Skrytá“. */
+.admin-cat-visible .fi-ta-col {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-cat-visible .fi-ta-toggle {
+    padding: 0;
+}
+
+/* Strom kategórií nemá nápovedu ťahania v lište (F-Kategorie). */
+.fi-resource-categories .admin-reorder-hint,
+.fi-resource-categories .admin-mrow-head {
+    display: none !important;
+}
+
+.admin-cat-visible .fi-ta-col::after {
+    content: var(--admin-off);
+    font-size: 0.8125rem;
+    color: var(--admin-muted, #6b7280);
+}
+
+.admin-cat-visible .fi-ta-col:has([aria-checked='true'])::after {
+    content: var(--admin-on);
+    color: var(--admin-text, #111827);
+}
+
+.admin-cat-tree {
+    display: contents;
+}
+
+@media (min-width: 48rem) {
+    .fi-resource-categories .fi-ta-header-toolbar {
+        justify-content: flex-start;
+    }
+
+    .fi-resource-categories .fi-ta-header-toolbar .fi-ta-search-field {
+        width: 22.5rem;
+    }
+
+    .fi-resource-categories .fi-ta-header-toolbar > div:nth-child(2) {
+        margin-inline-start: 0;
+        gap: 0.5rem;
+    }
+
+    /* Prázdny kontajner prepínača presúvania (úchyty sú stále viditeľné). */
+    .fi-resource-categories .fi-ta-header-toolbar > .fi-ta-actions:first-child {
+        display: none;
+    }
+}
+
+.admin-cat-toggle-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    margin-left: auto;
+    border-radius: 0.5625rem;
+    color: var(--admin-muted, #6b7280);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.admin-cat-toggle-all:hover {
+    color: var(--admin-text, #111827);
+}
+
+.admin-cat-toggle-all svg {
+    transition: transform 0.2s;
+}
+
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-cat-hidden-chip {
+        display: inline-block;
+    }
+
+    .fi-resource-categories .fi-ta-table {
+        table-layout: fixed;
+    }
+
+    /* F-T-Kategorie: Produkty 110 px, Upoz. 50 px (+ medzera 12 px). */
+    .fi-resource-categories .fi-ta-table th.fi-ta-header-cell-products-count {
+        width: 7.625rem !important;
+    }
+
+    .fi-resource-categories .fi-ta-table th.fi-ta-header-cell-warnings {
+        width: 3.875rem !important;
+    }
+}
+
+/* Kategórie: „Upozornenia“ v strede stĺpca 110 px (F-Kategorie). */
+.fi-resource-categories .fi-ta-ctn:has(.admin-drag-cell) .fi-ta-table > thead th.fi-ta-header-cell-warnings {
+    text-align: center;
+}
+
+.fi-resource-categories .fi-ta-ctn:has(.admin-drag-cell) .fi-ta-table > thead th.fi-ta-header-cell-warnings > span {
+    width: auto;
+}
+
+@media (max-width: 47.99rem) {
+    /* F-M-Kategorie: šípka, dlaždica 38 px; podkategórie odsadené a s menšou dlaždicou 32 px. */
+    .admin-cat-mrow {
+        gap: 0.625rem;
+    }
+
+    .admin-cat-mrow > .admin-cat-tile {
+        width: 2.375rem;
+        height: 2.375rem;
+        margin-left: 0.375rem;
+    }
+
+    .admin-cat-mrow.is-child > .admin-cat-tile {
+        width: 2rem;
+        height: 2rem;
+        margin-left: calc(1.25rem + (var(--admin-cat-depth) - 1) * 0.875rem);
+    }
+
+    /* Riadky stromu sú nižšie (62 px) ako bežné riadky zoznamu. */
+    .fi-resource-categories .fi-ta-table.admin-compact > tbody > tr.fi-ta-row:has(.admin-cat-mrow) {
+        min-height: 3.875rem;
+    }
+
+    .admin-cat-mrow .admin-mrow-title.is-child {
+        font-weight: 500;
+    }
+
+    /* F-M-Kategorie: bez úchytov a bez „Rozbaliť všetko“ (rodičov rozbaľuje šípka). */
+    .fi-resource-categories .admin-cat-toggle-all,
+    .fi-resource-categories .fi-ta-table.admin-compact > tbody > tr.fi-ta-row:has(.admin-mrow) > td.admin-drag-cell.fi-ta-cell {
+        display: none !important;
+    }
+}
+
+.fi-resource-categories td.fi-ta-cell-warnings .admin-warn-cell {
+    justify-content: center;
 }

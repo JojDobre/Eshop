@@ -89,3 +89,8 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Typy produktov | Vlastné polia typu | Zbalený riadok v paneli (v návrhu nie je); pole Poradie nahradilo potiahnutie riadku. |
 | Typy produktov | Preklady pri pridávaní | Ak obchod nemá automatický preklad, riadok ukazuje jazyky namiesto „Preloží sa po uložení“. |
 | Typy produktov | Filter produktov podľa typu | Nový filter v Produktoch pre „Zobraziť produkty“ v menu riadka. |
+| Kategórie | Zbalenie stromu | Stav zbalených rodičov si pamätá prehliadač; predvolene je všetko rozbalené („Zbaliť všetko“). |
+| Kategórie | Filtre | Filter „Nadradená kategória“ (návrh ukazuje iba tlačidlo Filtre). |
+| Kategórie | Počet produktov rodiča | Ukazuje produkty priradené priamo kategórii (návrh sčituje podkategórie). |
+| Kategórie | Stránkovanie | Strom je bez stránkovania, aby sa podkategórie nerozdelili. |
+| Všetky zoznamy | Počty v kartách | Počet je obyčajný text 6 px za názvom ako v návrhu (predtým odznak s okrajmi). |

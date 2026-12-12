@@ -120,6 +120,12 @@ class AdminPanelProvider extends PanelProvider
 
                 return $page ? view('filament.hooks.list-sort', ['sorts' => $page::listSorts()]) : '';
             })
+            // Vlastný obsah na konci lišty tabuľky (napr. „Rozbaliť všetko“ v strome kategórií).
+            ->renderHook(TablesRenderHook::TOOLBAR_END, function () {
+                $page = Livewire::current();
+
+                return $page !== null && method_exists($page, 'tableToolbarEnd') ? $page->tableToolbarEnd() : '';
+            })
             // Tabuľka bez filtrov a správcu stĺpcov (F-Sklady): miesto pre tlačidlá vpravo sa nevykreslí, triedenie ide za vyhľadávanie.
             ->renderHook(TablesRenderHook::TOOLBAR_SEARCH_AFTER, function (array $scopes) {
                 $page = collect($scopes)->first(fn (string $scope) => in_array(HasListSort::class, class_uses_recursive($scope), true));

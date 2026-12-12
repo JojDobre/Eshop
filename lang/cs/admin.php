@@ -727,6 +727,11 @@ return [
         'types' => ['url' => 'Vlastní adresa'],
     ],
     'themes' => [
+        'child_badge' => 'Odvozená',
+        'check_cookies' => 'Lišta cookies',
+        'check_legal' => 'Odkazy na právní dokumenty',
+        'check_a11y' => 'Přístupnost',
+        'author' => 'autor :author',
         'subheading' => 'Šablona určuje, jak obchod vypadá. Nastavení ostatních šablon zůstanou uložena.',
         'version' => 'Verze :version',
         'view_shop' => 'Zobrazit obchod',

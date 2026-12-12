@@ -321,6 +321,7 @@ return [
         'tax_id' => 'Tax ID',
         'market' => 'Market',
         'print' => 'Print order',
+        'print_short' => 'Print',
         'packed' => 'Packed',
     ],
 

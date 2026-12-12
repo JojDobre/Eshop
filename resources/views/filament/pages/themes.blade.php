@@ -27,17 +27,25 @@
             </div>
             <div class="admin-theme-hero-body">
                 <div class="admin-theme-meta">
-                    <x-filament::badge color="success" icon="heroicon-m-check-circle">{{ __('admin.themes.active') }}</x-filament::badge>
-                    <span>{{ __('admin.themes.version', ['version' => $theme->version]) }}</span>
+                    <span class="admin-dot admin-dot-ok admin-theme-active">{{ __('admin.themes.active') }}</span>
+                    <span>{{ __('admin.themes.version', ['version' => $theme->version]) }}@if ($theme->author) · {{ __('admin.themes.author', ['author' => $theme->author]) }}@endif</span>
                 </div>
                 <h2 class="admin-theme-hero-title">{{ $theme->title() }}</h2>
                 <p class="admin-theme-desc">{{ $theme->description() }}</p>
                 @if ($active['parent'])
                     <p class="admin-theme-note">{{ __('admin.themes.child_of', ['parent' => $active['parent']]) }}</p>
                 @endif
+                <ul class="admin-theme-checks">
+                    @foreach ($this->activeChecks($theme) as $check)
+                        <li @class(['is-failed' => ! $check['ok']])>
+                            <x-filament::icon :icon="$check['ok'] ? 'heroicon-m-check' : 'heroicon-m-exclamation-triangle'" class="size-4" />{{ $check['label'] }}
+                        </li>
+                    @endforeach
+                </ul>
                 <div class="admin-theme-actions">
-                    <x-filament::button :href="\App\Filament\Pages\CustomizeTheme::getUrl(['theme' => $theme->name])" tag="a" icon="heroicon-m-paint-brush">{{ __('admin.themes.customize') }}</x-filament::button>
-                    <x-filament::button :href="url('/')" tag="a" target="_blank" color="gray" icon="heroicon-m-arrow-top-right-on-square">{{ __('admin.themes.view_shop') }}</x-filament::button>
+                    <x-filament::button :href="\App\Filament\Pages\CustomizeTheme::getUrl(['theme' => $theme->name])" tag="a" icon="heroicon-m-paint-brush" size="sm">{{ __('admin.themes.customize') }}</x-filament::button>
+                    <x-filament::button :href="url('/')" tag="a" target="_blank" color="gray" outlined size="sm" icon="heroicon-m-arrow-top-right-on-square">{{ __('admin.themes.view_shop') }}</x-filament::button>
+                    <x-filament::button wire:click="mountAction('check', { theme: '{{ $theme->name }}' })" color="gray" outlined size="sm" icon="heroicon-m-check">{{ __('admin.themes.check') }}</x-filament::button>
                     {{ $menu($active) }}
                 </div>
             </div>
@@ -61,21 +69,19 @@
                     <div class="admin-theme-card-body">
                         <div class="admin-theme-card-head">
                             <h3>{{ $theme->title() }}</h3>
-                            {{ $menu($item) }}
+                            @if ($item['parent'])
+                                <x-filament::badge color="gray" size="sm">{{ __('admin.themes.child_badge') }}</x-filament::badge>
+                            @endif
+                            <span class="admin-theme-version">{{ $theme->version }}</span>
                         </div>
                         <p class="admin-theme-desc admin-theme-desc-clamp">{{ $theme->description() }}</p>
-                        <div class="admin-theme-meta">
-                            <span>{{ __('admin.themes.version', ['version' => $theme->version]) }}</span>
-                            @if ($item['parent'])
-                                <span>· {{ __('admin.themes.child_of', ['parent' => $item['parent']]) }}</span>
-                            @endif
-                            @unless ($item['compatible'])
-                                <x-filament::badge color="danger">{{ __('admin.themes.incompatible') }}</x-filament::badge>
-                            @endunless
-                        </div>
+                        @unless ($item['compatible'])
+                            <div class="admin-theme-meta"><x-filament::badge color="danger">{{ __('admin.themes.incompatible') }}</x-filament::badge></div>
+                        @endunless
                         <div class="admin-theme-actions">
+                            <x-filament::button :href="url('/').'?theme_preview='.$theme->name" tag="a" target="_blank" color="gray" outlined size="sm" icon="heroicon-m-eye">{{ __('admin.themes.preview') }}</x-filament::button>
                             {{ ($this->activateAction)(['theme' => $theme->name]) }}
-                            <x-filament::button :href="\App\Filament\Pages\CustomizeTheme::getUrl(['theme' => $theme->name])" tag="a" color="gray" size="sm">{{ __('admin.themes.customize') }}</x-filament::button>
+                            {{ $menu($item) }}
                         </div>
                     </div>
                 </article>

@@ -129,7 +129,8 @@ class CustomerResource extends Resource
                     ->schema([View::make('customers::filament.customer-addresses')])
                     ->visible($onRecord),
                 Section::make($t('section_account'))->schema([
-                    Toggle::make('is_blocked')->label($t('block_purchases'))->helperText($t('is_blocked_help'))->live(),
+                    Toggle::make('is_blocked')->label($t('block_purchases'))->helperText($t('is_blocked_help'))->live()
+                        ->extraFieldWrapperAttributes(['class' => 'admin-toggle-end']),
                     TextInput::make('blocked_reason')->label($t('blocked_reason'))->maxLength(255)
                         ->visible(fn ($get) => (bool) $get('is_blocked')),
                 ]),

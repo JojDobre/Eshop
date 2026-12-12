@@ -321,6 +321,7 @@ return [
         'tax_id' => 'DIČ (SK)',
         'market' => 'Trh',
         'print' => 'Tisknout objednávku',
+        'print_short' => 'Tisk',
         'packed' => 'Zabaleno',
     ],
 

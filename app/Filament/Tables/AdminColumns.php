@@ -56,11 +56,12 @@ final class AdminColumns
      *
      * @param  Closure(Model): (BackedEnum|string)|BackedEnum|string  $icon
      */
-    public static function iconTile(Closure|BackedEnum|string $icon): ViewColumn
+    public static function iconTile(Closure|BackedEnum|string $icon, ?string $tone = null): ViewColumn
     {
         return ViewColumn::make('icon_tile')->label('')
             ->state(fn (Model $record) => $icon instanceof Closure ? $icon($record) : $icon)
             ->view('filament.tables.icon-tile')
+            ->viewData(['tone' => $tone])
             ->width('1%')
             ->extraCellAttributes(['data-mobile' => 'hidden']);
     }

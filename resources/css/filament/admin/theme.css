@@ -1578,8 +1578,9 @@
 /* ---------- Šablóny: aktívna šablóna hore, ostatné v mriežke ---------- */
 .admin-theme-hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 1.75rem;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
     padding: 1.25rem;
     border-radius: var(--admin-radius);
     background: var(--admin-surface);
@@ -1618,7 +1619,7 @@
 }
 
 .admin-theme-hero-title {
-    font-size: 1.75rem;
+    font-size: 1.375rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--admin-text);
@@ -1676,7 +1677,7 @@
 .admin-theme-grid {
     display: grid;
     gap: 1.25rem;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
 }
 
 .admin-theme-card {
@@ -1730,15 +1731,15 @@
 
 .admin-theme-card-body {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 0.375rem;
-    padding: 0.875rem 1rem 1rem;
+    padding: 0.75rem 0.875rem 0.875rem;
 }
 
 .admin-theme-card-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 0.5rem;
 }
 
@@ -6470,14 +6471,14 @@ a.admin-record-heading-item.is-link {
     color: var(--admin-muted);
 }
 
-.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label {
+:is(.admin-side-panel-body .fi-fo-field, .fi-fo-field.admin-toggle-end):has(.fi-fo-toggle) .fi-fo-field-label {
     display: flex;
     flex-direction: row-reverse;
     justify-content: space-between;
     width: 100%;
 }
 
-.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-content-col .fi-sc-text {
+:is(.admin-side-panel-body .fi-fo-field, .fi-fo-field.admin-toggle-end):has(.fi-fo-toggle) .fi-fo-field-content-col .fi-sc-text {
     display: block;
     margin-top: -0.375rem;
     padding-right: 3.5rem;
@@ -6488,8 +6489,8 @@ a.admin-record-heading-item.is-link {
     grid-column: 1 / -1 !important;
 }
 
-.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label-col,
-.admin-side-panel-body .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label-ctn {
+:is(.admin-side-panel-body .fi-fo-field, .fi-fo-field.admin-toggle-end):has(.fi-fo-toggle) .fi-fo-field-label-col,
+:is(.admin-side-panel-body .fi-fo-field, .fi-fo-field.admin-toggle-end):has(.fi-fo-toggle) .fi-fo-field-label-ctn {
     width: 100%;
 }
 
@@ -7261,4 +7262,119 @@ a.admin-record-heading-item.is-link {
 /* Užšia karta formulára (napr. úprava uloženej sekcie). */
 .admin-card-narrow {
     max-width: 52rem;
+}
+
+/* Prepínač vpravo od popisu aj mimo bočného panela (napr. karta Účet zákazníka). */
+.fi-fo-field.admin-toggle-end .fi-fo-field-wrp-helper-text {
+    margin-top: -0.25rem;
+    padding-right: 3.5rem;
+}
+
+/* Farebné štvorčeky ikon v zoznamoch. */
+.admin-thumb.is-green { background: rgb(34 197 94 / 0.12); color: rgb(22 163 74); }
+.admin-thumb.is-violet { background: rgb(99 102 241 / 0.12); color: rgb(79 70 229); }
+
+/* Popis stavu vedľa prepínača v tabuľke (Aktívny / Vypnutý). */
+.admin-toggle-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-toggle-state::after {
+    content: attr(data-off);
+    font-size: 0.8125rem;
+    color: var(--admin-muted);
+}
+
+.admin-toggle-state:has([aria-checked='true'])::after {
+    content: attr(data-on);
+    color: var(--admin-text);
+}
+
+/* Riadok s radou pod tabuľkou (napr. Ako formulár zobraziť v obchode). */
+.admin-list-info {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin-top: 1rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--admin-radius);
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow), 0 0 0 1px var(--admin-ring);
+}
+
+.admin-list-info-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.8125rem;
+    color: var(--admin-muted);
+}
+
+.admin-list-info-title {
+    font-weight: 600;
+    color: var(--admin-text);
+}
+
+/* Aktívna šablóna: náhľad s orámovaním vo farbe obchodu, kontroly so zaškrtnutím. */
+.admin-theme-hero-shot {
+    box-shadow: 0 0 0 2px var(--primary-500);
+}
+
+.admin-theme-active {
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(34 197 94 / 0.12);
+    font-weight: 500;
+}
+
+.admin-theme-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: 0.8125rem;
+    color: #15803d;
+}
+
+.admin-theme-checks li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.admin-theme-checks li.is-failed {
+    color: #b45309;
+}
+
+.dark .admin-theme-checks { color: #86efac; }
+.dark .admin-theme-checks li.is-failed { color: #fcd34d; }
+
+.admin-theme-card .admin-theme-shot {
+    aspect-ratio: 16 / 9;
+}
+
+.admin-theme-card-head {
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-theme-version {
+    margin-inline-start: auto;
+    font-size: 0.75rem;
+    color: var(--admin-muted);
+}
+
+.admin-theme-card .admin-theme-actions {
+    margin-top: auto;
+    padding-top: 0.5rem;
+}
+
+.admin-theme-card .admin-theme-actions > .fi-dropdown {
+    margin-inline-start: auto;
+}
+
+@media (max-width: 47.99rem) {
+    .admin-theme-hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

@@ -7,7 +7,10 @@
 
     <x-filament::dropdown.list>
         @unless ($item['active'])
-            <x-filament::dropdown.list.item :href="url('/').'?theme_preview='.$theme->name" tag="a" target="_blank" icon="heroicon-m-eye">{{ __('admin.themes.preview') }}</x-filament::dropdown.list.item>
+            <x-filament::dropdown.list.item :href="\App\Filament\Pages\CustomizeTheme::getUrl(['theme' => $theme->name])" tag="a" icon="heroicon-m-paint-brush">{{ __('admin.themes.customize') }}</x-filament::dropdown.list.item>
+            @if ($item['parent'])
+                <x-filament::dropdown.list.item tag="span" disabled icon="heroicon-m-link">{{ __('admin.themes.child_of', ['parent' => $item['parent']]) }}</x-filament::dropdown.list.item>
+            @endif
         @endunless
         @if ($canEditFiles)
             <x-filament::dropdown.list.item :href="\App\Filament\Pages\ThemeEditor::getUrl(['theme' => $theme->name])" tag="a" icon="heroicon-m-code-bracket">{{ __('admin.themes.edit_files') }}</x-filament::dropdown.list.item>

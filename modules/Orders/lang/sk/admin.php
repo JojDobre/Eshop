@@ -321,6 +321,7 @@ return [
         'tax_id' => 'DIČ',
         'market' => 'Trh',
         'print' => 'Tlačiť objednávku',
+        'print_short' => 'Tlačiť',
         'packed' => 'Zabalené',
     ],
 

@@ -146,14 +146,16 @@ class FormResource extends Resource
                 'submissions as unread_count' => fn (Builder $query) => $query->whereNull('read_at'),
             ]))
             ->columns([
-                AdminColumns::iconTile(Heroicon::OutlinedDocumentText),
+                AdminColumns::iconTile(Heroicon::OutlinedDocumentText, 'green'),
                 TextColumn::make('name')->label($t('form'))->weight('medium')->searchable()
                     ->description(fn (Form $record) => trans_choice('forms::admin.fields_count', self::fieldCount($record), ['count' => self::fieldCount($record)])
                         .' · '.($record->recipient ?: $t('shop_email'))),
                 TextColumn::make('submissions_count')->label($t('submissions_sent'))
                     ->formatStateUsing(fn (Form $record) => new HtmlString(e((string) $record->submissions_count)
                         .($record->unread_count > 0 ? ' <span class="admin-pill is-info">'.e(trans_choice('forms::admin.new_count', $record->unread_count, ['count' => $record->unread_count])).'</span>' : ''))),
-                ToggleColumn::make('is_active')->label($t('status')),
+                ToggleColumn::make('is_active')->label($t('status'))
+                    // Popis stavu vedľa prepínača (Aktívny / Vypnutý) – text sa zobrazí cez CSS podľa stavu.
+                    ->extraAttributes(['class' => 'admin-toggle-state', 'data-on' => $t('active'), 'data-off' => $t('inactive')]),
             ])
             ->searchPlaceholder($t('search'))
             ->recordUrl(fn (Form $record) => self::getUrl('edit', ['record' => $record]))

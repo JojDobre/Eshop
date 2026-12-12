@@ -85,6 +85,23 @@ class Themes extends Page
             ->all();
     }
 
+    /**
+     * Súhrn kontroly aktívnej šablóny pre hlavičku: lišta cookies, právne odkazy, prístupnosť.
+     *
+     * @return list<array{label: string, ok: bool}>
+     */
+    public function activeChecks(Theme $theme): array
+    {
+        $results = collect(app(ThemeChecker::class)->check($theme));
+        $failed = fn (array $keys) => $results->contains(fn (array $row) => in_array($row['key'] ?? '', $keys, true) && $row['level'] !== 'ok');
+
+        return [
+            ['label' => __('admin.themes.check_cookies'), 'ok' => ! $failed(['cookies_missing'])],
+            ['label' => __('admin.themes.check_legal'), 'ok' => ! $failed(['legal_missing'])],
+            ['label' => __('admin.themes.check_a11y'), 'ok' => ! $failed(['lang_missing', 'skip_missing', 'img_alt'])],
+        ];
+    }
+
     public function getSubheading(): ?string
     {
         return __('admin.themes.subheading');

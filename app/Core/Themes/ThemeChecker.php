@@ -20,7 +20,7 @@ class ThemeChecker
         $chain = $this->themes->chainFor($theme);
         $results = [];
         $add = function (string $level, string $key, array $replace = []) use (&$results): void {
-            $results[] = ['level' => $level, 'message' => __('admin.theme_check.'.$key, $replace)];
+            $results[] = ['level' => $level, 'key' => $key, 'message' => __('admin.theme_check.'.$key, $replace)];
         };
 
         if ($theme->requiredEshopVersion === null) {

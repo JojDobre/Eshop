@@ -727,6 +727,11 @@ return [
         'types' => ['url' => 'Custom address'],
     ],
     'themes' => [
+        'child_badge' => 'Child',
+        'check_cookies' => 'Cookie bar',
+        'check_legal' => 'Legal document links',
+        'check_a11y' => 'Accessibility',
+        'author' => 'by :author',
         'subheading' => 'The theme sets how the shop looks. Settings of other themes are kept.',
         'version' => 'Version :version',
         'view_shop' => 'View shop',

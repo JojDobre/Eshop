@@ -64,52 +64,9 @@ class ViewOrder extends ViewRecord
     {
         $t = fn (string $key) => __('orders::admin.actions.'.$key);
 
+        // Poradie podľa návrhu: Ďalšie akcie, Tlačiť, Označiť ako zaplatenú a hlavný ďalší krok vpravo.
         return [
-            ShipmentActions::create(fn () => $this->order()),
-            ShipmentActions::labels(fn () => $this->order()),
-            // Ďalší krok podľa priebehu (napr. Nová → Spracováva sa → Odoslaná → Vybavená).
-            Action::make('nextStep')
-                ->label(fn () => __('orders::admin.flow.next', ['status' => OrderFlow::next($this->order())?->getLabel()]))
-                ->icon(Heroicon::OutlinedArrowRightCircle)
-                ->visible(fn () => OrderFlow::next($this->order()) !== null)
-                ->modalHeading(fn () => __('orders::admin.flow.next', ['status' => OrderFlow::next($this->order())?->getLabel()]))
-                ->modalDescription(fn () => __('orders::admin.flow.next_confirm', ['status' => OrderFlow::next($this->order())?->getLabel()]))
-                ->schema([Toggle::make('notify')->label($t('notify_customer'))->helperText($t('notify_customer_help'))->default(true)])
-                ->action(function (array $data, ChangeOrderStatus $change) use ($t): void {
-                    $next = OrderFlow::next($this->order());
-
-                    if ($next === null) {
-                        return;
-                    }
-
-                    try {
-                        $change->handle($this->order(), $next, $this->user(), (bool) ($data['notify'] ?? true));
-                    } catch (CheckoutException $e) {
-                        Notification::make()->danger()->title($e->getMessage())->send();
-
-                        return;
-                    }
-
-                    Notification::make()->success()->title($t('status_changed'))->send();
-                    $this->refreshOrder();
-                }),
-            Action::make('markPaid')
-                ->label($t('mark_paid'))
-                ->icon(Heroicon::OutlinedBanknotes)
-                ->color('success')
-                ->requiresConfirmation()
-                ->visible(fn () => ! $this->order()->isPaid())
-                ->action(fn (SetPaymentStatus $setPaymentStatus) => $this->setPayment($setPaymentStatus, PaymentStatus::Paid)),
             ActionGroup::make([
-                Action::make('printSheet')
-                    ->label(__('orders::admin.sheet.print'))
-                    ->icon(Heroicon::OutlinedPrinter)
-                    ->color('gray')
-                    ->action(function (OrderSheetPdf $pdf) {
-                        $order = $this->order();
-
-                        return response()->streamDownload(fn () => print ($pdf->render($order)), $pdf->filename($order), ['Content-Type' => 'application/pdf']);
-                    }),
                 Action::make('changeStatus')
                     ->label($t('change_status'))
                     ->icon(Heroicon::OutlinedArrowPath)
@@ -160,7 +117,52 @@ class ViewOrder extends ViewRecord
                     ->label($t('view_customer_page'))
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                     ->url(fn () => $this->order()->publicUrl(), shouldOpenInNewTab: true),
-            ])->label(__('orders::admin.flow.more'))->icon(Heroicon::EllipsisHorizontal)->button()->color('gray'),
+            ])->label(__('orders::admin.flow.more'))->icon(Heroicon::ChevronDown)->iconPosition('after')->link()->color('gray'),
+            Action::make('printSheet')
+                ->label(__('orders::admin.sheet.print_short'))
+                ->tooltip(__('orders::admin.sheet.print'))
+                ->icon(Heroicon::OutlinedPrinter)
+                ->color('gray')->outlined()
+                ->action(function (OrderSheetPdf $pdf) {
+                    $order = $this->order();
+
+                    return response()->streamDownload(fn () => print ($pdf->render($order)), $pdf->filename($order), ['Content-Type' => 'application/pdf']);
+                }),
+            Action::make('markPaid')
+                ->label($t('mark_paid'))
+                ->icon(Heroicon::OutlinedBanknotes)
+                ->color('gray')->outlined()
+                ->requiresConfirmation()
+                ->visible(fn () => ! $this->order()->isPaid())
+                ->action(fn (SetPaymentStatus $setPaymentStatus) => $this->setPayment($setPaymentStatus, PaymentStatus::Paid)),
+            ShipmentActions::create(fn () => $this->order()),
+            ShipmentActions::labels(fn () => $this->order()),
+            // Ďalší krok podľa priebehu (napr. Nová → Spracováva sa → Odoslaná → Vybavená).
+            Action::make('nextStep')
+                ->label(fn () => __('orders::admin.flow.next', ['status' => OrderFlow::next($this->order())?->getLabel()]))
+                ->icon(Heroicon::OutlinedArrowRightCircle)
+                ->visible(fn () => OrderFlow::next($this->order()) !== null)
+                ->modalHeading(fn () => __('orders::admin.flow.next', ['status' => OrderFlow::next($this->order())?->getLabel()]))
+                ->modalDescription(fn () => __('orders::admin.flow.next_confirm', ['status' => OrderFlow::next($this->order())?->getLabel()]))
+                ->schema([Toggle::make('notify')->label($t('notify_customer'))->helperText($t('notify_customer_help'))->default(true)])
+                ->action(function (array $data, ChangeOrderStatus $change) use ($t): void {
+                    $next = OrderFlow::next($this->order());
+
+                    if ($next === null) {
+                        return;
+                    }
+
+                    try {
+                        $change->handle($this->order(), $next, $this->user(), (bool) ($data['notify'] ?? true));
+                    } catch (CheckoutException $e) {
+                        Notification::make()->danger()->title($e->getMessage())->send();
+
+                        return;
+                    }
+
+                    Notification::make()->success()->title($t('status_changed'))->send();
+                    $this->refreshOrder();
+                }),
         ];
     }
 

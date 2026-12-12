@@ -754,6 +754,11 @@ return [
         'types' => ['url' => 'Vlastná adresa'],
     ],
     'themes' => [
+        'child_badge' => 'Odvodená',
+        'check_cookies' => 'Lišta cookies',
+        'check_legal' => 'Odkazy na právne dokumenty',
+        'check_a11y' => 'Prístupnosť',
+        'author' => 'autor :author',
         'subheading' => 'Šablóna určuje, ako obchod vyzerá. Nastavenia ostatných šablón ostanú uložené.',
         'version' => 'Verzia :version',
         'view_shop' => 'Zobraziť obchod',

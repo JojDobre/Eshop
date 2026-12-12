@@ -227,6 +227,7 @@ return [
     ],
 
     'low_stock' => [
+        'stock' => 'Zásoby',
         'all' => 'Zobrazit všechny',
         'widget' => 'Docházející zboží',
         'empty' => 'Všechno zboží je dostatečně skladem.',

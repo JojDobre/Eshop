@@ -2357,7 +2357,7 @@ a.admin-rank-name:hover {
  */
 :root {
     --admin-topbar-h: 3.75rem;
-    --admin-rail-w: 4.75rem;
+    --admin-rail-w: 5.25rem;
     --admin-tabbar-h: 4.5rem;
 }
 
@@ -8130,4 +8130,450 @@ a.admin-record-heading-item.is-link {
     border-radius: 9999px;
     background: currentColor;
     vertical-align: 0.1em;
+}
+
+/* ==========================================================================
+   Viditeľnosť podľa zariadenia (mobil < 48rem, tablet 48–80rem, PC od 80rem)
+   ========================================================================== */
+@media (min-width: 48rem) {
+    .admin-mobile-only { display: none !important; }
+}
+
+@media (max-width: 47.99rem) {
+    .admin-mobile-hidden { display: none !important; }
+}
+
+@media (max-width: 79.99rem) {
+    .admin-desktop-only { display: none !important; }
+}
+
+/* ==========================================================================
+   Nástenka podľa finálneho návrhu (F-Nastenka, F-T-Nastenka, F-M-Nastenka)
+   ========================================================================== */
+.admin-dash-mobile,
+.admin-dash-mhead,
+.admin-otp-foot {
+    display: none;
+}
+
+.fi-page-dashboard .fi-header-subheading {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+}
+
+/* Súhrnné karty */
+.fi-page-dashboard .admin-kpis { gap: 1rem; }
+.fi-page-dashboard .admin-kpi { gap: 0; padding: 1.125rem 1.25rem; }
+.fi-page-dashboard .admin-kpi-label { font-size: 0.8125rem; }
+.fi-page-dashboard .admin-kpi-value { margin: 0.375rem 0 0.25rem; font-size: 1.625rem; font-weight: 650; line-height: 1.45; }
+.fi-page-dashboard .admin-kpi-note { font-size: 0.78125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Karty blokov */
+.fi-page-dashboard .admin-card-head { align-items: center; padding: 1rem 1.125rem; }
+.fi-page-dashboard .admin-card-title { font-size: 0.9375rem; font-weight: 600; }
+.fi-page-dashboard .admin-link { font-size: 0.84375rem; font-weight: 500; }
+
+/* Na vybavenie: na PC súhrn vedľa nadpisu a odkaz vpravo */
+.admin-otp-head { justify-content: flex-start; gap: 0.625rem; }
+.admin-otp-head .admin-card-sub { margin: 0; font-size: 0.78125rem; }
+.admin-otp-head .admin-otp-all { margin-left: auto; }
+.fi-page-dashboard .admin-order-row { gap: 0.75rem; min-height: 0; padding: 0.75rem 1.125rem; }
+.fi-page-dashboard .admin-order-title { font-weight: 500; font-size: 0.875rem; }
+.fi-page-dashboard .admin-order-sub { font-size: 0.78125rem; }
+.fi-page-dashboard .admin-order-row .admin-status { font-size: 0.75rem; gap: 0.3125rem; }
+.fi-page-dashboard .admin-order-row .admin-status::before { width: 0.4375rem; height: 0.4375rem; }
+.fi-page-dashboard .admin-order-total { width: 4.75rem; min-width: 0; }
+.fi-page-dashboard .admin-dash-orders .admin-order-list li:nth-child(n + 5) { display: none; }
+
+/* Graf tržieb */
+.fi-page-dashboard .admin-dash-chart .admin-card-head { padding-bottom: 0; }
+.fi-page-dashboard .admin-bars-ctn { padding: 0.875rem 1.125rem 1rem; }
+.fi-page-dashboard .admin-bars { gap: 0.625rem; height: 11.25rem; }
+.fi-page-dashboard .admin-bar-fill { background: var(--primary-50); }
+.fi-page-dashboard .admin-bar-fill.is-today { background: var(--primary-600); }
+.dark .fi-page-dashboard .admin-bar-fill:not(.is-today) { background: color-mix(in oklab, var(--primary-500) 22%, transparent); }
+
+/* Dochádza na sklade */
+.fi-page-dashboard .admin-product-row { gap: 0.75rem; min-height: 0; padding: 0.6875rem 1.125rem; }
+.fi-page-dashboard .admin-product-row .admin-order-title { font-weight: 500; }
+.fi-page-dashboard .admin-product-row .admin-thumb { width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; background: var(--primary-100); }
+.fi-page-dashboard .admin-pill { height: 1.375rem; font-weight: 500; }
+
+/* Karta Obchod */
+.fi-page-dashboard .admin-dash-shop .admin-card-head { padding-bottom: 0; }
+.fi-page-dashboard .admin-stat-grid { margin-top: 0.875rem; gap: 0.625rem; padding: 0 1.125rem 1rem; }
+.fi-page-dashboard .admin-stat { gap: 0.125rem; padding: 0.75rem 0.875rem; border-radius: 0.625rem; }
+.fi-page-dashboard .admin-stat-label { font-size: 0.78125rem; }
+.fi-page-dashboard .admin-stat-value { font-size: 0.875rem; font-weight: 600; }
+
+/* PC: rozloženie riadkov 1,45 : 1 a 1 : 1 */
+@media (min-width: 80rem) {
+    .fi-page-dashboard .fi-grid > .fi-sc-liberated > .admin-dash-stock,
+    .fi-page-dashboard .fi-grid > .fi-sc-liberated > .admin-dash-shop {
+        grid-column: span 6 / span 6;
+    }
+}
+
+/* Tablet: vľavo Na vybavenie, vpravo graf a sklad pod sebou */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .fi-page-dashboard .fi-grid:has(> .fi-sc-liberated > .admin-dash-orders) {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 0.75rem;
+        align-items: start;
+    }
+
+    .fi-page-dashboard .fi-grid > .fi-sc-liberated > .fi-grid-col { grid-column: 1 / -1; }
+    .fi-page-dashboard .fi-grid > .fi-sc-liberated > .admin-dash-orders { grid-column: 1; grid-row: span 2; }
+    .fi-page-dashboard .fi-grid > .fi-sc-liberated > .admin-dash-chart,
+    .fi-page-dashboard .fi-grid > .fi-sc-liberated > .admin-dash-stock { grid-column: 2; }
+    .fi-page-dashboard .admin-card { height: auto; }
+
+    .fi-page-dashboard .fi-header-heading { font-size: 1.375rem; }
+    .fi-page-dashboard .fi-header-subheading { margin-top: 0.125rem; font-size: 0.8125rem; }
+
+    .fi-page-dashboard .admin-kpis { gap: 0.75rem; }
+    .fi-page-dashboard .admin-kpi { padding: 0.875rem 1rem; }
+    .fi-page-dashboard .admin-kpi-label { font-size: 0.78125rem; }
+    .fi-page-dashboard .admin-kpi-value { margin: 0.25rem 0 0.125rem; font-size: 1.375rem; }
+    .fi-page-dashboard .admin-kpi-note { font-size: 0.75rem; }
+
+    .fi-page-dashboard .admin-card-head { padding: 0.875rem 1rem; }
+    .admin-otp-head { display: block; padding-bottom: 0.625rem !important; }
+    .admin-otp-head .admin-card-sub { margin-top: 0.125rem; }
+    .admin-otp-head .admin-otp-all { display: none; }
+    .fi-page-dashboard .admin-order-row { padding: 0.625rem 1rem; }
+    .fi-page-dashboard .admin-dash-orders .admin-order-list li:nth-child(n + 5) { display: list-item; }
+
+    .admin-otp-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 1rem;
+        border-top: 1px solid var(--admin-line-soft);
+        font-size: 0.84375rem;
+        font-weight: 500;
+        color: var(--primary-600);
+    }
+
+    .admin-otp-foot svg { width: 1rem; height: 1rem; }
+    .dark .admin-otp-foot { color: var(--primary-400); }
+
+    .fi-page-dashboard .admin-bars-ctn { padding: 0.75rem 1rem 0.875rem; }
+    .fi-page-dashboard .admin-bars { gap: 0.5rem; height: 8.125rem; }
+    .fi-page-dashboard .admin-bar-fill { max-width: 1.875rem; }
+    .fi-page-dashboard .admin-dash-stock .admin-card-head { padding-bottom: 0.5rem; }
+    .fi-page-dashboard .admin-product-row { padding: 0.5625rem 1rem; }
+    .fi-page-dashboard .admin-stat-grid { padding: 0 1rem 1rem; }
+}
+
+/* Mobil podľa návrhu */
+@media (max-width: 47.99rem) {
+    .fi-page-dashboard .fi-header {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .fi-page-dashboard .fi-header > div:first-child {
+        display: flex;
+        flex: 1;
+        flex-direction: column-reverse;
+        min-width: 0;
+    }
+
+    .fi-page-dashboard .fi-header-heading {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.45;
+    }
+
+    .fi-page-dashboard .fi-header-subheading {
+        margin: 0;
+        font-size: 0.8125rem;
+    }
+
+    .fi-page-dashboard .fi-header-actions-ctn {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+        width: auto;
+    }
+
+    .fi-page-dashboard .fi-header-actions-ctn .fi-btn.admin-icon-mobile {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 9999px;
+        background: var(--admin-surface);
+        box-shadow: 0 0 0 1px var(--admin-line);
+    }
+
+    .fi-page-dashboard .fi-header-actions-ctn .fi-btn.admin-icon-mobile .fi-icon {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+
+    .fi-btn.admin-dash-avatar {
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .fi-page-dashboard .fi-grid:has(> .fi-sc-liberated > .admin-kpis-widget) { gap: 1.125rem; }
+    .fi-page-dashboard .fi-grid > .fi-sc-liberated > :is(.admin-dash-chart, .admin-dash-stock, .admin-dash-shop, .admin-dash-top) { display: none; }
+
+    .admin-kpis { display: none; }
+    .admin-dash-mobile { display: block; }
+
+    .admin-dash-hero {
+        display: block;
+        padding: 1rem 1.125rem;
+        border-radius: 1.375rem;
+        background: linear-gradient(135deg, var(--primary-600), var(--primary-500) 60%, var(--primary-400));
+        color: #fff;
+    }
+
+    .admin-dash-hero-label { display: block; font-size: 0.8125rem; opacity: 0.85; }
+    .admin-dash-hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; }
+    .admin-dash-hero-value { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.45; white-space: nowrap; }
+    .admin-dash-hero-row svg { flex: none; margin-bottom: 0.25rem; }
+    .admin-dash-hero-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.375rem; font-size: 0.78125rem; }
+    .admin-dash-hero-meta > span:last-child { opacity: 0.85; }
+    .admin-dash-hero-pill { padding: 0.125rem 0.5rem; border-radius: 9999px; background: rgb(255 255 255 / 0.18); opacity: 1 !important; }
+
+    .admin-dash-tiles { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.625rem; }
+
+    .admin-dash-tile {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        padding: 0.6875rem 0.75rem;
+        border-radius: 1rem;
+        background: var(--admin-surface);
+        box-shadow: 0 0 0 1px var(--admin-line);
+    }
+
+    .admin-dash-tile-value { font-size: 1.1875rem; font-weight: 700; line-height: 1.45; color: var(--admin-text); }
+    .admin-dash-tile-value.is-warning { color: var(--warning-700); }
+    .admin-dash-tile-value.is-danger { color: var(--danger-700); }
+    .admin-dash-tile-label { font-size: 0.75rem; line-height: 1.25; color: var(--admin-muted); }
+
+    .admin-dash-buttons { display: flex; gap: 0.625rem; margin-top: 0.75rem; }
+
+    .admin-dash-button {
+        display: inline-flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        height: 2.875rem;
+        border-radius: 0.875rem;
+        background: var(--admin-surface);
+        box-shadow: inset 0 0 0 1px var(--admin-line);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--admin-text);
+        white-space: nowrap;
+    }
+
+    .admin-dash-button svg { width: 1.0625rem; height: 1.0625rem; }
+    .admin-dash-button.is-primary { background: var(--primary-600); box-shadow: none; color: #fff; }
+
+    /* Na vybavenie: nadpis nad kartou, zaoblené riadky s iniciálami */
+    .admin-dash-mhead {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: baseline;
+        padding: 0 0.25rem 0.5rem;
+    }
+
+    .admin-dash-mhead h2 { font-size: 1.0625rem; font-weight: 700; color: var(--admin-text); }
+    .admin-dash-mhead .admin-link { font-size: 0.875rem; }
+    .admin-dash-mhead p { grid-column: 1 / -1; margin-top: 0.125rem; font-size: 0.78125rem; color: var(--admin-muted); }
+
+    .admin-dash-orders .admin-card { border-radius: 1.125rem; }
+    .admin-dash-orders .admin-otp-head { display: none; }
+    .admin-dash-orders .admin-order-list { border-top: 0; }
+    .admin-dash-orders .admin-order-list li:nth-child(n + 4) { display: none; }
+    .fi-page-dashboard .admin-dash-orders .admin-order-row { min-height: 3.875rem; padding: 0.5rem 0.875rem; }
+    .fi-page-dashboard .admin-dash-orders .admin-order-title { font-weight: 600; }
+    .admin-dash-orders .admin-avatar { width: 2.375rem; height: 2.375rem; border-radius: 0.75rem; font-size: 0.78125rem; font-weight: 650; }
+    .admin-dash-orders .admin-order-total { font-weight: 700; }
+}
+
+@media (max-width: 47.99rem) {
+    .fi-page-dashboard .fi-page-header-main-ctn { row-gap: 1.125rem; }
+    .fi-page-dashboard .fi-header-actions-ctn .fi-btn.admin-icon-mobile .fi-icon { color: var(--admin-text); }
+    .admin-dash-orders .admin-card { height: auto; }
+}
+
+/* ==========================================================================
+   Spoločné rozmery rámu podľa finálneho návrhu
+   PC: horná lišta 60 px, obsah 28 px / 32 px; tablet: obsah 22 px / 24 px.
+   ========================================================================== */
+.fi-body {
+    --topbar-height: var(--admin-topbar-h);
+}
+
+.fi-btn {
+    font-weight: 500;
+}
+
+.fi-header-heading {
+    line-height: 1.45;
+}
+
+@media (min-width: 48rem) {
+    .fi-header {
+        align-items: flex-end;
+    }
+}
+
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .fi-main {
+        padding-inline: 1.5rem;
+    }
+
+    .fi-page > .fi-page-header-main-ctn {
+        padding-top: 1.375rem;
+    }
+}
+
+@media (min-width: 80rem) {
+    .fi-page-dashboard .fi-grid:has(> .fi-sc-liberated > .admin-dash-orders) {
+        gap: 1rem;
+    }
+}
+
+/* Bočný pás na tablete podľa návrhu: 84 px, položky 64 px, popisy 10,5 px bez skracovania */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-rail {
+        gap: 0.375rem;
+        padding: 0.875rem 0;
+    }
+
+    .admin-rail-item {
+        gap: 0.25rem;
+        width: 4rem;
+        padding: 0.4375rem 0;
+        font-size: 0.65625rem;
+        font-weight: 500;
+        color: var(--gray-600);
+    }
+
+    .admin-rail-item.is-active {
+        font-weight: 600;
+    }
+
+    .admin-rail-item .admin-mnav-label {
+        overflow: visible;
+        white-space: nowrap;
+    }
+
+    .admin-rail-item .admin-mnav-icon svg,
+    .admin-rail-item .admin-mnav-icon .fi-icon {
+        width: 1.3125rem;
+        height: 1.3125rem;
+    }
+}
+
+@media (min-width: 48rem) {
+    .fi-header-actions-ctn {
+        align-self: flex-end;
+    }
+}
+
+.fi-header-subheading {
+    line-height: 1.45;
+}
+
+/* Ponuka „Viac“ podľa návrhu F-M-Viac */
+.admin-more-scrim {
+    background: rgb(17 24 39 / 0.28);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+}
+
+@media (max-width: 47.99rem) {
+    .admin-more {
+        padding: 0.625rem 1rem 6.5rem;
+        border-radius: 1.75rem;
+        box-shadow: 0 -10px 40px rgb(17 24 39 / 0.14);
+    }
+}
+
+.admin-more-grip {
+    width: 2.375rem;
+    height: 0.3125rem;
+    border-radius: 3px;
+    background: var(--gray-200);
+}
+
+.admin-more-search {
+    gap: 0.5rem;
+    height: 2.625rem;
+    padding: 0 0.75rem;
+    border-radius: 0.875rem;
+    background: var(--gray-100);
+}
+
+.dark .admin-more-search { background: var(--admin-active); }
+.admin-more-search svg { width: 1rem; height: 1rem; }
+.admin-more-search input { font-size: 0.875rem; }
+
+.admin-more-group h2 {
+    margin: 0.875rem 0.25rem 0.5rem;
+    font-size: 0.71875rem;
+    letter-spacing: 0.06em;
+    color: var(--gray-400);
+}
+
+.admin-more-grid { gap: 0.5rem; }
+
+.admin-more-tile {
+    gap: 0.4375rem;
+    padding: 0.625rem 0.125rem;
+    border-radius: 1rem;
+    font-size: 0.71875rem;
+    font-weight: 500;
+    color: var(--gray-700);
+}
+
+.dark .admin-more-tile { color: var(--gray-300); }
+
+.admin-more-tile-icon {
+    width: 2.875rem;
+    height: 2.875rem;
+    border-radius: 0.9375rem;
+    background: var(--gray-100);
+}
+
+.admin-more-tile-icon .fi-icon,
+.admin-more-tile-icon svg {
+    width: 1.3125rem;
+    height: 1.3125rem;
+}
+
+.admin-more-rows { margin-top: 0.5rem; border-top: 0; }
+
+.admin-more-row {
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0 0.25rem;
+    border-top: 1px solid #f1f2f4;
+    border-bottom: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.dark .admin-more-row { border-top-color: var(--admin-line-soft); }
+
+/* Mobil: kontrolný zoznam „Spustenie obchodu“ až pod návrhom nástenky, aby neodsúval hlavné údaje. */
+@media (max-width: 47.99rem) {
+    .fi-page-dashboard .fi-grid > .fi-sc-liberated > .admin-dash-setup { order: 10; }
+    .fi-page-dashboard .admin-dash-setup > * { border-radius: 1.125rem; }
 }

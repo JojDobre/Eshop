@@ -228,6 +228,7 @@ return [
 
     'low_stock' => [
         'widget' => 'Dochádza na sklade',
+        'stock' => 'Zásoby',
         'all' => 'Zobraziť všetky',
         'empty' => 'Všetok tovar je dostatočne na sklade.',
         'mail_subject' => 'Dochádza tovar: :product',

@@ -1587,8 +1587,22 @@ return [
         'up_to_date' => 'up to date',
         'update_available' => ':version available',
         'waiting' => 'waiting to be processed',
+        'shop_open' => 'the store is open',
+        'shop_maintenance' => 'the store is in maintenance',
+        'visits_today' => 'Visits today',
+        'conversion' => 'Conversion',
+        'new_messages' => 'New messages',
+        'unread_count' => '{0} none unread|{1} :count unread|[2,*] :count unread',
+        'version_value' => ':version · :state',
     ],
     'shell' => [
+        // Krátke názvy dlaždíc v ponuke „Viac“ na mobile.
+        'short' => [
+            'coupons' => 'Coupons',
+            'gift-vouchers' => 'Vouchers',
+            'themes' => 'Appearance',
+            'media' => 'Files',
+        ],
         'overview' => 'Overview',
         'messages' => 'Messages',
         'more' => 'More',

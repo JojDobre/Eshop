@@ -1,10 +1,10 @@
 {{-- Dochádza na sklade: najmenej kusov hore, počet ako štítok vpravo. --}}
 @php($data = $this->data())
-<x-filament-widgets::widget class="admin-dash-card">
+<x-filament-widgets::widget class="admin-dash-card admin-dash-stock">
     <section class="admin-card">
         <header class="admin-card-head">
-            <h2 class="admin-card-title">{{ __('catalog::admin.low_stock.widget') }}@if ($data['count'] > 0) <span class="admin-muted">({{ $data['count'] }})</span>@endif</h2>
-            <a href="{{ $data['url'] }}" class="admin-link">{{ __('catalog::admin.low_stock.all') }}</a>
+            <h2 class="admin-card-title">{{ __('catalog::admin.low_stock.widget') }}</h2>
+            <a href="{{ $data['url'] }}" class="admin-link admin-desktop-only">{{ __('catalog::admin.low_stock.stock') }}</a>
         </header>
         @if ($data['rows'] === [])
             <p class="admin-widget-empty">{{ __('catalog::admin.low_stock.empty') }}</p>

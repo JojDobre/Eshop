@@ -227,6 +227,7 @@ return [
     ],
 
     'low_stock' => [
+        'stock' => 'Stock',
         'all' => 'View all',
         'widget' => 'Low stock',
         'empty' => 'All products are sufficiently in stock.',

@@ -1,5 +1,5 @@
 {{-- Karta „Obchod“: čo čaká na vybavenie a verzia systému. --}}
-<x-filament-widgets::widget class="admin-dash-card">
+<x-filament-widgets::widget class="admin-dash-card admin-dash-shop">
     <section class="admin-card">
         <header class="admin-card-head">
             <h2 class="admin-card-title">{{ __('admin.dashboard.shop') }}</h2>

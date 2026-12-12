@@ -24,8 +24,22 @@ return [
         'up_to_date' => 'aktuálna',
         'update_available' => 'dostupná :version',
         'waiting' => 'čaká na vybavenie',
+        'shop_open' => 'obchod je otvorený',
+        'shop_maintenance' => 'obchod je v údržbe',
+        'visits_today' => 'Návštevy dnes',
+        'conversion' => 'Konverzia',
+        'new_messages' => 'Nové správy',
+        'unread_count' => '{0} žiadne neprečítané|{1} :count neprečítaná|[2,4] :count neprečítané|[5,*] :count neprečítaných',
+        'version_value' => ':version · :state',
     ],
     'shell' => [
+        // Krátke názvy dlaždíc v ponuke „Viac“ na mobile.
+        'short' => [
+            'coupons' => 'Kupóny',
+            'gift-vouchers' => 'Poukážky',
+            'themes' => 'Vzhľad',
+            'media' => 'Súbory',
+        ],
         'overview' => 'Prehľad',
         'messages' => 'Správy',
         'more' => 'Viac',

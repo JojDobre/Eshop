@@ -4,7 +4,7 @@
     $total = count($steps);
 @endphp
 
-<x-filament-widgets::widget>
+<x-filament-widgets::widget class="admin-dash-setup">
     <x-filament::section>
         <x-slot name="heading">{{ __('admin.setup.title') }}</x-slot>
         <x-slot name="description">{{ __('admin.setup.intro') }}</x-slot>

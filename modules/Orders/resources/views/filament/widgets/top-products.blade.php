@@ -1,5 +1,5 @@
 {{-- Najpredávanejšie produkty za 30 dní s pruhom podielu. --}}
-<x-filament-widgets::widget>
+<x-filament-widgets::widget class="admin-dash-top">
     <x-filament::section :heading="__('orders::admin.dashboard.top_products')" :description="__('orders::admin.dashboard.last_days', ['days' => 30])">
         @php($rows = $this->rows())
         @if ($rows === [])

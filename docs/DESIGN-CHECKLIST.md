@@ -1,0 +1,57 @@
+# Kontrola administrácie podľa finálneho návrhu
+
+Návrh: artefakt „Design“, stránka `final` (218 plôch `F-*`, `F-T-*` tablet 1024×768, `F-M-*` mobil 390×844).
+Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hotová je až vtedy, keď sedí 1:1.
+
+## Postup pre každú stránku
+
+1. Vykresliť návrh (PC, tablet, mobil, aj varianty `-uprava`, `-filtre`, detail) a snímky z aplikácie v rovnakej veľkosti.
+2. Porovnať vedľa seba prvok po prvku podľa zoznamu nižšie.
+3. Opraviť rozdiely, znova nasnímať a porovnať. Až potom ďalšia stránka.
+4. Funkcie, ktoré v návrhu nie sú: ponechať v štýle návrhu (na mobile nesmú rušiť) a zapísať do zoznamu na konci.
+
+## Kontrolný zoznam
+
+**Hlavička stránky**
+- Nadpis: veľkosť, hrúbka, riadkovanie; podnadpis (text, farba, poradie nad/pod nadpisom).
+- Tlačidlá: poradie, farba (primárne/sekundárne), ikona, výška, zaoblenie, medzery; na mobile okrúhle ikony vpravo.
+- Zarovnanie tlačidiel na spodok nadpisu (PC, tablet) alebo na stred (mobil).
+
+**Obsah**
+- Mriežka: počet stĺpcov, pomer šírok, medzery, ktoré karty sú vedľa seba a ktoré pod sebou.
+- Karty: okraj (1px rámik), zaoblenie, vnútorné odsadenie, hlavička karty (nadpis, počet v zátvorke, odkaz vpravo).
+- Riadky zoznamov: výška, odsadenie, oddeľovač, primárny text, podtext, štítok stavu, suma zarovnaná vpravo.
+- Prázdne stavy, dlhé texty (orezanie trojbodkou), čísla bez zalomenia.
+
+**Tabuľky a zoznamy**
+- Lišta: vyhľadávanie, Filtre, triedenie, štítky (záložky) a ich počty.
+- Stĺpce: poradie, zarovnanie, šírky; hromadný výber; stránkovanie.
+- Mobil: riadok ako v návrhu (miniatúra/iniciály, dva riadky textu, vpravo suma alebo štítok, šípka), skupiny s farebnou bodkou.
+
+**Okná, panely, filtre**
+- Modálne okno a bočný panel sú nad hornou lištou aj nad spodnou navigáciou.
+- Pri otvorenom okne sa pozadie neposúva (zamknutý scroll), klik mimo a Esc zatvoria.
+- Na mobile okno ako spodný list s úchytom, tlačidlá na spodku, nič neprekrýva spodná lišta.
+- Filtre: rozloženie polí, tlačidlá Použiť/Zrušiť, počet aktívnych filtrov.
+
+**Navigácia**
+- PC: bočný panel (aktívna položka, počty), horná lišta (drobčeky, hľadanie, zvonček, Obchod).
+- Tablet: bočný pás s ikonami (Prehľad, Objednávky, Produkty, Správy, Zákazníci, Viac, Nastavenia).
+- Mobil: plávajúca spodná lišta (Prehľad, Objednávky, Produkty, Správy, Viac), ponuka „Viac“.
+
+**Vždy**
+- Žiadny vodorovný posun stránky na mobile, obsah nie je skrytý pod spodnou lištou.
+- Tmavý režim čitateľný, texty z prekladov (sk, cs, en).
+
+## Funkcie navyše oproti návrhu (rozhodnúť naraz)
+
+| Stránka | Funkcia | Ako je zobrazená |
+|---|---|---|
+| Nástenka | Spustenie obchodu (kontrolný zoznam) | Ponechané (rozhodnutie). Karta nad súhrnom, kým nie je hotová alebo skrytá. |
+| Nástenka | Najpredávanejšie produkty | Ponechané (rozhodnutie). PC a tablet pod návrhom, na mobile skryté. |
+| Nástenka | Prepínač 7 / 30 / 90 dní pri grafe | Ponechané (rozhodnutie). Pod grafom. |
+| Nástenka | Karta Obchod: návštevy dnes a konverzia | Pridané počítadlo návštev obchodu (súčet za deň, bez osobných údajov). |
+| Nástenka | Odkaz „Pripomienky“ pod zoznamom na vybavenie | Odstránený z nástenky (nie je v návrhu); nastavenie pripomienok je v Objednávkach cez ozubené koliesko. |
+| Nástenka (mobil) | Spustenie obchodu | Na mobile pod zoznamom na vybavenie, aby neodsúval hlavné údaje. |
+| Ponuka „Viac“ (mobil) | Všetky položky menu | Návrh ukazuje výber 12 dlaždíc; ponuka má všetky položky (inak by na mobile neboli dostupné). Štýl, poradie skupín a ikony podľa návrhu. |
+| Bočný pás (tablet) | Zákazníci | Doplnené podľa návrhu. |

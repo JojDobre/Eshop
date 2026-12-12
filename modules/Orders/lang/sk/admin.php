@@ -89,6 +89,9 @@ return [
         'sold_out_count' => '{1} :count vypredaný|[2,4] :count vypredané|[0,*] :count vypredaných',
         'restock_soon' => 'doplňte čoskoro',
         'stock_ok' => 'všetko je na sklade',
+        'tile_process' => 'na vybavenie',
+        'tile_unpaid' => 'čakajú na platbu',
+        'tile_low' => 'dochádza',
     ],
 
     'coupons' => [
@@ -285,6 +288,9 @@ return [
         'unpaid_settings' => 'Pripomienky',
         'no_unpaid' => 'Žiadna objednávka nečaká na platbu.',
         'days_ago' => '{0} dnes|{1} pred :count dňom|[2,*] pred :count dňami',
+        'show_all' => 'Zobraziť všetky',
+        'paid_short' => 'zaplatená',
+        'unpaid_short' => 'čaká na platbu',
     ],
     'flow' => [
         'since' => 'od :time',

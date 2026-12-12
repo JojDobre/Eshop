@@ -17,6 +17,7 @@ use App\Settings\TaxSettings;
 use Illuminate\Support\Facades\View;
 use Modules\Storefront\Cookies\CookieConsent;
 use Modules\Storefront\Cookies\CookieSettings;
+use Modules\Storefront\Http\Middleware\CountVisit;
 use Modules\Storefront\Http\Middleware\SetStorefrontLocale;
 use Modules\Storefront\Pages\LegalPages;
 use Modules\Storefront\Sitemap\SitemapRegistry;
@@ -33,6 +34,7 @@ class StorefrontServiceProvider extends ModuleServiceProvider
         $this->app->singleton(SitemapRegistry::class);
         $this->app->singleton(LegalPages::class);
         $this->app->scoped(CookieConsent::class);
+        $this->app->singleton(Visits\VisitCounter::class);
     }
 
     public function boot(): void
@@ -55,6 +57,9 @@ class StorefrontServiceProvider extends ModuleServiceProvider
             },
             settingsUrl: fn () => url('/admin/settings/cookies'),
         ));
+
+        // Počítadlo návštev obchodu (súčet za deň, bez osobných údajov).
+        $this->app['router']->pushMiddlewareToGroup('web', CountVisit::class);
 
         // Trasy s jazykom obchodu dostanú v odkazoch predponu jazyka (/en/…).
         $this->app->make(LocalizedUrls::class)->markRoutesWith(SetStorefrontLocale::class);

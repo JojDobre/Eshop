@@ -13,6 +13,7 @@ use Modules\Orders\Filament\Resources\Orders\OrderResource;
 use Modules\Orders\Models\Order;
 use Modules\Orders\OrderStatus;
 use Modules\Orders\PaymentStatus;
+use Modules\Orders\Reports\SalesReport;
 
 /**
  * Súhrn na nástenke: tržby a objednávky dnes, čo čaká na vybavenie a tovar, ktorý dochádza.
@@ -92,6 +93,58 @@ class OrdersOverview extends Widget
         }
 
         return $cards;
+    }
+
+    /**
+     * Mobil podľa návrhu: tržby s krivkou za 7 dní, tri dlaždice a dve hlavné tlačidlá.
+     *
+     * @return array{revenue: string, change: ?string, orders: string, spark: ?string, tiles: list<array{value: int, label: string, tone: string, url: ?string}>, orders_url: string, new_product_url: ?string}
+     */
+    public function mobile(): array
+    {
+        $currency = app(CurrencyContext::class)->current();
+        $cards = collect($this->cards())->keyBy('key');
+        $process = self::toProcess();
+        $daily = app(SalesReport::class)->daily(7, $currency)['revenue'];
+
+        $tiles = [
+            ['value' => $process['total'], 'label' => __('orders::admin.widget.tile_process'), 'tone' => 'default', 'url' => $cards['process']['url']],
+            ['value' => $process['unpaid'], 'label' => __('orders::admin.widget.tile_unpaid'), 'tone' => 'warning', 'url' => $cards['process']['url']],
+        ];
+
+        if ($cards->has('stock')) {
+            $tiles[] = ['value' => (int) $cards['stock']['value'], 'label' => __('orders::admin.widget.tile_low'), 'tone' => 'danger', 'url' => $cards['stock']['url']];
+        }
+
+        return [
+            'revenue' => $cards['revenue']['value'],
+            'change' => $cards['revenue']['note'],
+            'orders' => $cards['revenue']['orders'],
+            'spark' => self::sparkline($daily),
+            'tiles' => $tiles,
+            'orders_url' => OrderResource::getUrl('index'),
+            'new_product_url' => class_exists(ProductResource::class) && ProductResource::canCreate() ? ProductResource::getUrl('create') : null,
+        ];
+    }
+
+    /**
+     * Body krivky (SVG 120×38) z denných tržieb; bez predaja žiadna krivka.
+     *
+     * @param  list<int|float>  $values
+     */
+    public static function sparkline(array $values): ?string
+    {
+        $max = max([0, ...$values]);
+
+        if ($max <= 0 || count($values) < 2) {
+            return null;
+        }
+
+        $step = 120 / (count($values) - 1);
+
+        return collect($values)->values()
+            ->map(fn (int|float $value, int $i) => round($i * $step, 1).' '.round(34 - $value / $max * 30, 1))
+            ->implode(' L');
     }
 
     /**

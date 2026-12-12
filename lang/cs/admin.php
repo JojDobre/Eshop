@@ -1587,8 +1587,22 @@ return [
         'up_to_date' => 'aktuální',
         'update_available' => 'dostupná :version',
         'waiting' => 'čeká na vyřízení',
+        'shop_open' => 'obchod je otevřený',
+        'shop_maintenance' => 'obchod je v údržbě',
+        'visits_today' => 'Návštěvy dnes',
+        'conversion' => 'Konverze',
+        'new_messages' => 'Nové zprávy',
+        'unread_count' => '{0} žádné nepřečtené|{1} :count nepřečtená|[2,4] :count nepřečtené|[5,*] :count nepřečtených',
+        'version_value' => ':version · :state',
     ],
     'shell' => [
+        // Krátke názvy dlaždíc v ponuke „Viac“ na mobile.
+        'short' => [
+            'coupons' => 'Kupóny',
+            'gift-vouchers' => 'Poukázky',
+            'themes' => 'Vzhled',
+            'media' => 'Soubory',
+        ],
         'overview' => 'Přehled',
         'messages' => 'Zprávy',
         'more' => 'Více',

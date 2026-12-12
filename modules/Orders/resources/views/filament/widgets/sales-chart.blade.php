@@ -1,6 +1,6 @@
 {{-- Tržby po dňoch: stĺpce v pomere k najlepšiemu dňu, dnešok vo farbe obchodu. --}}
 @php($data = $this->data())
-<x-filament-widgets::widget class="admin-dash-card">
+<x-filament-widgets::widget class="admin-dash-card admin-dash-chart">
     <section class="admin-card">
         <header class="admin-card-head">
             <h2 class="admin-card-title">{{ __('orders::admin.dashboard.sales_days', ['days' => $this->days]) }}</h2>

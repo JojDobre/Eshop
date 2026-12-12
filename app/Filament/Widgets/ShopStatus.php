@@ -7,10 +7,15 @@ use App\Core\Updates\UpdateChecker;
 use App\Filament\Pages\System\Updates;
 use App\Filament\Shell\AdminShell;
 use Filament\Widgets\Widget;
+use Illuminate\Support\Number;
+use Modules\Forms\Filament\Resources\Submissions\FormSubmissionResource;
+use Modules\Forms\Models\FormSubmission;
+use Modules\Orders\Models\Order;
+use Modules\Storefront\Visits\VisitCounter;
 
 /**
- * Karta „Obchod“ na nástenke: čo ešte čaká (správy, hodnotenia, reklamácie… podľa zapnutých modulov)
- * a verzia systému so stavom aktualizácií.
+ * Karta „Obchod“ na nástenke podľa návrhu: návštevy dnes, konverzia, nové správy a verzia systému.
+ * Ak niektorý modul chýba, miesto doplní to, čo čaká na vybavenie (hodnotenia, reklamácie…).
  */
 class ShopStatus extends Widget
 {
@@ -22,8 +27,8 @@ class ShopStatus extends Widget
 
     protected string $view = 'filament.widgets.shop-status';
 
-    /** Objednávky majú vlastnú kartu, tu sa neopakujú. */
-    private const SKIP = ['orders', 'system/updates'];
+    /** Objednávky majú vlastnú kartu a správy vlastnú dlaždicu, tu sa neopakujú. */
+    private const SKIP = ['orders', 'form-submissions', 'system/updates'];
 
     /**
      * @return list<array{label: string, value: string, note: ?string, url: ?string, tone: string}>
@@ -32,27 +37,53 @@ class ShopStatus extends Widget
     {
         $tiles = [];
 
+        if (class_exists(VisitCounter::class) && app()->bound(VisitCounter::class)) {
+            $visits = rescue(fn () => app(VisitCounter::class)->count(), 0, false);
+            $tiles[] = $this->tile(__('admin.dashboard.visits_today'), Number::format($visits, locale: app()->getLocale()));
+
+            if (class_exists(Order::class)) {
+                $orders = rescue(fn () => Order::query()->counted()->whereDate('created_at', today())->count(), 0, false);
+                $rate = $visits > 0 ? min(100, $orders / $visits * 100) : 0;
+                $tiles[] = $this->tile(__('admin.dashboard.conversion'), Number::format($rate, precision: 1, locale: app()->getLocale()).' %');
+            }
+        }
+
+        if (class_exists(FormSubmissionResource::class) && FormSubmissionResource::canAccess()) {
+            $unread = FormSubmission::query()->unread()->count();
+            $tiles[] = $this->tile(__('admin.dashboard.new_messages'), trans_choice('admin.dashboard.unread_count', $unread, ['count' => $unread]), FormSubmissionResource::getUrl('index'));
+        }
+
+        // Voľné miesta doplní to, čo čaká na vybavenie v ďalších moduloch.
         foreach (AdminShell::attention() as $item) {
+            if (count($tiles) >= 3) {
+                break;
+            }
+
             $key = trim((string) parse_url($item['url'], PHP_URL_PATH), '/');
 
             if (collect(self::SKIP)->contains(fn (string $skip): bool => str_ends_with($key, $skip))) {
                 continue;
             }
 
-            $tiles[] = ['label' => $item['label'], 'value' => $item['badge'], 'note' => __('admin.dashboard.waiting'), 'url' => $item['url'], 'tone' => 'warning'];
+            $tiles[] = [...$this->tile($item['label'], $item['badge'], $item['url']), 'note' => __('admin.dashboard.waiting'), 'tone' => 'warning'];
         }
 
-        $tiles = array_slice($tiles, 0, 3);
-
         $available = rescue(fn () => app(UpdateChecker::class)->cachedAvailable(), null, false);
-        $tiles[] = [
-            'label' => __('admin.dashboard.version'),
-            'value' => Eshop::VERSION,
-            'note' => $available ? __('admin.dashboard.update_available', ['version' => $available['version'] ?? '']) : __('admin.dashboard.up_to_date'),
-            'url' => Updates::canAccess() ? Updates::getUrl() : null,
-            'tone' => $available ? 'success' : 'muted',
-        ];
+        $state = $available ? __('admin.dashboard.update_available', ['version' => $available['version'] ?? '']) : __('admin.dashboard.up_to_date');
+        $tiles[] = $this->tile(
+            __('admin.dashboard.version'),
+            __('admin.dashboard.version_value', ['version' => Eshop::VERSION, 'state' => $state]),
+            Updates::canAccess() ? Updates::getUrl() : null,
+        );
 
-        return $tiles;
+        return array_slice($tiles, 0, 4);
+    }
+
+    /**
+     * @return array{label: string, value: string, note: ?string, url: ?string, tone: string}
+     */
+    private function tile(string $label, string $value, ?string $url = null): array
+    {
+        return ['label' => $label, 'value' => $value, 'note' => null, 'url' => $url, 'tone' => 'muted'];
     }
 }

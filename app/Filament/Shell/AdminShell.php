@@ -150,7 +150,7 @@ class AdminShell
      *
      * @return list<array{label: string, short: string, icon: mixed, url: string, badge: ?string, active: bool}>
      */
-    public static function bar(): array
+    public static function bar(bool $rail = false): array
     {
         $items = self::flatItems();
         $bar = [];
@@ -164,11 +164,21 @@ class AdminShell
         foreach (self::BAR as $choices) {
             foreach ($choices as $key) {
                 if (isset($items[$key])) {
-                    $bar[] = [...$items[$key], 'short' => $key === 'form-submissions' ? __('admin.shell.messages') : $items[$key]['label']];
+                    $bar[] = $key === 'form-submissions'
+                        // Správy majú v lište ikonu bubliny (podľa návrhu).
+                        ? [...$items[$key], 'short' => __('admin.shell.messages'), 'icon' => 'heroicon-o-chat-bubble-left']
+                        : [...$items[$key], 'short' => $items[$key]['label']];
 
                     break;
                 }
             }
+        }
+
+        // Bočný pás na tablete má navyše zákazníkov (spodná lišta na mobile je užšia).
+        $keys = array_column($bar, 'key');
+
+        if ($rail && isset($items['customers']) && ! in_array('customers', $keys, true)) {
+            $bar[] = [...$items['customers'], 'short' => $items['customers']['label']];
         }
 
         return $bar;

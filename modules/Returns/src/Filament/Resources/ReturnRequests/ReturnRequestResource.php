@@ -16,9 +16,11 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Modules\Invoices\Models\Invoice;
 use Modules\Orders\Filament\Resources\Orders\OrderResource;
@@ -89,7 +91,7 @@ class ReturnRequestResource extends Resource
         $t = fn (string $key) => __('returns::admin.'.$key);
 
         return $schema->columns(3)->components([
-            Section::make()->columnSpanFull()->schema([View::make('returns::filament.return-progress')]),
+            Section::make()->columnSpanFull()->schema([View::make('returns::filament.return-progress')])->extraAttributes(['class' => 'admin-order-progress-card']),
             Group::make([
                 // Popis od zákazníka zvýraznený nad tovarom.
                 Section::make(fn (ReturnRequest $record) => __('returns::admin.reason_heading.'.$record->type->value))
@@ -158,28 +160,42 @@ class ReturnRequestResource extends Resource
                 TextColumn::make('number')->label($t('request'))->weight('semibold')
                     ->searchable(query: fn (Builder $query, string $search) => $query->where('number', 'like', '%'.$search.'%')
                         ->orWhereHas('order', fn (Builder $order) => $order->where('number', 'like', '%'.$search.'%')->orWhere('billing_name', 'like', '%'.$search.'%')))
-                    ->description(fn (ReturnRequest $record) => AdminColumns::relativeDay($record->created_at).($record->order ? ' · #'.$record->order->number : '')),
+                    ->description(fn (ReturnRequest $record) => AdminColumns::relativeDay($record->created_at).($record->order ? ' · #'.$record->order->number : ''))
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 // Zákazník a dôvod žiadosti.
+                // Na tablete pred dôvodom aj typ (stĺpec Typ je skrytý – F-T-Vratenia).
                 TextColumn::make('order.billing_name')->label($t('customer_reason'))->weight('medium')
-                    ->description(fn (ReturnRequest $record) => Str::limit((string) $record->reason, 60) ?: null),
-                TextColumn::make('type')->label($t('type'))->badge(),
+                    ->description(fn (ReturnRequest $record) => new HtmlString('<span class="admin-tablet-only">'.e(__('returns::admin.types_short.'.$record->type->value)).' · </span>'
+                        .e(Str::limit((string) $record->reason, 60))))
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('type')->label($t('type'))->badge()
+                    ->formatStateUsing(fn (ReturnType $state) => __('returns::admin.types_short.'.$state->value))
+                    ->color(fn (ReturnType $state) => self::typeTone($state))
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 // Lehota: dátum a koľko dní ostáva; pri vybavenej žiadosti sa nezobrazuje.
                 TextColumn::make('deadline_at')->label($t('deadline_at'))->sortable()
                     ->state(fn (ReturnRequest $record) => $record->status->isClosed() ? null : $record->deadline_at)
                     ->formatStateUsing(fn (ReturnRequest $record) => __('returns::admin.deadline_short', ['date' => $record->deadline_at->format('j. n.')]))
                     ->description(fn (ReturnRequest $record) => $record->status->isClosed() ? null
-                        : trans_choice('returns::admin.days_left', $record->daysLeft(), ['count' => $record->daysLeft()]))
+                        : trans_choice('returns::admin.days_left_short', $record->daysLeft(), ['count' => $record->daysLeft()]))
                     ->color(fn (ReturnRequest $record) => match (true) {
                         $record->status->isClosed() => null,
                         $record->daysLeft() <= 3 => 'danger',
                         $record->daysLeft() <= 14 => 'warning',
                         default => null,
                     })
-                    ->placeholder('—'),
+                    ->placeholder('—')
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('status')->label($t('status'))->badge()
-                    ->extraAttributes(['class' => 'admin-dot-badge']),
+                    ->extraAttributes(['class' => 'admin-dot-badge'])
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('created_at')->label($t('created_at'))->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                // Telefón: karta so zákazníkom, typom, dôvodom, stavom a lehotou (F-M-Vratenia).
+                ViewColumn::make('admin_mobile')->label('')->view('returns::filament.tables.return-card')
+                    ->extraHeaderAttributes(['class' => 'admin-mrow-cell'])
+                    ->extraCellAttributes(['class' => 'admin-mrow-cell', 'data-mobile' => 'primary']),
             ])
+            ->extraAttributes(['class' => 'admin-returns-table'])
             ->filters([
                 SelectFilter::make('status')->label($t('status'))->options(ReturnStatus::class),
                 SelectFilter::make('type')->label($t('type'))->options(ReturnType::class),
@@ -187,6 +203,12 @@ class ReturnRequestResource extends Resource
             ->defaultSort('deadline_at')
             ->searchPlaceholder($t('search'))
             ->recordActions([]);
+    }
+
+    /** Farba štítku typu: reklamácia ružová, odstúpenie modrá (F-Vratenia). */
+    public static function typeTone(ReturnType $type): string
+    {
+        return $type === ReturnType::Complaint ? 'danger' : 'info';
     }
 
     public static function getPages(): array

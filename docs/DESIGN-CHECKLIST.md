@@ -125,3 +125,22 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Kupóny | Triedenie | Okrem „Najnovšie“ aj Najstaršie. |
 | Kupóny | Použitý N-krát · Objednávky (mobil, úprava) | Zatiaľ nie je – zoznam objednávok nemá filter podľa kupónu. |
 | Skupiny zákazníkov | Stĺpec Ceny (s DPH / bez DPH) | Na PC ako v návrhu, na tablete skrytý. |
+| Zákazníci | Výber stĺpcov | Ikona v lište na PC (na tablete a mobile skrytá). |
+| Zákazníci | Triedenie | Najnovší, Najstarší, Najviac minuli, Podľa mena. |
+| Zákazníci | Menu Nastavenia | Skupiny zákazníkov a Export (len so zapnutým modulom prenosu); „Vlastné polia“ z návrhu sú v nastaveniach katalógu. |
+| Skupiny zákazníkov | Položka menu | Skrytá v bočnom menu, otvárajú sa z menu Nastavenia v zozname zákazníkov. |
+| Zákazník (detail) | Ďalšie akcie (mobil) | Poslať odkaz na heslo a Odstrániť ostávajú v hlavičke aj na mobile. |
+| Zákazník (detail) | Firma a IČO | Vlastné polia zákazníka sa zobrazia iba, ak sú nastavené. |
+| Darčekové poukážky | Nastavenia | Tlačidlo v hlavičke (na mobile ikona) – návrh ho nemá. |
+| Darčekové poukážky | Triedenie | Najnovšie, Najstaršie, Najvyšší zostatok, Najskôr expirujúce. |
+| Darčekové poukážky | Interná poznámka (detail) | Ostáva v detaile poukážky, aby sa dala upraviť. |
+| Darčekové poukážky | „Poukážka ešte nebola odoslaná“ | Zatiaľ nie je – poukážka si nepamätá, kedy bola odoslaná (treba nový stĺpec). |
+| Darčekové poukážky | Odstrániť poukážku (detail) | Zatiaľ nie je – vydané poukážky sa neodstraňujú, dajú sa vypnúť. |
+| Doklady | Filtre | Filter „Tento mesiac“ ostáva (na PC a tablete tlačidlo, na mobile ikona). |
+| Doklady | Nastavenia | Odkaz na nastavenia dokladov namiesto rozbaľovacieho menu. |
+| Vrátenia | Filtre | Stav a typ žiadosti. |
+| Vrátenia | Menu Nastavenia | Obsahuje Export CSV (obchod nemá samostatné nastavenia vrátení). |
+| Vrátenie (detail) | Riešenie priamo v karte | Zatiaľ nie je – rozhodnutie (výmena, oprava, zľava, vrátenie peňazí) a odpoveď sa zadávajú v okne „Uznať reklamáciu“. |
+| Vrátenie (detail) | Priebeh s poznámkami | Zatiaľ nie je – interná poznámka je jedna (Upraviť poznámku), nie riadky priebehu s poľom „Pridať“. |
+| Vrátenie (detail) | Fotky od zákazníka | Zatiaľ nie je – formulár žiadosti neprijíma prílohy. |
+| Vrátenie (detail) | Ďalšie akcie | Začať riešiť, Zmeniť stav, Protokol, Dobropis; na mobile aj Zamietnuť. |

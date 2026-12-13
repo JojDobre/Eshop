@@ -15,7 +15,9 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Modules\Invoices\Filament\Resources\Invoices\Pages\ListInvoices;
+use Modules\Invoices\InvoiceType;
 use Modules\Invoices\Models\Invoice;
 use Modules\Invoices\SendInvoice;
 use Modules\Orders\Filament\Resources\Orders\OrderResource;
@@ -72,7 +74,10 @@ class InvoiceResource extends Resource
                     ->orWhere('customer->name', 'like', '%'.$search.'%')
                     ->orWhere('customer->company', 'like', '%'.$search.'%'))
                     ->fontFamily(FontFamily::Mono)->weight('semibold')
-                    ->description(fn (Invoice $record) => ($record->customer['company'] ?? null) ?: ($record->customer['name'] ?? null)),
+                    // Na tablete za odberateľom aj typ dokladu (stĺpec Typ je skrytý – F-T-Doklady).
+                    ->description(fn (Invoice $record) => new HtmlString(e(self::customerName($record))
+                        .'<span class="admin-tablet-only"> · '.e($record->type->getLabel()).'</span>'))
+                    ->extraCellAttributes(['data-mobile' => 'hidden'])->wrap(false),
                 TextColumn::make('type')->label($t('type'))->badge(),
                 TextColumn::make('order.number')->label($t('order'))->placeholder('—')->color('primary')
                     ->formatStateUsing(fn ($state) => '#'.$state)
@@ -82,8 +87,17 @@ class InvoiceResource extends Resource
                 TextColumn::make('sent_at')->label($t('sent_at'))->dateTime()->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('total')->label($t('total'))->alignEnd()->weight('semibold')
                     ->color(fn (Invoice $record) => $record->total < 0 ? 'danger' : null)
-                    ->formatStateUsing(fn (Invoice $record) => format_price($record->total, $record->currency)),
+                    ->formatStateUsing(fn (Invoice $record) => format_price($record->total, $record->currency))
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                // Telefón: dlaždica podľa typu, číslo, odberateľ · dátum a suma vpravo (F-M-Doklady).
+                AdminColumns::mobileRow(
+                    tile: fn (Invoice $record) => [...self::tileColors($record->type), 'icon' => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'],
+                    title: fn (Invoice $record) => $record->number,
+                    meta: fn (Invoice $record) => self::customerName($record).' · '.AdminColumns::relativeDay($record->issued_at),
+                    amount: fn (Invoice $record) => ['text' => format_price($record->total, $record->currency), 'tone' => $record->total < 0 ? 'danger' : null],
+                )->extraCellAttributes(['class' => 'admin-mrow-cell admin-mrow-mono', 'data-mobile' => 'primary']),
             ])
+            ->extraAttributes(['class' => 'admin-invoices-table'])
             ->defaultSort('id', 'desc')
             ->searchPlaceholder($t('search'))
             ->filters([
@@ -111,6 +125,22 @@ class InvoiceResource extends Resource
                         ->url(fn (Invoice $record) => OrderResource::getUrl('view', ['record' => $record->order_id])),
                 ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
             ]);
+    }
+
+    /** Odberateľ dokladu: firma, inak meno. */
+    private static function customerName(Invoice $record): string
+    {
+        return (string) (($record->customer['company'] ?? null) ?: ($record->customer['name'] ?? ''));
+    }
+
+    /** @return array{bg: string, fg: string} farby dlaždice podľa typu dokladu */
+    private static function tileColors(InvoiceType $type): array
+    {
+        return match ($type) {
+            InvoiceType::Proforma => ['bg' => '#fef3c7', 'fg' => '#d97706'],
+            InvoiceType::CreditNote => ['bg' => '#fee2e2', 'fg' => '#dc2626'],
+            default => ['bg' => '#eef2ff', 'fg' => '#4f46e5'],
+        };
     }
 
     public static function getPages(): array

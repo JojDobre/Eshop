@@ -3,6 +3,7 @@
 namespace Modules\Orders;
 
 use App\Core\Mail\TemplateMail;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Modules\Cart\CartSummary;
@@ -81,14 +82,19 @@ class GiftVouchers
         return $issued;
     }
 
-    public function create(int $amount, string $currency, ?Order $order = null, ?OrderItem $item = null, ?string $email = null, ?string $note = null): GiftVoucher
+    public function create(int $amount, string $currency, ?Order $order = null, ?OrderItem $item = null, ?string $email = null, ?string $note = null, \DateTimeInterface|false|null $expiresAt = null): GiftVoucher
     {
         return GiftVoucher::query()->create([
             'code' => GiftVoucher::generateCode(),
             'initial_amount' => $amount,
             'balance' => $amount,
             'currency' => $currency,
-            'expires_at' => $this->settings->validity_months > 0 ? now()->addMonths($this->settings->validity_months)->endOfDay() : null,
+            // Vlastný dátum z formulára má prednosť pred nastaveniami; false = bez obmedzenia.
+            'expires_at' => match (true) {
+                $expiresAt === false => null,
+                $expiresAt instanceof \DateTimeInterface => Carbon::instance($expiresAt)->endOfDay(),
+                default => $this->defaultExpiry(),
+            },
             'order_id' => $order?->id,
             'order_item_id' => $item?->id,
             'recipient_email' => $email ?? $order?->email,
@@ -142,5 +148,11 @@ class GiftVouchers
             $voucher->increment('balance', $net);
             $voucher->usages()->create(['order_id' => $order->id, 'amount' => -$net]);
         });
+    }
+
+    /** Predvolený koniec platnosti podľa nastavení (null = bez obmedzenia). */
+    public function defaultExpiry(): ?Carbon
+    {
+        return $this->settings->validity_months > 0 ? now()->addMonths($this->settings->validity_months)->endOfDay() : null;
     }
 }

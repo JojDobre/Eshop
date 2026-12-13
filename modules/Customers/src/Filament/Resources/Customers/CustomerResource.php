@@ -18,12 +18,12 @@ use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
@@ -109,12 +109,17 @@ class CustomerResource extends Resource
                     ->schema([View::make('customers::filament.customer-orders')])
                     ->visible($onRecord),
                 Section::make($t('section_details'))->inlineLabel()->extraAttributes(['class' => 'admin-rows'])->schema([
-                    TextInput::make('name')->label($t('name'))->required()->maxLength(120),
-                    TextInput::make('email')->label($t('email'))->belowLabel($t('email_help'))->email()->required()->maxLength(255)
+                    TextInput::make('name')->label($t('name'))->required()->markAsRequired(false)->maxLength(120),
+                    TextInput::make('email')->label($t('email'))->belowLabel($t('email_help'))->email()->required()->markAsRequired(false)->maxLength(255)
                         ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule)
                         ->dehydrateStateUsing(fn (string $state) => Str::lower(trim($state))),
-                    TextInput::make('phone')->label($t('phone'))->tel()->maxLength(40),
-                    Select::make('customer_group_id')->label($t('group'))->belowLabel($t('group_help'))
+                    TextInput::make('phone')->label($t('phone'))->tel()->maxLength(40)->extraFieldWrapperAttributes(['class' => 'admin-field-half']),
+                    // Pod názvom pomoc so zľavou vybranej skupiny („Stály zákazník má 5 %.“ – F-Zakaznik).
+                    Select::make('customer_group_id')->label($t('group_short'))->live()
+                        ->belowLabel(fn (Get $get) => ($group = CustomerGroup::query()->find($get('customer_group_id'))) && (float) $group->discount_percent > 0
+                            ? $t('group_help').' '.__('customers::admin.group_discount', ['group' => $group->name, 'percent' => rtrim(rtrim(number_format((float) $group->discount_percent, 2, ',', ''), '0'), ',')])
+                            : $t('group_help'))
+                        ->extraFieldWrapperAttributes(['class' => 'admin-field-half'])
                         ->relationship('customerGroup', 'name', fn (Builder $query) => $query->ordered())
                         ->getOptionLabelFromRecordUsing(fn (CustomerGroup $record) => $record->name)
                         ->placeholder($t('group_default'))
@@ -215,24 +220,50 @@ class CustomerResource extends Resource
                 ->withSum(['orders' => fn (Builder $orders) => $orders->counted()], 'total')
                 ->withMax(['orders' => fn (Builder $orders) => $orders->counted()], 'created_at'))
             ->columns([
-                ViewColumn::make('avatar')->label('')->view('filament.tables.initials')->width('1%'),
-                TextColumn::make('name')->label($t('customer'))->searchable(['name', 'email', 'phone'])->sortable()->weight('semibold')
-                    ->formatStateUsing(fn (?string $state, Customer $record) => new HtmlString(e($state).($record->is_blocked ? ' <span class="admin-chip is-danger">'.e($t('blocked_badge')).'</span>' : '')))
-                    ->description(fn (Customer $record) => $record->email),
+                // Okrúhly avatar s iniciálami, meno a pod ním e-mail; na tablete skupina, ak ju má (F-Zakaznici, F-T-Zakaznici).
+                TextColumn::make('name')->label($t('customer'))->searchable(['name', 'email', 'phone'])->sortable()
+                    ->formatStateUsing(function (?string $state, Customer $record) use ($t) {
+                        $group = CustomerSettings::groupsEnabled() ? $record->customerGroup?->name : null;
+                        $meta = filled($group)
+                            ? '<span class="admin-tablet-hidden">'.e($record->email).'</span><span class="admin-tablet-only">'.e($group).'</span>'
+                            : e($record->email);
+
+                        return new HtmlString('<span class="admin-person">'.self::avatarHtml($record)
+                            .'<span class="admin-person-text"><span class="admin-person-name">'.e($state)
+                            .($record->is_blocked ? ' <span class="admin-chip is-danger">'.e($t('blocked_badge')).'</span>' : '').'</span>'
+                            .'<span class="admin-person-meta">'.$meta.'</span></span></span>');
+                    })
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('email')->label($t('email'))->copyable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('phone')->label($t('phone'))->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('customerGroup.name')->label($t('group'))->badge()->color('primary')->placeholder('—')
+                TextColumn::make('customerGroup.name')->label($t('group_short'))->placeholder('—')
+                    ->formatStateUsing(fn (?string $state, Customer $record) => new HtmlString('<span class="admin-pill is-'.self::groupTone($record).'">'.e($state).'</span>'))
+                    ->extraCellAttributes(['class' => 'admin-customer-group', 'data-mobile' => 'hidden'])->width('9rem')
                     ->visible(fn () => CustomerSettings::groupsEnabled()),
-                TextColumn::make('orders_count')->label($t('orders_count'))->sortable()->alignEnd(),
+                TextColumn::make('orders_count')->label($t('orders_count'))->sortable()->alignEnd()->width('6.875rem')->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('orders_sum_total')->label($t('spent'))->sortable()->alignEnd()->weight('semibold')
                     ->formatStateUsing(fn ($state) => Price::format((int) $state, app(CurrencyContext::class)->current()))
                     ->color(fn ($state) => (int) $state > 0 ? null : 'gray')
-                    ->default(0),
+                    ->default(0)->width('7.75rem')->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('orders_max_created_at')->label($t('last_order'))->sortable()->placeholder('—')
-                    ->formatStateUsing(fn ($state) => AdminColumns::relativeDay(Carbon::parse($state))),
-                TextColumn::make('created_at')->label($t('registered'))->date()->sortable()->color('gray'),
+                    ->formatStateUsing(fn ($state) => AdminColumns::relativeDay(Carbon::parse($state)))
+                    ->extraCellAttributes(['class' => 'admin-customer-wide', 'data-mobile' => 'hidden'])->width('8.375rem'),
+                TextColumn::make('created_at')->label($t('registered'))->date('j. n. Y')->sortable()->color('gray')->width('7.125rem')
+                    ->extraCellAttributes(['class' => 'admin-customer-wide', 'data-mobile' => 'hidden']),
                 TextColumn::make('last_login_at')->label($t('last_login_at'))->since()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                // Telefón: avatar, meno, počet objednávok · útrata · skupina (F-M-Zakaznici).
+                AdminColumns::mobileRow(
+                    tile: fn (Customer $record) => [...self::tone($record), 'text' => AdminColumns::initials((string) $record->name)],
+                    title: fn (Customer $record) => $record->name,
+                    meta: fn (Customer $record) => (int) $record->orders_count === 0 ? $t('no_orders_yet') : collect([
+                        trans_choice('customers::admin.orders_count_short', (int) $record->orders_count, ['count' => (int) $record->orders_count]),
+                        Price::format((int) $record->orders_sum_total, app(CurrencyContext::class)->current()),
+                        CustomerSettings::groupsEnabled() ? $record->customerGroup?->name : null,
+                    ])->filter()->implode(' · '),
+                    badge: fn (Customer $record) => $record->is_blocked ? ['text' => $t('blocked_badge'), 'tone' => 'danger'] : null,
+                )->extraCellAttributes(['class' => 'admin-mrow-cell admin-mrow-round', 'data-mobile' => 'primary']),
             ])
+            ->extraAttributes(['class' => 'admin-customers-table'])
             ->searchPlaceholder($t('search'))
             ->filters([
                 SelectFilter::make('customer_group_id')->label($t('group'))
@@ -248,6 +279,26 @@ class CustomerResource extends Resource
             ->emptyStateDescription(__('customers::admin.empty_help'))
             ->emptyStateIcon(Heroicon::OutlinedUsers)
             ->recordActions([]);
+    }
+
+    /** Farba avatara podľa mena (rovnaká paleta ako dlaždice v zoznamoch). */
+    private static function tone(Customer $record): array
+    {
+        return AdminColumns::paletteTone(crc32((string) $record->name) % 6);
+    }
+
+    private static function avatarHtml(Customer $record): string
+    {
+        $tone = self::tone($record);
+
+        return '<span class="admin-avatar-round" style="background:'.$tone['bg'].';color:'.$tone['fg'].'">'
+            .e(AdminColumns::initials((string) $record->name)).'</span>';
+    }
+
+    /** Farba štítka skupiny podľa poradia skupiny. */
+    private static function groupTone(Customer $record): string
+    {
+        return ['success', 'primary', 'info', 'warning'][((int) $record->customerGroup?->position) % 4];
     }
 
     public static function getPages(): array

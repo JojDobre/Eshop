@@ -167,7 +167,7 @@ final class AdminColumns
      * @param  Closure(Model): string  $meta
      * @param  (Closure(Model): list<array{text: string}>)|null  $warnings
      */
-    public static function mobileRow(Closure $tile, Closure $title, Closure $meta, ?Closure $warnings = null, ?Closure $badge = null): ViewColumn
+    public static function mobileRow(Closure $tile, Closure $title, Closure $meta, ?Closure $warnings = null, ?Closure $badge = null, ?Closure $amount = null): ViewColumn
     {
         return ViewColumn::make('admin_mobile')
             ->label('')
@@ -178,6 +178,8 @@ final class AdminColumns
                 'warning' => $warnings ? ($warnings($record)[0]['text'] ?? null) : null,
                 // Voliteľný štítok vpravo (napr. „Vypnutý“ – F-M-Doplnky).
                 'badge' => $badge ? $badge($record) : null,
+                // Voliteľná suma vpravo namiesto šípky: text alebo ['text' => …, 'tone' => danger] (F-M-Doklady).
+                'amount' => $amount ? $amount($record) : null,
             ])
             ->view('filament.tables.mobile-row')
             ->extraHeaderAttributes(['class' => 'admin-mrow-cell'])

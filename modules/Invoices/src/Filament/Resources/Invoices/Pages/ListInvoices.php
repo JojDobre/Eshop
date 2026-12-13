@@ -4,6 +4,7 @@ namespace Modules\Invoices\Filament\Resources\Invoices\Pages;
 
 use App\Filament\Concerns\HasSidePanel;
 use App\Filament\Settings\SettingsLinkAction;
+use App\Filament\Tables\HasListSort;
 use App\Settings\InvoiceSettings;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -19,7 +20,23 @@ use Modules\Invoices\Models\Invoice;
 
 class ListInvoices extends ListRecords
 {
+    use HasListSort;
     use HasSidePanel;
+
+    /** Triedenie tlačidlom v lište tabuľky (F-Doklady: „Najnovšie“). */
+    public static function listSorts(): array
+    {
+        return [
+            'newest' => ['label' => __('admin.list.sort.newest'), 'column' => 'id', 'direction' => 'desc'],
+            'oldest' => ['label' => __('admin.list.sort.oldest'), 'column' => 'id', 'direction' => 'asc'],
+            'total' => ['label' => __('invoices::admin.sort_total'), 'column' => 'total', 'direction' => 'desc'],
+        ];
+    }
+
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'admin-mhead-top'];
+    }
 
     protected static string $resource = InvoiceResource::class;
 
@@ -59,19 +76,19 @@ class ListInvoices extends ListRecords
     }
 
     /** Prehľad: faktúry tohto mesiaca so súčtom a či sa vystavujú automaticky. */
-    public function getSubheading(): ?string
+    public function getSubheading(): string|Htmlable|null
     {
         $month = Invoice::query()->where('type', InvoiceType::Invoice)->where('issued_at', '>=', now()->startOfMonth());
         $count = (clone $month)->count();
         $auto = (bool) rescue(fn () => app(InvoiceSettings::class)->issue_invoice_when_paid, false, false);
 
-        return collect([
-            trans_choice('invoices::admin.summary', $count, [
-                'count' => $count,
-                'total' => format_price((int) (clone $month)->sum('total')),
-            ]),
-            __($auto ? 'invoices::admin.summary_auto' : 'invoices::admin.summary_manual'),
-        ])->implode(' · ');
+        $replace = ['count' => $count, 'total' => format_price((int) (clone $month)->sum('total'))];
+        $wide = trans_choice('invoices::admin.summary', $count, $replace)
+            .' · '.__($auto ? 'invoices::admin.summary_auto' : 'invoices::admin.summary_manual');
+
+        // Na mobile iba počet a súčet („Tento mesiac 64 faktúr · 4 812,30 €“).
+        return new HtmlString('<span class="admin-mobile-hidden">'.e($wide).'</span>'
+            .'<span class="admin-mobile-only">'.e(trans_choice('invoices::admin.summary_mobile', $count, $replace)).'</span>');
     }
 
     /** @return array<string, Tab> */

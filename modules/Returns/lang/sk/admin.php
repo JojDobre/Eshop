@@ -2,7 +2,9 @@
 
 return [
     'label' => 'žiadosť',
-    'plural' => 'Vrátenie a reklamácie',
+    'plural' => 'Vrátenia a reklamácie',
+    'days_count' => '{1} :count deň|[2,4] :count dni|[0,*] :count dní', 'back' => 'Späť na vrátenia',
+    'plural_short' => 'Vrátenia', 'types_short' => ['withdrawal' => 'Odstúpenie', 'complaint' => 'Reklamácia'], 'days_left_short' => '{0} dnes|{1} ešte :count deň|[2,4] ešte :count dni|[5,*] ešte :count dní|[-1000000,-1] po lehote', 'sort_deadline' => 'Podľa lehoty',
     'number' => 'Číslo',
     'type' => 'Typ',
     'status' => 'Stav',
@@ -85,6 +87,7 @@ return [
     'customer_orders' => '{1} :count objednávka|[2,4] :count objednávky|[0,*] :count objednávok',
     'nth_request' => ':count. žiadosť',
     'flow' => [
+        'step' => 'Krok :current z :total', 'deadline' => 'Lehota do :date · :days',
         'label' => 'Priebeh žiadosti',
         'received' => 'Prijatá',
         'in_progress' => 'V riešení',

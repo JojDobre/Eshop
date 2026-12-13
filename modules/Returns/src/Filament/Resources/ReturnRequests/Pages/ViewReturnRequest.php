@@ -34,11 +34,18 @@ class ViewReturnRequest extends ViewRecord
 {
     protected static string $resource = ReturnRequestResource::class;
 
+    /** Na mobile prehľad nad číslom, plávajúce hlavné tlačidlo a „…“ (rovnako ako detail objednávky). */
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'admin-mhead-top', 'admin-order-page'];
+    }
+
     public function getHeading(): string|Htmlable
     {
         $request = $this->record;
 
-        return new HtmlString(e($request->type->getLabel().' '.$request->number)
+        // Na mobile len číslo, typ je v riadku nad ním (F-M-Vratenie).
+        return new HtmlString('<span class="admin-mobile-hidden">'.e($request->type->getLabel()).' </span>'.e($request->number)
             .' <span class="admin-heading-badge fi-badge fi-color fi-color-'.e($request->status->getColor()).' fi-text-color-700">'.e($request->status->getLabel()).'</span>');
     }
 
@@ -47,11 +54,16 @@ class ViewReturnRequest extends ViewRecord
         $request = $this->record;
         $order = $request->order;
 
-        return new HtmlString(implode(' <span class="admin-sep">·</span> ', [
+        $wide = implode(' <span class="admin-sep">·</span> ', [
             e(__('returns::admin.received_at', ['time' => AdminColumns::relativeDay($request->created_at).' '.$request->created_at->format('H:i')])),
             e(__('returns::admin.order_short')).' <a class="admin-link" href="'.e(OrderResource::getUrl('view', ['record' => $order])).'">#'.e($order->number).'</a>',
             e($order->billing_name),
-        ]));
+        ]);
+
+        return new HtmlString('<span class="admin-mobile-hidden">'.$wide.'</span>'
+            .'<span class="admin-mobile-only">'.e($request->type->getLabel().' · '.$order->billing_name.' · #'.$order->number).'</span>'
+            .'<a href="'.e(ReturnRequestResource::getUrl('index')).'" class="admin-mobile-back admin-mobile-only" aria-label="'.e(__('returns::admin.back')).'">'
+            .\Filament\Support\generate_icon_html(Heroicon::ChevronLeft)?->toHtml().'</a>');
     }
 
     protected function getHeaderActions(): array
@@ -86,21 +98,12 @@ class ViewReturnRequest extends ViewRecord
                         $this->record->update(['credit_note_id' => $creditNote->id]);
                         Notification::make()->success()->title($t('credit_note_created', ['number' => $creditNote->number]))->send();
                     }),
-            ])->label($t('actions.more'))->link()->color('gray')->icon(Heroicon::ChevronDown)->iconPosition(IconPosition::After),
-            Action::make('reject')->label($t('actions.reject'))->color('danger')->outlined()
-                ->visible($open)
-                ->modalHeading($t('actions.reject_heading'))->modalSubmitActionLabel($t('actions.reject'))
-                ->schema([
-                    Textarea::make('resolution')->label($t('actions.reply'))->helperText($t('resolution_help'))->required()->rows(4)->maxLength(2000),
-                    Toggle::make('notify')->label($t('notify_customer'))->default(true),
-                ])
-                ->action(function (array $data, ChangeReturnStatus $change): void {
-                    $change->decide(
-                        $this->record, ReturnStatus::Rejected, ReturnOutcome::Rejected, null, $data['resolution'], (bool) ($data['notify'] ?? true),
-                    );
-                    $this->changed();
-                }),
-            Action::make('accept')->label(fn () => $t('actions.accept.'.$this->record->type->value))->icon(Heroicon::Check)
+                // Na mobile je Zamietnuť v menu „…“.
+                $this->rejectAction('rejectMobile')->extraAttributes(['class' => 'admin-mobile-only']),
+            ])->label($t('actions.more'))->link()->color('gray')->icon(Heroicon::ChevronDown)->iconPosition(IconPosition::After)
+                ->extraAttributes(['class' => 'admin-order-more']),
+            $this->rejectAction('reject')->icon(Heroicon::XMark)->outlined()->extraAttributes(['class' => 'admin-mobile-hidden']),
+            Action::make('accept')->extraAttributes(['class' => 'admin-order-next'])->label(fn () => $t('actions.accept.'.$this->record->type->value))->icon(Heroicon::Check)
                 ->visible($open)
                 ->modalHeading(fn () => $t('actions.accept.'.$this->record->type->value))->modalSubmitActionLabel(fn () => $t('actions.accept.'.$this->record->type->value))
                 ->fillForm(fn () => ['outcome' => $this->suggestedOutcome()->value, 'refund_amount' => $this->record->refund_amount, 'notify' => true])
@@ -121,7 +124,7 @@ class ViewReturnRequest extends ViewRecord
                     );
                     $this->changed();
                 }),
-            Action::make('complete')->label($t('actions.complete'))->icon(Heroicon::Check)
+            Action::make('complete')->extraAttributes(['class' => 'admin-order-next'])->label($t('actions.complete'))->icon(Heroicon::Check)
                 ->visible(fn () => $this->record->status === ReturnStatus::Accepted)
                 ->schema([
                     Textarea::make('resolution')->label($t('actions.reply'))->helperText($t('resolution_help'))->rows(3)->maxLength(2000),
@@ -183,5 +186,26 @@ class ViewReturnRequest extends ViewRecord
     {
         $this->record->refresh();
         Notification::make()->success()->title(__('returns::admin.status_changed'))->send();
+    }
+
+    /** Zamietnutie žiadosti s odpoveďou zákazníkovi (tlačidlo v hlavičke, na mobile v menu „…“). */
+    private function rejectAction(string $name): Action
+    {
+        $t = fn (string $key, array $replace = []) => __('returns::admin.'.$key, $replace);
+        $open = fn () => in_array($this->record->status, [ReturnStatus::New, ReturnStatus::InProgress], true);
+
+        return Action::make($name)->label($t('actions.reject'))->color('danger')
+            ->visible($open)
+            ->modalHeading($t('actions.reject_heading'))->modalSubmitActionLabel($t('actions.reject'))
+            ->schema([
+                Textarea::make('resolution')->label($t('actions.reply'))->helperText($t('resolution_help'))->required()->rows(4)->maxLength(2000),
+                Toggle::make('notify')->label($t('notify_customer'))->default(true),
+            ])
+            ->action(function (array $data, ChangeReturnStatus $change): void {
+                $change->decide(
+                    $this->record, ReturnStatus::Rejected, ReturnOutcome::Rejected, null, $data['resolution'], (bool) ($data['notify'] ?? true),
+                );
+                $this->changed();
+            });
     }
 }

@@ -138,6 +138,12 @@ class CustomerGroupResource extends Resource
         return ['index' => ManageCustomerGroups::route('/')];
     }
 
+    /** V menu sa nezobrazuje: otvára sa z tlačidla „Nastavenia“ v zozname zákazníkov (F-Zakaznici). */
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
     /** V menu pod položkou „CustomerResource“ (zobrazí sa po jej otvorení), aby bolo hlavné menu krátke. */
     public static function getNavigationParentItem(): ?string
     {

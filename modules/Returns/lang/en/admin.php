@@ -3,6 +3,8 @@
 return [
     'label' => 'request',
     'plural' => 'Returns and complaints',
+    'days_count' => '{1} :count day|[0,*] :count days', 'back' => 'Back to returns',
+    'plural_short' => 'Returns', 'types_short' => ['withdrawal' => 'Withdrawal', 'complaint' => 'Complaint'], 'days_left_short' => '{0} today|{1} :count day left|[2,*] :count days left|[-1000000,-1] overdue', 'sort_deadline' => 'By deadline',
     'number' => 'Number',
     'type' => 'Type',
     'status' => 'Status',
@@ -85,6 +87,7 @@ return [
     'customer_orders' => '{1} :count order|[0,*] :count orders',
     'nth_request' => 'request no. :count',
     'flow' => [
+        'step' => 'Step :current of :total', 'deadline' => 'Deadline :date · :days',
         'label' => 'Request progress',
         'received' => 'Received',
         'in_progress' => 'In progress',

@@ -11,6 +11,7 @@ return [
     'sent_at' => 'Odeslán',
     'order' => 'Objednávka',
     'download' => 'Stáhnout PDF',
+    'send_short' => 'Poslat',
     'send' => 'Poslat zákazníkovi',
     'sent' => 'Doklad byl odeslán na :email.',
     'send_failed' => 'Doklad se nepodařilo odeslat',
@@ -48,6 +49,8 @@ return [
     'not_sent' => 'neodesláno',
     'send_confirm' => 'Doklad se pošle e-mailem na :email.',
     'summary' => '{0} Tento měsíc žádná faktura|{1} Tento měsíc :count faktura za :total|[2,4] Tento měsíc :count faktury za :total|[5,*] Tento měsíc :count faktur za :total',
+    'summary_mobile' => '{0} Tento měsíc žádná faktura|{1} Tento měsíc :count faktura · :total|[2,4] Tento měsíc :count faktury · :total|[5,*] Tento měsíc :count faktur · :total',
+    'sort_total' => 'Nejvyšší částka',
     'summary_auto' => 'vystavují se automaticky',
     'summary_manual' => 'vystavují se ručně v objednávce',
     'tabs' => [

@@ -29,7 +29,21 @@
     };
     $last = count($steps) - 1;
 @endphp
-<ol class="admin-progress" aria-label="{{ __('returns::admin.flow.label') }}">
+{{-- Mobil (F-M-Vratenie): pruhy bez popisov, pod nimi „Krok 2 z 4“ a lehota. --}}
+<div class="admin-progress-compact admin-mobile-only">
+    <div class="admin-progress-compact-bars">
+        @foreach ($steps as $index => $step)
+            <span @class(['is-done' => $index < $current || ($index === $current && $index === $last), 'is-current' => $index === $current && $index !== $last])></span>
+        @endforeach
+    </div>
+    <div class="admin-progress-compact-text">
+        <span>{{ __('returns::admin.flow.step', ['current' => $current + 1, 'total' => count($steps)]) }}</span>
+        @unless ($request->status->isClosed())
+            <span @class(['admin-tone-danger' => $request->daysLeft() <= 3, 'admin-tone-success' => $request->daysLeft() > 14])><strong>{{ __('returns::admin.flow.deadline', ['date' => $request->deadline_at->format('j. n.'), 'days' => trans_choice('returns::admin.days_count', max(0, $request->daysLeft()), ['count' => max(0, $request->daysLeft())])]) }}</strong></span>
+        @endunless
+    </div>
+</div>
+<ol class="admin-progress admin-mobile-hidden" aria-label="{{ __('returns::admin.flow.label') }}">
     @foreach ($steps as $index => $step)
         <li @class(['is-done' => $index < $current || ($index === $current && $index === $last), 'is-current' => $index === $current && $index !== $last])>
             <span class="admin-progress-bar"></span>

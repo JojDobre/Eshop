@@ -2,28 +2,73 @@
 
 namespace Modules\Customers\Filament\Resources\Customers\Pages;
 
+use App\Filament\Settings\SettingsLinkAction;
+use App\Filament\Tables\HasListSort;
 use App\Models\CustomerGroup;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Number;
 use Modules\Customers\CustomerSettings;
+use Modules\Customers\Filament\Resources\CustomerGroups\CustomerGroupResource;
 use Modules\Customers\Filament\Resources\Customers\CustomerResource;
 use Modules\Customers\Models\Customer;
+use Modules\Transfer\Filament\Pages\DataExport;
 
 class ListCustomers extends ListRecords
 {
+    use HasListSort;
+
     protected static string $resource = CustomerResource::class;
 
-    /** Prehľad: počet zákazníkov a nových za tento mesiac. */
-    public function getSubheading(): ?string
+    /** Triedenie tlačidlom v lište tabuľky (F-Zakaznici: „Najnovší“). */
+    public static function listSorts(): array
+    {
+        return [
+            'newest' => ['label' => __('customers::admin.sort.newest'), 'column' => 'created_at', 'direction' => 'desc'],
+            'oldest' => ['label' => __('customers::admin.sort.oldest'), 'column' => 'created_at', 'direction' => 'asc'],
+            'spent' => ['label' => __('customers::admin.sort.spent'), 'column' => 'orders_sum_total', 'direction' => 'desc'],
+            'name' => ['label' => __('customers::admin.sort.name'), 'column' => 'name', 'direction' => 'asc'],
+        ];
+    }
+
+    /** Tlačidlo „Nastavenia“ s odkazmi na skupiny zákazníkov a export (F-Zakaznici). */
+    protected function getHeaderActions(): array
+    {
+        return [
+            ActionGroup::make([
+                Action::make('customerGroups')->label(__('customers::admin.groups.plural'))->icon(Heroicon::OutlinedUserGroup)
+                    ->url(fn () => CustomerGroupResource::getUrl())
+                    ->visible(fn () => CustomerGroupResource::canAccess()),
+                Action::make('exportCustomers')->label(__('customers::admin.export'))->icon(Heroicon::OutlinedArrowDownTray)
+                    ->url(fn () => SettingsLinkAction::available(DataExport::class) ? DataExport::getUrl() : null)
+                    ->visible(fn () => class_exists(DataExport::class) && SettingsLinkAction::available(DataExport::class)),
+            ])->label(__('admin.settings_hub.settings_link'))->icon(Heroicon::OutlinedCog6Tooth)
+                ->button()->color('gray')->extraAttributes(['class' => 'admin-settings-menu']),
+        ];
+    }
+
+    /** Na mobile je prehľad nad nadpisom (F-M-Zakaznici). */
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'admin-mhead-top'];
+    }
+
+    /** Prehľad: počet zákazníkov a nových za tento mesiac; na mobile iba noví (F-M-Zakaznici). */
+    public function getSubheading(): string|Htmlable|null
     {
         $total = Customer::query()->count();
         $new = Customer::query()->where('created_at', '>=', now()->startOfMonth())->count();
+        $all = trans_choice('customers::admin.summary', $total, ['count' => Number::format($total)]);
+        $newText = $new > 0 ? __('customers::admin.summary_new', ['count' => $new]) : null;
 
-        return collect([
-            trans_choice('customers::admin.summary', $total, ['count' => $total]),
-            $new > 0 ? __('customers::admin.summary_new', ['count' => $new]) : null,
-        ])->filter()->implode(' · ');
+        return new HtmlString('<span class="admin-mobile-hidden">'.e(collect([$all, $newText])->filter()->implode(' · ')).'</span>'
+            .'<span class="admin-mobile-only">'.e($newText ?? $all).'</span>');
     }
 
     /**

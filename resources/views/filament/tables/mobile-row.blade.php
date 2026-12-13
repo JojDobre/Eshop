@@ -5,6 +5,7 @@
     $tile = $row['tile'];
     // Štítok: text (sivý), alebo ['text' => …, 'tone' => info|warning|gray].
     $badge = filled($row['badge'] ?? null) ? (is_array($row['badge']) ? $row['badge'] : ['text' => $row['badge'], 'tone' => 'gray']) : null;
+    $amount = filled($row['amount'] ?? null) ? (is_array($row['amount']) ? $row['amount'] : ['text' => $row['amount'], 'tone' => null]) : null;
 @endphp
 <span class="admin-mrow">
     <span class="admin-mrow-tile" style="background: {{ $tile['bg'] }}; color: {{ $tile['fg'] ?? '#ffffff' }}">
@@ -34,7 +35,11 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>
         </span>
     @endif
+    @if ($amount)
+        <span @class(['admin-mrow-amount', 'is-'.$amount['tone'] => filled($amount['tone'])])>{{ $amount['text'] }}</span>
+    @else
     <span class="admin-mrow-chevron" aria-hidden="true">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
     </span>
+    @endif
 </span>

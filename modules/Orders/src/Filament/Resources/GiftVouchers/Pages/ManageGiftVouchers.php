@@ -5,6 +5,7 @@ namespace Modules\Orders\Filament\Resources\GiftVouchers\Pages;
 use App\Core\Support\CurrencyContext;
 use App\Core\Support\Price;
 use App\Filament\Settings\SettingsLinkAction;
+use App\Filament\Tables\HasListSort;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ToggleButtons;
@@ -19,7 +20,10 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\HtmlString;
 use Modules\Orders\Filament\Pages\ManageGiftVoucherSettings;
 use Modules\Orders\Filament\Resources\GiftVouchers\GiftVoucherResource;
 use Modules\Orders\GiftVouchers;
@@ -27,18 +31,47 @@ use Modules\Orders\Models\GiftVoucher;
 
 class ManageGiftVouchers extends ManageRecords
 {
+    use HasListSort;
+
     protected static string $resource = GiftVoucherResource::class;
 
+    /** Triedenie tlačidlom v lište tabuľky (F-Poukazky: „Najnovšie“). */
+    public static function listSorts(): array
+    {
+        return [
+            'newest' => ['label' => __('admin.list.sort.newest'), 'column' => 'created_at', 'direction' => 'desc'],
+            'oldest' => ['label' => __('admin.list.sort.oldest'), 'column' => 'created_at', 'direction' => 'asc'],
+            'balance' => ['label' => __('orders::admin.vouchers.sort_balance'), 'column' => 'balance', 'direction' => 'desc'],
+            'expiry' => ['label' => __('orders::admin.vouchers.sort_expiry'), 'column' => 'expires_at', 'direction' => 'asc'],
+        ];
+    }
+
     /** Prehľad: počet platných poukážok a nevyčerpaný zostatok v predvolenej mene. */
-    public function getSubheading(): ?string
+    /** Na mobile kratší nadpis „Poukážky“ (F-M-Poukazky). */
+    public function getHeading(): string|Htmlable
+    {
+        return new HtmlString('<span class="admin-mobile-hidden">'.e(__('orders::admin.vouchers.plural')).'</span>'
+            .'<span class="admin-mobile-only">'.e(__('orders::admin.vouchers.plural_short')).'</span>');
+    }
+
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'admin-mhead-top'];
+    }
+
+    /** Na mobile nad nadpisom iba nevyčerpaný zostatok spolu. */
+    public function getSubheading(): string|Htmlable|null
     {
         $currency = app(CurrencyContext::class)->current();
         $valid = self::tabQueries()['balance'](GiftVoucher::query());
+        $count = (clone $valid)->count();
 
-        return collect([
-            __('orders::admin.vouchers.summary_valid', ['count' => (clone $valid)->count()]),
-            __('orders::admin.vouchers.summary_balance', ['amount' => Price::format((int) (clone $valid)->where('currency', $currency)->sum('balance'), $currency)]),
-        ])->implode(' · ');
+        $balance = Price::format((int) (clone $valid)->where('currency', $currency)->sum('balance'), $currency);
+        $wide = trans_choice('orders::admin.vouchers.summary_valid', $count, ['count' => $count])
+            .' · '.__('orders::admin.vouchers.summary_balance', ['amount' => $balance]);
+
+        return new HtmlString('<span class="admin-mobile-hidden">'.e($wide).'</span>'
+            .'<span class="admin-mobile-only">'.e(__('orders::admin.vouchers.summary_balance_mobile', ['amount' => $balance])).'</span>');
     }
 
     /** @return array<string, Tab> */
@@ -117,7 +150,8 @@ class ManageGiftVouchers extends ManageRecords
     {
         $data = $this->issueForm->getState();
         $vouchers = app(GiftVouchers::class);
-        $voucher = $vouchers->create((int) $data['amount'], $data['currency'], email: ($data['recipient_email'] ?? null) ?: null, note: ($data['note'] ?? null) ?: null);
+        $voucher = $vouchers->create((int) $data['amount'], $data['currency'], email: ($data['recipient_email'] ?? null) ?: null, note: ($data['note'] ?? null) ?: null,
+            expiresAt: filled($data['expires_at'] ?? null) ? Carbon::parse($data['expires_at']) : false);
 
         if (! empty($data['send']) && filled($data['recipient_email'] ?? null)) {
             $vouchers->send([$voucher], $data['recipient_email'], null);

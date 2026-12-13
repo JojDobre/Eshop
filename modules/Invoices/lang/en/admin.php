@@ -11,6 +11,7 @@ return [
     'sent_at' => 'Sent',
     'order' => 'Order',
     'download' => 'Download PDF',
+    'send_short' => 'Send',
     'send' => 'Send to customer',
     'sent' => 'The document has been sent to :email.',
     'send_failed' => 'The document could not be sent',
@@ -48,6 +49,8 @@ return [
     'not_sent' => 'not sent',
     'send_confirm' => 'The document will be emailed to :email.',
     'summary' => '{0} No invoices this month|{1} :count invoice this month for :total|[2,*] :count invoices this month for :total',
+    'summary_mobile' => '{0} No invoices this month|{1} This month :count invoice · :total|[2,*] This month :count invoices · :total',
+    'sort_total' => 'Highest amount',
     'summary_auto' => 'issued automatically',
     'summary_manual' => 'issued manually in the order',
     'tabs' => [

@@ -159,7 +159,7 @@ class CustomerGroupsTest extends ShopTestCase
         $this->assertTrue($other->fresh()->is_default);
 
         $customer = $this->customer();
-        $this->get('/admin/customers/'.$customer->id.'/edit')->assertOk()->assertSee(__('customers::admin.group'));
+        $this->get('/admin/customers/'.$customer->id.'/edit')->assertOk()->assertSee(__('customers::admin.group_short'));
 
         $product = $this->product('Káva', '10.00');
         Livewire::test(GroupPricesRelationManager::class, ['ownerRecord' => $product, 'pageClass' => EditProduct::class])

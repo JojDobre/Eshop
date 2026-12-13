@@ -3,6 +3,8 @@
 return [
     'label' => 'žádost',
     'plural' => 'Vrácení a reklamace',
+    'days_count' => '{1} :count den|[2,4] :count dny|[0,*] :count dní', 'back' => 'Zpět na vrácení',
+    'plural_short' => 'Vrácení', 'types_short' => ['withdrawal' => 'Odstoupení', 'complaint' => 'Reklamace'], 'days_left_short' => '{0} dnes|{1} ještě :count den|[2,4] ještě :count dny|[5,*] ještě :count dní|[-1000000,-1] po lhůtě', 'sort_deadline' => 'Podle lhůty',
     'number' => 'Číslo',
     'type' => 'Typ',
     'status' => 'Stav',
@@ -85,6 +87,7 @@ return [
     'customer_orders' => '{1} :count objednávka|[2,4] :count objednávky|[0,*] :count objednávek',
     'nth_request' => ':count. žádost',
     'flow' => [
+        'step' => 'Krok :current z :total', 'deadline' => 'Lhůta do :date · :days',
         'label' => 'Průběh žádosti',
         'received' => 'Přijatá',
         'in_progress' => 'V řešení',

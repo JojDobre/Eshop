@@ -238,7 +238,11 @@ return [
             'inactive' => 'Vypnutá',
         ],
         'search' => 'Hledat kód nebo e-mail',
-        'summary_valid' => 'platné: :count',
+        'summary_valid' => '{1} :count platná|[2,4] :count platné|[0,*] :count platných',
+        'validity' => 'Platnost', 'validity_summary' => '{0} Do :date|{1} :count měsíc, do :date|[2,4] :count měsíce, do :date|[5,*] :count měsíců, do :date', 'no_expiry_short' => 'Bez omezení', 'note_placeholder' => 'Například výhra v soutěži',
+        'sort_balance' => 'Nejvyšší zůstatek', 'sort_expiry' => 'Nejdříve expirující',
+        'plural_short' => 'Poukázky', 'until' => 'do :date', 'expires_soon' => '{0} Platnost končí dnes|{1} Platnost končí za :count den|[2,4] Platnost končí za :count dny|[5,*] Platnost končí za :count dní', 'summary_balance_mobile' => 'Zůstatek celkem :amount',
+        'detail' => 'Poukázka', 'remaining' => 'Zbývá :balance z :total', 'copy' => 'Kopírovat kód', 'copied' => 'Zkopírováno', 'is_active_help' => 'Vypnutou poukázku nelze použít', 'moves' => ['title' => 'Pohyby', 'used' => 'Použita v objednávce :order', 'refunded' => 'Vrácena z objednávky :order', 'bought' => 'Koupena v objednávce :order', 'created' => 'Vytvořena ručně :date'],
         'summary_balance' => 'nevyčerpaný zůstatek celkem :amount',
         'tabs' => [
             'balance' => 'Se zůstatkem',

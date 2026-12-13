@@ -11,6 +11,7 @@ return [
     'sent_at' => 'Odoslaný',
     'order' => 'Objednávka',
     'download' => 'Stiahnuť PDF',
+    'send_short' => 'Poslať',
     'send' => 'Poslať zákazníkovi',
     'sent' => 'Doklad bol odoslaný na :email.',
     'send_failed' => 'Doklad sa nepodarilo odoslať',
@@ -48,6 +49,8 @@ return [
     'not_sent' => 'neodoslaný',
     'send_confirm' => 'Doklad sa pošle e-mailom na :email.',
     'summary' => '{0} Tento mesiac žiadna faktúra|{1} Tento mesiac :count faktúra za :total|[2,4] Tento mesiac :count faktúry za :total|[5,*] Tento mesiac :count faktúr za :total',
+    'summary_mobile' => '{0} Tento mesiac žiadna faktúra|{1} Tento mesiac :count faktúra · :total|[2,4] Tento mesiac :count faktúry · :total|[5,*] Tento mesiac :count faktúr · :total',
+    'sort_total' => 'Najvyššia suma',
     'summary_auto' => 'vystavujú sa automaticky',
     'summary_manual' => 'vystavujú sa ručne v objednávke',
     'tabs' => [

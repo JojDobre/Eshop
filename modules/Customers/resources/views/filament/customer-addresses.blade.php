@@ -19,7 +19,7 @@
 @endphp
 <div class="admin-order-card">
     <div class="admin-order-address is-first">
-        <span>{{ __('customers::admin.billing_address') }}</span>
+        <span>{{ __('customers::admin.billing_short') }}</span>
         @forelse ($billing as $line)
             {{ $line }}<br>
         @empty
@@ -30,7 +30,7 @@
         @endif
     </div>
     <div class="admin-order-address">
-        <span>{{ __('customers::admin.shipping_address') }}</span>
+        <span>{{ __('customers::admin.shipping_short') }}</span>
         @if ($shipping->isEmpty() || $shipping->all() === $billing->all())
             {{ __('customers::admin.same_as_billing') }}
         @else

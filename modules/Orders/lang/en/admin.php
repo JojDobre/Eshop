@@ -238,7 +238,11 @@ return [
             'inactive' => 'Off',
         ],
         'search' => 'Search code or e-mail',
-        'summary_valid' => 'valid: :count',
+        'summary_valid' => '{1} :count valid|[0,*] :count valid',
+        'validity' => 'Validity', 'validity_summary' => '{0} Until :date|{1} :count month, until :date|[2,*] :count months, until :date', 'no_expiry_short' => 'No limit', 'note_placeholder' => 'For example a contest prize',
+        'sort_balance' => 'Highest balance', 'sort_expiry' => 'Expiring soonest',
+        'plural_short' => 'Vouchers', 'until' => 'until :date', 'expires_soon' => '{0} Expires today|{1} Expires in :count day|[2,*] Expires in :count days', 'summary_balance_mobile' => 'Total balance :amount',
+        'detail' => 'Voucher', 'remaining' => ':balance of :total left', 'copy' => 'Copy code', 'copied' => 'Copied', 'is_active_help' => 'A disabled voucher cannot be used', 'moves' => ['title' => 'Activity', 'used' => 'Used in order :order', 'refunded' => 'Refunded from order :order', 'bought' => 'Bought in order :order', 'created' => 'Created manually :date'],
         'summary_balance' => 'unused balance total :amount',
         'tabs' => [
             'balance' => 'With balance',

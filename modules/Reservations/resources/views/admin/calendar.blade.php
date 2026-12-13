@@ -58,6 +58,13 @@
         @empty
             <p class="admin-agenda-empty">{{ $t('no_bookings_day') }}</p>
         @endforelse
+        @if ($agenda['free'])
+            <a href="{{ $agenda['free']['url'] }}" class="admin-agenda-free">
+                <span class="admin-agenda-time"><strong>{{ $agenda['free']['start']->format('G:i') }}</strong><small>{{ $agenda['free']['end']->format('G:i') }}</small></span>
+                <span class="admin-agenda-free-label">{{ $t('free_slot') }}</span>
+                <span class="admin-agenda-free-add">{{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::Plus) }}{{ $t('add_short') }}</span>
+            </a>
+        @endif
     </div>
 
     <div class="admin-calendar admin-mobile-hidden">

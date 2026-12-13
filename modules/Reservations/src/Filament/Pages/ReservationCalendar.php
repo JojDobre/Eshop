@@ -10,6 +10,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
+use Modules\Reservations\Availability;
 use Modules\Reservations\Filament\ReservationsNav;
 use Modules\Reservations\Filament\Resources\Bookings\BookingResource;
 use Modules\Reservations\Models\Booking;
@@ -126,10 +127,18 @@ class ReservationCalendar extends Page
             $week[] = ['date' => $date, 'has' => $bookings->contains(fn (Booking $b) => $b->starts_at->lt($date->copy()->endOfDay()) && $b->ends_at->gt($date))];
         }
 
+        $items = $bookings->filter(fn (Booking $b) => $b->starts_at->lt($day->copy()->endOfDay()) && $b->ends_at->gt($day))->values();
+        // Riadok „Voľný termín · Pridať“ (F-M-RezKalendar): najbližší voľný termín po poslednej rezervácii dňa.
+        $last = $items->whereNull('product_id')->max('ends_at');
+        $free = app(Availability::class)->nextFreeSlot($day, $last, $this->resource ? (int) $this->resource : null);
+
         return [
             'week' => $week,
             'day' => $day,
-            'items' => $bookings->filter(fn (Booking $b) => $b->starts_at->lt($day->copy()->endOfDay()) && $b->ends_at->gt($day))->values(),
+            'items' => $items,
+            'free' => $free === null ? null : $free + ['url' => BookingResource::getUrl(parameters: [
+                'action' => 'book', 'service' => $free['service'], 'date' => $free['start']->toDateString(), 'time' => $free['start']->format('H:i'),
+            ])],
         ];
     }
 

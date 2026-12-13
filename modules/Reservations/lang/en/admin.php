@@ -42,6 +42,8 @@ return [
     'bookings_count' => '{0} No bookings|{1} :count booking|[2,*] :count bookings',
     'all_day' => 'All day',
     'no_bookings_day' => 'No bookings on this day.',
+    'free_slot' => 'Free slot',
+    'add_short' => 'Add',
     'inactive_f' => 'off',
     'inactive_m' => 'inactive',
     'services_count' => '{0} no services|{1} :count service|[2,*] :count services',

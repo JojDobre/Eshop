@@ -93,6 +93,40 @@ class Availability
     }
 
     /**
+     * Najbližší voľný termín v daný deň (od zadaného času) naprieč aktívnymi službami,
+     * voliteľne len pre jeden zdroj – pre riadok „Voľný termín · Pridať“ v kalendári.
+     *
+     * @return array{start: Carbon, end: Carbon, service: int}|null
+     */
+    public function nextFreeSlot(Carbon $date, ?Carbon $after = null, ?int $resourceId = null): ?array
+    {
+        $best = null;
+
+        foreach (BookingService::query()->active()->get() as $service) {
+            foreach ($this->slots($service, $date) as $time => $resources) {
+                if ($resourceId !== null && ! in_array($resourceId, $resources, true)) {
+                    continue;
+                }
+
+                $start = $date->copy()->setTimeFromTimeString($time);
+
+                if ($after !== null && $start->lt($after)) {
+                    continue;
+                }
+
+                // Termíny služby idú za sebou, prvý vyhovujúci je pre ňu najskorší.
+                if ($best === null || $start->lt($best['start'])) {
+                    $best = ['start' => $start, 'end' => $start->copy()->addMinutes($service->duration_minutes), 'service' => $service->id];
+                }
+
+                break;
+            }
+        }
+
+        return $best;
+    }
+
+    /**
      * Dni s aspoň jedným voľným termínom (na výber dátumu).
      *
      * @return list<string> Y-m-d

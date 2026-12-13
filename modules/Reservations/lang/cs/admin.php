@@ -42,6 +42,8 @@ return [
     'bookings_count' => '{0} Žádná rezervace|{1} :count rezervace|[2,4] :count rezervace|[5,*] :count rezervací',
     'all_day' => 'Celý den',
     'no_bookings_day' => 'Tento den není žádná rezervace.',
+    'free_slot' => 'Volný termín',
+    'add_short' => 'Přidat',
     'inactive_f' => 'vypnutá',
     'inactive_m' => 'neaktivní',
     'services_count' => '{0} žádná služba|{1} :count služba|[2,4] :count služby|[5,*] :count služeb',

@@ -37,6 +37,8 @@ class ListBookings extends ListRecords
         // Z kalendára sa dá rovno otvoriť nová rezervácia (?action=book).
         if (request()->query('action') === 'book') {
             $this->defaultAction = 'book';
+            // Z riadku „Voľný termín“ sa predvyplní služba, deň a čas.
+            $this->defaultActionArguments = array_filter(request()->only(['service', 'date', 'time']), 'is_string');
         }
     }
 
@@ -58,6 +60,7 @@ class ListBookings extends ListRecords
                 ->extraAttributes(['class' => 'admin-icon-tablet'])->tooltip($t('calendar'))->url(ReservationCalendar::getUrl()),
             // Ručná rezervácia (telefonická, osobná) – termín sa vyberá z voľných.
             Action::make('book')->label($t('book'))->icon(Heroicon::OutlinedPlus)
+                ->fillForm(fn (array $arguments): array => ['notify' => true] + array_intersect_key($arguments, array_flip(['service', 'date', 'time'])))
                 ->schema([
                     Select::make('service')->label($t('service'))->required()->live()
                         ->options(fn () => BookingService::query()->active()->get()->mapWithKeys(fn (BookingService $s) => [$s->id => $s->name])->all()),

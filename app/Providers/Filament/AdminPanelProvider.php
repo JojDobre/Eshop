@@ -114,11 +114,11 @@ class AdminPanelProvider extends PanelProvider
 
                 return $actions === [] ? '' : view('filament.hooks.bulk-bar', ['actions' => $actions]);
             })
-            // Rýchly filter vedľa „Filtre“ (F-Clanky „Kategória“, F-Komentare „Článok“), ak ho stránka ponúka.
+            // Rýchly filter a tlačidlá v lište pred triedením (F-Clanky „Kategória“, F-Subory „Zmazať nepoužívané“).
             ->renderHook(TablesRenderHook::TOOLBAR_COLUMN_MANAGER_TRIGGER_BEFORE, function () {
-                $page = Livewire::current();
+                $table = Livewire::current();
 
-                return $page !== null && method_exists($page, 'toolbarFilter') ? view('filament.hooks.toolbar-filter', ['filter' => $page->toolbarFilter()]) : '';
+                return $table instanceof HasTable && ($table->getTable()->isFilterable() || $table->getTable()->hasColumnManager()) ? self::toolbarExtras($table) : '';
             })
             // Triedenie zoznamu tlačidlom vpravo v lište („Najnovšie“), ak ho stránka zoznamu ponúka.
             ->renderHook(TablesRenderHook::TOOLBAR_COLUMN_MANAGER_TRIGGER_BEFORE, function (array $scopes) {
@@ -137,11 +137,15 @@ class AdminPanelProvider extends PanelProvider
                 $page = collect($scopes)->first(fn (string $scope) => in_array(HasListSort::class, class_uses_recursive($scope), true));
                 $table = Livewire::current();
 
-                if (! $page || ! $table instanceof HasTable || $table->getTable()->isFilterable() || $table->getTable()->hasColumnManager()) {
+                if (! $table instanceof HasTable || $table->getTable()->isFilterable() || $table->getTable()->hasColumnManager()) {
                     return '';
                 }
 
-                return view('filament.hooks.list-sort', [
+                if (! $page) {
+                    return self::toolbarExtras($table);
+                }
+
+                return self::toolbarExtras($table).view('filament.hooks.list-sort', [
                     'sorts' => $page::listSorts(),
                     'reorderLabel' => $table->getTable()->isReorderable() && method_exists($table, 'reorderLabel') ? $table->reorderLabel() : null,
                 ]);
@@ -267,5 +271,17 @@ class AdminPanelProvider extends PanelProvider
         } catch (Throwable) {
             return null;
         }
+    }
+
+    /** Rýchly filter (toolbarFilter) a tlačidlá (tableToolbarActions) stránky do lišty tabuľky. */
+    private static function toolbarExtras(object $page): string
+    {
+        $html = method_exists($page, 'toolbarFilter') ? view('filament.hooks.toolbar-filter', ['filter' => $page->toolbarFilter()])->render() : '';
+
+        if (method_exists($page, 'tableToolbarActions')) {
+            $html .= '<div class="admin-toolbar-actions">'.collect($page->tableToolbarActions())->map(fn ($action) => $action->toHtml())->implode('').'</div>';
+        }
+
+        return $html;
     }
 }

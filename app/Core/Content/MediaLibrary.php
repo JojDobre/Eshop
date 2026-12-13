@@ -115,6 +115,30 @@ class MediaLibrary
     }
 
     /**
+     * Zmaže nepoužívané súbory knižnice (zo zadaných, inak zo všetkých); používané ponechá.
+     *
+     * @param  iterable<MediaFile>|null  $files
+     * @return array{deleted: int, skipped: int}
+     */
+    public function deleteUnused(?iterable $files = null): array
+    {
+        $deleted = $skipped = 0;
+
+        foreach ($files ?? MediaFile::query()->lazyById() as $file) {
+            if ($this->isUsed($file)) {
+                $skipped++;
+
+                continue;
+            }
+
+            $file->delete();
+            $deleted++;
+        }
+
+        return ['deleted' => $deleted, 'skipped' => $skipped];
+    }
+
+    /**
      * Kde sa súbor používa: tabuľka a počet záznamov (napr. ['products' => 2, 'pages' => 1]).
      *
      * @return array<string, int>

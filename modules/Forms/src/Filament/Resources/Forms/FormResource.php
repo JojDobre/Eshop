@@ -72,7 +72,8 @@ class FormResource extends Resource
         $t = fn (string $key) => __('forms::admin.'.$key);
 
         return $schema->columns(3)->components([
-            Section::make($t('fields'))->description($t('fields_help'))->columnSpan(2)->schema([
+            View::make('forms::filament.mobile-tabs')->columnSpanFull(),
+            Section::make($t('fields'))->description($t('fields_help'))->columnSpan(2)->extraAttributes(['class' => 'admin-form-tab-fields'])->schema([
                 TextInput::make('name')->label($t('form_name'))->required()->maxLength(160),
                 Repeater::make('fields')->hiddenLabel()
                     ->schema([
@@ -97,13 +98,13 @@ class FormResource extends Resource
                     ->defaultItems(1),
             ]),
             Grid::make(1)->columnSpan(1)->schema([
-                Section::make($t('settings'))->description($t('settings_help'))->schema([
+                Section::make($t('settings'))->description($t('settings_help'))->extraAttributes(['class' => 'admin-form-tab-settings'])->schema([
                     Toggle::make('is_active')->label($t('is_active'))->helperText($t('is_active_help'))->default(true),
                     TextInput::make('recipient')->label($t('recipient'))->helperText($t('recipient_help'))->email()->maxLength(255),
                     TextInput::make('submit_label')->label($t('submit_label'))->placeholder(__('forms::shop.submit'))->maxLength(60)->live(onBlur: true),
                     Textarea::make('success_message')->label($t('success_message'))->placeholder(__('forms::shop.sent'))->rows(3)->maxLength(500),
                 ]),
-                Section::make($t('preview'))->description($t('preview_help'))->schema([
+                Section::make($t('preview'))->description($t('preview_help'))->extraAttributes(['class' => 'admin-form-tab-preview'])->schema([
                     View::make('forms::filament.preview')->viewData(fn (Get $get) => [
                         'fields' => Form::normalizeFields((array) $get('fields')),
                         'submit' => filled($get('submit_label')) ? $get('submit_label') : __('forms::shop.submit'),

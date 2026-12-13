@@ -9,6 +9,7 @@ return [
     'plural' => 'Forms',
     'name' => 'Name',
     'fields' => 'Form fields',
+    'tab_fields' => 'Fields',
     'field_label' => 'Label',
     'field_type' => 'Type',
     'field_width' => 'Width',

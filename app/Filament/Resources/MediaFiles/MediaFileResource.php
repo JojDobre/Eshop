@@ -115,18 +115,24 @@ class MediaFileResource extends Resource
                 BulkAction::make('deleteUnused')->label($t('delete_unused'))->icon(Heroicon::OutlinedTrash)->color('danger')->outlined()
                     ->requiresConfirmation()
                     ->action(function (Collection $records) use ($t): void {
-                        $library = app(MediaLibrary::class);
-                        [$used, $unused] = $records->partition(fn (MediaFile $file) => $library->isUsed($file));
-                        $unused->each->delete();
-
-                        Notification::make()->success()
-                            ->title($t('deleted', ['count' => $unused->count()]))
-                            ->body($used->isNotEmpty() ? $t('skipped_in_use', ['count' => $used->count()]) : null)
-                            ->send();
+                        self::notifyDeleted(app(MediaLibrary::class)->deleteUnused($records));
                     })
                     ->deselectRecordsAfterCompletion(),
             ])
             ->defaultSort('created_at', 'desc');
+    }
+
+    /**
+     * Oznámenie po hromadnom zmazaní nepoužívaných súborov.
+     *
+     * @param  array{deleted: int, skipped: int}  $result
+     */
+    public static function notifyDeleted(array $result): void
+    {
+        Notification::make()->success()
+            ->title(__('admin.media.deleted', ['count' => $result['deleted']]))
+            ->body($result['skipped'] > 0 ? __('admin.media.skipped_in_use', ['count' => $result['skipped']]) : null)
+            ->send();
     }
 
     /** Zmazanie súboru: používaný súbor (produkt, stránka, šablóna…) sa nedá zmazať – obchod by prišiel o obrázok. */

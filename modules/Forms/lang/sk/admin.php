@@ -9,6 +9,7 @@ return [
     'plural' => 'Formuláre',
     'name' => 'Názov',
     'fields' => 'Polia formulára',
+    'tab_fields' => 'Polia',
     'field_label' => 'Popisok',
     'field_type' => 'Typ',
     'field_width' => 'Šírka',

@@ -14,10 +14,19 @@
         <div class="admin-report-side">
             <x-filament::section :heading="$t('estimate_heading')" class="admin-translate-estimate">
                 @if ($estimate)
-                    <p class="admin-big-number">{{ number_format($estimate['characters'], 0, ',', ' ') }} <small>{{ $t('characters_unit') }}</small></p>
-                    <p class="admin-muted-text">{{ $t('estimate_records', ['records' => $estimate['records'], 'locale' => $locales->label($data['locale'] ?? '')]) }}</p>
+                    {{-- Mobil (F-M-Preklad): jeden riadok „Odhad · N znakov“ s pásom čerpania limitu. --}}
+                    @php $remainingChars = $this->remaining(); @endphp
+                    <div class="admin-translate-estimate-line admin-mobile-only">
+                        <div><span>{{ $t('estimate_heading') }}</span><strong>{{ number_format($estimate['characters'], 0, ',', ' ') }} {{ $t('characters_unit') }}</strong></div>
+                        @if ($remainingChars !== null)
+                            <span class="admin-translate-bar"><i style="width: {{ $remainingChars > 0 ? min(100, round($estimate['characters'] / $remainingChars * 100)) : 100 }}%"></i></span>
+                            <small>{{ $t('remaining', ['remaining' => number_format($remainingChars, 0, ',', ' ')]) }}</small>
+                        @endif
+                    </div>
+                    <p class="admin-big-number admin-mobile-hidden">{{ number_format($estimate['characters'], 0, ',', ' ') }} <small>{{ $t('characters_unit') }}</small></p>
+                    <p class="admin-muted-text admin-mobile-hidden">{{ $t('estimate_records', ['records' => $estimate['records'], 'locale' => $locales->label($data['locale'] ?? '')]) }}</p>
                     @if (($remaining = $this->remaining()) !== null)
-                        <p class="admin-muted-text">{{ $t('remaining', ['remaining' => number_format($remaining, 0, ',', ' ')]) }}</p>
+                        <p class="admin-muted-text admin-mobile-hidden">{{ $t('remaining', ['remaining' => number_format($remaining, 0, ',', ' ')]) }}</p>
                     @endif
                 @else
                     <p class="admin-muted-text">{{ $t('start_confirm_unknown') }}</p>

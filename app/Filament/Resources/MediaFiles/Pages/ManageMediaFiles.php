@@ -91,6 +91,28 @@ class ManageMediaFiles extends ManageRecords
         ];
     }
 
+    /** „Zmazať nepoužívané“ v lište vedľa triedenia (F-Subory): zmaže všetky súbory, ktoré sa nikde nepoužívajú. */
+    public function deleteAllUnusedAction(): Action
+    {
+        return Action::make('deleteAllUnused')->label(__('admin.media.delete_unused'))->icon(Heroicon::OutlinedTrash)
+            ->color('danger')->outlined()->size('sm')
+            ->extraAttributes(['class' => 'admin-mobile-hidden'])
+            ->requiresConfirmation()->modalDescription(__('admin.media.delete_unused_help'))
+            ->action(fn () => MediaFileResource::notifyDeleted(app(MediaLibrary::class)->deleteUnused()));
+    }
+
+    /** Tlačidlá v lište tabuľky (pred triedením). */
+    public function tableToolbarActions(): array
+    {
+        return [$this->deleteAllUnusedAction];
+    }
+
+    /** Dlaždica „Nahrajte súbory“ ako prvá v mriežke (F-Subory). */
+    public function tableToolbarAfter(): \Illuminate\Contracts\View\View
+    {
+        return view('filament.media-upload-tile');
+    }
+
     protected function getHeaderActions(): array
     {
         $t = fn (string $key, array $replace = []) => __('admin.media.'.$key, $replace);

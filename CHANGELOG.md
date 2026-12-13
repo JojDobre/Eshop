@@ -1,5 +1,43 @@
 # Prehľad zmien
 
+## 1.19.7 – Katalóg, objednávky a zákazníci podľa finálneho návrhu
+
+- **Nástenka** podľa návrhu na počítači, tablete aj telefóne, s počítadlom návštev a ponukou „Viac“.
+- **Produkty:** nový zoznam na počítači, tablete aj telefóne. Detail produktu má nové rozloženie.
+- **Katalóg:** štítky, stavy dostupnosti, parametre, výrobcovia, sklady, typy produktov, kategórie,
+  hodnotenia a doplnky sú podľa návrhu:
+  - poradie sa mení ťahaním za úchyt;
+  - jazykové verzie a menej časté nastavenia sú v zbalených riadkoch;
+  - možnosti parametrov sú čipy;
+  - na telefóne sú riadky s dlaždicami a úprava v spodnom paneli.
+- **Zásoby a šarže** a **detail kategórie** podľa návrhu.
+- **Objednávky:** nový zoznam aj detail. Na telefóne je kompaktný priebeh a plávajúci ďalší krok.
+- **Kupóny:**
+  - náhľad kupónu ako lístok;
+  - tlačidlo Vygenerovať kód;
+  - zľava sa zadáva prepínačom a hodnotou;
+  - platnosť a podmienky sú v zbalených riadkoch;
+  - kupón, ktorému dochádzajú použitia, má upozornenie.
+- **Zákazníci:**
+  - zoznam s avatarmi a skupinami, triedenie;
+  - menu Nastavenia so skupinami zákazníkov a exportom;
+  - v detaile pod skupinou jej zľava;
+  - na telefóne v detaile Zavolať a Napísať a plávajúce Uložiť.
+- **Skupiny zákazníkov:** nový formulár a zoznam. V bočnom menu nie sú, otvárajú sa zo zákazníkov.
+- **Darčekové poukážky:**
+  - pri vytváraní sa dá nastaviť platnosť, aj bez obmedzenia;
+  - upozornenie, keď platnosť končí do 30 dní;
+  - nový detail s kódom, pohybmi a opätovným odoslaním;
+  - triedenie.
+- **Doklady:** na tablete iba doklad a suma, na telefóne riadky so sumou vpravo, triedenie.
+- **Vrátenia a reklamácie:**
+  - krátke názvy typov;
+  - lehota „ešte N dní“ a triedenie podľa lehoty;
+  - na telefóne každá žiadosť ako samostatná karta;
+  - v detaile na telefóne kompaktný priebeh s lehotou a plávajúce Uznať.
+- **Telefón:** v hlavičke zoznamov je prehľad nad krátkym nadpisom a okrúhle ikony. Vyhľadávanie je nad
+  štítkami a filter je ikona pred nimi.
+
 ## 1.19.6 – Administrácia zladená s návrhom
 
 - **Tabuľky:** spoločná lišta s Filtrami a triedením, nové stránkovanie, ikony upozornení, štítky stavov

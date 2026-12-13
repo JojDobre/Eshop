@@ -1,5 +1,23 @@
 # Prehľad zmien
 
+## 1.19.11 – Zvyšné funkcie z finálneho návrhu
+
+- **Rýchle filtre v lište:** Články majú „Kategória“, Komentáre „Článok“ a Odoslané formuláre
+  „Všetky formuláre“ priamo vedľa vyhľadávania.
+- **Reklamácie a vrátenia:** riešenie a odpoveď zákazníkovi sa vyberajú priamo v karte Riešenie,
+  tlačidlá Uznať a Zamietnuť ich predvyplnia. Priebeh má riadky interných poznámok s autorom
+  (doterajšia poznámka sa presunie do priebehu). Zákazník môže k reklamácii priložiť až 5 fotiek,
+  ktoré vidí iba administrácia.
+- **Darčekové poukážky:** detail ukazuje, kedy bola poukážka odoslaná, alebo že ešte nebola;
+  nepoužitú poukážku možno odstrániť.
+- **Účtovné exporty:** karta „Naposledy stiahnuté“ s opätovným stiahnutím exportu.
+- **Kalendár na telefóne:** riadok „Voľný termín · Pridať“ s predvyplnenou rezerváciou.
+- **Knižnica súborov:** dlaždica „Nahrajte súbory“ v mriežke a „Zmazať nepoužívané“ v lište.
+- **Kategórie blogu:** odkaz „Zobraziť články“ a preklady názvu s „Preložiť automaticky“.
+- **Telefón:** detail formulára má záložky Polia / Nastavenia / Náhľad, odhad hromadného
+  prekladu je jeden riadok s pásom čerpania limitu.
+- Komentáre na telefóne: „Schváliť všetky“; kupón ukazuje počet použití s odkazom na objednávky.
+
 ## 1.19.10 – Rezervácie a nastavenia podľa finálneho návrhu
 
 - **Rezervácie:** zoznam je zoradený od najbližšej rezervácie. Na telefóne má riadok deň a dátum

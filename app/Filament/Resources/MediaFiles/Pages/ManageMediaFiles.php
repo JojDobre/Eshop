@@ -5,6 +5,7 @@ namespace App\Filament\Resources\MediaFiles\Pages;
 use App\Core\Content\MediaLibrary;
 use App\Filament\Concerns\HasSidePanel;
 use App\Filament\Resources\MediaFiles\MediaFileResource;
+use App\Filament\Tables\HasListSort;
 use App\Models\MediaFile;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -19,6 +20,19 @@ use Illuminate\Support\Number;
 
 class ManageMediaFiles extends ManageRecords
 {
+    use HasListSort;
+
+    /** Triedenie knižnice (F-Subory). */
+    public static function listSorts(): array
+    {
+        return [
+            'newest' => ['label' => __('admin.list.sort.newest'), 'column' => 'created_at', 'direction' => 'desc'],
+            'oldest' => ['label' => __('admin.list.sort.oldest'), 'column' => 'created_at', 'direction' => 'asc'],
+            'name' => ['label' => __('admin.list.sort.name'), 'column' => 'name', 'direction' => 'asc'],
+            'largest' => ['label' => __('admin.list.sort.largest'), 'column' => 'size', 'direction' => 'desc'],
+        ];
+    }
+
     use HasSidePanel;
 
     protected static string $resource = MediaFileResource::class;

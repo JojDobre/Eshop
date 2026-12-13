@@ -51,6 +51,7 @@ return [
     'statuses' => ['pending' => 'Awaiting payment', 'confirmed' => 'Confirmed', 'cancelled' => 'Cancelled', 'completed' => 'Completed'],
     'days' => [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'],
     'services' => [
+        'heading_short' => 'Services',
         'subheading' => 'Services customers can book. Drag to change the order.',
         'label' => 'service',
         'plural' => 'Bookable services',
@@ -73,6 +74,7 @@ return [
         'is_active' => 'Active',
     ],
     'resources' => [
+        'heading_short' => 'Staff',
         'subheading' => 'Who or what can be booked, and when.',
         'label' => 'staff member / room',
         'plural' => 'Staff and rooms',

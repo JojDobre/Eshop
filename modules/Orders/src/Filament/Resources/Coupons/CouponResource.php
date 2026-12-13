@@ -19,6 +19,7 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
@@ -32,6 +33,7 @@ use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Modules\Orders\CouponType;
 use Modules\Orders\Filament\Resources\Coupons\Pages\ManageCoupons;
+use Modules\Orders\Filament\Resources\Orders\OrderResource;
 use Modules\Orders\Models\Coupon;
 use UnitEnum;
 
@@ -75,6 +77,11 @@ class CouponResource extends Resource
         $currency = app(CurrencyContext::class)->current();
 
         return $schema->components([
+            // Koľkokrát bol kupón použitý a odkaz na tieto objednávky (F-M-Kupony, úprava).
+            Text::make(fn (?Coupon $record) => new HtmlString(e(__('orders::admin.coupons.used_times', ['count' => $record?->used_count ?? 0]))
+                .' · <a class="admin-link" href="'.e(OrderResource::getUrl('index', ['filters' => ['coupon_code' => ['value' => $record?->code]]])).'">'.e(__('orders::admin.coupons.orders_link')).'</a>'))
+                ->visible(fn (?Coupon $record) => ($record?->used_count ?? 0) > 0)
+                ->columnSpanFull(),
             // Náhľad kupónu nad formulárom (F-Kupony): kód a zhrnutie zľavy.
             View::make('orders::filament.coupon-preview')
                 ->viewData(fn (Get $get) => self::previewData($get)),

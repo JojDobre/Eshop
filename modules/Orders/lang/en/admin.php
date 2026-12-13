@@ -106,6 +106,8 @@ return [
     ],
 
     'coupons' => [
+        'used_times' => 'Used :count times',
+        'orders_link' => 'Orders',
         'coupon' => 'Coupon',
         'over' => 'over :amount',
         'first_order_short' => '1st order',

@@ -95,6 +95,20 @@ class DataExport extends Page implements HasSchemas
         return $definition ? collect(($definition->columns)())->map(fn ($column) => $column[0])->all() : [];
     }
 
+    /** Ikona druhu exportu na dlaždici. */
+    private static function entityIcon(string $key): Heroicon
+    {
+        return match ($key) {
+            'orders' => Heroicon::OutlinedShoppingBag,
+            'products' => Heroicon::OutlinedCube,
+            'stock' => Heroicon::OutlinedArchiveBox,
+            'customers' => Heroicon::OutlinedUsers,
+            'invoices' => Heroicon::OutlinedDocumentText,
+            'reservations' => Heroicon::OutlinedCalendarDays,
+            default => Heroicon::OutlinedTableCells,
+        };
+    }
+
     /** Na tablete a telefóne kratší podnadpis „CSV alebo Excel“ (F-T-ExportDat). */
     public function getSubheading(): string|Htmlable|null
     {
@@ -126,7 +140,9 @@ class DataExport extends Page implements HasSchemas
             Group::make()->columnSpan(2)->schema([
                 Section::make($t('what'))->schema([
                     Radio::make('entity')->hiddenLabel()->required()->live()
-                        ->options($definitions->map(fn ($definition) => ($definition->label)())->all())
+                        // Dlaždica s ikonou nad názvom (F-ExportDat).
+                        ->options($definitions->mapWithKeys(fn ($definition, $key) => [$key => new HtmlString('<span class="admin-tile-icon">'
+                            .\Filament\Support\generate_icon_html(self::entityIcon($key))?->toHtml().'</span>'.e(($definition->label)()))])->all())
                         ->descriptions($definitions->mapWithKeys(fn ($definition, $key) => [$key => trans_choice('transfer::admin.export.records', $count = $this->recordCount($key), ['count' => Number::format($count)])])->all())
                         ->extraAttributes(['class' => 'admin-choice-cards is-tiles'])
                         ->afterStateUpdated(fn ($state, Set $set) => $set('columns', array_keys($this->columns($state)))),

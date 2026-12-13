@@ -1700,6 +1700,7 @@ return [
         'columns' => 'Zobrazené stĺpce',
         'sort' => [
             'by_column' => 'Podľa stĺpca',
+            'largest' => 'Najväčšie',
             'newest' => 'Najnovšie',
             'oldest' => 'Najstaršie',
             'name' => 'Názov A – Z',

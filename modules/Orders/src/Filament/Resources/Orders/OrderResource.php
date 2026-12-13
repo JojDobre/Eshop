@@ -35,6 +35,7 @@ use Modules\Orders\Filament\Resources\Orders\Pages\ListOrders;
 use Modules\Orders\Filament\Resources\Orders\Pages\ViewOrder;
 use Modules\Orders\Filament\ShipmentActions;
 use Modules\Orders\Filament\Widgets\OrdersToProcess;
+use Modules\Orders\Models\Coupon;
 use Modules\Orders\Models\DownloadLink;
 use Modules\Orders\Models\Order;
 use Modules\Orders\OrderStatus;
@@ -158,6 +159,9 @@ class OrderResource extends Resource
             ->filters([
                 SelectFilter::make('status')->label($t('status'))->options(OrderStatus::class)->multiple(),
                 SelectFilter::make('payment_status')->label($t('payment_status'))->options(PaymentStatus::class),
+                // Objednávky s kupónom – odkaz „Objednávky“ pri kupóne (F-M-Kupony).
+                SelectFilter::make('coupon_code')->label(__('orders::admin.coupons.coupon'))
+                    ->options(fn () => Coupon::query()->orderBy('code')->pluck('code', 'code')->all()),
             ])
             ->recordUrl(fn (Order $record) => static::getUrl('view', ['record' => $record]))
             // Na mobile je každá objednávka samostatná karta.

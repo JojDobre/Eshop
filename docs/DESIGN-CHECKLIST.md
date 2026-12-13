@@ -123,7 +123,7 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Objednávka (detail) | Doklady a vrátenia | Záložky s dokladmi a reklamáciami pod kartami (nie sú v návrhu). |
 | Kupóny | Interný popis | Na tablete a mobile ostáva v paneli (návrh ho tam neukazuje), aby sa dal upraviť. |
 | Kupóny | Triedenie | Okrem „Najnovšie“ aj Najstaršie. |
-| Kupóny | Použitý N-krát · Objednávky (mobil, úprava) | Zatiaľ nie je – zoznam objednávok nemá filter podľa kupónu. |
+| Kupóny | Použitý N-krát · Objednávky (úprava) | Hotové – v paneli kupónu nad lístkom; odkaz otvorí objednávky s filtrom Kupón. |
 | Skupiny zákazníkov | Stĺpec Ceny (s DPH / bez DPH) | Na PC ako v návrhu, na tablete skrytý. |
 | Zákazníci | Výber stĺpcov | Ikona v lište na PC (na tablete a mobile skrytá). |
 | Zákazníci | Triedenie | Najnovší, Najstarší, Najviac minuli, Podľa mena. |
@@ -144,7 +144,7 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Vrátenie (detail) | Priebeh s poznámkami | Zatiaľ nie je – interná poznámka je jedna (Upraviť poznámku), nie riadky priebehu s poľom „Pridať“. |
 | Vrátenie (detail) | Fotky od zákazníka | Zatiaľ nie je – formulár žiadosti neprijíma prílohy. |
 | Vrátenie (detail) | Ďalšie akcie | Začať riešiť, Zmeniť stav, Protokol, Dobropis; na mobile aj Zamietnuť. |
-| Stránky | Zoskupenie na mobile | Zatiaľ nie je – mobil zobrazuje jeden zoznam bez skupín „V päte“ a „Ostatné“. |
+| Stránky | Zoskupenie na mobile | Nadpisy „V päte“ a „Ostatné“ nad prvou stránkou skupiny; skupiny sú v jednej karte, nie v samostatných. |
 | Stránky, Články | Prepínač jazyka | Tlačidlo jazyka v hlavičke detailu (návrh ho nemá na všetkých šírkach). |
 | Články | Nastavenia | Tlačidlo nastavení blogu v hlavičke (na tablete a mobile skryté). |
 | Články | Filter kategórie v lište | Zatiaľ nie je – kategória sa vyberá vo Filtroch. |
@@ -152,21 +152,21 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Kategórie blogu | Preklady názvu priamo v paneli | Preklady sú v zbalenej sekcii „Preklady“; tlačidlo „Preložiť automaticky“ zatiaľ nie je. |
 | Kategórie blogu | Počet článkov v paneli | Štítok „N článkov“; odkaz „Zobraziť články“ zatiaľ nie je. |
 | Komentáre | Filter článku v lište | Zatiaľ nie je – článok sa vyberá vo Filtroch. |
-| Komentáre | „Schváliť všetky“ (mobil) | Zatiaľ nie je – hromadné schválenie je na PC a tablete cez výber riadkov. |
+| Komentáre | „Schváliť všetky“ (mobil) | Hotové – tlačidlo v hlavičke na telefóne (s potvrdením); na PC a tablete výber riadkov. |
 | Ponuky | Nápoveda „Poradie a vnorenie zmeníte potiahnutím“ | Namiesto nej tlačidlo zoradenia v lište tabuľky; Náhľad v obchode je v hlavičke (na mobile skrytý). |
 | Ponuky | Riadok „Pridať položku“ (mobil) | Pridáva sa tlačidlom + v hlavičke. |
 | Uložené sekcie | Prepínač jazyka a Ďalšie akcie (mobil) | Ostávajú v hlavičke; Uložiť zmeny pláva dole. |
 | Súbory | Dlaždica „Nahrajte súbory“ a „Zmazať nepoužívané“ | Zatiaľ nie je – nahráva sa tlačidlom v hlavičke, maže sa po jednom alebo hromadne. |
-| Súbory | Triedenie | Zatiaľ nie je. |
+| Súbory | Triedenie | Hotové – Najnovšie, Najstaršie, Názov, Najväčšie. |
 | Formuláre | Rada „Ako formulár zobraziť v obchode“ | Na PC pod zoznamom; na tablete a mobile skrytá. |
 | Formulár (detail) | Záložky Polia / Nastavenia / Náhľad (mobil) | Zatiaľ nie je – sekcie sú pod sebou. |
-| Odoslané formuláre | Filter formulára v lište a „Označiť všetky ako prečítané“ | Zatiaľ nie je – formulár sa vyberá vo Filtroch. |
+| Odoslané formuláre | Filter formulára v lište | Formulár sa vyberá vo Filtroch; „Označiť všetky ako prečítané“ je v hlavičke. |
 | Newsletter | Odoslať všetkých do služby | Tlačidlo sa ukáže až po prepojení služby. |
 | Presmerovania | Triedenie | Najpoužívanejšie, Najnovšie, Najstaršie. |
 | Šablóny | Demo obsah, „Skontrolovať“ a ďalšie akcie | Na tablete a mobile ikona alebo v ponuke „…“; aktivácia na mobile v ponuke. |
 | Účtovné exporty | História „Naposledy stiahnuté“ | Zatiaľ nie je. |
 | Evidencia obalov | Riadok „Ostatné“ a formulár obalov zásielok | Riadok Ostatné zatiaľ nie je; formulár obalov ostáva aj na mobile. |
-| Export dát | Ikony na dlaždiciach „Čo exportovať“ | Zatiaľ nie sú – dlaždice majú názov a počet. |
+| Export dát | Ikony na dlaždiciach „Čo exportovať“ | Hotové. |
 | Export dát | Formáty JSON a XML, oddeľovač, kódovanie, výber stĺpcov | Ponechané navyše; ZIP faktúr je na mobile skrytý. |
 | Import dát | Priebeh importu s percentami na mobile | Kroky sprievodcu zostávajú ako na PC. |
 | Hromadný preklad | Odhad na mobile ako jeden riadok s pruhom | Zatiaľ karta Odhad; Priebeh sa na mobile ukáže iba počas prekladu. |
@@ -181,7 +181,7 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Rezervácie | Aktívny filter „Iba nadchádzajúce“ | Ponechaný ako lišta filtrov; zoznam je zoradený od najbližšej rezervácie. |
 | Kalendár (mobil) | Riadok „Voľný termín · Pridať“ medzi rezerváciami | Zatiaľ nie je; denný prehľad ukazuje iba rezervácie. |
 | Kalendár (mobil) | Zobrazenie Deň / Týždeň / Mesiac | Na mobile denný prehľad s pásom týždňa; mriežka ostáva na tablete a PC. |
-| Služby, zdroje (mobil) | Krátke nadpisy „Služby“ a „Zamestnanci“ | Zatiaľ plné nadpisy. |
+| Služby, zdroje (mobil) | Krátke nadpisy „Služby“ a „Zamestnanci“ | Hotové. |
 | Voľno | Mesačný kalendár pod zoznamom | Ponechaný navyše aj na mobile. |
 | Nastavenia (tablet) | Záložky namiesto podmenu | Podmenu je na tablete výber nad formulárom (ako na mobile). |
 | Nastavenia | Funkcie obchodu v hlavičke rozcestníka | Na mobile ikona. |

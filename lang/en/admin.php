@@ -1700,6 +1700,7 @@ return [
         'columns' => 'Visible columns',
         'sort' => [
             'by_column' => 'By column',
+            'largest' => 'Largest',
             'newest' => 'Newest',
             'oldest' => 'Oldest',
             'name' => 'Name A – Z',

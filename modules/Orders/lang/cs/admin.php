@@ -106,6 +106,8 @@ return [
     ],
 
     'coupons' => [
+        'used_times' => 'Použit :count×',
+        'orders_link' => 'Objednávky',
         'coupon' => 'Kupón',
         'over' => 'nad :amount',
         'first_order_short' => '1. nákup',

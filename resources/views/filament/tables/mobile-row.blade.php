@@ -7,7 +7,10 @@
     $badge = filled($row['badge'] ?? null) ? (is_array($row['badge']) ? $row['badge'] : ['text' => $row['badge'], 'tone' => 'gray']) : null;
     $amount = filled($row['amount'] ?? null) ? (is_array($row['amount']) ? $row['amount'] : ['text' => $row['amount'], 'tone' => null]) : null;
 @endphp
-<span class="admin-mrow">
+<span @class(['admin-mrow', 'has-group' => filled($row['group'] ?? null)])>
+    @if (filled($row['group'] ?? null))
+        <span class="admin-mrow-group">{{ $row['group'] }}</span>
+    @endif
     <span @class(['admin-mrow-tile', 'is-date' => filled($tile['date'] ?? null)]) style="background: {{ $tile['bg'] ?? 'transparent' }}; color: {{ $tile['fg'] ?? '#ffffff' }}">
         @if (filled($tile['date'] ?? null))
             {{-- Dátum ako v kalendári: deň v týždni a číslo dňa (F-M-Rezervacie). --}}

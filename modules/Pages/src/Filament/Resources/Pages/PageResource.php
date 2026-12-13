@@ -215,6 +215,7 @@ class PageResource extends Resource
                         $record->show_in_footer ? __('pages::admin.footer_as', ['position' => $record->position]) : $t('not_in_footer'),
                     ])->filter()->implode(' · '),
                     warnings: fn (Page $record) => self::warnings($record),
+                    group: fn (Page $record) => self::groupStart($record),
                 ),
             ])
             ->searchPlaceholder($t('search'))
@@ -238,5 +239,23 @@ class PageResource extends Resource
             'create' => CreatePage::route('/create'),
             'edit' => EditPage::route('/{record}/edit'),
         ];
+    }
+
+    /** @var array{0: ?int, 1: ?int}|null prvá stránka v päte a prvá ostatná (podľa predvoleného poradia) */
+    private static ?array $groupStarts = null;
+
+    /** Nadpis skupiny nad prvou stránkou v päte a prvou ostatnou (telefón, F-M-Stranky). */
+    private static function groupStart(Page $record): ?string
+    {
+        self::$groupStarts ??= [
+            Page::query()->where('show_in_footer', true)->orderBy('position')->orderBy('id')->value('id'),
+            Page::query()->where('show_in_footer', false)->orderBy('position')->orderBy('id')->value('id'),
+        ];
+
+        return match ($record->getKey()) {
+            self::$groupStarts[0] => __('pages::admin.group_footer'),
+            self::$groupStarts[1] => __('pages::admin.group_other'),
+            default => null,
+        };
     }
 }

@@ -51,6 +51,7 @@ return [
     'statuses' => ['pending' => 'Čeká na platbu', 'confirmed' => 'Potvrzená', 'cancelled' => 'Zrušená', 'completed' => 'Vyřízená'],
     'days' => [1 => 'Pondělí', 2 => 'Úterý', 3 => 'Středa', 4 => 'Čtvrtek', 5 => 'Pátek', 6 => 'Sobota', 7 => 'Neděle'],
     'services' => [
+        'heading_short' => 'Služby',
         'subheading' => 'Služby, které si zákazníci mohou rezervovat. Pořadí změníte přetažením.',
         'label' => 'služba',
         'plural' => 'Rezervovatelné služby',
@@ -73,6 +74,7 @@ return [
         'is_active' => 'Aktivní',
     ],
     'resources' => [
+        'heading_short' => 'Zaměstnanci',
         'subheading' => 'Kdo nebo co se dá rezervovat a kdy.',
         'label' => 'zaměstnanec / místnost',
         'plural' => 'Zaměstnanci a místnosti',

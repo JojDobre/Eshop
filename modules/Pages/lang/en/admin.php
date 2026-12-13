@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'group_footer' => 'In footer',
+    'group_other' => 'Other',
     'label' => 'Page',
     'plural' => 'Pages',
     'name' => 'Title',

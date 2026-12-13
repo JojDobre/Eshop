@@ -1700,6 +1700,7 @@ return [
         'columns' => 'Zobrazené sloupce',
         'sort' => [
             'by_column' => 'Podle sloupce',
+            'largest' => 'Největší',
             'newest' => 'Nejnovější',
             'oldest' => 'Nejstarší',
             'name' => 'Název A – Z',

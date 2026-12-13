@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'group_footer' => 'V patičce',
+    'group_other' => 'Ostatní',
     'label' => 'Stránka',
     'plural' => 'Stránky',
     'name' => 'Název',

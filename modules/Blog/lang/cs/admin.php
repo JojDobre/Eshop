@@ -39,6 +39,8 @@ return [
     'comment_author' => 'Autor',
     'approved' => 'Schválený',
     'date' => 'Datum',
+    'approve_all' => 'Schválit vše',
+    'approved_count' => '{1} Schválen :count komentář|[2,4] Schváleny :count komentáře|[5,*] Schváleno :count komentářů',
     'approve' => 'Schválit',
     'hide' => 'Skrýt',
     'related_posts' => 'Související články',

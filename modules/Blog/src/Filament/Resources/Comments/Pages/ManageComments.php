@@ -3,8 +3,11 @@
 namespace Modules\Blog\Filament\Resources\Comments\Pages;
 
 use App\Filament\Settings\SettingsLinkAction;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
@@ -18,7 +21,20 @@ class ManageComments extends ManageRecords
 
     protected function getHeaderActions(): array
     {
-        return [SettingsLinkAction::make(ManageBlogSettings::class, __('blog::admin.settings_title'))];
+        return [
+            SettingsLinkAction::make(ManageBlogSettings::class, __('blog::admin.settings_title')),
+            // Telefón (F-M-Komentare): schváliť všetky čakajúce naraz (na PC a tablete cez výber riadkov).
+            Action::make('approveAll')->label(__('blog::admin.approve_all'))
+                ->icon(Heroicon::OutlinedCheck)->color('success')
+                ->extraAttributes(['class' => 'admin-mobile-only'])
+                ->visible(fn (): bool => PostComment::query()->where('is_approved', false)->exists())
+                ->requiresConfirmation()
+                ->action(function (): void {
+                    $count = PostComment::query()->where('is_approved', false)->update(['is_approved' => true]);
+                    Notification::make()->success()
+                        ->title(trans_choice('blog::admin.approved_count', $count, ['count' => $count]))->send();
+                }),
+        ];
     }
 
     /** Podnadpis: koľko komentárov čaká na schválenie. */

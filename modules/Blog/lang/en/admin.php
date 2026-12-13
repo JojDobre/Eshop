@@ -39,6 +39,8 @@ return [
     'comment_author' => 'Author',
     'approved' => 'Approved',
     'date' => 'Date',
+    'approve_all' => 'Approve all',
+    'approved_count' => '{1} :count comment approved|[2,*] :count comments approved',
     'approve' => 'Approve',
     'hide' => 'Hide',
     'related_posts' => 'Related articles',

@@ -1381,6 +1381,8 @@ return [
     ],
 
     'setup' => [
+        'show_steps' => 'Show steps',
+        'hide_steps' => 'Hide steps',
         'title' => 'Launch your shop',
         'intro' => 'A few steps before your shop starts selling. Progress is checked automatically.',
         'progress' => ':done of :total done',

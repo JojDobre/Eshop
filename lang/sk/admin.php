@@ -1422,6 +1422,8 @@ return [
     ],
 
     'setup' => [
+        'show_steps' => 'Zobraziť kroky',
+        'hide_steps' => 'Skryť kroky',
         'title' => 'Spustenie obchodu',
         'intro' => 'Pár krokov, kým obchod začne predávať. Stav sa kontroluje automaticky.',
         'progress' => ':done z :total hotových',

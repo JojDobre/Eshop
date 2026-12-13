@@ -1,5 +1,25 @@
 # Prehľad zmien
 
+## 1.19.9 – Vzhľad, prenos dát a systém podľa finálneho návrhu
+
+- **Nástenka:** na telefóne je spustenie obchodu kompaktná karta, kroky sa rozbalia tlačidlom.
+- **Šablóny:** na tablete tri stĺpce. Na telefóne je aktívna šablóna kompaktná karta a ostatné
+  sú riadky; náhľad a aktivácia sú v ponuke „…“.
+- **Účtovné exporty a evidencia obalov:** formáty ako karty s ikonou, kratšie podnadpisy.
+  Na telefóne je súhrn v jednom riadku a tlačidlo Stiahnuť je pripnuté dole.
+- **Export dát:** dlaždice bez krúžku výberu, na telefóne v dvoch stĺpcoch a s pripnutým
+  tlačidlom Stiahnuť.
+- **Import dát a hromadný preklad:** kratšie podnadpisy. Prehľad prekladu je na telefóne
+  zoznam názvov s tým, čo chýba; Spustiť preklad je pripnuté dole.
+- **Moduly, zálohy a používatelia:** na telefóne riadky s ikonou alebo iniciálami. Akcie
+  zálohy ostávajú v ponuke „…“.
+- **Aktualizácie:** na tablete sa stĺpce už neprekrývajú.
+- **Stav systému a logy:** na telefóne prehľadné riadky; záznam logu ukazuje úroveň, správu
+  a čas pod ňou.
+- **Profil, funkcie obchodu a menu administrácie:** na telefóne pripnuté tlačidlo Uložiť,
+  kompaktný profil a veľkosť obchodu ako prepínač.
+- **Oprava:** tlačidlá v hlavičke, ktoré sú na telefóne iba ikonou, už ikonu nestrácajú.
+
 ## 1.19.8 – Obsah, formuláre a marketing podľa finálneho návrhu
 
 - **Stránky a články:** riadky na telefóne podľa návrhu. Zoznam článkov má na telefóne rozcestník

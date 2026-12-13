@@ -3,6 +3,7 @@
 namespace Modules\Reservations\Filament\Resources\BookingResources;
 
 use App\Filament\Forms\TranslationFields;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -77,12 +78,20 @@ class BookingResourceResource extends Resource
 
         return $table
             ->columns([
+                // Telefón (F-M-RezZdroje): iniciály alebo ikona miestnosti, „druh · počet služieb“.
+                AdminColumns::mobileRow(
+                    tile: fn (StaffResource $record) => [...AdminColumns::paletteTone((int) $record->getKey() - 1),
+                        ...($record->type === 'room' ? ['icon' => \Filament\Support\generate_icon_html(Heroicon::OutlinedHomeModern)?->toHtml()] : ['text' => AdminColumns::initials($record->name)])],
+                    title: fn (StaffResource $record) => $record->name,
+                    meta: fn (StaffResource $record) => __('reservations::admin.resources.types.'.$record->type).' · '.trans_choice('reservations::admin.services_count', $record->services->count(), ['count' => $record->services->count()]),
+                    badge: fn (StaffResource $record) => $record->is_active ? null : __('reservations::admin.inactive_m'),
+                ),
                 ViewColumn::make('avatar')->label('')->view('reservations::admin.resource-avatar')->width('1%')
-                    ->viewData(['colors' => StaffResource::colors()]),
-                TextColumn::make('name')->label($t('name'))->weight('medium'),
-                TextColumn::make('type')->label($t('type'))->formatStateUsing(fn (string $state) => $t('types.'.$state))->badge()->color('gray'),
-                TextColumn::make('services.name')->label(__('reservations::admin.services.plural'))->listWithLineBreaks(false)->separator(', ')->color('gray')->wrap()->placeholder('—'),
-                ToggleColumn::make('is_active')->label($t('is_active')),
+                    ->viewData(['colors' => StaffResource::colors()])->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('name')->label($t('name'))->weight('medium')->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('type')->label($t('type'))->formatStateUsing(fn (string $state) => $t('types.'.$state))->badge()->color('gray')->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('services.name')->label(__('reservations::admin.services.plural'))->listWithLineBreaks(false)->separator(', ')->color('gray')->wrap()->placeholder('—')->extraCellAttributes(['data-mobile' => 'hidden']),
+                ToggleColumn::make('is_active')->label($t('is_active'))->extraCellAttributes(['data-mobile' => 'hidden']),
             ])
             ->defaultSort('position')->reorderable('position')
             ->recordActions([

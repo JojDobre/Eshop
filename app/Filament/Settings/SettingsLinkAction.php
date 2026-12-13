@@ -21,6 +21,9 @@ class SettingsLinkAction
             ->label($label ?? __('admin.settings_hub.settings_link'))
             ->icon(Heroicon::OutlinedCog6Tooth)
             ->color('gray')
+            // Na tablete iba ikona ozubeného kolesa (F-T-*).
+            ->extraAttributes(['class' => 'admin-icon-tablet'])
+            ->tooltip($label ?? __('admin.settings_hub.settings_link'))
             ->visible(fn (): bool => self::available($page))
             ->url(fn (): ?string => self::available($page) ? $page::getUrl() : null);
     }

@@ -6264,8 +6264,14 @@ a.admin-record-heading-item.is-link {
 .admin-settings-alert a { font-weight: 600; text-decoration: underline; }
 
 /* Podmenu stránok nastavení (vľavo) – kompaktné ako v návrhu */
-@media (min-width: 64rem) {
+@media (min-width: 80rem) {
     .fi-page-has-sub-navigation-start .fi-page-main { grid-template-columns: 12.5rem minmax(0, 1fr) !important; gap: 1.5rem !important; }
+}
+/* Tablet (F-T-Nast-Vseobecne): podmenu ako výber nad formulárom, formulár na celú šírku. */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .fi-page-has-sub-navigation .fi-page-main { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 1rem !important; }
+    .fi-page-has-sub-navigation .fi-page-sub-navigation-sidebar-ctn { display: none !important; }
+    .fi-page-has-sub-navigation .fi-page-sub-navigation-dropdown { display: block !important; max-width: 20rem; }
 }
 .fi-page-sub-navigation-sidebar-ctn { width: auto; }
 .fi-page-sub-navigation-sidebar { gap: 1rem; }
@@ -13072,4 +13078,87 @@ a.admin-record-heading-item.is-link {
     .admin-size-card > :not(strong) { display: none !important; }
     .admin-size-card strong { font-size: 0.8125rem; }
     .fi-page:has(.admin-size-cards) .admin-form-actions { display: none; }
+}
+
+/* Dátum ako dlaždica mobilného riadka (F-M-Rezervacie). */
+.admin-mrow-tile.is-date { flex-direction: column; gap: 0; line-height: 1.1; font-size: 0.9375rem; font-weight: 700; }
+.admin-mrow-tile.is-date small { font-size: 0.625rem; font-weight: 500; color: var(--admin-muted); text-transform: none; }
+
+/* Kalendár rezervácií na telefóne (F-M-RezKalendar): denný prehľad namiesto mriežky. */
+.admin-agenda { display: grid; gap: 0.75rem; }
+.admin-agenda-chips { display: flex; gap: 0.375rem; overflow-x: auto; margin: 0 -1rem; padding: 0 1rem; scrollbar-width: none; }
+.admin-agenda-chips button {
+    display: inline-flex; align-items: center; gap: 0.375rem; flex: none; height: 2rem; padding: 0 0.875rem;
+    border-radius: 9999px; background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line); font-size: 0.8125rem; color: var(--admin-text);
+}
+.admin-agenda-chips button.is-active { background: #111827; color: #fff; box-shadow: none; }
+.admin-agenda-chips i, .admin-agenda-resource i { width: 0.5rem; height: 0.5rem; border-radius: 9999px; }
+.admin-agenda-week { padding: 0.875rem; border-radius: 1rem; background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line); }
+.admin-agenda-week-head { display: flex; align-items: center; gap: 0.25rem; margin-bottom: 0.625rem; }
+.admin-agenda-week-head strong { flex: 1; font-size: 0.9375rem; font-weight: 600; }
+.admin-agenda-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+.admin-agenda-days button { display: grid; justify-items: center; gap: 0.125rem; padding: 0.375rem 0; border-radius: 0.625rem; color: var(--admin-text); }
+.admin-agenda-days small { font-size: 0.6875rem; color: var(--admin-muted); }
+.admin-agenda-days strong { font-size: 1rem; font-weight: 700; }
+.admin-agenda-days i { display: block; width: 0.3125rem; height: 0.3125rem; border-radius: 9999px; }
+.admin-agenda-days i.is-on { background: var(--primary-600); }
+.admin-agenda-days button.is-today strong { color: var(--primary-600); }
+.admin-agenda-days button.is-active { background: var(--primary-600); color: #fff; }
+.admin-agenda-days button.is-active :is(small, strong) { color: #fff; }
+.admin-agenda-days button.is-active i.is-on { background: #fff; }
+.admin-agenda-day-head { display: flex; justify-content: space-between; padding: 0.25rem 0.125rem 0; font-size: 0.75rem; color: var(--admin-muted); }
+.admin-agenda-day-head span:first-child { font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.admin-agenda-item {
+    position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; align-items: center; gap: 0.75rem;
+    padding: 0.875rem 0.875rem 0.875rem 1.125rem; border-radius: 0.875rem; background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line);
+}
+.admin-agenda-item::before { content: ''; position: absolute; left: 0.375rem; top: 0.625rem; bottom: 0.625rem; width: 0.25rem; border-radius: 9999px; background: var(--event); }
+.admin-agenda-time, .admin-agenda-text { display: grid; gap: 0.125rem; min-width: 0; }
+.admin-agenda-time strong, .admin-agenda-text strong { font-size: 0.9375rem; font-weight: 600; color: var(--admin-text); }
+.admin-agenda-time small, .admin-agenda-text small { font-size: 0.8125rem; color: var(--admin-muted); }
+.admin-agenda-resource { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.8125rem; color: var(--admin-muted); }
+.admin-agenda-resource i { background: var(--event); }
+.admin-agenda-chevron { width: 1rem; height: 1rem; color: #9ca3af; }
+.admin-agenda-empty, .admin-agenda-closed { padding: 1.25rem; border-radius: 0.875rem; border: 1px dashed var(--admin-line); text-align: center; font-size: 0.875rem; color: var(--admin-muted); }
+
+/* Rozcestník nastavení: tablet 2 stĺpce, telefón riadky so stavom pod názvom (F-T-, F-M-NastaveniaHub). */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 47.99rem) {
+    .admin-settings-section-head p { display: none; }
+    .admin-settings-section-head h2 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--admin-muted); }
+    .admin-settings-grid { display: block !important; border-radius: 0.875rem; background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line); overflow: hidden; }
+    .admin-settings-grid .admin-settings-tile {
+        display: grid !important; grid-template-columns: 2.25rem minmax(0, 1fr) auto; grid-template-areas: "icon label chev" "icon status chev";
+        align-items: center; column-gap: 0.75rem; row-gap: 0; padding: 0.625rem 0.875rem !important; border-radius: 0 !important;
+        box-shadow: none !important; border-top: 1px solid var(--admin-line); min-height: 3.5rem;
+    }
+    .admin-settings-grid .admin-settings-tile:first-child { border-top: 0; }
+    .admin-settings-grid .admin-settings-tile::after {
+        content: ''; grid-area: chev; width: 1rem; height: 1rem; background: #9ca3af;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .admin-settings-grid .admin-settings-head { display: contents; }
+    .admin-settings-grid .admin-settings-icon-tile { grid-area: icon; }
+    .admin-settings-grid .admin-settings-label { grid-area: label; }
+    .admin-settings-grid .admin-settings-desc { display: none; }
+    .admin-settings-grid .admin-settings-status { grid-area: status; justify-self: start; margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; font-size: 0.75rem; }
+    .admin-settings-grid .admin-settings-status::before { display: none; }
+    .admin-settings-grid .admin-settings-tile:not(:has(.admin-settings-status)) { grid-template-areas: "icon label chev" "icon label chev"; }
+}
+
+/* Stránky nastavení na telefóne (F-M-Nast-Vseobecne): Uložiť zmeny pláva dole. */
+@media (max-width: 47.99rem) {
+    .fi-page-has-sub-navigation .fi-page-content .fi-sc-form > .fi-sc > .fi-grid-col > .fi-sc-component > .fi-sc-actions {
+        position: fixed !important; inset: auto 1rem 1.875rem 1rem !important; height: auto !important; z-index: 20;
+        margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important;
+    }
+    .fi-page-has-sub-navigation .fi-page-content .fi-sc-form > .fi-sc > .fi-grid-col > .fi-sc-component > .fi-sc-actions .fi-ac { width: 100%; }
+    .fi-page-has-sub-navigation .fi-page-content .fi-sc-form > .fi-sc > .fi-grid-col > .fi-sc-component > .fi-sc-actions .fi-btn {
+        flex: 1; height: 3.125rem; border-radius: 0.875rem; font-size: 0.9375rem; justify-content: center; box-shadow: 0 8px 20px rgb(79 70 229 / 0.25);
+    }
+    body:has(.fi-page-has-sub-navigation .fi-page-content .fi-sc-form > .fi-sc > .fi-grid-col > .fi-sc-component > .fi-sc-actions) .admin-tabbar { display: none; }
+    .fi-page-has-sub-navigation:has(.fi-page-content .fi-sc-form > .fi-sc > .fi-grid-col > .fi-sc-component > .fi-sc-actions) .fi-page-content { padding-bottom: 5.5rem; }
 }

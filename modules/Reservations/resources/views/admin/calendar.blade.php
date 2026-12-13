@@ -6,7 +6,61 @@
     $colorOf = fn ($booking) => $colors[$booking->booking_resource_id] ?? '#64748b';
 @endphp
 <x-filament-panels::page>
-    <div class="admin-calendar">
+    {{-- Telefón (F-M-RezKalendar): zamestnanci ako štítky, pás dní týždňa a rezervácie zvoleného dňa. --}}
+    <div class="admin-agenda admin-mobile-only">
+        <div class="admin-agenda-chips">
+            <button type="button" @class(['is-active' => ! $resource]) wire:click="$set('resource', null)">{{ $t('all_short') }}</button>
+            @foreach ($resources as $id => $name)
+                <button type="button" @class(['is-active' => (int) $resource === $id]) wire:click="$set('resource', {{ $id }})"><i style="background: {{ $colors[$id] ?? '#64748b' }}"></i>{{ $name }}</button>
+            @endforeach
+        </div>
+        <div class="admin-agenda-week">
+            <div class="admin-agenda-week-head">
+                <strong>{{ ucfirst($agenda['day']->translatedFormat('F Y')) }}</strong>
+                <x-filament::icon-button color="gray" :icon="\Filament\Support\Icons\Heroicon::ChevronLeft" wire:click="moveWeek(-1)" :label="$t('previous')" />
+                <x-filament::icon-button color="gray" :icon="\Filament\Support\Icons\Heroicon::ChevronRight" wire:click="moveWeek(1)" :label="$t('next')" />
+            </div>
+            <div class="admin-agenda-days">
+                @foreach ($agenda['week'] as $entry)
+                    <button type="button" @class(['is-active' => $entry['date']->isSameDay($agenda['day']), 'is-today' => $entry['date']->isToday()]) wire:click="selectDay('{{ $entry['date']->toDateString() }}')">
+                        <small>{{ mb_substr($t('days.'.$entry['date']->dayOfWeekIso), 0, 2) }}</small>
+                        <strong>{{ $entry['date']->day }}</strong>
+                        <i @class(['is-on' => $entry['has']])></i>
+                    </button>
+                @endforeach
+            </div>
+        </div>
+        <div class="admin-agenda-day-head">
+            <span>{{ $t('days.'.$agenda['day']->dayOfWeekIso) }} {{ $agenda['day']->format('j. n.') }}</span>
+            <span>{{ trans_choice('reservations::admin.bookings_count', $agenda['items']->count(), ['count' => $agenda['items']->count()]) }}</span>
+        </div>
+        @isset($closed[$agenda['day']->toDateString()])
+            <p class="admin-agenda-closed">{{ $closed[$agenda['day']->toDateString()] }}</p>
+        @endisset
+        @forelse ($agenda['items'] as $booking)
+            <a href="{{ $url($booking) }}" class="admin-agenda-item" style="--event: {{ $colorOf($booking) }}">
+                <span class="admin-agenda-time">
+                    @if ($booking->product_id)
+                        <strong>{{ $t('all_day') }}</strong>
+                    @else
+                        <strong>{{ $booking->starts_at->format('G:i') }}</strong><small>{{ $booking->ends_at->format('G:i') }}</small>
+                    @endif
+                </span>
+                <span class="admin-agenda-text">
+                    <strong>{{ $booking->title() }}</strong>
+                    <small>{{ $booking->customer_name }}</small>
+                    @if ($booking->resource)
+                        <span class="admin-agenda-resource"><i></i>{{ $booking->resource->name }}</span>
+                    @endif
+                </span>
+                {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::ChevronRight, attributes: new \Illuminate\View\ComponentAttributeBag(['class' => 'admin-agenda-chevron'])) }}
+            </a>
+        @empty
+            <p class="admin-agenda-empty">{{ $t('no_bookings_day') }}</p>
+        @endforelse
+    </div>
+
+    <div class="admin-calendar admin-mobile-hidden">
         <div class="admin-calendar-toolbar">
             <x-filament::icon-button color="gray" :icon="\Filament\Support\Icons\Heroicon::ChevronLeft" wire:click="move(-1)" :label="$t('previous')" />
             <x-filament::button color="gray" size="sm" wire:click="today">{{ $t('today') }}</x-filament::button>

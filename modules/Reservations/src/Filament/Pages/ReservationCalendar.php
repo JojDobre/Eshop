@@ -8,6 +8,7 @@ use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 use Modules\Reservations\Filament\ReservationsNav;
 use Modules\Reservations\Filament\Resources\Bookings\BookingResource;
@@ -69,8 +70,10 @@ class ReservationCalendar extends Page
     {
         return [
             SettingsLinkAction::make(ManageReservationSettings::class),
-            Action::make('list')->label(BookingResource::getPluralModelLabel())->icon(Heroicon::OutlinedListBullet)->color('gray')->url(BookingResource::getUrl()),
-            Action::make('book')->label(__('reservations::admin.book'))->icon(Heroicon::OutlinedPlus)->url(BookingResource::getUrl(parameters: ['action' => 'book'])),
+            Action::make('list')->label(BookingResource::getPluralModelLabel())->icon(Heroicon::OutlinedListBullet)->color('gray')
+                ->extraAttributes(['class' => 'admin-icon-tablet admin-mobile-hidden'])->tooltip(BookingResource::getPluralModelLabel())->url(BookingResource::getUrl()),
+            // Telefón (F-M-RezKalendar): okrúhle tlačidlo +.
+            Action::make('book')->label(__('reservations::admin.book'))->icon(Heroicon::OutlinedPlus)->extraAttributes(['class' => 'admin-icon-mobile'])->url(BookingResource::getUrl(parameters: ['action' => 'book'])),
         ];
     }
 
@@ -87,6 +90,47 @@ class ReservationCalendar extends Page
             'week' => $date->addWeeks($direction),
             default => $date->addMonthsNoOverflow($direction),
         })->toDateString();
+    }
+
+    /** Telefón: posun pásu dní o týždeň. */
+    public function moveWeek(int $direction): void
+    {
+        $this->date = $this->current()->addWeeks($direction)->toDateString();
+    }
+
+    /** Telefón: výber dňa v páse týždňa. */
+    public function selectDay(string $date): void
+    {
+        $this->date = Carbon::parse($date)->toDateString();
+    }
+
+    /**
+     * Denný prehľad pre telefón (F-M-RezKalendar): dni týždňa so značkou rezervácií a rezervácie zvoleného dňa.
+     *
+     * @return array{week: list<array{date: Carbon, has: bool}>, day: Carbon, items: Collection<int, Booking>}
+     */
+    private function agenda(): array
+    {
+        $day = $this->current();
+        $from = $day->copy()->startOfWeek();
+        $bookings = Booking::query()->with(['service', 'resource', 'product'])
+            ->where('status', '!=', Booking::CANCELLED)
+            ->where('starts_at', '<', $from->copy()->addWeek())
+            ->where('ends_at', '>', $from)
+            ->when($this->resource, fn ($q) => $q->where('booking_resource_id', $this->resource))
+            ->orderBy('starts_at')->get();
+
+        $week = [];
+        for ($i = 0; $i < 7; $i++) {
+            $date = $from->copy()->addDays($i);
+            $week[] = ['date' => $date, 'has' => $bookings->contains(fn (Booking $b) => $b->starts_at->lt($date->copy()->endOfDay()) && $b->ends_at->gt($date))];
+        }
+
+        return [
+            'week' => $week,
+            'day' => $day,
+            'items' => $bookings->filter(fn (Booking $b) => $b->starts_at->lt($day->copy()->endOfDay()) && $b->ends_at->gt($day))->values(),
+        ];
     }
 
     public function today(): void
@@ -158,6 +202,7 @@ class ReservationCalendar extends Page
             'fromHour' => $fromHour,
             'toHour' => min(24, $toHour),
             'label' => $this->label(),
+            'agenda' => $this->agenda(),
         ];
     }
 

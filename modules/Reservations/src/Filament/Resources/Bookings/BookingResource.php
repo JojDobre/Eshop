@@ -2,6 +2,7 @@
 
 namespace Modules\Reservations\Filament\Resources\Bookings;
 
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -103,19 +104,33 @@ class BookingResource extends Resource
 
         return $table
             ->columns([
-                TextColumn::make('number')->label($t('number'))->searchable()->fontFamily(FontFamily::Mono)->weight('semibold')->size('sm'),
+                // Telefón (F-M-Rezervacie): dátum, služba, „zákazník · čas“ a stav vpravo.
+                AdminColumns::mobileRow(
+                    tile: fn (Booking $record) => ['fg' => '#111827', 'date' => [mb_substr(__('reservations::admin.days.'.$record->starts_at->dayOfWeekIso), 0, 2), $record->starts_at->format('j.')]],
+                    title: fn (Booking $record) => $record->title(),
+                    meta: fn (Booking $record) => $record->customer_name.' · '.$record->starts_at->format('G:i'),
+                    badge: fn (Booking $record) => ['text' => $t('statuses.'.$record->status), 'tone' => match ($record->status) {
+                        Booking::PENDING => 'warning', Booking::CONFIRMED => 'success', Booking::CANCELLED => 'danger', default => 'gray',
+                    }],
+                ),
+                TextColumn::make('number')->label($t('number'))->searchable()->fontFamily(FontFamily::Mono)->weight('semibold')->size('sm')
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('starts_at')->label($t('starts_at'))->sortable()
-                    ->formatStateUsing(fn (Carbon $state) => mb_substr(__('reservations::admin.days.'.$state->dayOfWeekIso), 0, 2).' '.$state->format('j. n. G:i')),
+                    ->formatStateUsing(fn (Carbon $state) => mb_substr(__('reservations::admin.days.'.$state->dayOfWeekIso), 0, 2).' '.$state->format('j. n. G:i'))
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('title')->label($t('service'))->state(fn (Booking $record) => $record->title())->weight('medium')
-                    ->description(fn (Booking $record) => $record->resource ? new HtmlString('<span class="admin-resource-dot" style="--dot: '.e($colorOf($record->booking_resource_id)).'">'.e($record->resource->name).'</span>') : null),
-                TextColumn::make('customer_name')->label($t('customer'))->searchable(['customer_name', 'email', 'phone'])->weight('medium'),
+                    ->description(fn (Booking $record) => $record->resource ? new HtmlString('<span class="admin-resource-dot" style="--dot: '.e($colorOf($record->booking_resource_id)).'">'.e($record->resource->name).'</span>') : null)
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('customer_name')->label($t('customer'))->searchable(['customer_name', 'email', 'phone'])->weight('medium')
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('status')->label($t('status'))
                     ->formatStateUsing(fn (string $state, Booking $record) => new HtmlString('<span class="admin-pill admin-pill-dot is-'.match ($state) {
                         Booking::PENDING => 'warning', Booking::CONFIRMED => 'success', Booking::CANCELLED => 'danger', default => 'gray',
                     }.'">'.e($t('statuses.'.$state)).'</span>'
-                        .($record->amount_due > 0 && $state !== Booking::CANCELLED ? '<span class="admin-paid-note '.($record->is_paid ? 'is-paid' : 'is-unpaid').'">'.e($t($record->is_paid ? 'paid' : 'unpaid')).'</span>' : ''))),
+                        .($record->amount_due > 0 && $state !== Booking::CANCELLED ? '<span class="admin-paid-note '.($record->is_paid ? 'is-paid' : 'is-unpaid').'">'.e($t($record->is_paid ? 'paid' : 'unpaid')).'</span>' : '')))
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
             ])
-            ->defaultSort('starts_at', 'desc')
+            ->defaultSort('starts_at', 'asc')
             ->filters([
                 SelectFilter::make('status')->label($t('status'))->options($statuses),
                 SelectFilter::make('booking_service_id')->label($t('service'))->relationship('service', 'id')

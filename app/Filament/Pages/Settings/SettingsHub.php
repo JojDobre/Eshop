@@ -11,6 +11,8 @@ use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
 use Throwable;
 use UnitEnum;
 
@@ -43,9 +45,11 @@ class SettingsHub extends Page
         return __('admin.settings_hub.title');
     }
 
-    public function getSubheading(): ?string
+    /** Na telefóne kratší podnadpis (F-M-NastaveniaHub). */
+    public function getSubheading(): string|Htmlable|null
     {
-        return __('admin.settings_hub.intro');
+        return new HtmlString('<span class="admin-mobile-hidden">'.e(__('admin.settings_hub.intro')).'</span>'
+            .'<span class="admin-mobile-only">'.e(__('admin.settings_hub.intro_short')).'</span>');
     }
 
     public static function canAccess(): bool
@@ -76,6 +80,7 @@ class SettingsHub extends Page
                 ->label(__('admin.features.title'))
                 ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
                 ->color('gray')
+                ->extraAttributes(['class' => 'admin-icon-mobile'])->tooltip(__('admin.features.title'))
                 ->visible(fn (): bool => ManageFeatures::canAccess())
                 ->url(fn (): string => ManageFeatures::getUrl()),
         ];

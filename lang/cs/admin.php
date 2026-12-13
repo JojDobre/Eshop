@@ -1298,6 +1298,7 @@ return [
     ],
 
     'settings_hub' => [
+        'intro_short' => 'Vše na jednom místě',
         'missing_hint' => 'Bez toho není nastavení „:tile“ úplné.',
         'fix_in' => 'Doplnit: :tile',
         'title' => 'Nastavení',

@@ -2,6 +2,7 @@
 
 namespace Modules\Reservations\Filament\Resources\Closures;
 
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -93,15 +94,22 @@ class ClosureResource extends Resource
 
         return $table
             ->columns([
+                // Telefón (F-M-RezVolno): ikona kalendára, poznámka a „obdobie · pre koho“.
+                AdminColumns::mobileRow(
+                    tile: fn (BookingClosure $record) => [...($record->booking_resource_id ? ['bg' => '#f3f4f6', 'fg' => '#4b5563'] : ['bg' => '#fef2f2', 'fg' => '#dc2626']),
+                        'icon' => \Filament\Support\generate_icon_html(Heroicon::OutlinedCalendarDays)?->toHtml()],
+                    title: fn (BookingClosure $record) => filled($record->note) ? $record->note : self::period($record),
+                    meta: fn (BookingClosure $record) => self::period($record).' · '.($record->resource?->name ?? $t('everyone')),
+                ),
                 TextColumn::make('from_date')->label($t('period'))->sortable()->weight('medium')
                     ->formatStateUsing(fn (BookingClosure $record) => self::period($record))
-                    ->description(fn (BookingClosure $record) => trans_choice('reservations::admin.closures.days_count', $record->from_date->diffInDays($record->to_date) + 1, ['count' => $record->from_date->diffInDays($record->to_date) + 1])),
+                    ->description(fn (BookingClosure $record) => trans_choice('reservations::admin.closures.days_count', $record->from_date->diffInDays($record->to_date) + 1, ['count' => $record->from_date->diffInDays($record->to_date) + 1]))->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('booking_resource_id')->label($t('resource'))
                     ->state(fn (BookingClosure $record) => $record->booking_resource_id ?? 0)
                     ->formatStateUsing(fn (BookingClosure $record) => new HtmlString($record->resource
                         ? '<span class="admin-resource-dot is-strong" style="--dot: '.e(StaffResource::colors()[$record->booking_resource_id] ?? '#64748b').'">'.e($record->resource->name).'</span>'
-                        : '<span class="admin-pill is-danger">'.e($t('everyone')).'</span>')),
-                TextColumn::make('note')->label($t('note'))->placeholder('—'),
+                        : '<span class="admin-pill is-danger">'.e($t('everyone')).'</span>'))->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('note')->label($t('note'))->placeholder('—')->extraCellAttributes(['data-mobile' => 'hidden']),
             ])
             ->defaultSort('from_date', 'desc')
             ->recordActions([

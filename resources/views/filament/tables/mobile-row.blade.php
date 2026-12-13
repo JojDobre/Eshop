@@ -8,8 +8,11 @@
     $amount = filled($row['amount'] ?? null) ? (is_array($row['amount']) ? $row['amount'] : ['text' => $row['amount'], 'tone' => null]) : null;
 @endphp
 <span class="admin-mrow">
-    <span class="admin-mrow-tile" style="background: {{ $tile['bg'] }}; color: {{ $tile['fg'] ?? '#ffffff' }}">
-        @if (filled($tile['icon'] ?? null))
+    <span @class(['admin-mrow-tile', 'is-date' => filled($tile['date'] ?? null)]) style="background: {{ $tile['bg'] ?? 'transparent' }}; color: {{ $tile['fg'] ?? '#ffffff' }}">
+        @if (filled($tile['date'] ?? null))
+            {{-- Dátum ako v kalendári: deň v týždni a číslo dňa (F-M-Rezervacie). --}}
+            <small>{{ $tile['date'][0] }}</small>{{ $tile['date'][1] }}
+        @elseif (filled($tile['icon'] ?? null))
             {!! $tile['icon'] !!}
         @elseif (filled($tile['dot'] ?? null))
             <i style="background: {{ $tile['dot'] }}"></i>

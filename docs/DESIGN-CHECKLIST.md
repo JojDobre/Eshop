@@ -178,3 +178,10 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Používatelia | Rola a posledné prihlásenie na tablete | Na tablete skryté (vidno ich v úprave), na mobile v riadku. |
 | Môj profil | Posledné prihlásenie, účet od a odhlásenie | Na mobile ostáva odhlásenie, údaje sa skryjú. |
 | Menu administrácie | Zobraziť všetko | Na mobile ikona v hlavičke. |
+| Rezervácie | Aktívny filter „Iba nadchádzajúce“ | Ponechaný ako lišta filtrov; zoznam je zoradený od najbližšej rezervácie. |
+| Kalendár (mobil) | Riadok „Voľný termín · Pridať“ medzi rezerváciami | Zatiaľ nie je; denný prehľad ukazuje iba rezervácie. |
+| Kalendár (mobil) | Zobrazenie Deň / Týždeň / Mesiac | Na mobile denný prehľad s pásom týždňa; mriežka ostáva na tablete a PC. |
+| Služby, zdroje (mobil) | Krátke nadpisy „Služby“ a „Zamestnanci“ | Zatiaľ plné nadpisy. |
+| Voľno | Mesačný kalendár pod zoznamom | Ponechaný navyše aj na mobile. |
+| Nastavenia (tablet) | Záložky namiesto podmenu | Podmenu je na tablete výber nad formulárom (ako na mobile). |
+| Nastavenia | Funkcie obchodu v hlavičke rozcestníka | Na mobile ikona. |

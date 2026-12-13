@@ -54,7 +54,8 @@ class ListBookings extends ListRecords
 
         return [
             SettingsLinkAction::make(ManageReservationSettings::class),
-            Action::make('calendar')->label($t('calendar'))->icon(Heroicon::OutlinedCalendar)->color('gray')->url(ReservationCalendar::getUrl()),
+            Action::make('calendar')->label($t('calendar'))->icon(Heroicon::OutlinedCalendar)->color('gray')
+                ->extraAttributes(['class' => 'admin-icon-tablet'])->tooltip($t('calendar'))->url(ReservationCalendar::getUrl()),
             // Ručná rezervácia (telefonická, osobná) – termín sa vyberá z voľných.
             Action::make('book')->label($t('book'))->icon(Heroicon::OutlinedPlus)
                 ->schema([

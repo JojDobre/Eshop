@@ -1298,6 +1298,7 @@ return [
     ],
 
     'settings_hub' => [
+        'intro_short' => 'Everything in one place',
         'missing_hint' => 'Without it, “:tile” is not complete.',
         'fix_in' => 'Fix in :tile',
         'title' => 'Settings',

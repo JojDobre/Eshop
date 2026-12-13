@@ -5,6 +5,7 @@ namespace Modules\Reservations\Filament\Resources\Services;
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Forms\MoneyInput;
 use App\Filament\Forms\TranslationFields;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -85,10 +86,17 @@ class ServiceResource extends Resource
 
         return $table
             ->columns([
-                ImageColumn::make('image')->label('')->disk('public')->square()->size(44),
-                TextColumn::make('name')->label($t('name'))->weight('medium')->description(fn (BookingService $record) => $record->category),
-                TextColumn::make('duration_minutes')->label($t('duration'))->suffix(' min')->color('gray'),
-                TextColumn::make('price')->label($t('price'))->alignEnd()->weight('medium')->formatStateUsing(fn (BookingService $record) => format_price($record->price, $record->currency)),
+                // Telefón (F-M-RezSluzby): farebná dlaždica, názov a „trvanie · cena · kategória“.
+                AdminColumns::mobileRow(
+                    tile: fn (BookingService $record) => [...AdminColumns::paletteTone((int) $record->getKey() - 1), 'text' => mb_strtoupper(mb_substr($record->name, 0, 1))],
+                    title: fn (BookingService $record) => $record->name,
+                    meta: fn (BookingService $record) => collect([$record->duration_minutes.' min', format_price($record->price, $record->currency), $record->category])->filter()->join(' · '),
+                    badge: fn (BookingService $record) => $record->is_active ? null : __('reservations::admin.inactive_f'),
+                ),
+                ImageColumn::make('image')->label('')->disk('public')->square()->size(44)->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('name')->label($t('name'))->weight('medium')->description(fn (BookingService $record) => $record->category)->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('duration_minutes')->label($t('duration'))->suffix(' min')->color('gray')->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('price')->label($t('price'))->alignEnd()->weight('medium')->formatStateUsing(fn (BookingService $record) => format_price($record->price, $record->currency))->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('resources')->label($t('resources'))
                     ->state(fn (BookingService $record) => $record->resources->pluck('id')->all())
                     ->formatStateUsing(function (BookingService $record) {
@@ -97,7 +105,7 @@ class ServiceResource extends Resource
                         return new HtmlString('<span class="admin-dots">'.$record->resources->map(fn ($resource) => '<i title="'.e($resource->name).'" style="background: '.e($colors[$resource->id] ?? '#64748b').'"></i>')->implode('').'</span>');
                     })
                     ->placeholder('—'),
-                ToggleColumn::make('is_active')->label($t('is_active')),
+                ToggleColumn::make('is_active')->label($t('is_active'))->extraCellAttributes(['data-mobile' => 'hidden']),
             ])
             ->defaultSort('position')->reorderable('position')
             ->recordActions([

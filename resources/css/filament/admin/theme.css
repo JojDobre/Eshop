@@ -12443,6 +12443,11 @@ a.admin-record-heading-item.is-link {
 .admin-voucher-move strong.is-plus { color: var(--success-600); }
 .admin-voucher-email-text { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; color: var(--admin-text); }
 .admin-voucher-email-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-voucher-email-text small { display: block; font-size: 0.75rem; color: var(--admin-muted); }
+.admin-voucher-email-text small.is-warning { color: var(--warning-600); }
+/* „Odstrániť poukážku“ pod uložením na celú šírku (F-M-Poukazky-uprava). */
+.fi-modal-footer-actions:has(.admin-voucher-delete) { flex-wrap: wrap; }
+.fi-modal-footer-actions .admin-voucher-delete { order: 10; flex: 1 1 100%; justify-content: center; padding-block: 0.5rem; }
 .admin-voucher-email-text svg { flex: none; width: 1rem; height: 1rem; color: var(--admin-muted); }
 .admin-voucher-email .fi-in-entry-content-ctn > :first-child { flex: 1 1 auto; min-width: 0; width: auto; max-width: none; }
 .admin-voucher-email .fi-in-entry-content-ctn > :first-child :is(div, ul, li) { width: 100%; max-width: none; }

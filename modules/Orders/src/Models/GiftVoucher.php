@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
  * @property bool $is_active
  * @property int|null $order_id
  * @property string|null $recipient_email
+ * @property Carbon|null $sent_at
  * @property string|null $note
  */
 class GiftVoucher extends Model
@@ -28,7 +29,7 @@ class GiftVoucher extends Model
 
     protected function casts(): array
     {
-        return ['initial_amount' => 'integer', 'balance' => 'integer', 'expires_at' => 'datetime', 'is_active' => 'boolean'];
+        return ['initial_amount' => 'integer', 'balance' => 'integer', 'expires_at' => 'datetime', 'sent_at' => 'datetime', 'is_active' => 'boolean'];
     }
 
     public static function findByCode(?string $code): ?self

@@ -79,13 +79,14 @@ class GiftVoucherResource extends Resource
      */
     public static function form(Schema $schema): Schema
     {
-        $t = fn (string $key) => __('orders::admin.vouchers.'.$key);
+        $t = fn (string $key, array $replace = []) => __('orders::admin.vouchers.'.$key, $replace);
 
         // Detail podľa F-M-Poukazky-uprava: karta s kódom, e-mail s opätovným odoslaním, pohyby, platnosť a stav.
         return $schema->columns(1)->components([
             View::make('orders::filament.voucher-card'),
             TextEntry::make('recipient_email')->hiddenLabel()
-                ->formatStateUsing(fn (string $state) => new HtmlString('<span class="admin-voucher-email-text">'.\Filament\Support\generate_icon_html(Heroicon::OutlinedEnvelope)?->toHtml().'<span>'.e($state).'</span></span>'))
+                ->formatStateUsing(fn (string $state, GiftVoucher $record) => new HtmlString('<span class="admin-voucher-email-text">'.\Filament\Support\generate_icon_html(Heroicon::OutlinedEnvelope)?->toHtml()
+                    .'<span>'.e($state).'<small class="'.($record->sent_at ? '' : 'is-warning').'">'.e($record->sent_at ? $t('sent_on', ['date' => $record->sent_at->format('j. n. Y')]) : $t('not_sent')).'</small></span></span>'))
                 ->extraEntryWrapperAttributes(['class' => 'admin-voucher-email'])
                 ->afterContent(self::resendAction('resendFromDetail')->link()->requiresConfirmation(false))
                 ->visible(fn (?GiftVoucher $record) => filled($record?->recipient_email)),
@@ -146,7 +147,7 @@ class GiftVoucherResource extends Resource
     /** Opätovné odoslanie poukážky príjemcovi (v menu riadku aj v detaile pri e-maile). */
     private static function resendAction(string $name): Action
     {
-        return Action::make($name)->label(__('orders::admin.vouchers.resend'))
+        return Action::make($name)->label(fn (GiftVoucher $record) => __('orders::admin.vouchers.'.($record->sent_at ? 'resend' : 'send_now')))
             ->visible(fn (GiftVoucher $record) => filled($record->recipient_email))
             ->requiresConfirmation()
             ->action(function (GiftVoucher $record): void {
@@ -239,7 +240,19 @@ class GiftVoucherResource extends Resource
                             'usages' => GiftVoucherUsage::query()->where('gift_voucher_id', $record->id)->with('order')->latest('id')->get(),
                         ])),
                     self::resendAction('resend')->icon(Heroicon::OutlinedEnvelope)->color('gray'),
-                    EditAction::make()->modalHeading($t('detail'))->modalWidth('md'),
+                    EditAction::make()->modalHeading($t('detail'))->modalWidth('md')
+                        // F-M-Poukazky-uprava: „Odstrániť poukážku“ pod uložením, iba kým nebola použitá.
+                        ->extraModalFooterActions(fn (GiftVoucher $record) => [
+                            Action::make('deleteVoucher')->label($t('delete'))->color('danger')->link()
+                                ->extraAttributes(['class' => 'admin-voucher-delete'])
+                                ->visible(! $record->usages()->exists())
+                                ->requiresConfirmation()->modalDescription($t('delete_help'))
+                                ->cancelParentActions()
+                                ->action(function () use ($record, $t): void {
+                                    $record->delete();
+                                    Notification::make()->success()->title($t('deleted'))->send();
+                                }),
+                        ]),
                 ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
             ]);
     }

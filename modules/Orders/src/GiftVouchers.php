@@ -118,6 +118,8 @@ class GiftVouchers
                 'voucher_codes' => $list,
                 'shop_url' => url('/'),
             ], $locale, ['voucher_codes']));
+
+            GiftVoucher::query()->whereKey(collect($vouchers)->map(fn (GiftVoucher $voucher) => $voucher->id))->update(['sent_at' => now()]);
         } catch (Throwable $e) {
             report($e);
         }

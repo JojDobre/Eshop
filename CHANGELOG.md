@@ -1,5 +1,17 @@
 # Prehľad zmien
 
+## 1.19.10 – Rezervácie a nastavenia podľa finálneho návrhu
+
+- **Rezervácie:** zoznam je zoradený od najbližšej rezervácie. Na telefóne má riadok deň a dátum
+  vľavo, službu, zákazníka s časom a stav; na tablete sú Nastavenia a Kalendár ikony.
+- **Kalendár na telefóne:** denný prehľad namiesto mriežky – štítky zamestnancov, pás dní týždňa
+  so značkou rezervácií a zoznam rezervácií vybraného dňa. Na tablete a PC ostáva mriežka.
+- **Služby, zamestnanci a miestnosti, voľno:** riadky na telefóne s dlaždicou a údajmi pod názvom.
+- **Rozcestník nastavení:** na tablete dva stĺpce, na telefóne zoznam so stavom pod názvom.
+- **Stránky nastavení:** na tablete výber stránky nad formulárom (formulár má celú šírku),
+  na telefóne pripnuté tlačidlo Uložiť zmeny.
+- Tlačidlo nastavení v hlavičke zoznamov je na tablete iba ikona.
+
 ## 1.19.9 – Vzhľad, prenos dát a systém podľa finálneho návrhu
 
 - **Nástenka:** na telefóne je spustenie obchodu kompaktná karta, kroky sa rozbalia tlačidlom.

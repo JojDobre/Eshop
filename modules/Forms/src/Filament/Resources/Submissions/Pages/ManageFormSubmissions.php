@@ -99,4 +99,15 @@ class ManageFormSubmissions extends ManageRecords
         $this->panelRecord()?->update(['read_at' => null]);
         Notification::make()->success()->title(__('forms::admin.marked_unread'))->send();
     }
+
+    /** Rýchly filter formulára v lište (F-Odoslane). */
+    public function toolbarFilter(): array
+    {
+        return [
+            'name' => 'form_id',
+            'label' => __('forms::admin.all_forms'),
+            'all' => __('forms::admin.all_forms'),
+            'options' => Form::query()->get()->mapWithKeys(fn (Form $form) => [$form->id => $form->name])->sort()->all(),
+        ];
+    }
 }

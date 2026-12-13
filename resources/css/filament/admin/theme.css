@@ -13178,3 +13178,34 @@ a.admin-record-heading-item.is-link {
     flex-basis: 100%; margin: 0.25rem 0 0.375rem; font-size: 0.6875rem; font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.05em; color: var(--admin-muted);
 }
+
+/* Rýchly filter v lište vedľa „Filtre“ (F-Clanky „Kategória ⌄“, F-Odoslane „Všetky formuláre ⌄“). */
+.admin-toolbar-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--gray-200);
+    border-radius: 0.5625rem;
+    background: var(--admin-surface, #fff);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--gray-900);
+    white-space: nowrap;
+}
+
+.admin-toolbar-filter-btn svg { color: var(--gray-500); }
+.admin-toolbar-filter-btn:hover { background: var(--gray-50); }
+.admin-toolbar-filter-btn.is-active { border-color: var(--primary-300); color: var(--primary-700); }
+.admin-toolbar-filter-btn > span { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
+.admin-toolbar-filter-list { max-height: 18rem; overflow-y: auto; }
+
+.dark .admin-toolbar-filter-btn { border-color: rgb(255 255 255 / 0.1); color: var(--gray-100); }
+.dark .admin-toolbar-filter-btn:hover { background: rgb(255 255 255 / 0.05); }
+
+/* Odoslané formuláre: jediný filter je priamo v lište, tlačidlo „Filtre“ netreba (F-Odoslane). */
+.fi-resource-form-submissions .fi-ta-header-toolbar .fi-ta-filters-dropdown,
+.fi-resource-form-submissions .fi-ta-header-toolbar .fi-ta-filters-trigger-action-ctn {
+    display: none;
+}

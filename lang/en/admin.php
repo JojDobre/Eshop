@@ -1661,6 +1661,7 @@ return [
         'quarter' => 'Q:quarter :year',
     ],
     'list' => [
+        'filter_all' => 'All',
         'today' => 'today',
         'yesterday' => 'yesterday',
         'products' => 'Products',

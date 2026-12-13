@@ -107,4 +107,14 @@ class ListPosts extends ListRecords
     {
         return PostComment::query()->where('is_approved', false)->count();
     }
+
+    /** Rýchly filter kategórie v lište (F-Clanky). */
+    public function toolbarFilter(): array
+    {
+        return [
+            'name' => 'blog_category_id',
+            'label' => __('blog::admin.category_short'),
+            'options' => \Modules\Blog\Models\PostCategory::query()->get()->mapWithKeys(fn ($category) => [$category->id => $category->name])->sort()->all(),
+        ];
+    }
 }

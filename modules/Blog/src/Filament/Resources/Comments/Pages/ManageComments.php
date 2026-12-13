@@ -66,4 +66,14 @@ class ManageComments extends ManageRecords
     {
         return PostComment::query()->where('is_approved', false)->exists() ? 'pending' : 'all';
     }
+
+    /** Rýchly filter článku v lište (F-Komentare). */
+    public function toolbarFilter(): array
+    {
+        return [
+            'name' => 'blog_post_id',
+            'label' => __('blog::admin.post_column'),
+            'options' => \Modules\Blog\Models\Post::query()->whereHas('comments')->get()->mapWithKeys(fn ($post) => [$post->id => $post->name])->sort()->all(),
+        ];
+    }
 }

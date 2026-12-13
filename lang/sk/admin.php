@@ -1661,6 +1661,7 @@ return [
         'quarter' => ':quarter. štvrťrok :year',
     ],
     'list' => [
+        'filter_all' => 'Všetky',
         'today' => 'dnes',
         'yesterday' => 'včera',
         'products' => 'Produkty',

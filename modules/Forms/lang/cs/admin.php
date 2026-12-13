@@ -27,6 +27,7 @@ return [
     'submissions' => 'Zprávy',
     'submission' => 'zpráva',
     'form' => 'Formulář',
+    'all_forms' => 'Všechny formuláře',
     'block' => 'Formulář',
     'block_hint' => 'Na stránku ho vložíte blokem „Formulář“ (Obsah → Stránky nebo Úvodní stránka a bloky).',
     'message' => 'Zpráva',

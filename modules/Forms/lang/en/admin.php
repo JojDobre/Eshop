@@ -27,6 +27,7 @@ return [
     'submissions' => 'Messages',
     'submission' => 'message',
     'form' => 'Form',
+    'all_forms' => 'All forms',
     'block' => 'Form',
     'block_hint' => 'Add it to a page with the “Form” block (Content → Pages or Home page and blocks).',
     'message' => 'Message',

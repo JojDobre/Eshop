@@ -5,6 +5,7 @@ return [
     'post' => 'článek',
     'posts' => 'Články',
     'category' => 'Kategorie blogu',
+    'category_short' => 'Kategorie',
     'categories' => 'Kategorie blogu',
     'comment' => 'komentář',
     'comments' => 'Komentáře',

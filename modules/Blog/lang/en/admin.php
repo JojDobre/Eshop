@@ -5,6 +5,7 @@ return [
     'post' => 'article',
     'posts' => 'Articles',
     'category' => 'Blog category',
+    'category_short' => 'Category',
     'categories' => 'Blog categories',
     'comment' => 'comment',
     'comments' => 'Comments',

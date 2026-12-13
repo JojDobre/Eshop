@@ -114,6 +114,12 @@ class AdminPanelProvider extends PanelProvider
 
                 return $actions === [] ? '' : view('filament.hooks.bulk-bar', ['actions' => $actions]);
             })
+            // Rýchly filter vedľa „Filtre“ (F-Clanky „Kategória“, F-Komentare „Článok“), ak ho stránka ponúka.
+            ->renderHook(TablesRenderHook::TOOLBAR_COLUMN_MANAGER_TRIGGER_BEFORE, function () {
+                $page = Livewire::current();
+
+                return $page !== null && method_exists($page, 'toolbarFilter') ? view('filament.hooks.toolbar-filter', ['filter' => $page->toolbarFilter()]) : '';
+            })
             // Triedenie zoznamu tlačidlom vpravo v lište („Najnovšie“), ak ho stránka zoznamu ponúka.
             ->renderHook(TablesRenderHook::TOOLBAR_COLUMN_MANAGER_TRIGGER_BEFORE, function (array $scopes) {
                 $page = collect($scopes)->first(fn (string $scope) => in_array(HasListSort::class, class_uses_recursive($scope), true));

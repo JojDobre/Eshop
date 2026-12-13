@@ -24,6 +24,7 @@ return [
     'test_ok' => 'It works: “Dobrý deň” → “:result”',
     'limit_exceeded' => 'The monthly translation limit would be exceeded (:remaining characters left, :needed needed).',
     'bulk' => [
+        'subheading_short' => 'Machine translation of content',
         'title' => 'Bulk translation',
         'locale' => 'Translate into',
         'content' => 'Content',

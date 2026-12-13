@@ -12,7 +12,7 @@
         <div>{{ $this->form }}</div>
 
         <div class="admin-report-side">
-            <x-filament::section :heading="$t('estimate_heading')">
+            <x-filament::section :heading="$t('estimate_heading')" class="admin-translate-estimate">
                 @if ($estimate)
                     <p class="admin-big-number">{{ number_format($estimate['characters'], 0, ',', ' ') }} <small>{{ $t('characters_unit') }}</small></p>
                     <p class="admin-muted-text">{{ $t('estimate_records', ['records' => $estimate['records'], 'locale' => $locales->label($data['locale'] ?? '')]) }}</p>
@@ -22,11 +22,11 @@
                 @else
                     <p class="admin-muted-text">{{ $t('start_confirm_unknown') }}</p>
                 @endif
-                <div style="margin-top: 1rem;">{{ $this->startAction }}</div>
+                <div class="admin-translate-start" style="margin-top: 1rem;">{{ $this->startAction }}</div>
             </x-filament::section>
 
             {{-- Kým je stránka otvorená, preklad beží po dávkach každé 3 sekundy. --}}
-            <div @if ($pending > 0) wire:poll.3s="processBatch" @endif>
+            <div class="admin-translate-progress" @if ($pending > 0) wire:poll.3s="processBatch" @endif>
                 <x-filament::section :heading="$t('progress')">
                     <p class="admin-muted-text">{{ $pending > 0 ? $t('pending', ['count' => $pending]) : $t('idle') }}</p>
                     @if ($error = $this->lastError())
@@ -35,7 +35,7 @@
                 </x-filament::section>
             </div>
 
-            <div class="admin-notice is-info">{{ $t('review_notice') }}</div>
+            <div class="admin-notice is-info admin-mobile-hidden">{{ $t('review_notice') }}</div>
         </div>
     </div>
 

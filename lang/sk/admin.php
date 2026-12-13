@@ -789,6 +789,8 @@ return [
         'types' => ['url' => 'Vlastná adresa'],
     ],
     'themes' => [
+        'count' => '{1} :count šablóna|[2,4] :count šablóny|[0,*] :count šablón',
+        'active_named' => 'Aktívna šablóna :theme',
         'back_short' => 'Šablóny',
         'unsaved' => 'Neuložené zmeny',
         'child_badge' => 'Odvodená',

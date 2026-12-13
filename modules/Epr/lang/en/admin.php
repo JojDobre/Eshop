@@ -26,6 +26,8 @@ return [
         'composite' => 'Composites',
         'other' => 'Other',
     ],
+    'subheading_short' => 'EPR report',
+    'total_short' => 'total :kg kg',
     'subheading' => 'Packaging report for the producer responsibility organisation (EPR).',
     'result_for' => 'Result for :period',
     'orders_count' => '{0} No orders|{1} :count order|[2,*] :count orders',

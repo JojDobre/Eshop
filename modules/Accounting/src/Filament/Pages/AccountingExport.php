@@ -19,6 +19,7 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\HtmlString;
 use Modules\Accounting\AccountingDocuments;
@@ -76,9 +77,11 @@ class AccountingExport extends Page implements HasSchemas
         ]);
     }
 
-    public function getSubheading(): ?string
+    /** Na tablete a telefóne kratší podnadpis (F-T-UctovneExporty). */
+    public function getSubheading(): string|Htmlable|null
     {
-        return __('accounting::admin.subheading');
+        return new HtmlString('<span class="admin-mobile-hidden admin-tablet-hidden">'.e(__('accounting::admin.subheading')).'</span>'
+            .'<span class="admin-desktop-hidden">'.e(__('accounting::admin.subheading_short')).'</span>');
     }
 
     public function form(Schema $schema): Schema
@@ -88,15 +91,15 @@ class AccountingExport extends Page implements HasSchemas
 
         return $schema->statePath('data')->columns(3)->components([
             Section::make($t('export'))->columnSpan(2)->schema([
-                Radio::make('format')->label($t('format'))->required()->live()
+                Radio::make('format')->label($t('format'))->required()->markAsRequired(false)->live()
                     ->options(collect($exporters->all())->map(fn ($exporter) => $t('formats.'.$exporter->key().'.name'))->all())
                     ->descriptions(collect($exporters->all())->map(fn ($exporter) => $t('formats.'.$exporter->key().'.description'))->all())
-                    ->extraAttributes(['class' => 'admin-choice-cards']),
-                CheckboxList::make('documents')->label($t('documents'))->required()->live()->allowHtml()
+                    ->extraAttributes(['class' => 'admin-choice-cards admin-format-cards']),
+                CheckboxList::make('documents')->label($t('documents'))->required()->markAsRequired(false)->live()->allowHtml()
                     ->options(fn (Get $get) => $this->documentOptions((string) $get('format')))
                     ->extraAttributes(['class' => 'admin-choice-cards is-compact']),
                 View::make('filament.period-presets'),
-                Grid::make(2)->schema([
+                Grid::make(['default' => 2])->schema([
                     DatePicker::make('from')->hiddenLabel()->required()->native(false)->live()->prefixIcon(Heroicon::OutlinedCalendar),
                     DatePicker::make('to')->hiddenLabel()->required()->native(false)->afterOrEqual('from')->live()->prefixIcon(Heroicon::OutlinedCalendar),
                 ]),

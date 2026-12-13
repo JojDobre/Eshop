@@ -163,3 +163,10 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Odoslané formuláre | Filter formulára v lište a „Označiť všetky ako prečítané“ | Zatiaľ nie je – formulár sa vyberá vo Filtroch. |
 | Newsletter | Odoslať všetkých do služby | Tlačidlo sa ukáže až po prepojení služby. |
 | Presmerovania | Triedenie | Najpoužívanejšie, Najnovšie, Najstaršie. |
+| Šablóny | Demo obsah, „Skontrolovať“ a ďalšie akcie | Na tablete a mobile ikona alebo v ponuke „…“; aktivácia na mobile v ponuke. |
+| Účtovné exporty | História „Naposledy stiahnuté“ | Zatiaľ nie je. |
+| Evidencia obalov | Riadok „Ostatné“ a formulár obalov zásielok | Riadok Ostatné zatiaľ nie je; formulár obalov ostáva aj na mobile. |
+| Export dát | Ikony na dlaždiciach „Čo exportovať“ | Zatiaľ nie sú – dlaždice majú názov a počet. |
+| Export dát | Formáty JSON a XML, oddeľovač, kódovanie, výber stĺpcov | Ponechané navyše; ZIP faktúr je na mobile skrytý. |
+| Import dát | Priebeh importu s percentami na mobile | Kroky sprievodcu zostávajú ako na PC. |
+| Hromadný preklad | Odhad na mobile ako jeden riadok s pruhom | Zatiaľ karta Odhad; Priebeh sa na mobile ukáže iba počas prekladu. |

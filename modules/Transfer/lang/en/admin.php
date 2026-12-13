@@ -51,6 +51,7 @@ return [
         'variant_options' => 'Variant options',
     ],
     'export' => [
+        'subheading_short' => 'CSV or Excel',
         'subheading' => 'Orders, products, stock, customers and documents to CSV or Excel.',
         'what' => 'What to export',
         'settings' => 'Export settings',
@@ -98,6 +99,7 @@ return [
         'scheduled_body' => 'Attached is the export “:name” for :from – :to.',
     ],
     'import' => [
+        'subheading_short' => 'CSV or XLSX',
         'subheading' => 'Products, stock and customers from CSV or XLSX. Existing records are updated.',
         'file_step' => 'File',
         'import_step' => 'Import',

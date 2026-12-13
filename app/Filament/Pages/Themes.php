@@ -25,7 +25,9 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Component;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
@@ -102,9 +104,16 @@ class Themes extends Page
         ];
     }
 
-    public function getSubheading(): ?string
+    /** Počítač: vysvetlenie; tablet: aktívna šablóna a počet; telefón: iba počet (F-T-Sablony, F-M-Sablony). */
+    public function getSubheading(): string|Htmlable|null
     {
-        return __('admin.themes.subheading');
+        $themes = app(ThemeManager::class)->all();
+        $count = trans_choice('admin.themes.count', count($themes), ['count' => count($themes)]);
+        $active = app(ThemeManager::class)->find(app(ThemeManager::class)->activeName())?->title();
+
+        return new HtmlString('<span class="admin-mobile-hidden admin-tablet-hidden">'.e(__('admin.themes.subheading')).'</span>'
+            .'<span class="admin-tablet-only">'.($active ? e(__('admin.themes.active_named', ['theme' => $active])).' · ' : '').e($count).'</span>'
+            .'<span class="admin-mobile-only">'.e($count).'</span>');
     }
 
     protected function getHeaderActions(): array
@@ -151,7 +160,8 @@ class Themes extends Page
                 ->label(__('admin.demo.import_file_short'))
                 ->icon(Heroicon::OutlinedCube)
                 ->color('gray')
-                ->extraAttributes(['class' => 'admin-icon-mobile'])
+                ->tooltip(__('admin.demo.import_file_short'))
+                ->extraAttributes(['class' => 'admin-icon-mobile admin-icon-tablet'])
                 ->schema(fn () => [
                     FileUpload::make('zip')->label(__('admin.demo.zip'))->disk('local')->directory('demo-uploads')
                         ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed'])->maxSize(512000)->required(),

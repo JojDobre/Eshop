@@ -44,8 +44,8 @@
                 </ul>
                 <div class="admin-theme-actions">
                     <x-filament::button :href="\App\Filament\Pages\CustomizeTheme::getUrl(['theme' => $theme->name])" tag="a" icon="heroicon-m-paint-brush" size="sm">{{ __('admin.themes.customize') }}</x-filament::button>
-                    <x-filament::button :href="url('/')" tag="a" target="_blank" color="gray" outlined size="sm" icon="heroicon-m-arrow-top-right-on-square">{{ __('admin.themes.view_shop') }}</x-filament::button>
-                    <x-filament::button wire:click="mountAction('check', { theme: '{{ $theme->name }}' })" color="gray" outlined size="sm" icon="heroicon-m-check">{{ __('admin.themes.check') }}</x-filament::button>
+                    <x-filament::button :href="url('/')" tag="a" target="_blank" color="gray" outlined size="sm" icon="heroicon-m-arrow-top-right-on-square" class="admin-theme-view" :tooltip="__('admin.themes.view_shop')">{{ __('admin.themes.view_shop') }}</x-filament::button>
+                    <x-filament::button wire:click="mountAction('check', { theme: '{{ $theme->name }}' })" color="gray" outlined size="sm" icon="heroicon-m-check" class="admin-desktop-only">{{ __('admin.themes.check') }}</x-filament::button>
                     {{ $menu($active) }}
                 </div>
             </div>

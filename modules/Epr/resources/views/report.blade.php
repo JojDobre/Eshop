@@ -12,12 +12,13 @@
                 $max = max(1, ...array_column($report['materials'], 'total'));
                 $sum = fn (string $key) => array_sum(array_column($report['materials'], $key));
             @endphp
-            <section class="admin-report-card">
+            <section class="admin-report-card admin-epr-card">
                 <header class="admin-report-head">
                     <div>
                         <h2>{{ __('epr::admin.result_for', ['period' => $this->periodLabel()]) }}</h2>
                         <p>
                             {{ trans_choice('epr::admin.orders_count', $report['orders'], ['count' => $report['orders']]) }}
+                            <span class="admin-mobile-only">· {{ __('epr::admin.total_short', ['kg' => number_format($sum('total') / 1000, 2, ',', ' ')]) }}</span>
                             @if ($this->missingPackaging > 0)
                                 · <span class="admin-text-warning">{{ trans_choice('epr::admin.missing_packaging', $this->missingPackaging, ['count' => $this->missingPackaging]) }}</span>
                             @endif
@@ -42,7 +43,7 @@
                                     <td><span class="admin-report-dot" style="background: {{ $colors[$material] ?? '#6b7280' }}"></span>{{ __('epr::admin.materials.'.$material) }}</td>
                                     <td @class(['is-num', 'is-zero' => $values['products'] === 0])>{{ $kg($values['products']) }}</td>
                                     <td @class(['is-num', 'is-zero' => $values['shipments'] === 0])>{{ $kg($values['shipments']) }}</td>
-                                    <td class="is-num is-strong">{{ $kg($values['total']) }}</td>
+                                    <td class="is-num is-strong">{{ $kg($values['total']) }}<span class="admin-mobile-only"> kg</span></td>
                                     <td class="is-bar" aria-hidden="true">
                                         <span class="admin-report-bar"><i style="width: {{ round($values['total'] / $max * 100, 1) }}%; background: {{ $colors[$material] ?? '#6b7280' }}"></i></span>
                                     </td>

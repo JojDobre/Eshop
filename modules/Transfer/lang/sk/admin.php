@@ -51,6 +51,7 @@ return [
         'variant_options' => 'Voľby variantu',
     ],
     'export' => [
+        'subheading_short' => 'CSV alebo Excel',
         'subheading' => 'Objednávky, produkty, sklad, zákazníci a doklady do CSV alebo Excelu.',
         'what' => 'Čo exportovať',
         'settings' => 'Nastavenia exportu',
@@ -98,6 +99,7 @@ return [
         'scheduled_body' => 'V prílohe je export „:name“ za obdobie :from – :to.',
     ],
     'import' => [
+        'subheading_short' => 'CSV alebo XLSX',
         'subheading' => 'Produkty, sklad a zákazníci z CSV alebo XLSX. Existujúce záznamy sa aktualizujú.',
         'file_step' => 'Súbor',
         'import_step' => 'Import',

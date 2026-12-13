@@ -26,6 +26,8 @@ return [
         'composite' => 'Viacvrstvové (kompozity)',
         'other' => 'Ostatné',
     ],
+    'subheading_short' => 'Výkaz EPR',
+    'total_short' => 'spolu :kg kg',
     'subheading' => 'Výkaz obalov pre organizáciu zodpovednosti výrobcov (EPR).',
     'result_for' => 'Výsledok za :period',
     'orders_count' => '{0} Žiadna objednávka|{1} :count objednávka|[2,4] :count objednávky|[5,*] :count objednávok',

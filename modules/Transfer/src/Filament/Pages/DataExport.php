@@ -24,7 +24,9 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
 use Modules\Invoices\InvoicePdf;
 use Modules\Invoices\Models\Invoice;
@@ -93,9 +95,11 @@ class DataExport extends Page implements HasSchemas
         return $definition ? collect(($definition->columns)())->map(fn ($column) => $column[0])->all() : [];
     }
 
-    public function getSubheading(): ?string
+    /** Na tablete a telefóne kratší podnadpis „CSV alebo Excel“ (F-T-ExportDat). */
+    public function getSubheading(): string|Htmlable|null
     {
-        return __('transfer::admin.export.subheading');
+        return new HtmlString('<span class="admin-mobile-hidden admin-tablet-hidden">'.e(__('transfer::admin.export.subheading')).'</span>'
+            .'<span class="admin-desktop-hidden">'.e(__('transfer::admin.export.subheading_short')).'</span>');
     }
 
     /** Počet záznamov entity (v zvolenom období, ak ho entita má). */
@@ -131,7 +135,7 @@ class DataExport extends Page implements HasSchemas
                     ->description(fn (Get $get) => trans_choice('transfer::admin.export.records', $count = $this->recordCount((string) $get('entity'), true), ['count' => Number::format($count)]))
                     ->schema([
                         Grid::make(['default' => 1, 'lg' => 4])->schema([
-                            ToggleButtons::make('format')->columnSpan(['default' => 1, 'lg' => 2])->label($t('format'))->required()->inline()->grouped()->live()
+                            ToggleButtons::make('format')->columnSpan(['default' => 1, 'lg' => 2])->label($t('format'))->required()->markAsRequired(false)->inline()->grouped()->live()
                                 ->options(['csv' => 'CSV', 'xlsx' => 'XLSX', 'json' => 'JSON', 'xml' => 'XML']),
                             Select::make('delimiter')->label($t('delimiter'))->selectablePlaceholder(false)
                                 ->options([';' => $t('semicolon'), ',' => $t('comma'), 'tab' => $t('tab')])->visible(fn (Get $get) => $get('format') === 'csv'),
@@ -139,11 +143,11 @@ class DataExport extends Page implements HasSchemas
                                 ->options(['UTF-8' => 'UTF-8', 'Windows-1250' => 'Windows-1250'])->visible(fn (Get $get) => $get('format') === 'csv'),
                         ]),
                         View::make('filament.period-presets')->visible($hasPeriod),
-                        Grid::make(2)->visible($hasPeriod)->extraAttributes(['class' => 'admin-period-dates'])->schema([
+                        Grid::make(['default' => 2])->visible($hasPeriod)->extraAttributes(['class' => 'admin-period-dates'])->schema([
                             DatePicker::make('from')->hiddenLabel()->native(false)->live()->prefixIcon(Heroicon::OutlinedCalendar)->placeholder($t('from')),
                             DatePicker::make('to')->hiddenLabel()->native(false)->live()->prefixIcon(Heroicon::OutlinedCalendar)->placeholder($t('to')),
                         ]),
-                        CheckboxList::make('columns')->label($t('columns'))->required()->bulkToggleable()->live()
+                        CheckboxList::make('columns')->label($t('columns'))->required()->markAsRequired(false)->bulkToggleable()->live()
                             ->options(fn (Get $get) => $this->columns($get('entity')))
                             ->helperText(fn (Get $get) => $t('columns_count', ['selected' => count((array) $get('columns')), 'total' => count($this->columns($get('entity')))]))
                             ->extraAttributes(['class' => 'admin-chip-checks']),
@@ -163,8 +167,10 @@ class DataExport extends Page implements HasSchemas
                     DatePicker::make('from')->label($t('from'))->required()->native(false)->default(now()->subMonthNoOverflow()->startOfMonth()),
                     DatePicker::make('to')->label($t('to'))->required()->native(false)->default(now()->subMonthNoOverflow()->endOfMonth()),
                 ])
+                ->extraAttributes(['class' => 'admin-mobile-hidden admin-icon-tablet'])->tooltip($t('invoices_zip'))
                 ->action(fn (array $data) => $this->invoicesZip($data['from'], $data['to'])) : null,
-            Action::make('download')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)->action(fn () => $this->download()),
+            // Telefón: Stiahnuť pláva dole (F-M-ExportDat).
+            Action::make('download')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)->extraAttributes(['class' => 'admin-floating-mobile'])->action(fn () => $this->download()),
         ]));
     }
 

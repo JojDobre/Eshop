@@ -17,6 +17,7 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 use Modules\Translator\MachineTranslationService;
 use Modules\Translator\TranslationQueue;
@@ -81,9 +82,11 @@ class BulkTranslation extends Page implements HasSchemas
         $this->refreshOverview();
     }
 
-    public function getSubheading(): ?string
+    /** Na tablete a telefóne kratší podnadpis (F-T-Preklad). */
+    public function getSubheading(): string|Htmlable|null
     {
-        return __('translator::admin.bulk.subheading');
+        return new HtmlString('<span class="admin-mobile-hidden admin-tablet-hidden">'.e(__('translator::admin.bulk.subheading')).'</span>'
+            .'<span class="admin-desktop-hidden">'.e(__('translator::admin.bulk.subheading_short')).'</span>');
     }
 
     /** Prepočíta prehľad pre zvolený jazyk a odhad pre zvolený obsah. */
@@ -111,7 +114,7 @@ class BulkTranslation extends Page implements HasSchemas
 
         return $schema->statePath('data')->components([
             Section::make($t('what'))->schema([
-                ToggleButtons::make('locale')->label($t('locale'))->inline()->grouped()->required()->live()
+                ToggleButtons::make('locale')->label($t('locale'))->inline()->grouped()->required()->markAsRequired(false)->live()
                     ->options(collect($locales->enabled())->skip(1)->mapWithKeys(fn ($locale) => [$locale => $locales->label($locale)])->all())
                     ->afterStateUpdated(fn () => $this->refreshOverview()),
                 View::make('translator::filament.overview-head'),
@@ -175,11 +178,13 @@ class BulkTranslation extends Page implements HasSchemas
         return [
             Action::make('settings')->label($t('settings'))->icon(Heroicon::OutlinedCog6Tooth)->color('gray')
                 ->url(ManageTranslatorSettings::getUrl())
+                ->extraAttributes(['class' => 'admin-icon-tablet'])->tooltip($t('settings'))
                 ->visible(fn () => ManageTranslatorSettings::canAccess()),
             Action::make('estimate')
                 ->label($t('estimate'))
                 ->icon(Heroicon::OutlinedCalculator)
                 ->color('gray')
+                ->extraAttributes(['class' => 'admin-icon-tablet admin-mobile-hidden'])->tooltip($t('estimate'))
                 ->action(function (): void {
                     $this->form->getState();
                     $this->refreshOverview();

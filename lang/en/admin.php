@@ -748,6 +748,8 @@ return [
         'types' => ['url' => 'Custom address'],
     ],
     'themes' => [
+        'count' => '{1} :count theme|[0,*] :count themes',
+        'active_named' => 'Active theme :theme',
         'back_short' => 'Themes',
         'unsaved' => 'Unsaved changes',
         'child_badge' => 'Child',

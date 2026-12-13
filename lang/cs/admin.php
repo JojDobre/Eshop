@@ -748,6 +748,8 @@ return [
         'types' => ['url' => 'Vlastní adresa'],
     ],
     'themes' => [
+        'count' => '{1} :count šablona|[2,4] :count šablony|[0,*] :count šablon',
+        'active_named' => 'Aktivní šablona :theme',
         'back_short' => 'Šablony',
         'unsaved' => 'Neuložené změny',
         'child_badge' => 'Odvozená',

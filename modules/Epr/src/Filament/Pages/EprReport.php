@@ -16,7 +16,9 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\HtmlString;
 use Modules\Epr\EprSettings;
 use Modules\Epr\Packaging;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -72,9 +74,11 @@ class EprReport extends Page implements HasSchemas
         $this->shipment = array_map(fn ($grams) => $grams + 0, app(EprSettings::class)->shipment_packaging);
     }
 
-    public function getSubheading(): ?string
+    /** Na telefóne kratší podnadpis „Výkaz EPR“ (F-M-Epr). */
+    public function getSubheading(): string|Htmlable|null
     {
-        return __('epr::admin.subheading');
+        return new HtmlString('<span class="admin-mobile-hidden">'.e(__('epr::admin.subheading')).'</span>'
+            .'<span class="admin-mobile-only">'.e(__('epr::admin.subheading_short')).'</span>');
     }
 
     public function form(Schema $schema): Schema
@@ -82,7 +86,7 @@ class EprReport extends Page implements HasSchemas
         return $schema->statePath('data')->components([
             Section::make()->extraAttributes(['class' => 'admin-period-bar'])->schema([
                 View::make('filament.period-presets'),
-                Grid::make(2)->extraAttributes(['class' => 'admin-period-dates'])->schema([
+                Grid::make(['default' => 2])->extraAttributes(['class' => 'admin-period-dates'])->schema([
                     DatePicker::make('from')->hiddenLabel()->required()->native(false)->live()->prefixIcon(Heroicon::OutlinedCalendar),
                     DatePicker::make('to')->hiddenLabel()->required()->native(false)->afterOrEqual('from')->live()->prefixIcon(Heroicon::OutlinedCalendar),
                 ]),

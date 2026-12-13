@@ -7,6 +7,7 @@ use App\Core\Modules\Module;
 use App\Core\Modules\ModuleManager;
 use App\Filament\AdminGroup;
 use App\Filament\Pages\Settings\ManageFeatures;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -19,6 +20,7 @@ use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Url;
 use UnitEnum;
@@ -62,8 +64,11 @@ class Modules extends Page implements HasTable
     {
         return [
             Action::make('features')
-                ->label(__('admin.modules.manage_in_features'))
+                // Na tablete kratší popis „Funkcie obchodu“ (F-T-Moduly), na telefóne iba ikona.
+                ->label(new HtmlString('<span class="admin-tablet-hidden">'.e(__('admin.modules.manage_in_features')).'</span>'
+                    .'<span class="admin-tablet-only">'.e(__('admin.features.title')).'</span>'))
                 ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
+                ->extraAttributes(['class' => 'admin-icon-mobile'])->tooltip(__('admin.modules.manage_in_features'))
                 ->visible(fn (): bool => ManageFeatures::canAccess())
                 ->url(fn (): string => ManageFeatures::getUrl()),
         ];
@@ -73,12 +78,14 @@ class Modules extends Page implements HasTable
     #[Url]
     public string $tab = 'all';
 
-    public function getSubheading(): ?string
+    public function getSubheading(): string|Htmlable|null
     {
         $counts = $this->tabCounts();
 
-        return __('admin.modules.summary', ['total' => $counts['all'], 'enabled' => $counts['enabled'], 'problems' => $counts['problem']])
-            .' '.__('admin.modules.subheading');
+        $summary = __('admin.modules.summary', ['total' => $counts['all'], 'enabled' => $counts['enabled'], 'problems' => $counts['problem']]);
+
+        // Na tablete a telefóne iba súhrn (F-T-Moduly).
+        return new HtmlString(e($summary).'<span class="admin-mobile-hidden admin-tablet-hidden"> '.e(__('admin.modules.subheading')).'</span>');
     }
 
     /** @return array<string, int> počty modulov v záložkách */
@@ -118,6 +125,7 @@ class Modules extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
+            ->extraAttributes(['class' => 'admin-mrow-actions'])
             ->records(fn (?string $search) => collect($this->moduleRecords())
                 ->filter(fn (array $record) => $this->inTab($record, $this->tab))
                 ->filter(fn (array $record) => blank($search) || str_contains(mb_strtolower($record['title'].' '.$record['key'].' '.$record['description']), mb_strtolower($search)))
@@ -125,6 +133,13 @@ class Modules extends Page implements HasTable
             ->searchable()
             ->searchPlaceholder(__('admin.modules.search'))
             ->columns([
+                // Telefón (F-M-Moduly): dlaždica, názov a „stav · verzia“.
+                AdminColumns::mobileRow(
+                    tile: fn (array $record) => ['bg' => '#f3f4f6', 'fg' => '#4b5563', 'icon' => \Filament\Support\generate_icon_html(Heroicon::OutlinedPuzzlePiece)?->toHtml()],
+                    title: fn (array $record) => $record['title'],
+                    meta: fn (array $record) => __('admin.modules.'.$record['status']).' · '.$record['version'],
+                    warnings: fn (array $record) => $record['problem'] ? [['text' => $record['problem']]] : [],
+                ),
                 ViewColumn::make('icon_tile')->label('')
                     ->state(Heroicon::OutlinedPuzzlePiece)
                     ->view('filament.tables.icon-tile')
@@ -132,17 +147,19 @@ class Modules extends Page implements HasTable
                     ->extraCellAttributes(['data-mobile' => 'hidden']),
                 ViewColumn::make('title')
                     ->label(__('admin.modules.module'))
-                    ->view('filament.tables.module-title'),
+                    ->view('filament.tables.module-title')
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('version')
                     ->label(__('admin.modules.version'))
                     ->fontFamily(FontFamily::Mono)
-                    ->size('sm'),
+                    ->size('sm')
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('requires')
                     ->label(__('admin.modules.requires'))
                     ->placeholder('—')
                     ->badge()
                     ->color('gray')
-                    ->visibleFrom('lg'),
+                    ->visibleFrom('xl'),
                 TextColumn::make('status')
                     ->label(__('admin.modules.status'))
                     ->formatStateUsing(fn (string $state) => new HtmlString('<span class="admin-pill admin-pill-dot is-'.match ($state) {
@@ -151,7 +168,8 @@ class Modules extends Page implements HasTable
                         'problem' => 'danger',
                         default => 'gray',
                     }.'">'.e(__('admin.modules.'.$state)).'</span>'))
-                    ->tooltip(fn (array $record) => $record['problem']),
+                    ->tooltip(fn (array $record) => $record['problem'])
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
             ])
             ->recordActions([
                 ActionGroup::make([

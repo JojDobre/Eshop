@@ -24,6 +24,7 @@ return [
     'test_ok' => 'Funguje: „Dobrý deň“ → „:result“',
     'limit_exceeded' => 'Mesačný limit prekladov by sa prekročil (zostáva :remaining znakov, treba :needed).',
     'bulk' => [
+        'subheading_short' => 'Strojový preklad obsahu',
         'title' => 'Hromadný preklad',
         'locale' => 'Preložiť do jazyka',
         'content' => 'Obsah',

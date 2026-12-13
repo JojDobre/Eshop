@@ -51,6 +51,7 @@ return [
         'variant_options' => 'Volby varianty',
     ],
     'export' => [
+        'subheading_short' => 'CSV nebo Excel',
         'subheading' => 'Objednávky, produkty, sklad, zákazníci a doklady do CSV nebo Excelu.',
         'what' => 'Co exportovat',
         'settings' => 'Nastavení exportu',
@@ -98,6 +99,7 @@ return [
         'scheduled_body' => 'V příloze je export „:name“ za období :from – :to.',
     ],
     'import' => [
+        'subheading_short' => 'CSV nebo XLSX',
         'subheading' => 'Produkty, sklad a zákazníci z CSV nebo XLSX. Existující záznamy se aktualizují.',
         'file_step' => 'Soubor',
         'import_step' => 'Import',

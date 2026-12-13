@@ -13,6 +13,8 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
 use Modules\Transfer\Imports\Importers;
 use Modules\Transfer\Imports\ImportRunner;
 use Modules\Transfer\Imports\SpreadsheetReader;
@@ -82,9 +84,9 @@ class DataImportPage extends Page implements HasSchemas
 
         return $schema->statePath('data')->components([
             Section::make($t('file_step'))->description($t('help'))->columns(2)->schema([
-                Select::make('entity')->label($t('entity'))->required()->selectablePlaceholder(false)
+                Select::make('entity')->label($t('entity'))->required()->markAsRequired(false)->selectablePlaceholder(false)
                     ->options(collect(app(Importers::class)->all())->map(fn ($importer) => $importer->label())->all()),
-                FileUpload::make('file')->label($t('file'))->required()->disk('local')->directory('imports')->visibility('private')
+                FileUpload::make('file')->label($t('file'))->required()->markAsRequired(false)->disk('local')->directory('imports')->visibility('private')
                     ->acceptedFileTypes(['text/csv', 'text/plain', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
                     ->maxSize(51200)->storeFileNamesIn('file_name'),
             ]),
@@ -126,9 +128,11 @@ class DataImportPage extends Page implements HasSchemas
         $this->step = 'mapping';
     }
 
-    public function getSubheading(): ?string
+    /** Na tablete a telefóne kratší podnadpis „CSV alebo XLSX“ (F-T-ImportDat). */
+    public function getSubheading(): string|Htmlable|null
     {
-        return __('transfer::admin.import.subheading');
+        return new HtmlString('<span class="admin-mobile-hidden admin-tablet-hidden">'.e(__('transfer::admin.import.subheading')).'</span>'
+            .'<span class="admin-desktop-hidden">'.e(__('transfer::admin.import.subheading_short')).'</span>');
     }
 
     /** Číslo aktuálneho kroku 1–4 (súbor, priradenie, kontrola, import). */

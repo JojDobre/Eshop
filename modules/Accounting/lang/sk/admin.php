@@ -12,6 +12,7 @@ return [
     'to' => 'Do',
     'download' => 'Stiahnuť XML',
     'empty' => 'Za zvolené obdobie nie sú žiadne doklady.',
+    'subheading_short' => 'XML pre Pohodu alebo Money S3',
     'subheading' => 'XML pre import faktúr a dobropisov do účtovného programu.',
     'export' => 'Export',
     'total' => 'Spolu',

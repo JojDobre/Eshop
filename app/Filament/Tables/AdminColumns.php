@@ -171,7 +171,8 @@ final class AdminColumns
     {
         return ViewColumn::make('admin_mobile')
             ->label('')
-            ->state(fn (Model $record) => [
+            // Záznam môže byť model aj pole (napr. zoznam modulov).
+            ->state(fn (Model|array $record) => [
                 'tile' => $tile($record),
                 'title' => (string) $title($record),
                 'meta' => (string) $meta($record),

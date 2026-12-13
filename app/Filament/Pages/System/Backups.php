@@ -9,6 +9,7 @@ use App\Core\Backup\BackupVerifier;
 use App\Core\Backup\GoogleDrive;
 use App\Core\Backup\RemoteBackups;
 use App\Filament\AdminGroup;
+use App\Filament\Tables\AdminColumns;
 use App\Http\Controllers\Admin\GoogleDriveCallbackController;
 use App\Settings\SystemSettings;
 use BackedEnum;
@@ -183,16 +184,27 @@ class Backups extends Page implements HasTable
         $t = fn (string $key) => __('admin.backups.'.$key);
 
         return $table
+            ->extraAttributes(['class' => 'admin-mrow-actions'])
             ->records(fn () => collect(app(BackupManager::class)->all())->keyBy('name')->all())
             ->columns([
+                // Telefón (F-M-Zalohy): dátum ako názov a „veľkosť · stav kontroly“ pod ním.
+                AdminColumns::mobileRow(
+                    tile: fn () => ['bg' => '#f3f4f6', 'fg' => '#4b5563', 'icon' => \Filament\Support\generate_icon_html(Heroicon::OutlinedDocument)?->toHtml()],
+                    title: fn (array $record) => $record['created_at']->isToday() || $record['created_at']->isYesterday()
+                        ? ucfirst($record['created_at']->calendar()) : $record['created_at']->format('j. n. Y H:i'),
+                    meta: fn (array $record) => Number::fileSize($record['size'], 1)
+                        .($this->overview()['checked_name'] === $record['name'] ? ' · '.__((app(SystemSettings::class)->backups_last_check['ok'] ?? false) ? 'admin.backups.checked' : 'admin.backups.check_failed') : ''),
+                ),
                 ViewColumn::make('icon_tile')->label('')->state(Heroicon::OutlinedDocument)
                     ->view('filament.tables.icon-tile')->width('1%')->extraCellAttributes(['data-mobile' => 'hidden']),
                 ViewColumn::make('name')->label($t('backup'))->view('filament.tables.backup-name')
-                    ->viewData(['checked' => $this->overview()['checked_name'], 'ok' => app(SystemSettings::class)->backups_last_check['ok'] ?? false]),
-                TextColumn::make('size')->label($t('size'))->formatStateUsing(fn (int $state) => Number::fileSize($state, 1))->alignEnd(),
+                    ->viewData(['checked' => $this->overview()['checked_name'], 'ok' => app(SystemSettings::class)->backups_last_check['ok'] ?? false])
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('size')->label($t('size'))->formatStateUsing(fn (int $state) => Number::fileSize($state, 1))->alignEnd()
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
             ])
             ->recordActions([
-                Action::make('download')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)->button()->color('gray')->size('sm')
+                Action::make('download')->label($t('download'))->icon(Heroicon::OutlinedArrowDownTray)->button()->color('gray')->size('sm')->extraAttributes(['class' => 'admin-mobile-hidden'])
                     ->action(fn (array $record): BinaryFileResponse => response()->download(app(BackupManager::class)->path($record['name']))),
                 ActionGroup::make([
                     Action::make('verify')->label($t('verify'))->icon(Heroicon::OutlinedShieldCheck)
@@ -366,6 +378,7 @@ class Backups extends Page implements HasTable
         return Action::make('upload')
             ->label($t('upload'))
             ->icon(Heroicon::OutlinedArrowUpTray)
+            ->extraAttributes(['class' => 'admin-icon-mobile'])->tooltip($t('upload'))
             ->color('gray')
             ->schema([
                 FileUpload::make('file')->label($t('file'))->disk('local')->directory('backup-uploads')
@@ -386,6 +399,8 @@ class Backups extends Page implements HasTable
         return Action::make('create')
             ->label($t('create'))
             ->icon(Heroicon::OutlinedPlus)
+            // Telefón (F-M-Zalohy): okrúhle tlačidlo +.
+            ->extraAttributes(['class' => 'admin-icon-mobile'])->tooltip($t('create'))
             ->action(function () use ($t): void {
                 @set_time_limit(300);
 

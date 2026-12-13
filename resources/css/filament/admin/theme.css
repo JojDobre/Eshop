@@ -211,7 +211,7 @@
     }
 
     /* Tlačidlá v hlavičke stránky bez ikon (okrem tlačidla „…“), aby sa zmestili do riadku. */
-    :not(:is(.fi-resource-list-records-page, .fi-resource-manage-records-page)) > .fi-page-header-main-ctn .fi-header-actions-ctn .fi-btn:not([aria-label], .admin-icon-mobile) > .fi-icon {
+    :not(:is(.fi-resource-list-records-page, .fi-resource-manage-records-page)) > .fi-page-header-main-ctn .fi-header-actions-ctn .fi-btn:not([aria-label], .admin-icon-mobile, .admin-icon-tablet) > .fi-icon {
         display: none;
     }
 
@@ -5917,7 +5917,7 @@ a.admin-record-heading-item.is-link {
 .admin-copy-code.is-dark button { color: #94a3b8; }
 
 /* Zálohy – pásik súhrnu, názov zálohy, externé úložisko */
-.admin-backups-main { display: grid; gap: 1rem; min-width: 0; }
+.admin-backups-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
 .admin-kpi-strip {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
@@ -12879,4 +12879,146 @@ a.admin-record-heading-item.is-link {
     }
     .admin-setup-toggle-icon { width: 1rem; height: 1rem; transition: transform 0.15s; }
     .admin-setup-toggle-icon.is-open { transform: rotate(180deg); }
+}
+
+/* Vzhľad (F-T-Sablony, F-M-Sablony). */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .fi-page:has(.admin-theme-hero) .fi-header { flex-wrap: nowrap; }
+    .fi-page:has(.admin-theme-hero) .fi-header-actions-ctn { flex: none; }
+    .admin-theme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 47.99rem) {
+    .admin-theme-hero .admin-theme-desc, .admin-theme-hero .admin-theme-checks, .admin-theme-hero .admin-theme-meta > span:not(.admin-theme-active) { display: none; }
+    .admin-theme-hero .admin-theme-actions { flex-wrap: nowrap; }
+    .admin-theme-hero .admin-theme-actions > .fi-btn:first-child { flex: 1; justify-content: center; min-height: 2.75rem; }
+    .admin-theme-hero .admin-theme-view { font-size: 0; gap: 0; width: 2.75rem; min-height: 2.75rem; justify-content: center; }
+    .admin-theme-hero .admin-theme-view > :not(.fi-icon) { display: none; }
+    /* Ostatné šablóny ako riadky zoznamu: malý náhľad, názov a popis, akcie v menu „…“. */
+    .admin-theme-heading { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--admin-muted); }
+    .admin-theme-heading span { display: none; }
+    .admin-theme-grid { display: flex; flex-direction: column; gap: 0; overflow: hidden; border-radius: 1rem; background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line); }
+    .admin-theme-card { display: flex; flex-direction: row; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; border: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--admin-line); }
+    .admin-theme-card:first-child { border-top: 0; }
+    .admin-theme-card .admin-theme-shot { flex: none; width: 2.5rem; height: 2rem; aspect-ratio: auto; border-radius: 0.375rem; }
+    .admin-theme-card .admin-theme-shot-hover { display: none; }
+    .admin-theme-card .admin-theme-card-body { display: grid; flex: 1; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.5rem; row-gap: 0.125rem; padding: 0; }
+    .admin-theme-card .admin-theme-card-head { grid-column: 1; grid-row: 1; min-width: 0; display: block; }
+    .admin-theme-card .admin-theme-card-head h3 { overflow: hidden; font-size: 0.875rem; white-space: nowrap; text-overflow: ellipsis; }
+    .admin-theme-card .admin-theme-card-head :is(.fi-badge, .admin-theme-version) { display: none; }
+    .admin-theme-card .admin-theme-desc { grid-column: 1; grid-row: 2; min-width: 0; margin: 0; overflow: hidden; font-size: 0.75rem; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; display: block; -webkit-line-clamp: unset; }
+    .admin-theme-card .admin-theme-card-body > .admin-theme-meta { display: none; }
+    .admin-theme-card .admin-theme-actions { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0; }
+    .admin-theme-card .admin-theme-actions > :not(.fi-dropdown) { display: none; }
+}
+
+/* Obdobie nad predvoľbami (Účtovné exporty, EPR, Export dát). */
+.admin-period-label { margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 500; color: var(--admin-text); }
+
+/* Formát exportu: ikona dokumentu v dlaždici (F-UctovneExporty). */
+.admin-format-cards .fi-fo-radio-label { align-items: center; }
+.admin-format-cards .fi-fo-radio-label-text { order: 2; }
+.admin-format-cards .fi-fo-radio-label::after {
+    content: ""; order: 1; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 0.625rem;
+    background: #eef2ff no-repeat center / 1.125rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='%234f46e5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z'/%3E%3C/svg%3E");
+}
+.admin-format-cards .fi-fo-radio-label:nth-child(2)::after {
+    background-color: #fff7ed;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='%23ea580c'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z'/%3E%3C/svg%3E");
+}
+
+/* Telefón (F-M-UctovneExporty): kompaktné voľby, súhrn v jednom riadku a plávajúce Stiahnuť. */
+@media (max-width: 47.99rem) {
+    .fi-page:has(.admin-format-cards) .fi-section:has(.admin-format-cards) > .fi-section-header { display: none; }
+    .admin-choice-cards.is-compact.fi-fo-checkbox-list-options { gap: 0.5rem !important; }
+    .admin-choice-cards.is-compact .fi-fo-checkbox-list-option-ctn { padding-top: 0 !important; }
+    .admin-choice-cards.is-compact .fi-fo-checkbox-list-option { align-items: center; min-height: 0; padding: 0.625rem 0.875rem; }
+    .fi-page:has(.admin-format-cards) .fi-section:has(.admin-summary-action) > .fi-section-header { display: none; }
+    .fi-page:has(.admin-format-cards) .admin-summary-rows > div:not(.is-total),
+    .fi-page:has(.admin-format-cards) .admin-summary-note { display: none; }
+    body:has(.admin-format-cards) .admin-tabbar { display: none; }
+    .fi-page:has(.admin-format-cards) .admin-summary-action {
+        position: fixed; left: 1rem; right: 1rem; bottom: 1.875rem; z-index: 20; margin: 0;
+    }
+    .fi-page:has(.admin-format-cards) .admin-summary-action .fi-btn {
+        width: 100%; height: 3.125rem; border-radius: 0.875rem; font-size: 0.9375rem; box-shadow: 0 8px 20px rgb(79 70 229 / 0.25);
+    }
+    .fi-page:has(.admin-format-cards) .fi-page-content { padding-bottom: 5.5rem; }
+}
+
+/* Evidencia obalov (F-T-Epr, F-M-Epr). */
+.admin-period-bar .admin-period-label { display: none; }
+@media (max-width: 79.99rem) {
+    .admin-epr-card .is-bar { display: none; }
+}
+@media (max-width: 47.99rem) {
+    .admin-report-side .admin-notice { display: none; }
+    .admin-epr-card .admin-report-table :is(thead, tfoot) { display: none; }
+    .admin-epr-card .admin-report-table tr { display: flex; align-items: center; justify-content: space-between; }
+    .admin-epr-card .admin-report-table td:nth-child(2), .admin-epr-card .admin-report-table td:nth-child(3) { display: none; }
+    .admin-epr-card .admin-report-table-wrap { overflow: visible; }
+    .admin-epr-card .admin-report-head { display: block; }
+    body:has(.admin-epr-card) .admin-tabbar { display: none; }
+    .admin-epr-card .admin-report-head > .fi-btn, .admin-epr-card .admin-report-head > .fi-ac-action {
+        position: fixed; left: 1rem; right: 1rem; bottom: 1.875rem; z-index: 20;
+        height: 3.125rem; border-radius: 0.875rem; font-size: 0.9375rem; box-shadow: 0 8px 20px rgb(79 70 229 / 0.25); justify-content: center;
+    }
+    .fi-page:has(.admin-epr-card) .fi-page-content { padding-bottom: 5.5rem; }
+}
+
+/* Export dát (F-ExportDat, F-T-, F-M-): dlaždice bez prepínača, na telefóne 2 stĺpce a plávajúce Stiahnuť. */
+.admin-choice-cards.is-tiles .fi-fo-radio-label > input { position: absolute; opacity: 0; pointer-events: none; }
+@media (max-width: 47.99rem) {
+    .admin-choice-cards.is-tiles.fi-fo-radio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fi-header .admin-floating-mobile {
+        position: fixed; left: 1rem; right: 1rem; bottom: 1.875rem; z-index: 20;
+        height: 3.125rem; border-radius: 0.875rem; font-size: 0.9375rem; justify-content: center;
+        box-shadow: 0 8px 20px rgb(79 70 229 / 0.25);
+    }
+    body:has(.fi-header .admin-floating-mobile) .admin-tabbar { display: none; }
+    .fi-page:has(.fi-header .admin-floating-mobile) .fi-page-content { padding-bottom: 5.5rem; }
+}
+
+/* Hromadný preklad (F-T-Preklad, F-M-Preklad): užší prehľad, na telefóne len názov a stav. */
+@media (max-width: 79.99rem) {
+    .admin-overview-head, .admin-overview-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
+    .admin-overview-head .is-num, .admin-overview-row .is-num { display: none; }
+}
+@media (max-width: 47.99rem) {
+    .admin-overview-head { display: none; }
+    .admin-overview-head, .admin-overview-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .admin-overview-row > span:nth-child(2) { display: none; }
+    .admin-overview-list .fi-fo-checkbox-list-option-ctn { padding: 0.5rem 0 !important; }
+    .admin-overview-list .fi-fo-checkbox-list-option-ctn:last-child { border-bottom: 0; }
+    .admin-translate-progress:not([wire\:poll\.3s]) { display: none; }
+    .admin-translate-estimate .admin-big-number { font-size: 1.25rem; }
+    .admin-translate-start {
+        position: fixed; left: 1rem; right: 1rem; bottom: 1.875rem; z-index: 20; margin: 0 !important;
+    }
+    .admin-translate-start .fi-btn {
+        width: 100%; height: 3.125rem; border-radius: 0.875rem; font-size: 0.9375rem; box-shadow: 0 8px 20px rgb(79 70 229 / 0.25);
+    }
+    body:has(.admin-translate-start) .admin-tabbar { display: none; }
+    .fi-page:has(.admin-translate-start) .fi-page-content { padding-bottom: 5.5rem; }
+}
+
+/* Moduly (F-T-Moduly): na tablete kratší popis modulu. */
+@media (max-width: 79.99rem) {
+    .admin-module-title p:not(.admin-text-danger) { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+}
+
+/* Aktualizácie a zálohy (F-T-Aktualizacie): stĺpce sa nesmú roztiahnuť dlhým textom, bočný stĺpec na tablete užší. */
+.admin-report-layout > * { min-width: 0; }
+.admin-backups-main .fi-section-header-description { overflow-wrap: anywhere; }
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-report-layout:has(> .admin-backups-main) { grid-template-columns: minmax(0, 1fr) 16rem; }
+}
+
+/* Mobilný riadok bez detailu (zálohy, moduly): namiesto šípky ostane ponuka „…“ s akciami riadka. */
+@media (max-width: 47.99rem) {
+    .admin-mrow-actions.fi-ta .fi-ta-table.admin-compact > tbody > tr.fi-ta-row:has(.admin-mrow) > td.admin-actions-cell {
+        display: flex !important; align-items: center; width: auto !important; padding: 0 !important; position: static !important;
+    }
+    .admin-mrow-actions.fi-ta .fi-ta-table.admin-compact > tbody > tr.fi-ta-row:has(.admin-mrow) > td.admin-actions-cell .fi-ta-actions { width: auto; }
+    .admin-mrow-actions .admin-mrow-chevron { display: none; }
 }

@@ -109,7 +109,9 @@ class OrderResource extends Resource
                     ->extraCellAttributes(['data-mobile' => 'subtitle']),
                 TextColumn::make('created_at')->label($t('created_at'))->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('billing_name')->label($t('customer'))
-                    ->description(fn (Order $record) => new HtmlString('<span class="admin-wide-only">'.e($record->billing_company ?: ($record->shipping_city ?: $record->billing_city)).'</span>'))
+                    // Na tablete sú pod menom doprava a stav platby, stĺpce Doprava a Platba sú skryté (F-T-Objednavky).
+                    ->description(fn (Order $record) => new HtmlString('<span class="admin-wide-only admin-tablet-hidden">'.e($record->billing_company ?: ($record->shipping_city ?: $record->billing_city)).'</span>'
+                        .'<span class="admin-tablet-only">'.e((string) $record->shipping_method_name).' · '.self::paymentNote($record)->toHtml().'</span>'))
                     ->searchable(['billing_name', 'billing_company', 'email', 'phone'])
                     // Na mobile hlavný údaj riadku.
                     ->extraCellAttributes(['data-mobile' => 'primary']),
@@ -153,7 +155,7 @@ class OrderResource extends Resource
             ])
             ->recordUrl(fn (Order $record) => static::getUrl('view', ['record' => $record]))
             // Na mobile je každá objednávka samostatná karta.
-            ->extraAttributes(['data-mobile-cards' => true])
+            ->extraAttributes(['data-mobile-cards' => true, 'class' => 'admin-orders-table'])
             // Celý riadok je odkaz na detail, samostatná ikona v riadku netreba.
             ->recordActions([])
             ->toolbarActions([BulkActionGroup::make([ShipmentActions::bulk()])]);

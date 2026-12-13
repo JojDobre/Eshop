@@ -116,3 +116,5 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Produkt (detail) | Krátky popis | Obyčajný text s počítadlom do 300 znakov; staršie formátovanie (HTML) sa pri úprave odstráni. |
 | Produkt (detail) | Mobil – Zobraziť v obchode | Riadok v skupine „Na webe“ len pri viditeľnom produkte. |
 | Produkt (detail) | Mobil – otvorená sekcia | „Hotovo“ vráti na prehľad sekcií, ukladá sa tlačidlom „Uložiť zmeny“ v prehľade. |
+| Objednávky | Výber stĺpcov a zoskupenie | Ikony v lište tabuľky na PC a tablete (sivé); na mobile skryté. |
+| Objednávky | Triedenie | Okrem „Najnovšie“ aj Najstaršie a Najvyššia suma. |

@@ -348,6 +348,7 @@ return [
         'help' => 'Shop as a customer, check the emails, then cancel the order.',
     ],
     'list' => [
+        'sort_total' => 'Highest total',
         'order' => 'Order',
         'items' => 'Items',
         'payment' => 'Payment',
@@ -357,6 +358,7 @@ return [
         'awaiting_payment' => 'Awaiting payment',
         'summary_to_process' => ':count to process',
         'summary_today' => '{1} :count order today for :amount|[0,*] :count orders today for :amount',
+        'summary_today_mobile' => '{1} Today :count order · :amount|[0,*] Today :count orders · :amount',
         'tabs' => [
             'to_process' => 'To process',
             'awaiting_payment' => 'Awaiting payment',

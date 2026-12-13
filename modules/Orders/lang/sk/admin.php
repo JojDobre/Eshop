@@ -348,6 +348,7 @@ return [
         'help' => 'Nakúpte v obchode ako zákazník, skontrolujte e-maily a objednávku potom zrušte.',
     ],
     'list' => [
+        'sort_total' => 'Najvyššia suma',
         'order' => 'Objednávka',
         'items' => 'Položky',
         'payment' => 'Platba',
@@ -357,6 +358,7 @@ return [
         'awaiting_payment' => 'Čaká na platbu',
         'summary_to_process' => ':count na vybavenie',
         'summary_today' => '{1} dnes :count objednávka za :amount|[2,4] dnes :count objednávky za :amount|[0,*] dnes :count objednávok za :amount',
+        'summary_today_mobile' => '{1} Dnes :count objednávka · :amount|[2,4] Dnes :count objednávky · :amount|[0,*] Dnes :count objednávok · :amount',
         'tabs' => [
             'to_process' => 'Na vybavenie',
             'awaiting_payment' => 'Čakajú na platbu',

@@ -5,10 +5,13 @@ namespace Modules\Orders\Filament\Resources\Orders\Pages;
 use App\Core\Support\CurrencyContext;
 use App\Core\Support\Price;
 use App\Filament\Settings\SettingsLinkAction;
+use App\Filament\Tables\HasListSort;
 use Closure;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Modules\Orders\Filament\Pages\ManageUnpaidOrderSettings;
 use Modules\Orders\Filament\Resources\Orders\OrderResource;
 use Modules\Orders\Filament\Widgets\OrdersOverview;
@@ -18,7 +21,19 @@ use Modules\Orders\PaymentStatus;
 
 class ListOrders extends ListRecords
 {
+    use HasListSort;
+
     protected static string $resource = OrderResource::class;
+
+    /** Triedenie tlačidlom v lište tabuľky (F-Objednavky: „Najnovšie“). */
+    public static function listSorts(): array
+    {
+        return [
+            'newest' => ['label' => __('admin.list.sort.newest'), 'column' => 'created_at', 'direction' => 'desc'],
+            'oldest' => ['label' => __('admin.list.sort.oldest'), 'column' => 'created_at', 'direction' => 'asc'],
+            'total' => ['label' => __('orders::admin.list.sort_total'), 'column' => 'total', 'direction' => 'desc'],
+        ];
+    }
 
     /** Stavy objednávok, ktoré ešte treba vybaviť. */
     public const TO_PROCESS = [OrderStatus::New, OrderStatus::Processing, OrderStatus::ReadyForPickup];
@@ -31,20 +46,31 @@ class ListOrders extends ListRecords
         return [SettingsLinkAction::make(ManageUnpaidOrderSettings::class)];
     }
 
-    /** Prehľad pod nadpisom: koľko čaká na vybavenie a dnešné objednávky so sumou. */
-    public function getSubheading(): ?string
+    /** Na mobile je prehľad nad nadpisom (F-M-Objednavky). */
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'admin-mhead-top'];
+    }
+
+    /**
+     * Prehľad pod nadpisom: koľko čaká na vybavenie a dnešné objednávky so sumou. Na mobile iba dnešné
+     * objednávky (F-M-Objednavky), keď dnes žiadne nie sú, počet na vybavenie.
+     */
+    public function getSubheading(): string|Htmlable|null
     {
         $currency = app(CurrencyContext::class)->current();
         $today = Order::query()->counted()->whereDate('created_at', today());
         $count = $today->count();
+        $toProcess = __('orders::admin.list.summary_to_process', ['count' => $this->counts()['to_process']]);
+        $amount = $count > 0 ? Price::format(OrdersOverview::revenue(clone $today, $currency), $currency) : null;
 
-        return collect([
-            __('orders::admin.list.summary_to_process', ['count' => $this->counts()['to_process']]),
-            $count > 0 ? trans_choice('orders::admin.list.summary_today', $count, [
-                'count' => $count,
-                'amount' => Price::format(OrdersOverview::revenue(clone $today, $currency), $currency),
-            ]) : null,
+        $wide = collect([
+            $toProcess,
+            $count > 0 ? trans_choice('orders::admin.list.summary_today', $count, ['count' => $count, 'amount' => $amount]) : null,
         ])->filter()->implode(' · ');
+        $mobile = $count > 0 ? trans_choice('orders::admin.list.summary_today_mobile', $count, ['count' => $count, 'amount' => $amount]) : $toProcess;
+
+        return new HtmlString('<span class="admin-mobile-hidden">'.e($wide).'</span><span class="admin-mobile-only">'.e($mobile).'</span>');
     }
 
     /**

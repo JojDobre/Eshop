@@ -12020,3 +12020,72 @@ a.admin-record-heading-item.is-link {
 @media (min-width: 48rem) and (max-width: 79.99rem) {
     .fi-page:has(.admin-side-tabs-compact) .fi-header-actions-ctn a.fi-ac-link-action .fi-icon { flex-shrink: 0; margin-right: 1rem; }
 }
+
+/* Zoznam objednávok (F-Objednavky): druhý riadok 12 px sivý, zákazník 500, doprava a platba 13 px. */
+@media (min-width: 48rem) {
+    .admin-orders-table .fi-ta-text-description,
+    .admin-orders-table .fi-ta-text-description * { font-size: 0.75rem; line-height: 1.0625rem; }
+    .admin-orders-table .fi-ta-cell-billing-name .fi-ta-text-item > :first-child,
+    .admin-orders-table .fi-ta-cell-billing-name .fi-ta-text-item-label { font-weight: 500; }
+    .admin-orders-table .fi-ta-cell-shipping-method-name .fi-ta-text-item,
+    .admin-orders-table .fi-ta-cell-payment-method-name .fi-ta-text-item,
+    .admin-orders-table .fi-ta-cell-shipping-method-name .fi-ta-text-item-label,
+    .admin-orders-table .fi-ta-cell-payment-method-name .fi-ta-text-item-label { font-size: 0.8125rem; line-height: 1.1875rem; }
+    .admin-orders-table .fi-ta-cell-payment-method-name .fi-ta-text-description { font-weight: 500; }
+    .admin-orders-table .fi-ta-cell-number .fi-ta-text-item-label,
+    .admin-orders-table .fi-ta-cell-billing-name .fi-ta-text-item-label { line-height: 1.25rem; }
+}
+@media (min-width: 48rem) {
+    .admin-orders-table .fi-ta-cell-number .fi-ta-text-item,
+    .admin-orders-table .fi-ta-cell-billing-name .fi-ta-text-item { line-height: 1.25rem; }
+    .admin-orders-table .fi-ta-cell-billing-name .fi-ta-text-item { font-weight: 500; }
+    .admin-orders-table .fi-ta-text:has(.fi-ta-text-description) { gap: 0; }
+}
+@media (min-width: 48rem) {
+    .admin-orders-table .fi-ta-selection-cell { width: 2.125rem; padding-left: 1rem; padding-right: 0; }
+    .admin-orders-table .fi-ta-row > td { height: 3.875rem; }
+}
+@media (min-width: 48rem) {
+    .admin-orders-table .fi-ta-cell-number .fi-ta-text { padding-left: 0.1875rem; }
+    .admin-orders-table .fi-ta-header-cell-number { padding-left: 0.1875rem !important; }
+    /* Ikony výberu stĺpcov a zoskupenia: sivé ako ostatné ovládanie lišty. */
+    .admin-orders-table .fi-ta-header-toolbar .fi-icon-btn:not(.fi-active) { color: var(--admin-muted); }
+}
+/* Tablet (F-T-Objednavky): stĺpce Objednávka, Zákazník, Stav, Spolu; nastavenia len ako ikona. */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-orders-table .fi-ta-cell-items, .admin-orders-table .fi-ta-header-cell-items,
+    .admin-orders-table .fi-ta-cell-shipping-method-name, .admin-orders-table .fi-ta-header-cell-shipping-method-name,
+    .admin-orders-table .fi-ta-cell-payment-method-name, .admin-orders-table .fi-ta-header-cell-payment-method-name { display: none; }
+    .admin-orders-table .fi-ta-cell-billing-name .admin-tablet-only .admin-inline-icon { width: 0.75rem; height: 0.75rem; }
+    .admin-orders-table .fi-ta-cell-billing-name .admin-tablet-only > span { font-weight: 500; }
+    .fi-resource-orders .fi-header-actions-ctn .fi-btn {
+        width: 2.25rem; height: 2.25rem; overflow: hidden; justify-content: flex-start; padding-inline: 0.625rem; white-space: nowrap; gap: 1rem;
+    }
+    .fi-resource-orders .fi-header-actions-ctn .fi-btn .fi-icon { flex-shrink: 0; width: 1.0625rem; height: 1.0625rem; color: var(--admin-text); }
+}
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-orders-table .fi-ta-header-cell-number { width: 8.375rem; }
+    .admin-orders-table .fi-ta-header-cell-status { width: 9.75rem; }
+    .admin-orders-table .fi-ta-header-cell-billing-name { width: auto; }
+}
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-orders-table .fi-ta-header-cell-total { width: 7.25rem; }
+    .admin-orders-table .fi-ta-header-cell-status { width: 8.75rem; }
+}
+/* Mobil – karty objednávok (F-M-Objednavky): meno 14 px, číslo a čas 12,5 px. */
+@media (max-width: 47.99rem) {
+    .admin-orders-table [data-mobile='primary'] .fi-ta-text-item { font-size: 0.875rem; line-height: 1.25rem; }
+    .admin-orders-table .fi-ta-cell-total .fi-ta-text-item { font-size: 0.875rem; font-weight: 650; }
+    .admin-orders-table [data-mobile='subtitle'] .fi-ta-text-item,
+    .admin-orders-table [data-mobile='subtitle'] .fi-ta-text-description { font-size: 0.78125rem; line-height: 1.125rem; font-weight: 400; }
+    .fi-resource-orders .fi-ta-col-manager-trigger, .fi-resource-orders .fi-ta-col-manager-dropdown,
+    .fi-resource-orders .fi-ta-header-toolbar .fi-ta-col-manager { display: none; }
+}
+@media (max-width: 47.99rem) {
+    .fi-resource-orders div:has(> .fi-modal-trigger + .fi-ta-col-manager-modal) { display: none; }
+}
+@media (max-width: 47.99rem) {
+    .admin-orders-table .fi-ta-row > td.fi-ta-cell-status,
+    .admin-orders-table .fi-ta-row > td.fi-ta-cell-payment-method-name,
+    .admin-orders-table .fi-ta-row > td.fi-ta-cell-shipping-method-name { margin-top: 0.375rem; }
+}

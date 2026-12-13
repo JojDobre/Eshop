@@ -91,7 +91,7 @@ class MachineTranslationTest extends ShopTestCase
 
         Livewire::test(EditProduct::class, ['record' => $product->id])
             ->assertActionHidden('machineTranslate')
-            ->callAction('editLocale_en')
+            ->call('switchEditingLocale', 'en')
             ->assertActionVisible('machineTranslate')
             ->callAction('machineTranslate')
             ->assertFormSet(['name' => 'EN Mlynček'])

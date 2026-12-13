@@ -2,6 +2,7 @@
 
 namespace Modules\Catalog\Filament\Resources\Products;
 
+use App\Core\Content\ShopLocales;
 use App\Core\Features\FeatureToggles;
 use App\Core\Markets\Markets;
 use App\Core\Support\Currencies;
@@ -40,6 +41,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
@@ -52,11 +54,13 @@ use Filament\Tables\Grouping\Group as TableGroup;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 use Modules\Catalog\CatalogFeatures;
 use Modules\Catalog\CustomFields\CustomField;
 use Modules\Catalog\CustomFields\CustomFieldsForm;
 use Modules\Catalog\Filament\ProductRelations;
+use Modules\Catalog\Filament\ProductTabMenu;
 use Modules\Catalog\Filament\Resources\Manufacturers\ManufacturerResource;
 use Modules\Catalog\Filament\Resources\Products\Pages\CreateProduct;
 use Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
@@ -72,6 +76,7 @@ use Modules\Catalog\Models\ProductFile;
 use Modules\Catalog\Models\ProductLabel;
 use Modules\Catalog\Models\ProductType;
 use Modules\Catalog\Models\ProductVariant;
+use Modules\Catalog\Models\StockMovement;
 use Modules\Catalog\ProductBulkEditor;
 use Modules\Catalog\ProductDuplicator;
 use Modules\Catalog\ProductWarnings;
@@ -122,6 +127,9 @@ class ProductResource extends Resource
      *
      * @param  \Closure(): Component  $section
      */
+    /** Najväčšia dĺžka krátkeho popisu (počítadlo pod poľom). */
+    public const SHORT_DESCRIPTION_LIMIT = 300;
+
     public static function addFormSection(string $key, \Closure $section): void
     {
         self::$extraSections[$key] = $section;
@@ -135,6 +143,9 @@ class ProductResource extends Resource
         // Bočné záložky v skupinách ako v návrhu. Pri úprave sú v záložkách aj zoznamy
         // (varianty, zľavy, pohyby skladu), nie pod formulárom.
         return $schema->columns(1)->components([
+            View::make('filament.forms.side-tabs-menu')
+                ->visible(fn (?Product $record) => $record !== null)
+                ->viewData(fn (?Product $record, $livewire) => $record ? self::mobileMenu($record, $livewire) : []),
             SideTabs::make('productTabs', [
                 'basic' => SideTabs::tab('basic', $t('tab_basic'), Heroicon::OutlinedPencil, group: $g('product'))->schema(self::basicTab()),
                 'variants' => SideTabs::tab('variants', $t('tab_variants'), Heroicon::OutlinedSquare3Stack3d)
@@ -144,17 +155,88 @@ class ProductResource extends Resource
                     ->schema(fn ($livewire) => self::pricesTab($livewire)),
                 'stock' => SideTabs::tab('stock', $t('tab_stock'), Heroicon::OutlinedCube)
                     ->schema(fn ($livewire) => self::stockTab($livewire)),
-                'organize' => SideTabs::tab('organize', $t('tab_organize'), Heroicon::OutlinedTag, group: $g('organize'))->schema(self::organizeTab()),
+                'organize' => SideTabs::tab('organize', $t('tab_organize'), Heroicon::OutlinedTag, group: $g('organize'), short: $g('organize'))->schema(self::organizeTab()),
                 'parameters' => SideTabs::tab('parameters', __('catalog::admin.custom_fields.plural'), Heroicon::OutlinedAdjustmentsHorizontal)
                     ->visible(fn () => CustomField::query()->forEntity(CustomField::PRODUCT)->exists())
                     ->schema(self::parametersTab()),
                 'codes' => SideTabs::tab('codes', $t('tab_codes'), Heroicon::OutlinedQrCode, group: $g('data'))->schema(self::codesTab()),
-                'safety' => SideTabs::tab('safety', $t('tab_safety'), Heroicon::OutlinedShieldCheck)->schema(self::safetyTab()),
+                'safety' => SideTabs::tab('safety', $t('tab_safety'), Heroicon::OutlinedShieldCheck, short: $t('tab_safety_short'))->schema(self::safetyTab()),
                 'seo' => SideTabs::tab('seo', $t('tab_seo'), Heroicon::OutlinedGlobeAlt, group: $g('web'), short: $t('tab_seo_short'))->schema(self::seoTab()),
-                'more' => SideTabs::tab('more', $t('tab_more'), Heroicon::OutlinedEllipsisHorizontal, group: $g('more'))
+                'translations' => SideTabs::translationsTab(described: false)
+                    ->visible(fn (?Product $record, $livewire) => $record !== null && method_exists($livewire, 'translationTabState') && app(ShopLocales::class)->isMultilingual()),
+                'more' => SideTabs::tab('more', $t('tab_more'), Heroicon::OutlinedEllipsisHorizontal, group: $g('more'), short: $g('more'))
                     ->schema(fn ($livewire) => self::moreTab($livewire)),
-            ]),
+            ], compact: true),
+            SideTabs::deleteLink(DeleteAction::make()->label($t('delete'))->successRedirectUrl(fn () => self::getUrl('index')))
+                ->visible(fn (?Product $record) => $record !== null),
         ]);
+    }
+
+    /** Ručná zmena skladu s poznámkou do histórie (tlačidlo pri počte kusov; v hlavičke návrh nemá ponuku „…“). */
+    private static function adjustStockAction(): Action
+    {
+        return Action::make('adjustStock')->label(__('catalog::admin.stock.adjust'))->tooltip(__('catalog::admin.stock.adjust'))
+            ->icon(Heroicon::OutlinedArrowsUpDown)->color('gray')
+            ->visible(fn (?Product $record) => $record !== null && ! app(StockLots::class)->enabled())
+            ->schema([
+                TextInput::make('quantity')->label(__('catalog::admin.stock.adjust_quantity'))
+                    ->helperText(__('catalog::admin.stock.adjust_quantity_help'))->integer()->required()->notIn([0]),
+                TextInput::make('note')->label(__('catalog::admin.stock.note'))->maxLength(255),
+            ])
+            ->action(function (array $data, Product $record, StockService $stock, $livewire): void {
+                DB::transaction(function () use ($data, $stock, $record): void {
+                    $locked = Product::query()->whereKey($record->id)->lockForUpdate()->firstOrFail();
+                    $stock->adjust($locked, (int) $data['quantity'], StockMovement::MANUAL, null, $data['note'] ?? null);
+                });
+
+                Notification::make()->success()->title(__('catalog::admin.stock.adjusted'))->send();
+                $livewire->redirect(self::getUrl('edit', ['record' => $record]));
+            });
+    }
+
+    /**
+     * Údaje mobilného prehľadu sekcií (F-M-Produkt): rovnaké skupiny a ikony ako bočné záložky, k tomu súhrny.
+     *
+     * @return array{groups: list<array{label: string, items: list<array<string, mixed>>}>, backUrl: string}
+     */
+    private static function mobileMenu(Product $record, mixed $livewire): array
+    {
+        $t = fn (string $key) => __('catalog::admin.product.'.$key);
+        $g = fn (string $key) => __('catalog::admin.product.groups.'.$key);
+        $summaries = ProductTabMenu::summaries($record, $livewire);
+        $item = fn (string $key, string $label, Heroicon $icon) => ['key' => $key, 'label' => $label, 'icon' => $icon, 'url' => null]
+            + ($summaries[$key] ?? ['summary' => null, 'warning' => false]);
+        $multilingual = app(ShopLocales::class)->isMultilingual();
+        $hasFields = CustomField::query()->forEntity(CustomField::PRODUCT)->exists();
+
+        return [
+            'backUrl' => self::getUrl('index'),
+            'groups' => [
+                ['label' => $g('product'), 'items' => [
+                    $item('basic', $t('tab_basic'), Heroicon::OutlinedPencil),
+                    $item('variants', $t('tab_variants'), Heroicon::OutlinedSquare3Stack3d),
+                    $item('prices', $t('tab_prices'), Heroicon::OutlinedCurrencyEuro),
+                    $item('stock', $t('tab_stock'), Heroicon::OutlinedCube),
+                ]],
+                ['label' => $g('organize'), 'items' => array_values(array_filter([
+                    $item('organize', $t('tab_organize'), Heroicon::OutlinedTag),
+                    $hasFields ? $item('parameters', __('catalog::admin.custom_fields.plural'), Heroicon::OutlinedAdjustmentsHorizontal) : null,
+                ]))],
+                ['label' => $g('data'), 'items' => [
+                    $item('codes', $t('tab_codes'), Heroicon::OutlinedQrCode),
+                    $item('safety', $t('tab_safety'), Heroicon::OutlinedShieldCheck),
+                ]],
+                ['label' => $g('web'), 'items' => array_values(array_filter([
+                    $item('seo', $t('tab_seo'), Heroicon::OutlinedGlobeAlt),
+                    $multilingual ? $item('translations', __('admin.translations.section'), Heroicon::OutlinedLanguage) : null,
+                    $record->is_visible ? ['key' => null, 'label' => $t('view_in_shop'), 'icon' => Heroicon::OutlinedArrowTopRightOnSquare,
+                        'url' => $record->url(), 'summary' => __('catalog::admin.product.menu.view_hint'), 'warning' => false] : null,
+                ]))],
+                ['label' => $g('more'), 'items' => [
+                    $item('more', $t('tab_more'), Heroicon::OutlinedEllipsisHorizontal),
+                ]],
+            ],
+        ];
     }
 
     /** Riadkový formulár záložky: nadpis s popisom, polia s popisom vľavo. */
@@ -173,8 +255,11 @@ class ProductResource extends Resource
         return [
             self::rows($t('tab_basic'), fn (?Product $record) => $record ? $t('help.basic') : $t('help.basic_new'))->schema([
                 TextInput::make('name')->label($t('name'))->belowLabel($t('help.name'))->required()->maxLength(200),
-                RichText::compact('short_description')->label($t('short_description'))->belowLabel($t('short_description_help'))
-                    ->maxLength(3000),
+                // Krátky popis je obyčajný text s počítadlom znakov (F-Produkt); staršie HTML sa pri načítaní odstráni.
+                Textarea::make('short_description')->label($t('short_description'))->belowLabel($t('short_description_help'))
+                    ->rows(2)->autosize()->maxLength(self::SHORT_DESCRIPTION_LIMIT)
+                    ->formatStateUsing(fn (?string $state) => $state === null ? null : trim(html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />'], ["</p>\n", "\n", "\n", "\n"], $state)))))
+                    ->belowContent(fn (Textarea $component) => new HtmlString('<span class="admin-char-count" x-data x-text="(($wire.get(\''.$component->getStatePath().'\') ?? \'\').length) + \' / '.self::SHORT_DESCRIPTION_LIMIT.'\'"></span>')),
                 FileUpload::make('images')->label($t('images'))
                     ->belowLabel($t('images_help'))
                     ->disk('public')->directory('products')->visibility('public')
@@ -184,7 +269,7 @@ class ProductResource extends Resource
                     // Zmenšenie už v prehliadači: rýchlejšie nahrávanie a menej miesta na hostingu.
                     ->imageResizeTargetWidth('2000')->imageResizeTargetHeight('2000')->imageResizeMode('contain')
                     ->imageResizeUpscale(false),
-                RichText::make('description', 'products')->label($t('description'))->belowLabel($t('help.description')),
+                RichText::description('description', 'products')->label($t('description'))->belowLabel($t('help.description')),
                 Toggle::make('is_visible')->label($t('is_visible'))->belowLabel($t('is_visible_help'))->default(true),
                 Select::make('hiddenMarkets')->label(__('admin.markets.hidden'))->belowLabel(__('admin.markets.hidden_help'))
                     ->relationship('hiddenMarkets', 'name', fn (Builder $query) => $query->where('is_default', false)->orderBy('position'))
@@ -235,9 +320,9 @@ class ProductResource extends Resource
             self::rows($t('section_price'), $t('help.prices'))->schema([
                 TextInput::make('price')->label($t('price'))
                     ->belowLabel(fn () => app(TaxSettings::class)->vat_payer && ! app(TaxSettings::class)->prices_include_vat ? $t('price_help_net') : $t('price_help'))
-                    ->required()->rule(MoneyInput::RULE)->inputMode('decimal')->suffix($currency),
+                    ->required()->rule(MoneyInput::RULE)->inputMode('decimal')->suffix(MoneyInput::symbol($currency))->extraAttributes(['class' => 'admin-money-field']),
                 TextInput::make('compare_at_price')->label($t('compare_at_price'))->belowLabel($t('compare_at_price_help'))
-                    ->rule(MoneyInput::RULE)->inputMode('decimal')->suffix($currency),
+                    ->rule(MoneyInput::RULE)->inputMode('decimal')->suffix(MoneyInput::symbol($currency))->extraAttributes(['class' => 'admin-money-field']),
                 Select::make('tax_rate_id')->label($t('tax_rate'))
                     ->relationship('taxRate', 'id')
                     ->getOptionLabelFromRecordUsing(fn (TaxRate $record) => $record->label())
@@ -290,6 +375,7 @@ class ProductResource extends Resource
                     // Pri skladoch a šaržiach sa sklad mení príjmom a inventúrou v časti „Zásoby“.
                     ->disabled(fn (?Product $record) => $record !== null && app(StockLots::class)->enabled())
                     ->helperText(fn (?Product $record) => $record !== null && app(StockLots::class)->enabled() ? __('catalog::admin.lots.managed_in_lots') : null)
+                    ->suffixAction(self::adjustStockAction())
                     ->visible(fn (Get $get, ?Product $record) => (bool) $get('track_stock') && ! $record?->hasVariants()),
                 Text::make(__('catalog::admin.variants.stock_on_variants'))
                     ->visible(fn (Get $get, ?Product $record) => (bool) $get('track_stock') && (bool) $record?->hasVariants()),

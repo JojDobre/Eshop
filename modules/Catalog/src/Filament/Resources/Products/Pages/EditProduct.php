@@ -6,25 +6,19 @@ use App\Core\Support\CurrencyContext;
 use App\Core\Support\Price;
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Concerns\HasHeaderSave;
+use App\Filament\Forms\MoneyInput;
 use App\Filament\Pages\RecordHeading;
 use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\CustomFields\CustomField;
 use Modules\Catalog\CustomFields\CustomFieldValues;
 use Modules\Catalog\Filament\Resources\Products\ProductResource;
 use Modules\Catalog\Models\Product;
-use Modules\Catalog\Models\StockMovement;
 use Modules\Catalog\ProductWarnings;
-use Modules\Catalog\StockService;
 
 class EditProduct extends EditRecord
 {
@@ -55,8 +49,8 @@ class EditProduct extends EditRecord
         $compareAt = $product->enteredCompareAtPriceIn($currency);
 
         $data = $this->fillContentTranslations($data);
-        $data['price'] = $price === null ? null : Price::toDecimal($price, $currency);
-        $data['compare_at_price'] = $compareAt === null ? null : Price::toDecimal($compareAt, $currency);
+        $data['price'] = $price === null ? null : MoneyInput::localized(Price::toDecimal($price, $currency));
+        $data['compare_at_price'] = $compareAt === null ? null : MoneyInput::localized(Price::toDecimal($compareAt, $currency));
         // Preložiteľné polia v jazyku, ktorý sa práve upravuje (bez náhrady za iný jazyk).
         $data['custom_fields'] = app(CustomFieldValues::class)->get(CustomField::PRODUCT, $product->id, $this->currentEditingLocale(), fallback: false);
 
@@ -103,6 +97,12 @@ class EditProduct extends EditRecord
         ], $image ? Storage::disk('public')->url($image) : null);
     }
 
+    /** Jazyky sú v záložke Preklady; prepínač v hlavičke len počas úpravy iného jazyka. */
+    protected function translationsInTab(): bool
+    {
+        return true;
+    }
+
     protected function getHeaderActions(): array
     {
         /** @var Product $product */
@@ -114,27 +114,6 @@ class EditProduct extends EditRecord
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
                 ->url(fn () => $product->url(), shouldOpenInNewTab: true)
                 ->visible(fn () => $product->is_visible),
-            // Zriedkavé a nebezpečné akcie v menu „…“, aby sa hlavička zmestila aj na mobil.
-            ActionGroup::make([
-                Action::make('adjustStock')->label(__('catalog::admin.stock.adjust'))
-                    ->icon(Heroicon::OutlinedArrowsUpDown)->color('gray')
-                    ->visible(fn () => $product->track_stock)
-                    ->schema([
-                        TextInput::make('quantity')->label(__('catalog::admin.stock.adjust_quantity'))
-                            ->helperText(__('catalog::admin.stock.adjust_quantity_help'))->integer()->required()->notIn([0]),
-                        TextInput::make('note')->label(__('catalog::admin.stock.note'))->maxLength(255),
-                    ])
-                    ->action(function (array $data, StockService $stock) use ($product): void {
-                        DB::transaction(function () use ($data, $stock, $product): void {
-                            $locked = Product::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
-                            $stock->adjust($locked, (int) $data['quantity'], StockMovement::MANUAL, null, $data['note'] ?? null);
-                        });
-
-                        Notification::make()->success()->title(__('catalog::admin.stock.adjusted'))->send();
-                        $this->redirect(static::getUrl(['record' => $product]));
-                    }),
-                DeleteAction::make(),
-            ])->color('gray')->button()->hiddenLabel()->icon(Heroicon::OutlinedEllipsisHorizontal),
             $this->headerSaveAction(),
         ];
     }

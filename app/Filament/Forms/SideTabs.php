@@ -20,14 +20,15 @@ final class SideTabs
     /**
      * @param  array<string, Tab>  $tabs
      */
-    public static function make(string $key, array $tabs): Tabs
+    public static function make(string $key, array $tabs, bool $compact = false): Tabs
     {
+        // Kompaktné záložky bez popisov (F-Produkt): na tablete vodorovný pás, na mobile prehľad sekcií.
         return Tabs::make($key)
             ->key($key, isInheritable: false)
             ->vertical()
             ->contained(false)
             ->persistTabInQueryString('tab')
-            ->extraAttributes(['class' => 'admin-side-tabs'])
+            ->extraAttributes(['class' => 'admin-side-tabs'.($compact ? ' admin-side-tabs-compact' : '')])
             ->tabs($tabs);
     }
 
@@ -52,16 +53,17 @@ final class SideTabs
      * Záložka „Preklady“ (F-Kategoria, F-Produkt): jazyky obchodu so stavom prekladu a tlačidlom na úpravu
      * v danom jazyku. Oranžová bodka = niektorému jazyku chýba preklad. Stránka používa FillsContentTranslations.
      */
-    public static function translationsTab(?string $group = null): Tab
+    public static function translationsTab(?string $group = null, bool $described = true): Tab
     {
-        $description = TranslationFields::otherLocalesLabel();
+        // Produkt má kompaktné záložky bez popisu (F-Produkt), kategória s popisom (F-Kategoria).
+        $description = $described ? TranslationFields::otherLocalesLabel() : null;
 
         return self::tab('translations', __('admin.translations.section'), Heroicon::OutlinedLanguage, $description, $group)
             ->visible(fn () => app(ShopLocales::class)->isMultilingual())
             ->extraAttributes(fn ($livewire) => array_filter([
                 'data-description' => $description,
                 'data-group' => $group,
-                'class' => 'has-description'.(method_exists($livewire, 'translationTabState')
+                'class' => ($description ? 'has-description' : '').(method_exists($livewire, 'translationTabState')
                     && collect($livewire->translationTabState())->contains('missing', true) ? ' has-dot' : ''),
             ]))
             ->schema([View::make('filament.forms.translations-tab')]);

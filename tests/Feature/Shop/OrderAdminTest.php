@@ -148,7 +148,7 @@ class OrderAdminTest extends ShopTestCase
         $this->assertSame(['sk' => 'Nový produkt'], $product->getTranslations('name'));
 
         Livewire::test(EditProduct::class, ['record' => $product->id])
-            ->assertSchemaStateSet(['name' => 'Nový produkt', 'price' => '19.90'])
+            ->assertSchemaStateSet(['name' => 'Nový produkt', 'price' => '19,90'])
             ->fillForm(['price' => '24.50'])
             ->call('save')
             ->assertHasNoFormErrors();

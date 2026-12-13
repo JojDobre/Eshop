@@ -38,7 +38,7 @@ class ExtraCustomFieldsTest extends ShopTestCase
         Livewire::test(EditProduct::class, ['record' => $product->id])
             ->fillForm(['custom_fields' => ['material' => 'bavlna']])
             ->call('save')
-            ->callAction('editLocale_en')
+            ->call('switchEditingLocale', 'en')
             ->assertFormSet(['custom_fields.material' => null])
             ->fillForm(['name' => 'T-shirt', 'custom_fields' => ['material' => 'cotton']])
             ->call('save')

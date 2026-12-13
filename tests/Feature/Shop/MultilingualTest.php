@@ -110,10 +110,10 @@ class MultilingualTest extends ShopTestCase
         $this->actingAs($this->superAdmin());
 
         Livewire::test(EditProduct::class, ['record' => $product->id])
-            ->assertActionVisible('editLocale_en')
+            ->assertActionHidden('editLocale_en')
             ->assertFormSet(['name' => 'Mlynček'])
             ->fillForm(['name' => 'Mlynček ručný'])
-            ->callAction('editLocale_en')
+            ->call('switchEditingLocale', 'en')
             ->assertFormSet(['name' => null])
             ->fillForm(['name' => 'Hand grinder', 'description' => '<p>Great grinder</p>'])
             ->callAction('editLocale_sk')

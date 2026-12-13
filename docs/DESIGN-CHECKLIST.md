@@ -111,3 +111,8 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Kategória (detail) | Poradie | Pole Poradie v Základných (dá sa meniť aj ťahaním v zozname); návrh ho nemá. |
 | Kategória (detail) | Obrázok | Nahratie súboru a „Z knižnice“ namiesto náhľadu so Zmeniť/Odstrániť (po nahratí sa zobrazí náhľad s odstránením). |
 | Kategória (detail) | Preklady | Obsah záložky: jazyky so stavom a tlačidlom Upraviť; prepínač jazyka v hlavičke sa ukáže len počas úpravy iného jazyka. |
+| Produkt (detail) | Inventúra | Ručná zmena skladu je tlačidlo pri poli „Počet kusov“ (záložka Sklad); návrh nemá ponuku „…“ v hlavičke. |
+| Produkt (detail) | Obrázky | Nahratie súboru a „Z knižnice“; po nahratí mriežka náhľadov s posúvaním (návrh: dlaždice s „Pridať“). |
+| Produkt (detail) | Krátky popis | Obyčajný text s počítadlom do 300 znakov; staršie formátovanie (HTML) sa pri úprave odstráni. |
+| Produkt (detail) | Mobil – Zobraziť v obchode | Riadok v skupine „Na webe“ len pri viditeľnom produkte. |
+| Produkt (detail) | Mobil – otvorená sekcia | „Hotovo“ vráti na prehľad sekcií, ukladá sa tlačidlom „Uložiť zmeny“ v prehľade. |

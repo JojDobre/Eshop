@@ -27,7 +27,13 @@ final class MoneyInput
             ->dehydrateStateUsing(fn ($state) => filled($state) ? Price::toMinor((string) $state, $currency) : null);
     }
 
-    private static function localized(string $decimal): string
+    /** Symbol meny na zobrazenie v poli (€, Kč). */
+    public static function symbol(string $currency): string
+    {
+        return (new \NumberFormatter(app()->getLocale().'@currency='.$currency, \NumberFormatter::CURRENCY))->getSymbol(\NumberFormatter::CURRENCY_SYMBOL);
+    }
+
+    public static function localized(string $decimal): string
     {
         $separator = (new \NumberFormatter(app()->getLocale(), \NumberFormatter::DECIMAL))->getSymbol(\NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
 

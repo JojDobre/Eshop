@@ -3,6 +3,7 @@
 namespace Tests\Feature\Shop;
 
 use App\Settings\TaxSettings;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -137,10 +138,27 @@ class TaxAndStockTest extends ShopTestCase
         $this->actingAs($admin = $this->superAdmin());
 
         Livewire::test(EditProduct::class, ['record' => $product->id])
-            ->callAction('adjustStock', ['quantity' => 6, 'note' => 'Príjem od dodávateľa']);
+            ->callAction(TestAction::make('adjustStock')->schemaComponent('stock_quantity'), ['quantity' => 6, 'note' => 'Príjem od dodávateľa']);
 
         $this->assertSame(10, $product->fresh()->stock_quantity);
         $this->assertDatabaseHas('stock_movements', ['product_id' => $product->id, 'type' => 'manual', 'quantity' => 6, 'note' => 'Príjem od dodávateľa', 'user_id' => $admin->id]);
+    }
+
+    public function test_product_detail_follows_the_design(): void
+    {
+        $product = $this->product('Etiópia', stock: 4);
+        $product->update(['short_description' => '<p>Kvetinová <strong>káva</strong></p>']);
+        $this->actingAs($this->superAdmin());
+
+        // Mobilný prehľad sekcií so súhrnmi, odkaz na odstránenie a krátky popis ako text s počítadlom.
+        Livewire::test(EditProduct::class, ['record' => $product->id])
+            ->assertSee(__('catalog::admin.product.menu.no_ean'))
+            ->assertSee(__('catalog::admin.product.delete'))
+            ->assertSee('/ 300')
+            ->assertSchemaStateSet(['short_description' => 'Kvetinová káva'])
+            ->fillForm(['short_description' => str_repeat('a', 301)])
+            ->call('save')
+            ->assertHasFormErrors(['short_description' => 'max']);
     }
 
     public function test_merchant_is_notified_once_when_stock_gets_low(): void

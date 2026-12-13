@@ -22,6 +22,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\HtmlString;
+use Modules\Accounting\Models\AccountingExport as AccountingExportLog;
 use Modules\Accounting\AccountingDocuments;
 use Modules\Accounting\AccountingExporters;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -145,6 +146,39 @@ class AccountingExport extends Page implements HasSchemas
             ->action(fn () => $this->download());
     }
 
+    /**
+     * Posledné stiahnuté exporty do karty „Naposledy stiahnuté“.
+     *
+     * @return list<array{id: int, label: string, date: string}>
+     */
+    public function recentExports(): array
+    {
+        return AccountingExportLog::query()->latest('id')->limit(5)->get()->map(fn (AccountingExportLog $export) => [
+            'id' => $export->id,
+            'label' => \Illuminate\Support\Str::ucfirst(self::labelForPeriod($export->from_date, $export->to_date)).' · '.__('accounting::admin.formats.'.$export->format.'.name'),
+            'date' => $export->created_at->format('j. n.'),
+        ])->all();
+    }
+
+    /** Stiahne znova export z histórie (s rovnakým formátom, obdobím a dokladmi). */
+    public function downloadAgain(int $id): ?StreamedResponse
+    {
+        $export = AccountingExportLog::query()->find($id);
+
+        if ($export === null || app(AccountingExporters::class)->find($export->format) === null) {
+            return null;
+        }
+
+        $this->form->fill([
+            'format' => $export->format,
+            'documents' => $export->documents,
+            'from' => $export->from_date->toDateString(),
+            'to' => $export->to_date->toDateString(),
+        ]);
+
+        return $this->download();
+    }
+
     public function download(): ?StreamedResponse
     {
         $data = $this->form->getState();
@@ -164,6 +198,7 @@ class AccountingExport extends Page implements HasSchemas
         }
 
         $xml = $exporter->export($invoices, $orders);
+        AccountingExportLog::record($exporter->key(), $from, $to, $documents);
         $name = $exporter->key().'-'.$from->format('Ymd').'-'.$to->format('Ymd').'.xml';
 
         return response()->streamDownload(fn () => print ($xml), $name, ['Content-Type' => 'application/xml; charset=UTF-8']);

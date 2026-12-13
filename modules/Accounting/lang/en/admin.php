@@ -11,6 +11,7 @@ return [
     'from' => 'From',
     'to' => 'To',
     'download' => 'Download XML',
+    'recent' => 'Recently downloaded',
     'empty' => 'There are no documents in the selected period.',
     'subheading_short' => 'XML for Pohoda or Money S3',
     'subheading' => 'XML for importing invoices and credit notes into accounting software.',

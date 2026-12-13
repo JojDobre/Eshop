@@ -60,9 +60,12 @@ trait HasPeriodPresets
     /** Popis obdobia do nadpisu: „november 2026“, „3. štvrťrok 2026“, „rok 2026“ alebo „1. 11. – 30. 11. 2026“. */
     public function periodLabel(): string
     {
-        $from = Carbon::parse($this->data['from'] ?? now());
-        $to = Carbon::parse($this->data['to'] ?? now());
+        return self::labelForPeriod(Carbon::parse($this->data['from'] ?? now()), Carbon::parse($this->data['to'] ?? now()));
+    }
 
+    /** Popis ľubovoľného obdobia (aj pre históriu exportov). */
+    public static function labelForPeriod(Carbon $from, Carbon $to): string
+    {
         return match (true) {
             $from->isSameDay($from->copy()->startOfYear()) && $to->isSameDay($from->copy()->endOfYear()) => __('admin.period.year', ['year' => $from->year]),
             $from->isSameDay($from->copy()->firstOfQuarter()) && $to->isSameDay($from->copy()->lastOfQuarter()) => __('admin.period.quarter', ['quarter' => $from->quarter, 'year' => $from->year]),

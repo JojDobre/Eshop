@@ -11,6 +11,7 @@ return [
     'from' => 'Od',
     'to' => 'Do',
     'download' => 'Stáhnout XML',
+    'recent' => 'Naposledy stažené',
     'empty' => 'Za zvolené období nejsou žádné doklady.',
     'subheading_short' => 'XML pro Pohodu nebo Money S3',
     'subheading' => 'XML pro import faktur a dobropisů do účetního programu.',

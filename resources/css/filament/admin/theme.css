@@ -13222,3 +13222,16 @@ a.admin-record-heading-item.is-link {
 .fi-resource-form-submissions .fi-ta-header-toolbar .fi-ta-filters-trigger-action-ctn {
     display: none;
 }
+
+/* Pravý stĺpec s viacerými kartami (súhrn exportu a „Naposledy stiahnuté“). */
+.admin-side-stack { display: grid; gap: 1.5rem; align-content: start; }
+.admin-recent-exports { margin: -0.25rem 0; }
+.admin-recent-exports li + li { border-top: 1px solid var(--admin-line); }
+.admin-recent-exports button {
+    display: flex; align-items: center; gap: 0.625rem; width: 100%; padding: 0.5625rem 0;
+    font-size: 0.875rem; color: var(--admin-text); text-align: start;
+}
+.admin-recent-exports button:hover span { color: var(--primary-600); }
+.admin-recent-exports svg { flex: none; width: 1rem; height: 1rem; color: var(--admin-muted); }
+.admin-recent-exports span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-recent-exports small { font-size: 0.8125rem; color: var(--admin-muted); }

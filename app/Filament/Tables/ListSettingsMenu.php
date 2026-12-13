@@ -4,6 +4,7 @@ namespace App\Filament\Tables;
 
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -15,7 +16,7 @@ class ListSettingsMenu
     /**
      * @param  array<string, list<Action>>  $sections  Nadpis sekcie => akcie; prázdne sekcie sa vynechajú.
      */
-    public static function make(array $sections): ActionGroup
+    public static function make(array $sections, ?Width $width = null): ActionGroup
     {
         $sections = array_filter($sections, fn (array $actions) => $actions !== []);
         $style = collect(array_keys($sections))->values()
@@ -31,6 +32,8 @@ class ListSettingsMenu
             ->button()
             ->color('gray')
             ->dropdownPlacement('bottom-end')
+            // Širšia ponuka pre dlhšie položky (napr. „Schvaľovanie a overené nákupy“).
+            ->when($width !== null, fn (ActionGroup $group) => $group->dropdownWidth($width))
             // Bez presunu do <body>: nadpisy sekcií sa dedia z premenných na obale ponuky.
             ->dropdownTeleport(false)
             ->extraAttributes(['class' => 'admin-menu-btn'])

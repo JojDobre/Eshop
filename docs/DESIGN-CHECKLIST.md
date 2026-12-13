@@ -94,3 +94,7 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Kategórie | Počet produktov rodiča | Ukazuje produkty priradené priamo kategórii (návrh sčituje podkategórie). |
 | Kategórie | Stránkovanie | Strom je bez stránkovania, aby sa podkategórie nerozdelili. |
 | Všetky zoznamy | Počty v kartách | Počet je obyčajný text 6 px za názvom ako v návrhu (predtým odznak s okrajmi). |
+| Hodnotenia | Riadok bez „…“ | Schváliť/Zamietnuť sú v paneli a v lište výberu; odstránenie je v úplnej úprave (ceruzka v paneli). |
+| Hodnotenia | Triedenie | Okrem „Najnovšie“ aj Najstaršie, Najlepšie a Najhoršie hodnotené. |
+| Hodnotenia | Filtre | Stav, Overený nákup, Počet hviezdičiek. |
+| Hodnotenia | Mobil – predvolená záložka | Návrh ukazuje aktívnu „Čakajú“; predvolene je „Všetky“ (rovnako ako na PC), „Všetky“ je na mobile posledná. |

@@ -129,7 +129,13 @@ class ReviewsTest extends ShopTestCase
         $review = Review::query()->create(['product_id' => $product->id, 'author_name' => 'Eva', 'rating' => 2, 'status' => Review::PENDING]);
 
         $this->actingAs($this->superAdmin());
-        $this->get('/admin/reviews')->assertOk()->assertSee('Eva');
+        // Prehľad podľa návrhu: súhrn, záložka „Čakajú“, menu Nastavenia a triedenie.
+        $this->get('/admin/reviews')->assertOk()->assertSee('Eva')
+            ->assertSee(trans_choice('reviews::admin.summary_total', 1, ['count' => 1]))
+            ->assertSee(trans_choice('reviews::admin.summary_pending', 1, ['count' => 1]))
+            ->assertSee(__('reviews::admin.tab_pending'))
+            ->assertSee(__('reviews::admin.menu_approval'))
+            ->assertSee(__('reviews::admin.sort_best'));
         $this->get('/admin/settings/reviews')->assertOk();
 
         // Detail v bočnom paneli: odpoveď obchodu a zverejnenie jedným tlačidlom.

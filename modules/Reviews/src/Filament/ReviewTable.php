@@ -2,6 +2,7 @@
 
 namespace Modules\Reviews\Filament;
 
+use App\Filament\Tables\AdminColumns;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
@@ -13,12 +14,12 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\HtmlString;
 use Modules\Reviews\Models\Review;
 
 /**
@@ -54,26 +55,25 @@ final class ReviewTable
             ->modifyQueryUsing(fn (Builder $query) => $query->with('product'))
             ->columns(array_values(array_filter([
                 // Hodnotenie: hviezdičky a nadpis, pod nimi začiatok textu.
-                TextColumn::make('title')->label($t('review'))->searchable(['title', 'body', 'author_name'])
-                    ->formatStateUsing(fn (?string $state, Review $record) => new HtmlString(
-                        '<span class="admin-stars" aria-label="'.e($record->rating.' / 5').'">'.str_repeat('★', $record->rating).'<i>'.str_repeat('★', 5 - $record->rating).'</i></span> '
-                        .'<strong>'.e($state ?: '—').'</strong>'))
-                    ->description(fn (Review $record) => str($record->body)->limit(90))
-                    ->placeholder(fn (Review $record) => new HtmlString('<span class="admin-stars">'.str_repeat('★', $record->rating).'<i>'.str_repeat('★', 5 - $record->rating).'</i></span>'))
-                    ->wrap(),
+                ViewColumn::make('title')->label($t('review'))->view('reviews::admin.review-cell')
+                    ->searchable(['title', 'body', 'author_name']),
                 TextColumn::make('rating')->label($t('rating'))->sortable()->toggleable(isToggledHiddenByDefault: true),
-                $withProduct ? TextColumn::make('product.name')->label($t('product'))->searchable()->limit(32) : null,
+                $withProduct ? TextColumn::make('product.name')->label($t('product'))->searchable()->limit(32)->visibleFrom('xl')->width('10rem') : null,
                 TextColumn::make('author_name')->label($t('author'))->searchable()->weight('medium')
-                    ->icon(fn (Review $record) => $record->isVerified() ? Heroicon::CheckBadge : null)
+                    ->icon(fn (Review $record) => $record->isVerified() ? Heroicon::OutlinedCheckCircle : null)
                     ->iconColor('success')->iconPosition('after')
                     ->tooltip(fn (Review $record) => $record->isVerified() ? $t('verified') : null)
-                    ->description(fn (Review $record) => $record->created_at?->diffForHumans()),
-                TextColumn::make('status')->label($t('status'))->badge()
+                    ->description(fn (Review $record) => $record->created_at ? AdminColumns::relativeTime($record->created_at) : null)->width('10.25rem'),
+                TextColumn::make('status')->label($t('status'))->badge()->width('7.3125rem')
                     ->formatStateUsing(fn (string $state) => $t('statuses.'.$state))
                     ->color(fn (string $state) => match ($state) {
                         Review::APPROVED => 'success', Review::REJECTED => 'gray', default => 'warning'
                     }),
                 TextColumn::make('created_at')->label($t('created_at'))->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                // Na mobile karta s celým hodnotením (F-M-Hodnotenia).
+                ViewColumn::make('admin_mobile')->label('')->view('reviews::admin.review-mobile')
+                    ->extraHeaderAttributes(['class' => 'admin-mrow-cell'])
+                    ->extraCellAttributes(['class' => 'admin-mrow-cell', 'data-mobile' => 'primary']),
             ])))
             ->searchPlaceholder($t('search'))
             ->filters([

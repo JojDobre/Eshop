@@ -7,7 +7,11 @@
 @if ($review)
     <div class="admin-review-panel">
         <div class="admin-review-panel-stars">
-            <span class="admin-stars" aria-hidden="true">{{ str_repeat('★', $review->rating) }}<i>{{ str_repeat('★', 5 - $review->rating) }}</i></span>
+            <span class="admin-review-stars" aria-hidden="true">
+                @for ($i = 1; $i <= 5; $i++)
+                    <svg viewBox="0 0 24 24" class="{{ $i <= $review->rating ? 'is-on' : '' }}"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>
+                @endfor
+            </span>
             <span>{{ $t('of_five', ['rating' => $review->rating]) }}</span>
         </div>
         @if (filled($review->title))
@@ -16,21 +20,27 @@
         @if (filled($review->body))
             <p class="admin-review-panel-body">{{ $review->body }}</p>
         @endif
-        @if (filled($review->pros))
-            <p class="admin-review-panel-pro">{{ $review->pros }}</p>
-        @endif
-        @if (filled($review->cons))
-            <p class="admin-review-panel-con">{{ $review->cons }}</p>
+        @if (filled($review->pros) || filled($review->cons))
+            <div class="admin-review-panel-proscons">
+                @if (filled($review->pros))
+                    <p class="admin-review-panel-pro"><b aria-hidden="true">+</b><span>{{ $review->pros }}</span></p>
+                @endif
+                @if (filled($review->cons))
+                    <p class="admin-review-panel-con"><b aria-hidden="true">−</b><span>{{ $review->cons }}</span></p>
+                @endif
+            </div>
         @endif
 
         <div class="admin-review-panel-author">
-            <span class="admin-avatar">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($review->author_name, 0, 1).\Illuminate\Support\Str::substr(\Illuminate\Support\Str::afterLast($review->author_name, ' '), 0, 1)) }}</span>
+            <span class="admin-avatar">{{ \App\Filament\Tables\AdminColumns::initials($review->author_name) }}</span>
             <div>
                 <strong>{{ $review->author_name }}</strong>
-                <span>
-                    {{ $review->created_at?->diffForHumans() }}
+                <span class="admin-review-panel-meta">
+                    {{ $review->created_at ? \App\Filament\Tables\AdminColumns::relativeTime($review->created_at) : '' }}
                     @if ($review->isVerified())
-                        · <span class="admin-review-panel-verified">{{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::CheckBadge) }} {{ $t('verified') }}@if ($review->order) #{{ $review->order->number }}@endif</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="admin-review-panel-verified">{{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::OutlinedCheckCircle) }}{{ $t('verified') }}</span>
+                        @if ($review->order)<span>#{{ $review->order->number }}</span>@endif
                     @endif
                 </span>
             </div>

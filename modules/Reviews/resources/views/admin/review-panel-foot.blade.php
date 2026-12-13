@@ -1,7 +1,7 @@
 {{-- Päta detailu hodnotenia: zamietnuť a zverejniť (uloží aj odpoveď obchodu). --}}
 @php($approved = $record->status === \Modules\Reviews\Models\Review::APPROVED)
 @if ($record->status !== \Modules\Reviews\Models\Review::REJECTED)
-    <button type="button" class="admin-side-panel-delete" wire:click="setReviewStatus('rejected')">
+    <button type="button" class="admin-side-panel-delete admin-review-reject" wire:click="setReviewStatus('rejected')">
         {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::OutlinedXMark) }}
         {{ __('reviews::admin.reject') }}
     </button>

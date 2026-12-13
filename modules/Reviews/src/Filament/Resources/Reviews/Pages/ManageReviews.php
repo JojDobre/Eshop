@@ -5,51 +5,119 @@ namespace Modules\Reviews\Filament\Resources\Reviews\Pages;
 use App\Filament\Concerns\HasSidePanel;
 use App\Filament\Concerns\HasStatusTabs;
 use App\Filament\Settings\SettingsLinkAction;
+use App\Filament\Tables\HasListSort;
+use App\Filament\Tables\ListSettingsMenu;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Js;
 use Modules\Reviews\Filament\Pages\ManageReviewSettings;
 use Modules\Reviews\Filament\Resources\Reviews\ReviewResource;
 use Modules\Reviews\Filament\ReviewTable;
 use Modules\Reviews\Models\Review;
+use Modules\Transfer\Filament\Pages\DataExport;
 
 class ManageReviews extends ManageRecords
 {
+    use HasListSort;
     use HasSidePanel;
-    use HasStatusTabs;
+    use HasStatusTabs {
+        getTabs as statusTabsWithAll;
+    }
 
     /** Úplná úprava hodnotenia (autor, hviezdičky, text) namiesto detailu s odpoveďou. */
     public bool $panelFullEdit = false;
 
     protected static string $resource = ReviewResource::class;
 
-    protected function statusTabs(): array
+    /** Mobil: súhrn nad nadpisom, bez tlačidla Filtre (F-M-Hodnotenia). */
+    public function getPageClasses(): array
     {
-        return self::columnTabs('status', [Review::PENDING, Review::APPROVED, Review::REJECTED], fn (string $status) => __('reviews::admin.statuses.'.$status));
+        return [...parent::getPageClasses(), 'admin-mhead-top', 'admin-mobile-nofilters'];
     }
 
-    /** Prehľad: priemer schválených hodnotení, ich počet a koľko čaká na schválenie. */
-    public function getSubheading(): ?string
+    protected function statusTabs(): array
+    {
+        return self::columnTabs('status', [Review::PENDING, Review::APPROVED, Review::REJECTED],
+            fn (string $status) => $status === Review::PENDING ? __('reviews::admin.tab_pending') : __('reviews::admin.statuses.'.$status));
+    }
+
+    /** Záložka „Čakajú“ má počet oranžovo (F-Hodnotenia). */
+    public function getTabs(): array
+    {
+        $tabs = $this->statusTabsWithAll();
+
+        if (isset($tabs[Review::PENDING])) {
+            $tabs[Review::PENDING]->badgeColor('warning')->extraAttributes(['class' => 'admin-tab-order-1']);
+        }
+
+        // Na mobile je „Všetky“ až posledná (F-M-Hodnotenia).
+        $tabs['all']?->extraAttributes(['class' => 'admin-tab-last']);
+
+        return $tabs;
+    }
+
+    /** Triedenie tlačidlom v lište zoznamu; prvé je predvolené. */
+    public static function listSorts(): array
+    {
+        return [
+            'newest' => ['label' => __('admin.list.sort.newest'), 'column' => 'created_at', 'direction' => 'desc'],
+            'oldest' => ['label' => __('admin.list.sort.oldest'), 'column' => 'created_at', 'direction' => 'asc'],
+            'best' => ['label' => __('reviews::admin.sort_best'), 'column' => 'rating', 'direction' => 'desc'],
+            'worst' => ['label' => __('reviews::admin.sort_worst'), 'column' => 'rating', 'direction' => 'asc'],
+        ];
+    }
+
+    /** „Priemer 4,6 z 5 · 128 hodnotení · 4 čakajú na schválenie“; na mobile „Priemer 4,6 · 128 hodnotení“ (F-Hodnotenia). */
+    public function getSubheading(): string|Htmlable|null
     {
         $approved = Review::query()->where('status', Review::APPROVED);
-        $count = (clone $approved)->count();
+        $total = Review::query()->count();
         $pending = Review::query()->where('status', Review::PENDING)->count();
+        $avg = (clone $approved)->exists() ? number_format((float) (clone $approved)->avg('rating'), 1, ',', '') : null;
 
-        return collect([
-            $count > 0 ? __('reviews::admin.summary_average', ['avg' => number_format((float) (clone $approved)->avg('rating'), 1, ',', '')]) : null,
-            trans_choice('reviews::admin.summary_count', $count, ['count' => $count]),
-            $pending > 0 ? __('reviews::admin.summary_pending', ['count' => $pending]) : null,
-        ])->filter()->implode(' · ');
+        $parts = array_filter([
+            $avg !== null ? '<span class="admin-mobile-hidden">'.e(__('reviews::admin.summary_average', ['avg' => $avg])).'</span>'
+                .'<span class="admin-mobile-only">'.e(__('reviews::admin.summary_average_short', ['avg' => $avg])).'</span>' : null,
+            e(trans_choice('reviews::admin.summary_total', $total, ['count' => $total])),
+            $pending > 0 ? '<span class="admin-mobile-hidden">'.e(trans_choice('reviews::admin.summary_pending', $pending, ['count' => $pending])).'</span>' : null,
+        ]);
+
+        // Oddeľovač pred skrytou časťou sa na mobile skryje spolu s ňou.
+        $html = '';
+        foreach (array_values($parts) as $i => $part) {
+            $hiddenOnMobile = str_starts_with($part, '<span class="admin-mobile-hidden">');
+            $html .= ($i > 0 ? ($hiddenOnMobile ? '<span class="admin-mobile-hidden"> · </span>' : ' · ') : '').$part;
+        }
+
+        return new HtmlString($html);
     }
 
     protected function getHeaderActions(): array
     {
-        return [SettingsLinkAction::make(ManageReviewSettings::class)];
+        $t = fn (string $key) => __('reviews::admin.'.$key);
+        $settings = SettingsLinkAction::available(ManageReviewSettings::class);
+
+        // „Nastavenia ⌄“: schvaľovanie, žiadosť o hodnotenie e-mailom a export (F-Hodnotenia).
+        return [ListSettingsMenu::make([
+            $t('menu_section') => [
+                ...($settings ? [
+                    Action::make('approvalSettings')->label($t('menu_approval'))->icon('heroicon-o-shield-check')->url(ManageReviewSettings::getUrl()),
+                    Action::make('requestSettings')->label($t('menu_request'))->icon('heroicon-o-envelope')->url(ManageReviewSettings::getUrl()),
+                ] : []),
+                ...(class_exists(DataExport::class) && SettingsLinkAction::available(DataExport::class) ? [
+                    Action::make('export')->label($t('menu_export'))->icon('heroicon-o-arrow-down-tray')->url(DataExport::getUrl()),
+                ] : []),
+            ],
+        ], Width::ExtraSmall)];
     }
 
     protected function panelName(): string
@@ -73,7 +141,12 @@ class ManageReviews extends ManageRecords
 
         return $schema->components([
             View::make('reviews::admin.review-panel'),
-            Textarea::make('reply')->label($t('reply'))->placeholder($t('reply_help'))->rows(3)->maxLength(3000),
+            // „↩ Odpoveď obchodu“ s ikonou a krátkou nápovedou v poli (F-Hodnotenia).
+            Textarea::make('reply')->placeholder($t('reply_placeholder'))->rows(2)->maxLength(3000)
+                ->label(new HtmlString('<span class="admin-review-reply-label">'.\Filament\Support\generate_icon_html(Heroicon::OutlinedArrowUturnLeft)?->toHtml().e($t('reply')).'</span>'))
+                ->extraFieldWrapperAttributes(['class' => 'admin-review-reply'])
+                // Na mobile kratšia výzva (F-M-Hodnotenie).
+                ->extraInputAttributes(['x-data' => '', 'x-bind:placeholder' => 'window.matchMedia(\'(max-width: 47.99rem)\').matches ? '.Js::from($t('reply_placeholder_short')).' : '.Js::from($t('reply_placeholder'))]),
         ]);
     }
 

@@ -27,6 +27,17 @@ final class AdminColumns
         };
     }
 
+    /** Čas ako „pred 2 h“ (dnes), „včera“, „pred 3 dňami“ (do týždňa) alebo „12. 11.“ – zoznam hodnotení. */
+    public static function relativeTime(Carbon $date): string
+    {
+        return match (true) {
+            $date->isToday() => $date->diffForHumans(short: true),
+            $date->isYesterday() => __('admin.list.yesterday'),
+            $date->greaterThan(now()->subDays(7)) => $date->diffForHumans(),
+            default => $date->format('j. n.').($date->year !== now()->year ? ' '.$date->year : ''),
+        };
+    }
+
     /** Názov ako farebný štítok (farba pozadia a textu zo stĺpcov záznamu). */
     public static function coloredName(string $name, string $label, string $color = 'color', ?string $textColor = null): TextColumn
     {

@@ -1,5 +1,29 @@
 # Prehľad zmien
 
+## 1.19.8 – Obsah, formuláre a marketing podľa finálneho návrhu
+
+- **Stránky a články:** riadky na telefóne podľa návrhu. Zoznam článkov má na telefóne rozcestník
+  Komentáre a Kategórie a dá sa triediť. Mazanie je v bočnom menu detailu.
+- **Kategórie blogu:** riadky na telefóne, prázdna kategória ukazuje „žiadny článok“.
+- **Komentáre:**
+  - autor, text a odkaz na článok sú pod sebou;
+  - schválený komentár má štítok a tlačidlo Skryť;
+  - na telefóne sú karty s tlačidlami Schváliť a Odstrániť.
+- **Ponuky (menu):** prepínač hlavnej ponuky a ponuky v päte, text „Podpoložka“, riadky na telefóne
+  s ikonou podľa druhu odkazu.
+- **Uložené sekcie:** riadky na telefóne s vysvetlením nad zoznamom. V úprave sekcie je na telefóne
+  plávajúce tlačidlo Uložiť zmeny.
+- **Súbory:** na telefóne mriežka náhľadov v troch stĺpcoch.
+- **Formuláre:**
+  - na telefóne odkaz na odoslané správy s počtom neprečítaných;
+  - polia formulára sú kompaktné riadky s ikonou, druhom a šírkou.
+- **Odoslané formuláre:** otvorená správa je zvýraznená celým riadkom.
+- **Newsletter:** zdroj prihlásenia je preložený. Na tablete sú meno a zdroj pod e-mailom,
+  na telefóne súhrnné karty a riadky s iniciálami.
+- **Presmerovania:**
+  - triedenie (predvolene najpoužívanejšie);
+  - na telefóne kód 301/302, adresy a počet použití.
+
 ## 1.19.7 – Katalóg, objednávky a zákazníci podľa finálneho návrhu
 
 - **Nástenka** podľa návrhu na počítači, tablete aj telefóne, s počítadlom návštev a ponukou „Viac“.

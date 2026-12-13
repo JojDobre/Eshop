@@ -123,6 +123,8 @@ class Logs extends Page implements HasTable
                 ->keyBy('id')->all())
             ->searchable()
             ->searchPlaceholder($t('search'))
+            // Telefón (F-M-Logy): úroveň vľavo, správa a pod ňou čas.
+            ->extraAttributes(['class' => 'admin-logs-table'])
             ->columns([
                 TextColumn::make('date')->label($t('date'))->dateTime('j. n. Y H:i:s')->fontFamily(FontFamily::Mono)->size('sm')->color('gray'),
                 TextColumn::make('level')->label($t('level'))
@@ -156,6 +158,7 @@ class Logs extends Page implements HasTable
                 ->label($t('download'))
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
+                ->extraAttributes(['class' => 'admin-mobile-hidden'])
                 ->visible(fn () => app(LogReader::class)->files() !== [])
                 ->action(fn (): BinaryFileResponse => response()->download(app(LogReader::class)->files()[0])),
             Action::make('clear')
@@ -163,6 +166,7 @@ class Logs extends Page implements HasTable
                 ->icon(Heroicon::OutlinedTrash)
                 ->color('danger')
                 ->outlined()
+                ->extraAttributes(['class' => 'admin-icon-mobile'])->tooltip($t('clear'))
                 ->requiresConfirmation()
                 ->action(function () use ($t): void {
                     app(LogReader::class)->clear();

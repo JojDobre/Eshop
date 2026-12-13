@@ -79,9 +79,12 @@ class ManageAdminMenu extends Page implements SettingsTile
                 ->label(__('admin.admin_menu.reset'))
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('gray')
+                ->extraAttributes(['class' => 'admin-icon-mobile'])->tooltip(__('admin.admin_menu.reset'))
                 ->action(fn () => $this->data['hidden'] = array_map(fn () => [], $this->data['hidden'] ?? [])),
             Action::make('headerSave')
                 ->label(__('admin.admin_menu.save'))
+                // Telefón (F-M-AdminMenu): plávajúce tlačidlo dole.
+                ->extraAttributes(['class' => 'admin-floating-mobile'])
                 ->action(fn () => $this->save()),
         ];
     }

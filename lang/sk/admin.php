@@ -719,6 +719,7 @@ return [
     ],
 
     'features' => [
+        'intro_short' => 'Vypnutím sa nič nemaže.',
         'title' => 'Funkcie obchodu',
         'intro' => 'Tu zapnete alebo vypnete funkcie obchodu. Vypnutím sa nič nemaže – nastavenia aj dáta ostanú a po zapnutí sa obnovia.',
         'settings' => 'Nastavenia',

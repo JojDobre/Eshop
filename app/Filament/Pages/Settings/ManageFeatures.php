@@ -21,6 +21,7 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 use Throwable;
 use UnitEnum;
@@ -59,9 +60,11 @@ class ManageFeatures extends Page implements HasSchemas
         return __('admin.features.title');
     }
 
-    public function getSubheading(): ?string
+    /** Na telefóne kratší podnadpis (F-M-Funkcie). */
+    public function getSubheading(): string|Htmlable|null
     {
-        return __('admin.features.intro').' '.__('admin.features.size.current', ['size' => __('admin.features.size.sizes.'.app(ShopSize::class)->current())]);
+        return new HtmlString('<span class="admin-mobile-hidden">'.e(__('admin.features.intro').' '.__('admin.features.size.current', ['size' => __('admin.features.size.sizes.'.app(ShopSize::class)->current())])).'</span>'
+            .'<span class="admin-mobile-only">'.e(__('admin.features.intro_short')).'</span>');
     }
 
     /**
@@ -72,6 +75,8 @@ class ManageFeatures extends Page implements HasSchemas
         return [
             Action::make('headerSave')
                 ->label(__('admin.features.save'))
+                // Telefón (F-M-Funkcie): plávajúce tlačidlo dole.
+                ->extraAttributes(['class' => 'admin-floating-mobile'])
                 ->action(fn () => $this->save()),
         ];
     }

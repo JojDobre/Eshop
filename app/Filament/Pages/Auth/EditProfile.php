@@ -44,6 +44,8 @@ class EditProfile extends BaseEditProfile
         return [
             Action::make('headerSave')
                 ->label(__('admin.save_changes'))
+                // Telefón (F-M-Profil): plávajúce tlačidlo dole.
+                ->extraAttributes(['class' => 'admin-floating-mobile'])
                 ->action(fn () => $this->save()),
         ];
     }

@@ -13022,3 +13022,54 @@ a.admin-record-heading-item.is-link {
     .admin-mrow-actions.fi-ta .fi-ta-table.admin-compact > tbody > tr.fi-ta-row:has(.admin-mrow) > td.admin-actions-cell .fi-ta-actions { width: auto; }
     .admin-mrow-actions .admin-mrow-chevron { display: none; }
 }
+
+/* Stav systému (F-M-StavSystemu): hodnota vpravo od názvu, vysvetlenie pod nimi na celú šírku, tlačidlo iba ikona. */
+@media (max-width: 47.99rem) {
+    .admin-status-list li { grid-template-columns: 1.25rem minmax(0, 1fr) auto; grid-template-areas: "icon label value" ". help help"; row-gap: 0.125rem; }
+    .admin-status-list li > .admin-status-icon { grid-area: icon; }
+    .admin-status-list li > div { display: contents; }
+    .admin-status-list li > div > strong { grid-area: label; }
+    .admin-status-list li > div > p { grid-area: help; }
+    .admin-status-list li > .admin-status-value { grid-area: value; max-width: 9rem; font-size: 0.8125rem; }
+    .admin-status-summary { align-items: center; }
+    .admin-status-summary strong { font-size: 0.9375rem; }
+    .admin-status-summary > .fi-btn { width: 2.5rem; height: 2.5rem; padding: 0; gap: 0; font-size: 0; justify-content: center; flex: none; }
+}
+
+/* Logy (F-M-Logy): riadok ako karta – úroveň, správa a čas pod ňou. */
+@media (max-width: 47.99rem) {
+    .admin-logs-table .fi-ta-table thead { display: none; }
+    .admin-logs-table .fi-ta-table, .admin-logs-table .fi-ta-table tbody { display: block; }
+    .admin-logs-table .fi-ta-table tr.fi-ta-row {
+        display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "level msg" "level date";
+        column-gap: 0.75rem; row-gap: 0.25rem; padding: 0.875rem 1rem; border-top: 1px solid var(--admin-line);
+    }
+    .admin-logs-table .fi-ta-table tr.fi-ta-row > td { display: block !important; padding: 0 !important; border: 0 !important; width: auto !important; background: transparent !important; }
+    .admin-logs-table .fi-ta-table tr.fi-ta-row > td :is(.fi-ta-col, .fi-ta-text, .fi-ta-text-item) { padding: 0 !important; }
+    .admin-logs-table .fi-ta-table tr.fi-ta-row > td.fi-ta-cell-date { grid-area: date; }
+    .admin-logs-table .fi-ta-table tr.fi-ta-row > td.fi-ta-cell-level { grid-area: level; align-self: start; }
+    .admin-logs-table .fi-ta-table tr.fi-ta-row > td.fi-ta-cell-message { grid-area: msg; }
+    .admin-logs-table .fi-ta-table tr.fi-ta-row > td.fi-ta-cell-message .fi-ta-text-item { font-size: 0.875rem; color: var(--admin-text); }
+    .admin-logs-table .fi-ta-table tr.fi-ta-row > td:is(.fi-ta-actions-cell, .admin-actions-cell, :last-child:not([class*='fi-ta-cell-'])) { display: none !important; }
+    .admin-logs-table .fi-ta-table tr.fi-ta-row > td.fi-ta-selection-cell { display: none !important; }
+}
+@media (max-width: 47.99rem) {
+    .admin-logs-table .fi-ta-table tr.fi-ta-row > td.fi-ta-cell-date .fi-ta-text-item { font-size: 0.75rem; line-height: 1rem; color: var(--admin-muted); }
+}
+
+/* Profil a Funkcie obchodu na telefóne (F-M-Profil, F-M-Funkcie). */
+@media (max-width: 47.99rem) {
+    .admin-profile-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; text-align: left; justify-items: start; }
+    .admin-profile-card .admin-profile-avatar { grid-row: span 2; width: 2.75rem; height: 2.75rem; font-size: 1rem; }
+    .admin-profile-card > strong { margin-top: 0; }
+    .admin-profile-card > .admin-muted-text, .admin-profile-card .admin-summary-rows { display: none; }
+    .admin-profile-card .admin-profile-role { margin-top: 0.125rem; }
+    .admin-profile-card form { grid-column: 1 / -1; margin-top: 0.875rem; }
+    .fi-section:has(> .fi-section-content-ctn .admin-size-cards) > .fi-section-header { display: none; }
+    .admin-size-cards { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 0.25rem !important; padding: 0.25rem; border-radius: 0.75rem; background: var(--admin-chip); }
+    .admin-size-card { padding: 0.5rem 0.25rem !important; min-height: 0 !important; justify-content: center; text-align: center; border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0.5rem !important; }
+    .admin-size-card.is-active { background: var(--admin-surface) !important; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08) !important; }
+    .admin-size-card > :not(strong) { display: none !important; }
+    .admin-size-card strong { font-size: 0.8125rem; }
+    .fi-page:has(.admin-size-cards) .admin-form-actions { display: none; }
+}

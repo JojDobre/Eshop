@@ -678,6 +678,7 @@ return [
     ],
 
     'features' => [
+        'intro_short' => 'Turning a feature off deletes nothing.',
         'title' => 'Shop features',
         'intro' => 'Turn shop features on or off here. Turning off deletes nothing – settings and data stay and come back when you turn it on.',
         'settings' => 'Settings',

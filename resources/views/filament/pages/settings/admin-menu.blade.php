@@ -5,7 +5,7 @@
 <x-filament-panels::page>
     <div class="admin-report-layout">
         <div class="admin-backups-main">
-            <div class="admin-notice is-info">{{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::OutlinedInformationCircle) }}<p>{{ __('admin.admin_menu.notice') }}</p></div>
+            <div class="admin-notice is-info admin-mobile-hidden">{{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::OutlinedInformationCircle) }}<p>{{ __('admin.admin_menu.notice') }}</p></div>
 
             <div class="admin-menu-groups">
                 @foreach ($groups as $hash => $group)

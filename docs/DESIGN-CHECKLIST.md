@@ -170,3 +170,11 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Export dát | Formáty JSON a XML, oddeľovač, kódovanie, výber stĺpcov | Ponechané navyše; ZIP faktúr je na mobile skrytý. |
 | Import dát | Priebeh importu s percentami na mobile | Kroky sprievodcu zostávajú ako na PC. |
 | Hromadný preklad | Odhad na mobile ako jeden riadok s pruhom | Zatiaľ karta Odhad; Priebeh sa na mobile ukáže iba počas prekladu. |
+| Moduly | Ponuka „…“ (zapnúť/vypnúť v núdzovom režime) | Na mobile ostáva v riadku namiesto šípky. |
+| Zálohy | Súhrn (posledná, kontrola, externé úložisko) a karta Nastavenia záloh | Na mobile ponechané pod sebou; akcie zálohy cez „…“. |
+| Aktualizácie | Nastavenia aktualizácií (e-mail, automatická inštalácia) | Ponechané navyše v bočnom stĺpci. |
+| Stav systému | Nastavenie cronu (príkaz a webový cron) | Ponechané navyše pod kontrolami. |
+| Logy | Stiahnuť log, filter úrovne, vyhľadávanie | Na mobile sa sťahovanie skryje; vymazanie je ikona. |
+| Používatelia | Rola a posledné prihlásenie na tablete | Na tablete skryté (vidno ich v úprave), na mobile v riadku. |
+| Môj profil | Posledné prihlásenie, účet od a odhlásenie | Na mobile ostáva odhlásenie, údaje sa skryjú. |
+| Menu administrácie | Zobraziť všetko | Na mobile ikona v hlavičke. |

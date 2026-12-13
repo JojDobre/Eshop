@@ -5,6 +5,7 @@ namespace Modules\Returns\Actions;
 use App\Core\Mail\TemplateMail;
 use App\Settings\GeneralSettings;
 use App\Settings\MailSettings;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -22,12 +23,16 @@ use Throwable;
  */
 class SubmitReturnRequest
 {
+    /** Najviac fotiek k jednej žiadosti. */
+    public const MAX_PHOTOS = 5;
+
     public function __construct(private readonly NumberSequence $numbers) {}
 
     /**
      * @param  array<int, int>  $quantities  order_item_id => počet kusov
+     * @param  list<UploadedFile>  $photos  fotky od zákazníka (uložia sa na súkromný disk)
      */
-    public function handle(Order $order, ReturnType $type, array $quantities, ?string $reason, ?ComplaintResolution $resolution, ?string $refundAccount, ?string $ipAddress = null): ReturnRequest
+    public function handle(Order $order, ReturnType $type, array $quantities, ?string $reason, ?ComplaintResolution $resolution, ?string $refundAccount, ?string $ipAddress = null, array $photos = []): ReturnRequest
     {
         $order->loadMissing('items');
         $items = [];
@@ -60,6 +65,13 @@ class SubmitReturnRequest
                 'ip_address' => $ipAddress,
             ]);
         });
+
+        if ($photos !== []) {
+            $request->update(['photos' => array_values(array_map(
+                fn (UploadedFile $photo) => $photo->store('returns/'.$request->id, 'local'),
+                array_slice($photos, 0, self::MAX_PHOTOS),
+            ))]);
+        }
 
         $request->setRelation('order', $order);
         $variables = ReturnMailVariables::for($request);

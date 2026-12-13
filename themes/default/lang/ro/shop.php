@@ -153,6 +153,8 @@ return [
     'returns_resolution' => 'Cum doriți să fie soluționată reclamația?',
     'returns_defect' => 'Descrierea defectului',
     'returns_reason' => 'Motivul returului',
+    'returns_photos' => 'Fotografii ale defectului',
+    'returns_photos_help' => 'Cel mult 5 fotografii (JPG, PNG sau WebP, max. 8 MB).',
     'returns_refund_account' => 'Număr de cont (IBAN) pentru rambursare',
     'returns_refund_account_help' => 'Dacă lăsați gol, rambursăm prin metoda de plată inițială.',
     'returns_withdrawal_info' => 'Trimiteți marfa înapoi în 14 zile de la retragere. Rambursăm în 14 zile de la primirea retragerii, dar nu înainte de a primi marfa înapoi.',

@@ -97,8 +97,12 @@ class ReturnRequestResource extends Resource
                 Section::make(fn (ReturnRequest $record) => __('returns::admin.reason_heading.'.$record->type->value))
                     ->icon(Heroicon::OutlinedChatBubbleBottomCenterText)->iconColor('danger')
                     ->extraAttributes(['class' => 'admin-callout is-danger'])
-                    ->visible(fn (ReturnRequest $record) => filled($record->reason))
-                    ->schema([TextEntry::make('reason')->hiddenLabel()]),
+                    ->visible(fn (ReturnRequest $record) => filled($record->reason) || filled($record->photos))
+                    ->schema([
+                        TextEntry::make('reason')->hiddenLabel()->visible(fn (ReturnRequest $record) => filled($record->reason)),
+                        // Fotky od zákazníka (F-Vratenie): náhľady, kliknutím sa otvoria v plnej veľkosti.
+                        View::make('returns::filament.return-photos')->visible(fn (ReturnRequest $record) => filled($record->photos)),
+                    ]),
                 Section::make(fn (ReturnRequest $record) => __('returns::admin.items_heading.'.$record->type->value))
                     ->extraAttributes(['class' => 'admin-flush'])
                     ->headerActions([
@@ -111,25 +115,21 @@ class ReturnRequestResource extends Resource
                     TextEntry::make('preferred_resolution')->label($t('customer_wants'))->weight('semibold')
                         ->state(fn (ReturnRequest $record) => $record->type === ReturnType::Withdrawal ? __('returns::admin.outcomes.refunded') : $record->preferred_resolution?->getLabel())
                         ->placeholder('—'),
+                    // Kým nie je rozhodnuté, riešenie a odpoveď sa vyberajú priamo v karte (F-Vratenie).
+                    View::make('returns::filament.return-decision')
+                        ->visible(fn (ReturnRequest $record) => $record->status->isUndecided()),
                     TextEntry::make('outcome')->label($t('outcome'))->badge()
+                        ->visible(fn (ReturnRequest $record) => ! $record->status->isUndecided())
                         ->formatStateUsing(fn (?string $state) => $state ? ReturnOutcome::from($state)->getLabel() : null)
                         ->color(fn (?string $state) => $state === ReturnOutcome::Rejected->value ? 'danger' : 'success')
                         ->placeholder($t('not_decided')),
                     TextEntry::make('refund_amount')->label($t('refund_amount'))
                         ->formatStateUsing(fn (ReturnRequest $record) => format_price((int) $record->refund_amount, $record->order->currency))
                         ->visible(fn (ReturnRequest $record) => $record->refund_amount !== null),
-                    TextEntry::make('resolution')->label($t('reply'))->placeholder('—'),
+                    TextEntry::make('resolution')->label($t('reply'))->placeholder('—')
+                        ->visible(fn (ReturnRequest $record) => ! $record->status->isUndecided()),
                 ]),
                 Section::make($t('section_history'))->key('history')
-                    ->headerActions([
-                        Action::make('editNote')->label($t('actions.edit_note'))->icon(Heroicon::OutlinedPencilSquare)->color('gray')->size('sm')
-                            ->fillForm(fn (ReturnRequest $record) => ['admin_note' => $record->admin_note])
-                            ->schema([Textarea::make('admin_note')->label($t('admin_note'))->helperText($t('admin_note_help'))->rows(4)->maxLength(5000)])
-                            ->action(function (ReturnRequest $record, array $data) use ($t): void {
-                                $record->update(['admin_note' => filled($data['admin_note'] ?? null) ? trim($data['admin_note']) : null]);
-                                Notification::make()->success()->title($t('note_saved'))->send();
-                            }),
-                    ])
                     ->schema([View::make('returns::filament.return-history')]),
             ])->columnSpan(['lg' => 2]),
             Group::make([

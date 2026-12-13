@@ -159,6 +159,8 @@ return [
     'returns_resolution' => 'How would you like the complaint resolved?',
     'returns_defect' => 'Description of the defect',
     'returns_reason' => 'Reason for return',
+    'returns_photos' => 'Photos of the damage',
+    'returns_photos_help' => 'Up to 5 photos (JPG, PNG or WebP, max 8 MB each).',
     'returns_refund_account' => 'Account number (IBAN) for the refund',
     'returns_refund_account_help' => 'If left empty, we will refund using your original payment method.',
     'returns_withdrawal_info' => 'Send the goods back within 14 days of withdrawing. We will refund within 14 days of receiving the withdrawal, but not before we get the goods back.',

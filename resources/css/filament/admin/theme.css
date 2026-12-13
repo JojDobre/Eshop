@@ -4456,15 +4456,31 @@ body:has(.fi-modal-open) .admin-tabbar {
 .dark .admin-deadline.is-danger .admin-deadline-days { color: var(--danger-300); }
 
 .admin-return-history { display: grid; gap: 1rem; font-size: 0.875rem; }
-.admin-return-timeline { display: grid; gap: 0.75rem; }
-.admin-return-timeline li { position: relative; display: grid; padding-left: 1.25rem; }
-.admin-return-timeline li::before { content: ''; position: absolute; left: 0.25rem; top: 0.4rem; width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--primary-500); }
-.admin-return-timeline strong { font-weight: 600; color: var(--admin-text); }
-.admin-return-timeline span { font-size: 0.75rem; color: var(--admin-muted); }
-.admin-return-note { padding-top: 1rem; border-top: 1px solid var(--admin-line-soft); }
-.admin-return-note > span { display: block; margin-bottom: 0.25rem; font-size: 0.75rem; color: var(--admin-muted); }
-.admin-return-note p { white-space: pre-line; color: var(--admin-text); }
-.admin-return-note p.is-empty { color: var(--admin-muted); }
+.admin-return-note-form { display: flex; gap: 0.5rem; }
+.admin-return-note-form .fi-input { flex: 1; min-width: 0; height: 2.5rem; padding: 0 0.875rem; border-radius: 0.625rem; box-shadow: 0 0 0 1px var(--admin-line); background: var(--admin-surface); font-size: 0.875rem; }
+.admin-return-note-error { margin-top: -0.5rem; font-size: 0.8125rem; color: var(--danger-600); }
+.admin-return-timeline { display: grid; gap: 0.875rem; }
+.admin-return-timeline li { display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; gap: 0.625rem; align-items: start; }
+.admin-return-timeline-icon svg { width: 1rem; height: 1rem; margin-top: 0.125rem; color: var(--admin-muted); }
+.admin-return-timeline-text { display: grid; gap: 0.125rem; min-width: 0; }
+.admin-return-timeline-text strong { font-weight: 600; color: var(--admin-text); white-space: pre-line; overflow-wrap: anywhere; }
+.admin-return-timeline li.is-note .admin-return-timeline-text strong { font-weight: 400; }
+.admin-return-timeline-text small, .admin-return-timeline-time { font-size: 0.75rem; color: var(--admin-muted); }
+.admin-return-timeline-time { white-space: nowrap; }
+/* Fotky od zákazníka v popise (F-Vratenie). */
+.admin-return-photos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.admin-return-photo { display: block; width: 3.375rem; height: 3.375rem; overflow: hidden; border-radius: 0.625rem; background: rgb(255 255 255 / 0.6); }
+.admin-return-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* Riešenie v karte: možnosti po dvoch a odpoveď zákazníkovi. */
+.admin-return-decision { display: grid; gap: 1rem; }
+.admin-return-decision-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.admin-return-decision-option { display: flex; align-items: center; gap: 0.625rem; padding: 0.625rem 0.875rem; border-radius: 0.625rem; box-shadow: 0 0 0 1px var(--admin-line); font-size: 0.875rem; color: var(--admin-text); cursor: pointer; }
+.admin-return-decision-option:has(input:checked) { box-shadow: 0 0 0 2px var(--primary-500); background: var(--primary-50); }
+.dark .admin-return-decision-option:has(input:checked) { background: rgb(99 102 241 / 0.12); }
+.admin-return-decision-reply { display: grid; gap: 0.5rem; }
+.admin-return-decision-reply > span { font-size: 0.875rem; font-weight: 500; color: var(--admin-text); }
+.admin-return-decision-reply .fi-input { width: 100%; padding: 0.625rem 0.875rem; border-radius: 0.625rem; box-shadow: 0 0 0 1px var(--admin-line); background: var(--admin-surface); font-size: 0.875rem; resize: vertical; }
+@media (max-width: 47.99rem) { .admin-return-decision-options { grid-template-columns: minmax(0, 1fr); } }
 
 /* Voľby ako karty (napr. výsledok reklamácie) */
 .admin-radio-cards .fi-fo-radio-label {

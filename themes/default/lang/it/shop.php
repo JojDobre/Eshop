@@ -153,6 +153,8 @@ return [
     'returns_resolution' => 'Come vuoi risolvere il reclamo?',
     'returns_defect' => 'Descrizione del difetto',
     'returns_reason' => 'Motivo del reso',
+    'returns_photos' => 'Foto del danno',
+    'returns_photos_help' => 'Fino a 5 foto (JPG, PNG o WebP, max 8 MB).',
     'returns_refund_account' => 'Numero di conto (IBAN) per il rimborso',
     'returns_refund_account_help' => 'Se lasci vuoto, rimborseremo con il metodo di pagamento originale.',
     'returns_withdrawal_info' => 'Rispedisci la merce entro 14 giorni dal recesso. Rimborseremo entro 14 giorni dal ricevimento del recesso, ma non prima di aver ricevuto la merce.',

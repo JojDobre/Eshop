@@ -29,6 +29,12 @@ enum ReturnStatus: string implements HasColor, HasLabel
         };
     }
 
+    /** Čaká žiadosť na rozhodnutie (uznať alebo zamietnuť)? */
+    public function isUndecided(): bool
+    {
+        return in_array($this, [self::New, self::InProgress], true);
+    }
+
     /** Je žiadosť vybavená (lehota už nebeží)? */
     public function isClosed(): bool
     {

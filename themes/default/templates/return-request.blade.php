@@ -8,7 +8,7 @@
         <h1 class="text-3xl font-semibold tracking-tight">{{ __('theme::shop.returns_title') }}</h1>
         <p class="mt-3 text-zinc-600">{{ __('theme::shop.returns_intro', ['number' => $order->number]) }}</p>
 
-        <form method="POST" action="{{ route('returns.store', $order->token) }}" class="mt-8 space-y-8" novalidate>
+        <form method="POST" action="{{ route('returns.store', $order->token) }}" class="mt-8 space-y-8" enctype="multipart/form-data" novalidate>
             @csrf
 
             <fieldset class="grid gap-3 sm:grid-cols-2">
@@ -55,6 +55,15 @@
                 </label>
                 <textarea id="reason" name="reason" rows="4" maxlength="2000" class="input mt-1.5" @error('reason') aria-invalid="true" @enderror>{{ old('reason') }}</textarea>
                 @error('reason') <p class="field-error">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Fotky poškodenia pri reklamácii (zobrazia sa obchodu v detaile žiadosti). --}}
+            <div x-show="type === 'complaint'">
+                <label for="photos" class="label">{{ __('theme::shop.returns_photos') }} <span class="font-normal text-zinc-500">({{ __('theme::shop.optional') }})</span></label>
+                <input id="photos" type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple class="input mt-1.5" @error('photos') aria-invalid="true" @enderror>
+                <p class="mt-1.5 text-sm text-zinc-500">{{ __('theme::shop.returns_photos_help') }}</p>
+                @error('photos') <p class="field-error">{{ $message }}</p> @enderror
+                @error('photos.*') <p class="field-error">{{ $message }}</p> @enderror
             </div>
 
             @include('theme::partials.field', ['name' => 'refund_account', 'label' => __('theme::shop.returns_refund_account'), 'required' => false, 'help' => __('theme::shop.returns_refund_account_help')])

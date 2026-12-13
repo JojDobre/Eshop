@@ -153,6 +153,8 @@ return [
     'returns_resolution' => 'Kako želite rešiti reklamacijo?',
     'returns_defect' => 'Opis napake',
     'returns_reason' => 'Razlog za vračilo',
+    'returns_photos' => 'Fotografije poškodbe',
+    'returns_photos_help' => 'Največ 5 fotografij (JPG, PNG ali WebP, do 8 MB).',
     'returns_refund_account' => 'Številka računa (IBAN) za vračilo',
     'returns_refund_account_help' => 'Če pustite prazno, denar vrnemo na prvotni način plačila.',
     'returns_withdrawal_info' => 'Blago vrnite v 14 dneh od odstopa. Denar vrnemo v 14 dneh od prejema odstopa, vendar ne preden prejmemo blago.',

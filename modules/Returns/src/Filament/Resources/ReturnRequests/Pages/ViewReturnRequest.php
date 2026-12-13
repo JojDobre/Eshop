@@ -18,6 +18,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 use Modules\Invoices\IssueInvoice;
 use Modules\Orders\Filament\Resources\Orders\OrderResource;
+use Modules\Returns\Actions\AddReturnNote;
 use Modules\Returns\Actions\ChangeReturnStatus;
 use Modules\Returns\ComplaintResolution;
 use Modules\Returns\Filament\Resources\ReturnRequests\ReturnRequestResource;
@@ -33,6 +34,43 @@ use Modules\Returns\ReturnType;
 class ViewReturnRequest extends ViewRecord
 {
     protected static string $resource = ReturnRequestResource::class;
+
+    /** Rozhodnutie zadávané priamo v karte Riešenie (výsledok, suma, odpoveď zákazníkovi). */
+    public array $decision = [];
+
+    /** Nová interná poznámka v karte Priebeh. */
+    public string $noteDraft = '';
+
+    public function mount(int|string $record): void
+    {
+        parent::mount($record);
+
+        $this->decision = [
+            'outcome' => $this->suggestedOutcome()->value,
+            'refund_amount' => $this->record->refund_amount,
+            'resolution' => '',
+        ];
+    }
+
+    /** Pridá poznámku z poľa v karte Priebeh. */
+    public function addNote(AddReturnNote $notes): void
+    {
+        $this->validate(['noteDraft' => ['required', 'string', 'max:5000']], attributes: ['noteDraft' => __('returns::admin.note_placeholder')]);
+        $notes->handle($this->record, $this->noteDraft, auth()->id());
+        $this->noteDraft = '';
+    }
+
+    /**
+     * Možnosti riešenia v karte (bez zamietnutia, to má vlastné tlačidlo).
+     *
+     * @return array<string, string>
+     */
+    public function decisionOptions(): array
+    {
+        $order = [ReturnOutcome::Replaced, ReturnOutcome::Repaired, ReturnOutcome::Discount, ReturnOutcome::Refunded];
+
+        return collect($order)->mapWithKeys(fn (ReturnOutcome $outcome) => [$outcome->value => $outcome->getLabel()])->all();
+    }
 
     /** Na mobile prehľad nad číslom, plávajúce hlavné tlačidlo a „…“ (rovnako ako detail objednávky). */
     public function getPageClasses(): array
@@ -106,7 +144,13 @@ class ViewReturnRequest extends ViewRecord
             Action::make('accept')->extraAttributes(['class' => 'admin-order-next'])->label(fn () => $t('actions.accept.'.$this->record->type->value))->icon(Heroicon::Check)
                 ->visible($open)
                 ->modalHeading(fn () => $t('actions.accept.'.$this->record->type->value))->modalSubmitActionLabel(fn () => $t('actions.accept.'.$this->record->type->value))
-                ->fillForm(fn () => ['outcome' => $this->suggestedOutcome()->value, 'refund_amount' => $this->record->refund_amount, 'notify' => true])
+                // Predvyplnené rozhodnutím z karty Riešenie.
+                ->fillForm(fn () => [
+                    'outcome' => ReturnOutcome::tryFrom((string) ($this->decision['outcome'] ?? ''))?->value ?? $this->suggestedOutcome()->value,
+                    'refund_amount' => $this->decision['refund_amount'] ?? $this->record->refund_amount,
+                    'resolution' => $this->decision['resolution'] ?? null,
+                    'notify' => true,
+                ])
                 ->schema([
                     Radio::make('outcome')->label($t('outcome'))->required()->live()->columns(2)
                         ->extraAttributes(['class' => 'admin-radio-cards'])
@@ -197,6 +241,7 @@ class ViewReturnRequest extends ViewRecord
         return Action::make($name)->label($t('actions.reject'))->color('danger')
             ->visible($open)
             ->modalHeading($t('actions.reject_heading'))->modalSubmitActionLabel($t('actions.reject'))
+            ->fillForm(fn () => ['resolution' => $this->decision['resolution'] ?? null, 'notify' => true])
             ->schema([
                 Textarea::make('resolution')->label($t('actions.reply'))->helperText($t('resolution_help'))->required()->rows(4)->maxLength(2000),
                 Toggle::make('notify')->label($t('notify_customer'))->default(true),

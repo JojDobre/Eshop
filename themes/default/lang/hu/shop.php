@@ -153,6 +153,8 @@ return [
     'returns_resolution' => 'Hogyan szeretné rendezni a reklamációt?',
     'returns_defect' => 'A hiba leírása',
     'returns_reason' => 'A visszaküldés oka',
+    'returns_photos' => 'Fotók a hibáról',
+    'returns_photos_help' => 'Legfeljebb 5 fotó (JPG, PNG vagy WebP, max. 8 MB).',
     'returns_refund_account' => 'Számlaszám (IBAN) a visszatérítéshez',
     'returns_refund_account_help' => 'Ha üresen hagyja, az eredeti fizetési módon térítjük vissza.',
     'returns_withdrawal_info' => 'Az árut az elállástól számított 14 napon belül küldje vissza. Az összeget az elállás kézhezvételétől számított 14 napon belül visszatérítjük, de nem azelőtt, hogy az árut visszakapnánk.',

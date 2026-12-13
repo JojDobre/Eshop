@@ -153,6 +153,8 @@ return [
     'returns_resolution' => 'Kako želite riješiti reklamaciju?',
     'returns_defect' => 'Opis nedostatka',
     'returns_reason' => 'Razlog povrata',
+    'returns_photos' => 'Fotografije oštećenja',
+    'returns_photos_help' => 'Najviše 5 fotografija (JPG, PNG ili WebP, do 8 MB).',
     'returns_refund_account' => 'Broj računa (IBAN) za povrat novca',
     'returns_refund_account_help' => 'Ako ostavite prazno, novac vraćamo istim načinom plaćanja.',
     'returns_withdrawal_info' => 'Robu vratite u roku od 14 dana od raskida. Novac vraćamo u roku od 14 dana od primitka raskida, ali ne prije nego što primimo robu.',

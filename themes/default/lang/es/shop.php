@@ -153,6 +153,8 @@ return [
     'returns_resolution' => '¿Cómo quieres resolver la reclamación?',
     'returns_defect' => 'Descripción del defecto',
     'returns_reason' => 'Motivo de la devolución',
+    'returns_photos' => 'Fotos del daño',
+    'returns_photos_help' => 'Hasta 5 fotos (JPG, PNG o WebP, máx. 8 MB).',
     'returns_refund_account' => 'Número de cuenta (IBAN) para el reembolso',
     'returns_refund_account_help' => 'Si lo dejas vacío, reembolsaremos con la forma de pago original.',
     'returns_withdrawal_info' => 'Devuelve la mercancía en un plazo de 14 días desde el desistimiento. Reembolsaremos en un plazo de 14 días desde la recepción del desistimiento, pero no antes de recibir la mercancía.',

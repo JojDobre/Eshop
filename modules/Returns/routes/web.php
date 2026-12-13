@@ -13,3 +13,7 @@ Route::middleware(SetStorefrontLocale::class)->group(function (): void {
     Route::get('/vratenie-tovaru', [ReturnRequestController::class, 'lookup'])->name('returns.lookup');
     Route::post('/vratenie-tovaru', [ReturnRequestController::class, 'find'])->name('returns.find')->middleware('throttle:10,1,returns.find');
 });
+
+// Fotky od zákazníka v detaile žiadosti v administrácii (súkromný disk).
+Route::get('/admin/vratenia/{returnRequest}/fotka/{index}', [ReturnRequestController::class, 'photo'])
+    ->name('returns.admin.photo')->whereNumber('index');

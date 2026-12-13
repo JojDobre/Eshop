@@ -159,6 +159,8 @@ return [
     'returns_resolution' => 'Ako chcete reklamáciu vybaviť?',
     'returns_defect' => 'Popis vady',
     'returns_reason' => 'Dôvod vrátenia',
+    'returns_photos' => 'Fotky poškodenia',
+    'returns_photos_help' => 'Najviac 5 fotiek (JPG, PNG alebo WebP, do 8 MB).',
     'returns_refund_account' => 'Číslo účtu (IBAN) na vrátenie peňazí',
     'returns_refund_account_help' => 'Ak necháte prázdne, peniaze vrátime rovnakým spôsobom, akým ste platili.',
     'returns_withdrawal_info' => 'Tovar nám pošlite najneskôr do 14 dní od odstúpenia. Peniaze vrátime do 14 dní od doručenia odstúpenia, nie však skôr, ako dostaneme tovar späť.',

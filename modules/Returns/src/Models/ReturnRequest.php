@@ -4,6 +4,7 @@ namespace Modules\Returns\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Modules\Orders\Models\Order;
 use Modules\Returns\ComplaintResolution;
@@ -18,6 +19,7 @@ use Modules\Returns\ReturnType;
  * @property ReturnStatus $status
  * @property list<array{order_item_id: int, name: string, quantity: int}> $items
  * @property string|null $reason
+ * @property list<string>|null $photos
  * @property ComplaintResolution|null $preferred_resolution
  * @property string|null $refund_account
  * @property Carbon $deadline_at
@@ -39,6 +41,7 @@ class ReturnRequest extends Model
             'status' => ReturnStatus::class,
             'preferred_resolution' => ComplaintResolution::class,
             'items' => 'array',
+            'photos' => 'array',
             'deadline_at' => 'datetime',
             'resolved_at' => 'datetime',
         ];
@@ -50,6 +53,20 @@ class ReturnRequest extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    /**
+     * @return HasMany<ReturnRequestNote, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(ReturnRequestNote::class)->latest('id');
+    }
+
+    /** Adresa fotky od zákazníka v administrácii (súbor je na súkromnom disku). */
+    public function photoUrl(int $index): string
+    {
+        return route('returns.admin.photo', ['returnRequest' => $this->id, 'index' => $index]);
     }
 
     public function isOverdue(): bool

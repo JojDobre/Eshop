@@ -153,6 +153,8 @@ return [
     'returns_resolution' => 'Wie soll die Reklamation erledigt werden?',
     'returns_defect' => 'Beschreibung des Mangels',
     'returns_reason' => 'Grund der Rücksendung',
+    'returns_photos' => 'Fotos des Schadens',
+    'returns_photos_help' => 'Bis zu 5 Fotos (JPG, PNG oder WebP, max. 8 MB).',
     'returns_refund_account' => 'Kontonummer (IBAN) für die Erstattung',
     'returns_refund_account_help' => 'Wenn Sie das Feld leer lassen, erstatten wir über die ursprüngliche Zahlungsart.',
     'returns_withdrawal_info' => 'Senden Sie die Ware innerhalb von 14 Tagen nach dem Widerruf zurück. Wir erstatten den Betrag innerhalb von 14 Tagen nach Eingang des Widerrufs, jedoch nicht bevor wir die Ware zurückerhalten haben.',

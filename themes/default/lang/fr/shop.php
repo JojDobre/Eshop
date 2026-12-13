@@ -153,6 +153,8 @@ return [
     'returns_resolution' => 'Comment souhaitez-vous régler la réclamation ?',
     'returns_defect' => 'Description du défaut',
     'returns_reason' => 'Motif du retour',
+    'returns_photos' => 'Photos du défaut',
+    'returns_photos_help' => 'Jusqu’à 5 photos (JPG, PNG ou WebP, 8 Mo max.).',
     'returns_refund_account' => 'Numéro de compte (IBAN) pour le remboursement',
     'returns_refund_account_help' => 'Si vous laissez vide, nous rembourserons par le moyen de paiement initial.',
     'returns_withdrawal_info' => 'Renvoyez la marchandise dans les 14 jours suivant la rétractation. Nous rembourserons dans les 14 jours suivant la réception de la rétractation, mais pas avant d\'avoir récupéré la marchandise.',

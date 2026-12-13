@@ -153,6 +153,8 @@ return [
     'returns_resolution' => 'Jak chcesz rozwiązać reklamację?',
     'returns_defect' => 'Opis wady',
     'returns_reason' => 'Powód zwrotu',
+    'returns_photos' => 'Zdjęcia uszkodzenia',
+    'returns_photos_help' => 'Maksymalnie 5 zdjęć (JPG, PNG lub WebP, do 8 MB).',
     'returns_refund_account' => 'Numer konta (IBAN) do zwrotu',
     'returns_refund_account_help' => 'Jeśli pole zostanie puste, zwrócimy pieniądze tą samą metodą płatności.',
     'returns_withdrawal_info' => 'Odeślij towar w ciągu 14 dni od odstąpienia. Pieniądze zwrócimy w ciągu 14 dni od otrzymania odstąpienia, ale nie wcześniej niż otrzymamy towar.',

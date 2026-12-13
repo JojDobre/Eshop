@@ -18,6 +18,7 @@ use Modules\Blog\Filament\Resources\Comments\CommentResource;
 use Modules\Blog\Filament\Resources\PostCategories\PostCategoryResource;
 use Modules\Blog\Filament\Resources\Posts\PostResource;
 use Modules\Blog\Models\Post;
+use Modules\Blog\Models\PostCategory;
 use Modules\Blog\Models\PostComment;
 
 class ListPosts extends ListRecords
@@ -114,7 +115,7 @@ class ListPosts extends ListRecords
         return [
             'name' => 'blog_category_id',
             'label' => __('blog::admin.category_short'),
-            'options' => \Modules\Blog\Models\PostCategory::query()->get()->mapWithKeys(fn ($category) => [$category->id => $category->name])->sort()->all(),
+            'options' => PostCategory::query()->get()->mapWithKeys(fn ($category) => [$category->id => $category->name])->sort()->all(),
         ];
     }
 }

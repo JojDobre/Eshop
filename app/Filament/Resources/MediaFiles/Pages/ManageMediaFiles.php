@@ -14,6 +14,7 @@ use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
@@ -108,7 +109,7 @@ class ManageMediaFiles extends ManageRecords
     }
 
     /** Dlaždica „Nahrajte súbory“ ako prvá v mriežke (F-Subory). */
-    public function tableToolbarAfter(): \Illuminate\Contracts\View\View
+    public function tableToolbarAfter(): View
     {
         return view('filament.media-upload-tile');
     }

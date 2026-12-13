@@ -73,12 +73,12 @@ final class TranslationFields
      *
      * @param  Closure(string): Field  $factory
      */
-    public static function rows(string $attribute, Closure $factory, bool $collapsedBelowDesktop = false, bool $collapsed = false): Section
+    public static function rows(string $attribute, Closure $factory, bool $collapsedBelowDesktop = false, bool $collapsed = false, ?string $heading = null): Section
     {
         $locales = app(ShopLocales::class);
         $translator = self::translator();
 
-        $section = Section::make(__('admin.translations.section'))
+        $section = Section::make($heading ?? __('admin.translations.section'))
             ->contained(false)
             ->extraAttributes(['class' => 'admin-tr-rows'.($collapsedBelowDesktop ? ' admin-tr-rows-collapsible' : '')])
             ->columnSpanFull()

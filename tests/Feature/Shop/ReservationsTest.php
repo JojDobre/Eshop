@@ -63,6 +63,11 @@ class ReservationsTest extends ShopTestCase
         app(Bookings::class)->bookService($this->service, Carbon::parse('2027-05-11 09:00'), $this->customer());
         $this->assertSame(['11:00', '13:00', '14:00'], array_keys($availability->slots($this->service->fresh(), Carbon::parse('2027-05-11'))));
 
+        // „Voľný termín“ v kalendári: najbližší voľný začiatok po zadanom čase.
+        $free = $availability->nextFreeSlot(Carbon::parse('2027-05-11'), Carbon::parse('2027-05-11 11:30'));
+        $this->assertSame('2027-05-11 13:00', $free['start']->format('Y-m-d H:i'));
+        $this->assertNull($availability->nextFreeSlot(Carbon::parse('2027-05-10')));
+
         // Dovolenka zamestnanca aj sviatok pre celú prevádzku.
         BookingClosure::query()->create(['booking_resource_id' => $this->eva->id, 'from_date' => '2027-05-12', 'to_date' => '2027-05-12']);
         $this->assertSame([], $availability->slots($this->service, Carbon::parse('2027-05-12')));

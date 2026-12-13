@@ -114,7 +114,7 @@ class MediaFileResource extends Resource
             ->toolbarActions([
                 BulkAction::make('deleteUnused')->label($t('delete_unused'))->icon(Heroicon::OutlinedTrash)->color('danger')->outlined()
                     ->requiresConfirmation()
-                    ->action(function (Collection $records) use ($t): void {
+                    ->action(function (Collection $records): void {
                         self::notifyDeleted(app(MediaLibrary::class)->deleteUnused($records));
                     })
                     ->deselectRecordsAfterCompletion(),

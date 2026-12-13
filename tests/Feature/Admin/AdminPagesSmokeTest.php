@@ -35,7 +35,10 @@ use Throwable;
 class AdminPagesSmokeTest extends ShopTestCase
 {
     /** Stránky, ktoré nie sú obrazovkou administrácie (prihlásenie, presmerovania, súbory). */
-    private const SKIPPED = ['admin/login', 'admin/password-reset/request', 'admin/password-reset/reset', 'admin/backups/google/callback'];
+    private const SKIPPED = ['admin/login', 'admin/password-reset/request', 'admin/password-reset/reset', 'admin/backups/google/callback',
+        // Súbor (fotka k reklamácii), nie stránka – overuje ReturnsTest.
+        'admin/vratenia/{returnRequest}/fotka/{index}',
+    ];
 
     protected function setUp(): void
     {

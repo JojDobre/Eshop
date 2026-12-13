@@ -43,9 +43,11 @@ class MediaLibraryTest extends ShopTestCase
         $this->assertModelExists($image);
         Storage::disk('public')->assertExists('products/kava.png');
 
+        // „Zmazať nepoužívané“ v lište zmaže všetky nepoužité súbory naraz, používané ponechá.
+        $unused = MediaFile::query()->count() - 1;
         Livewire::test(ManageMediaFiles::class)
-            ->selectTableRecords(MediaFile::query()->pluck('id')->all())
-            ->callAction(TestAction::make('deleteUnused')->table()->bulk());
+            ->callAction('deleteAllUnused')
+            ->assertNotified(__('admin.media.deleted', ['count' => $unused]));
         $this->assertSame(['products/kava.png'], MediaFile::query()->pluck('path')->all());
         Storage::disk('public')->assertMissing('blocks/banner.jpg');
 

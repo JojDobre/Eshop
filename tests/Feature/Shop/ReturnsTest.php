@@ -3,8 +3,9 @@
 namespace Tests\Feature\Shop;
 
 use App\Core\Mail\TemplateMail;
-use Filament\Actions\Testing\TestAction;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Modules\Invoices\InvoiceType;
 use Modules\Invoices\IssueInvoice;
@@ -89,10 +90,17 @@ class ReturnsTest extends ShopTestCase
         Livewire::test(ViewReturnRequest::class, ['record' => $request->id])
             ->callAction('startProgress', ['notify' => false])
             ->assertHasNoActionErrors()
-            ->callAction(TestAction::make('editNote')->schemaComponent('history', schema: 'infolist'), ['admin_note' => '  Poslať kuriéra.  '])
-            ->assertHasNoActionErrors()
+            ->set('noteDraft', '  Poslať kuriéra.  ')
+            ->call('addNote')
+            ->assertHasNoErrors()
+            ->assertSet('noteDraft', '')
+            // Riešenie a odpoveď vybrané v karte sa prenesú do okna „Uznať reklamáciu“.
+            ->assertSet('decision.outcome', 'refunded')
+            ->set('decision.outcome', 'repaired')
+            ->set('decision.resolution', 'Opravíme.')
             ->mountAction('accept')
-            ->assertActionDataSet(['outcome' => 'refunded'])
+            ->assertActionDataSet(['outcome' => 'repaired', 'resolution' => 'Opravíme.'])
+            ->setActionData(['outcome' => 'refunded'])
             ->setActionData(['refund_amount' => '12,90', 'resolution' => 'Vrátime peniaze.', 'notify' => true])
             ->callMountedAction()
             ->assertHasNoActionErrors();
@@ -102,7 +110,7 @@ class ReturnsTest extends ShopTestCase
         $this->assertSame('refunded', $request->outcome);
         $this->assertSame(1290, $request->refund_amount);
         $this->assertSame('Vrátime peniaze.', $request->resolution);
-        $this->assertSame('Poslať kuriéra.', $request->admin_note);
+        $this->assertSame(['Poslať kuriéra.'], $request->notes()->pluck('body')->all());
         Mail::assertSent(TemplateMail::class);
 
         // Uznanú žiadosť už nemožno zamietnuť, iba označiť ako vybavenú.
@@ -113,6 +121,33 @@ class ReturnsTest extends ShopTestCase
             ->assertHasNoActionErrors();
         $this->assertSame(ReturnStatus::Completed, $request->fresh()->status);
         $this->assertNotNull($request->fresh()->resolved_at);
+    }
+
+    public function test_complaint_photos_are_stored_privately_and_shown_to_admin(): void
+    {
+        Storage::fake('local');
+        $order = $this->order();
+
+        $this->post(route('returns.store', $order->token), [
+            'type' => 'complaint', 'quantities' => [$order->items->first()->id => 1], 'reason' => 'Prasknutá.', 'preferred_resolution' => 'replacement',
+            'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->create('b.exe', 10)],
+        ])->assertSessionHasErrors('photos.1');
+
+        $this->post(route('returns.store', $order->token), [
+            'type' => 'complaint', 'quantities' => [$order->items->first()->id => 1], 'reason' => 'Prasknutá.', 'preferred_resolution' => 'replacement',
+            'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.png')],
+        ])->assertRedirect();
+
+        $request = ReturnRequest::query()->latest('id')->firstOrFail();
+        $this->assertCount(2, $request->photos);
+        Storage::disk('local')->assertExists($request->photos[0]);
+
+        // Fotku vidí iba administrátor.
+        $this->get($request->photoUrl(0))->assertForbidden();
+        $this->actingAs($this->superAdmin());
+        $this->get($request->photoUrl(0))->assertOk();
+        $this->get($request->photoUrl(5))->assertNotFound();
+        $this->get('/admin/returns/'.$request->id)->assertOk()->assertSee($request->photoUrl(1), false);
     }
 
     public function test_admin_rejects_request_with_reply(): void

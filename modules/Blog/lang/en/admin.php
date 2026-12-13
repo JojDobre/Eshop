@@ -6,6 +6,8 @@ return [
     'posts' => 'Articles',
     'category' => 'Blog category',
     'category_short' => 'Category',
+    'show_posts' => 'Show posts',
+    'name_translations' => 'Name translations',
     'categories' => 'Blog categories',
     'comment' => 'comment',
     'comments' => 'Comments',

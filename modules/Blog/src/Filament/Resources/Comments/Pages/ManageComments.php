@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
 use Modules\Blog\Filament\Pages\ManageBlogSettings;
 use Modules\Blog\Filament\Resources\Comments\CommentResource;
+use Modules\Blog\Models\Post;
 use Modules\Blog\Models\PostComment;
 
 class ManageComments extends ManageRecords
@@ -73,7 +74,7 @@ class ManageComments extends ManageRecords
         return [
             'name' => 'blog_post_id',
             'label' => __('blog::admin.post_column'),
-            'options' => \Modules\Blog\Models\Post::query()->whereHas('comments')->get()->mapWithKeys(fn ($post) => [$post->id => $post->name])->sort()->all(),
+            'options' => Post::query()->whereHas('comments')->get()->mapWithKeys(fn ($post) => [$post->id => $post->name])->sort()->all(),
         ];
     }
 }

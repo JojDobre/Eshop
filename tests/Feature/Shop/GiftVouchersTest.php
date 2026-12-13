@@ -3,6 +3,7 @@
 namespace Tests\Feature\Shop;
 
 use App\Core\Mail\TemplateMail;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Modules\Orders\Actions\ChangeOrderStatus;
@@ -137,6 +138,17 @@ class GiftVouchersTest extends ShopTestCase
         $this->assertSame(3000, $voucher->balance);
         $this->assertNull($voucher->order_id);
         Mail::assertSent(TemplateMail::class, fn (TemplateMail $mail) => $mail->hasTo('darcek@example.com'));
+        // Odoslanie sa zapamätá („Odoslaná …“ v detaile).
+        $this->assertNotNull($voucher->sent_at);
+
+        // Nepoužitú poukážku možno odstrániť z detailu.
+        $unsent = app(GiftVouchers::class)->create(1000, 'EUR', email: 'iny@example.com');
+        $this->assertNull($unsent->sent_at);
+        Livewire::test(ManageGiftVouchers::class)
+            ->mountAction(TestAction::make('edit')->table($unsent))
+            ->callAction('deleteVoucher')
+            ->assertHasNoActionErrors();
+        $this->assertModelMissing($unsent);
 
         app(GiftVoucherSettings::class)->fill(['enabled' => false])->save();
         $this->get('/admin/gift-vouchers')->assertForbidden();

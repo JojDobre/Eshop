@@ -22,9 +22,10 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\HtmlString;
-use Modules\Accounting\Models\AccountingExport as AccountingExportLog;
+use Illuminate\Support\Str;
 use Modules\Accounting\AccountingDocuments;
 use Modules\Accounting\AccountingExporters;
+use Modules\Accounting\Models\AccountingExport as AccountingExportLog;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
@@ -155,7 +156,7 @@ class AccountingExport extends Page implements HasSchemas
     {
         return AccountingExportLog::query()->latest('id')->limit(5)->get()->map(fn (AccountingExportLog $export) => [
             'id' => $export->id,
-            'label' => \Illuminate\Support\Str::ucfirst(self::labelForPeriod($export->from_date, $export->to_date)).' · '.__('accounting::admin.formats.'.$export->format.'.name'),
+            'label' => Str::ucfirst(self::labelForPeriod($export->from_date, $export->to_date)).' · '.__('accounting::admin.formats.'.$export->format.'.name'),
             'date' => $export->created_at->format('j. n.'),
         ])->all();
     }

@@ -18,6 +18,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use Modules\Blog\Filament\Resources\PostCategories\Pages\ManagePostCategories;
 use Modules\Blog\Filament\Resources\Posts\PostResource;
 use Modules\Blog\Models\PostCategory;
@@ -60,16 +61,21 @@ class PostCategoryResource extends Resource
         $t = fn (string $key) => __('blog::admin.'.$key);
 
         return $schema->columns(1)->components([
-            Text::make(fn (?PostCategory $record) => trans_choice('blog::admin.posts_count', $record?->posts()->count() ?? 0, ['count' => $record?->posts()->count() ?? 0]))
+            // „N článkov · Zobraziť články“ (F-BlogKategorie): odkaz otvorí Články filtrované na kategóriu.
+            Text::make(fn (?PostCategory $record) => $record === null ? '' : new HtmlString(
+                '<span>'.e(trans_choice('blog::admin.posts_count', $count = $record->posts()->count(), ['count' => $count])).'</span>'
+                .($count > 0 ? '<a class="admin-link" href="'.e(PostResource::getUrl('index', ['filters' => ['blog_category_id' => ['value' => $record->id]]])).'">'.e($t('show_posts')).'</a>' : '')
+            ))
                 ->visible(fn (?PostCategory $record) => $record !== null)
                 ->extraAttributes(['class' => 'admin-editor-info']),
             TextInput::make('name')->label($t('name'))->required()->maxLength(120),
             TextInput::make('slug')->label($t('slug'))->maxLength(140)->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
             Textarea::make('description')->label($t('description'))->rows(3)->maxLength(1000),
+            // Preklady názvu ako riadky s „Preložiť automaticky“, preklady popisu v zbalenej sekcii.
+            TranslationFields::rows('name', fn (string $name) => TextInput::make($name)->maxLength(120), heading: $t('name_translations')),
             TranslationFields::section([
-                'name' => fn (string $name) => TextInput::make($name)->label($t('name'))->maxLength(120),
                 'description' => fn (string $name) => Textarea::make($name)->label($t('description'))->rows(3)->maxLength(1000),
-            ]),
+            ], collapsedRow: true),
         ]);
     }
 

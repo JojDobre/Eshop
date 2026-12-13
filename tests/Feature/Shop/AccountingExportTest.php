@@ -70,5 +70,14 @@ class AccountingExportTest extends ShopTestCase
         Livewire::test(AccountingExport::class)
             ->set('data.from', now()->subYear()->toDateString())->set('data.to', now()->subYear()->toDateString())
             ->callAction('download')->assertNotified(__('accounting::admin.empty'));
+
+        // „Naposledy stiahnuté“: zapíše sa iba úspešný export a dá sa stiahnuť znova.
+        $export = \Modules\Accounting\Models\AccountingExport::query()->sole();
+        $this->assertSame('money_s3', $export->format);
+        $this->get('/admin/accounting-export')->assertSee(__('accounting::admin.recent'));
+        Livewire::test(AccountingExport::class)
+            ->call('downloadAgain', $export->id)
+            ->assertFileDownloaded('money_s3-'.now()->format('Ymd').'-'.now()->format('Ymd').'.xml');
+        $this->assertSame(2, \Modules\Accounting\Models\AccountingExport::query()->count());
     }
 }

@@ -6,6 +6,8 @@ return [
     'posts' => 'Články',
     'category' => 'Kategória blogu',
     'category_short' => 'Kategória',
+    'show_posts' => 'Zobraziť články',
+    'name_translations' => 'Preklady názvu',
     'categories' => 'Kategórie blogu',
     'comment' => 'komentár',
     'comments' => 'Komentáre',

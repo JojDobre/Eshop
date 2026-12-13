@@ -1441,6 +1441,7 @@ return [
         'addon' => [
             'add' => 'Add add-on',
             'edit' => 'Edit add-on',
+            'delete' => 'Delete add-on',
         ],
         'custom_field' => [
             'add' => 'Add parameter',

@@ -1441,6 +1441,7 @@ return [
         'addon' => [
             'add' => 'Přidat doplněk',
             'edit' => 'Upravit doplněk',
+            'delete' => 'Odstranit doplněk',
         ],
         'custom_field' => [
             'add' => 'Přidat parametr',

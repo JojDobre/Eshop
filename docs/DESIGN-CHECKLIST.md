@@ -98,3 +98,7 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Hodnotenia | Triedenie | Okrem „Najnovšie“ aj Najstaršie, Najlepšie a Najhoršie hodnotené. |
 | Hodnotenia | Filtre | Stav, Overený nákup, Počet hviezdičiek. |
 | Hodnotenia | Mobil – predvolená záložka | Návrh ukazuje aktívnu „Čakajú“; predvolene je „Všetky“ (rovnako ako na PC), „Všetky“ je na mobile posledná. |
+| Doplnky | Popis na tablete a mobile | Pole Popis je na všetkých šírkach (návrh ho má iba na PC); zobrazuje sa v obchode. |
+| Doplnky | Náhľad v košíku | Náhľad pri úprave je na všetkých šírkach (návrh ho ukazuje na mobile). |
+| Doplnky | Ponuka riadku | Upraviť, Zobraziť produkty (filter Doplnky v zozname produktov), Odstrániť. |
+| Všetky formuláre | Ceny | Desatinná čiarka v poliach ceny podľa jazyka („2,00“). |

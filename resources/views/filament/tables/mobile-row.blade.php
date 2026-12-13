@@ -24,6 +24,9 @@
             @endif
         </span>
     </span>
+    @if (filled($row['badge'] ?? null))
+        <span class="admin-pill is-gray admin-mrow-badge"><i aria-hidden="true"></i>{{ $row['badge'] }}</span>
+    @endif
     @if (filled($row['warning']))
         <span class="admin-mrow-alert" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>

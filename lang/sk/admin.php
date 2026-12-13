@@ -1482,6 +1482,7 @@ return [
         'addon' => [
             'add' => 'Pridať doplnok',
             'edit' => 'Upraviť doplnok',
+            'delete' => 'Odstrániť doplnok',
         ],
         'custom_field' => [
             'add' => 'Pridať parameter',

@@ -22,7 +22,15 @@ final class MoneyInput
             ->rule(self::RULE)
             ->inputMode('decimal')
             ->suffix($currency)
-            ->formatStateUsing(fn ($state) => is_numeric($state) ? Price::toDecimal((int) $state, $currency) : $state)
+            // Desatinný oddeľovač podľa jazyka administrácie („2,00“ v sk/cs, „2.00“ v en).
+            ->formatStateUsing(fn ($state) => is_numeric($state) ? self::localized(Price::toDecimal((int) $state, $currency)) : $state)
             ->dehydrateStateUsing(fn ($state) => filled($state) ? Price::toMinor((string) $state, $currency) : null);
+    }
+
+    private static function localized(string $decimal): string
+    {
+        $separator = (new \NumberFormatter(app()->getLocale(), \NumberFormatter::DECIMAL))->getSymbol(\NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
+
+        return str_replace('.', $separator, $decimal);
     }
 }

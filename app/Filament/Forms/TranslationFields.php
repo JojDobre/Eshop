@@ -32,11 +32,11 @@ final class TranslationFields
     /**
      * @param  array<string, Closure(string): Field>  $fields  preložiteľný stĺpec => vytvorenie poľa s daným menom
      */
-    public static function section(array $fields): Section
+    public static function section(array $fields, bool $collapsedRow = false): Section
     {
         $locales = app(ShopLocales::class);
 
-        return Section::make(__('admin.translations.section'))
+        $section = Section::make(__('admin.translations.section'))
             ->description(__('admin.translations.section_help'))
             ->icon(Heroicon::OutlinedLanguage)
             ->collapsible()
@@ -53,6 +53,18 @@ final class TranslationFields
                     ))),
                 self::otherLocales(),
             )));
+
+        // Zbalený riadok „Preklady“ v štýle F-Doplnky: popis s jazykmi alebo „Preloží sa po uložení“.
+        if ($collapsedRow) {
+            $translator = self::translator();
+
+            return $section->compact(false)->contained(false)->extraAttributes(['class' => 'admin-acc'])
+                ->description(fn (?Model $record) => $record === null && $translator !== null
+                    ? __('admin.translations.collapsed_auto')
+                    : self::otherLocalesLabel());
+        }
+
+        return $section;
     }
 
     /**

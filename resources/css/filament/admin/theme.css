@@ -10727,7 +10727,7 @@ a.admin-record-heading-item.is-link {
         order: 1;
     }
 
-    .fi-grid-col:has(> .fi-sc-component > .admin-acc) {
+    .fi-grid:has(> .fi-grid-col > .fi-sc-component > .admin-cf-options) > .fi-grid-col:has(> .fi-sc-component > .admin-acc) {
         order: 2;
     }
 
@@ -10896,11 +10896,11 @@ a.admin-record-heading-item.is-link {
     padding-inline-start: 1rem;
 }
 
-:is(.fi-resource-warehouses, .fi-resource-product-types) .fi-ta-table:not(.admin-compact) .fi-ta-row > td {
+:is(.fi-resource-warehouses, .fi-resource-product-types, .fi-resource-addons) .fi-ta-table:not(.admin-compact) .fi-ta-row > td {
     height: 4rem;
 }
 
-:is(.fi-resource-warehouses, .fi-resource-product-types) .admin-initials-tile {
+:is(.fi-resource-warehouses, .fi-resource-product-types, .fi-resource-addons) .admin-initials-tile {
     border-radius: 0.6875rem;
     font-size: 0.78125rem;
 }
@@ -11050,20 +11050,24 @@ a.admin-record-heading-item.is-link {
         width: 5.875rem !important;
     }
 
-    /* Na tablete je v lište iba vyhľadávanie (F-T-TypyProduktov). */
-    .fi-resource-product-types .admin-reorder-hint {
+    /* Na tablete je v lište iba vyhľadávanie (F-T-TypyProduktov, F-T-Doplnky). */
+    .fi-resource-product-types .admin-reorder-hint,
+    .fi-resource-addons .admin-reorder-hint {
         display: none;
     }
 }
 
 @media (max-width: 47.99rem) {
-    .fi-resource-product-types .fi-ta-content-ctn {
+    .fi-resource-product-types .fi-ta-content-ctn,
+    .fi-resource-addons .fi-ta-content-ctn {
         margin-top: 0.75rem;
     }
 
     /* F-M-TypyProduktov: bez hlavičky poradia a bez úchytov (poradie sa mení na počítači). */
     .fi-resource-product-types .fi-ta-header-toolbar > .fi-ta-actions,
-    .fi-resource-product-types .fi-ta-table.admin-compact > tbody > tr.fi-ta-row:has(.admin-mrow) > td.admin-drag-cell.fi-ta-cell {
+    .fi-resource-product-types .fi-ta-table.admin-compact > tbody > tr.fi-ta-row:has(.admin-mrow) > td.admin-drag-cell.fi-ta-cell,
+    .fi-resource-addons .fi-ta-header-toolbar > .fi-ta-actions,
+    .fi-resource-addons .fi-ta-table.admin-compact > tbody > tr.fi-ta-row:has(.admin-mrow) > td.admin-drag-cell.fi-ta-cell {
         display: none !important;
     }
 }
@@ -11568,3 +11572,64 @@ a.admin-record-heading-item.is-link {
     .fi-resource-reviews .admin-side-panel-head .admin-side-panel-tool { background: transparent; color: var(--gray-500); }
     .fi-resource-reviews .admin-review-reply textarea { min-height: 0; height: 2.75rem; }
 }
+
+/* Doplnky (F-Doplnky): náhľad v košíku, úzke pole ceny, štítok „Vypnutý“ v mobilnom riadku. */
+.admin-addon-preview {
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    background: var(--gray-50);
+}
+
+.dark .admin-addon-preview { background: rgb(255 255 255 / 0.04); }
+
+.admin-addon-preview-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+}
+
+.admin-addon-preview-check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 0.3125rem;
+    background: var(--primary-600);
+    color: white;
+}
+
+.admin-addon-preview-check svg { width: 0.75rem; height: 0.75rem; }
+.admin-addon-preview-name { flex: 1; min-width: 0; font-weight: 500; color: var(--admin-text); }
+.admin-addon-preview-price { font-weight: 600; color: var(--admin-text); white-space: nowrap; }
+
+.admin-addon-preview-input {
+    margin-top: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--admin-line);
+    border-radius: 0.5rem;
+    background: var(--admin-surface);
+    font-size: 0.8125rem;
+    color: var(--gray-400);
+}
+
+
+
+.admin-mrow-badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.3125rem;
+}
+
+.admin-mrow-badge i {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: currentColor;
+}
+
+.fi-resource-addons .fi-ta-table:not(.admin-compact) { table-layout: fixed; }
+.admin-field-price .fi-input-wrp { max-width: 11.25rem; }
+.admin-field-price .fi-input-wrp-suffix { border-inline-start: 0; background: transparent; padding-inline-start: 0; }

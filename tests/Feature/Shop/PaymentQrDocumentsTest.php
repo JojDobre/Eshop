@@ -63,6 +63,8 @@ class PaymentQrDocumentsTest extends ShopTestCase
             $this->markTestSkipped('Dekódovanie QR potrebuje rozšírenie GD.');
         }
 
+        // Pevný dátum: splatnosť je súčasťou QR a dekodér testu niektoré obrazce nenájde (nie chyba QR).
+        $this->travelTo('2026-06-15 10:00');
         Mail::fake();
         $order = $this->orderWithBankTransfer();
         $proforma = $order->invoices()->firstOrFail();

@@ -623,6 +623,12 @@ class ProductResource extends Resource
                     ->getOptionLabelFromRecordUsing(fn (ProductType $record) => $record->name)
                     ->visible(fn () => CatalogFeatures::enabled('product_types'))
                     ->preload(),
+                // Produkty s doplnkom (odkaz „Zobraziť produkty“ zo zoznamu doplnkov).
+                SelectFilter::make('addons')->label(__('catalog::admin.addon.plural'))
+                    ->relationship('addons', 'id')
+                    ->getOptionLabelFromRecordUsing(fn (Addon $record) => $record->name)
+                    ->visible(fn () => CatalogFeatures::enabled('addons'))
+                    ->multiple()->preload(),
                 TernaryFilter::make('is_visible')->label($t('is_visible')),
                 Filter::make('sold_out')->label($t('sold_out'))
                     ->query(fn (Builder $query) => $query->where('track_stock', true)->where('stock_quantity', '<=', 0)),

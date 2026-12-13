@@ -80,11 +80,16 @@ class OrderAdminTest extends ShopTestCase
             ->callAction('addNote', ['note' => 'Zákazník volal, pošleme zajtra.'])
             ->assertSee('Zákazník volal, pošleme zajtra.');
 
-        // Poznámka priamo zo sekcie priebehu.
+        // Poznámka priamo z poľa v priebehu (F-Objednavka); prázdna sa neuloží.
         Livewire::test(ViewOrder::class, ['record' => $order->id])
-            ->callAction(TestAction::make('addNoteInline')->schemaComponent('history', schema: 'infolist'), ['note' => 'Balík pripravený.'])
-            ->assertHasNoActionErrors()
-            ->assertSee('Balík pripravený.');
+            ->call('addInternalNote')
+            ->assertHasErrors(['internalNote' => 'required'])
+            ->set('internalNote', 'Balík pripravený.')
+            ->call('addInternalNote')
+            ->assertHasNoErrors()
+            ->assertSet('internalNote', '')
+            ->assertSee('Balík pripravený.')
+            ->assertSee(__('orders::admin.timeline.created'));
     }
 
     public function test_order_list_tabs_split_orders_by_workflow(): void

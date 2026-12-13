@@ -149,7 +149,10 @@ class CustomerGroupsTest extends ShopTestCase
         $this->get('/admin/customer-groups')->assertForbidden();
 
         $this->enableGroups();
-        $this->get('/admin/customer-groups')->assertOk();
+        $this->get('/admin/customer-groups')->assertOk()
+            ->assertSee(__('customers::admin.groups.plural'))
+            ->assertSee(__('customers::admin.groups.plural_short'))
+            ->assertSee(__('admin.list.reorder_hint'));
         $vip = $this->group('vip', ['is_default' => true]);
         $other = $this->group('firmy', ['is_default' => true]);
         $this->assertFalse($vip->fresh()->is_default);

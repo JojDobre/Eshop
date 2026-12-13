@@ -118,3 +118,10 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Produkt (detail) | Mobil – otvorená sekcia | „Hotovo“ vráti na prehľad sekcií, ukladá sa tlačidlom „Uložiť zmeny“ v prehľade. |
 | Objednávky | Výber stĺpcov a zoskupenie | Ikony v lište tabuľky na PC a tablete (sivé); na mobile skryté. |
 | Objednávky | Triedenie | Okrem „Najnovšie“ aj Najstaršie a Najvyššia suma. |
+| Objednávka (detail) | Tlačidlá v hlavičke | Okrem hlavného kroku aj Tlačiť, Označiť ako zaplatenú, Zásielka a štítky; na tablete len ikony, na mobile v zozname „Ďalšie akcie“. |
+| Objednávka (detail) | Ďalšie akcie (mobil) | Zmeniť stav, Tlačiť, Zaplatená, Zásielka, Pridať poznámku, Stránka pre zákazníka, Nezaplatená – riadky pod kartami. |
+| Objednávka (detail) | Doklady a vrátenia | Záložky s dokladmi a reklamáciami pod kartami (nie sú v návrhu). |
+| Kupóny | Interný popis | Na tablete a mobile ostáva v paneli (návrh ho tam neukazuje), aby sa dal upraviť. |
+| Kupóny | Triedenie | Okrem „Najnovšie“ aj Najstaršie. |
+| Kupóny | Použitý N-krát · Objednávky (mobil, úprava) | Zatiaľ nie je – zoznam objednávok nemá filter podľa kupónu. |
+| Skupiny zákazníkov | Stĺpec Ceny (s DPH / bez DPH) | Na PC ako v návrhu, na tablete skrytý. |

@@ -4390,8 +4390,10 @@ body:has(.fi-modal-open) .admin-tabbar {
 .admin-order-sum .is-total { padding-top: 0.75rem; border-top: 1px solid var(--admin-line); font-size: 1rem; font-weight: 700; color: var(--admin-text); }
 @media (max-width: 47.99rem) {
     .admin-order-lines ul li { grid-template-columns: 2.5rem minmax(0, 1fr) auto; padding: 0.75rem 1rem; }
-    .admin-order-line-qty { grid-column: 2; grid-row: 2; }
-    .admin-order-line-total { grid-column: 3; grid-row: 1 / span 2; }
+    .admin-order-line-name strong { font-size: 0.9375rem; }
+    .admin-order-line-name span { font-size: 0.78125rem; }
+    .admin-order-line-total { font-size: 0.9375rem; font-weight: 650; }
+    .admin-order-page .admin-flush .fi-section-header-heading { font-size: 0.875rem; }
     .admin-order-sum { padding: 1rem; }
 }
 
@@ -12058,10 +12060,10 @@ a.admin-record-heading-item.is-link {
     .admin-orders-table .fi-ta-cell-payment-method-name, .admin-orders-table .fi-ta-header-cell-payment-method-name { display: none; }
     .admin-orders-table .fi-ta-cell-billing-name .admin-tablet-only .admin-inline-icon { width: 0.75rem; height: 0.75rem; }
     .admin-orders-table .fi-ta-cell-billing-name .admin-tablet-only > span { font-weight: 500; }
-    .fi-resource-orders .fi-header-actions-ctn .fi-btn {
+    .fi-resource-orders.fi-resource-list-records-page .fi-header-actions-ctn .fi-btn {
         width: 2.25rem; height: 2.25rem; overflow: hidden; justify-content: flex-start; padding-inline: 0.625rem; white-space: nowrap; gap: 1rem;
     }
-    .fi-resource-orders .fi-header-actions-ctn .fi-btn .fi-icon { flex-shrink: 0; width: 1.0625rem; height: 1.0625rem; color: var(--admin-text); }
+    .fi-resource-orders.fi-resource-list-records-page .fi-header-actions-ctn .fi-btn .fi-icon { flex-shrink: 0; width: 1.0625rem; height: 1.0625rem; color: var(--admin-text); }
 }
 @media (min-width: 48rem) and (max-width: 79.99rem) {
     .admin-orders-table .fi-ta-header-cell-number { width: 8.375rem; }
@@ -12088,4 +12090,254 @@ a.admin-record-heading-item.is-link {
     .admin-orders-table .fi-ta-row > td.fi-ta-cell-status,
     .admin-orders-table .fi-ta-row > td.fi-ta-cell-payment-method-name,
     .admin-orders-table .fi-ta-row > td.fi-ta-cell-shipping-method-name { margin-top: 0.375rem; }
+}
+
+/* Detail objednávky (F-Objednavka): hlavičky kariet, počet kusov vedľa nadpisu, časová os s poznámkou. */
+.fi-page:has(.admin-order-progress-card) .fi-section-header { padding: 1.125rem 1.25rem; }
+.fi-page:has(.admin-order-progress-card) .fi-section-header-heading { font-size: 0.9375rem; font-weight: 600; }
+.fi-page:has(.admin-order-progress-card) .admin-flush .fi-section-header-text-ctn { display: flex; flex-direction: row; align-items: baseline; gap: 0.625rem; }
+.fi-page:has(.admin-order-progress-card) .admin-flush .fi-section-header-description { margin: 0; font-size: 0.78125rem; }
+.fi-page:has(.admin-order-progress-card) .fi-sc-section:not(.admin-flush):not(.admin-callout) > .fi-section > .fi-section-header { border-bottom: 0; padding-bottom: 0.25rem; }
+.fi-page:has(.admin-order-progress-card) .fi-sc-section:not(.admin-flush):not(.admin-callout) > .fi-section > .fi-section-content-ctn { border-top: 0; }
+.fi-page:has(.admin-order-progress-card) .fi-sc-section:not(.admin-flush):not(.admin-callout) > .fi-section > .fi-section-content-ctn > .fi-section-content { padding: 0.75rem 1.25rem 1.25rem; }
+@media (min-width: 64rem) {
+    .fi-page:has(.admin-order-progress-card) .fi-header-actions-ctn { align-self: flex-start; }
+}
+
+.admin-order-note-form { display: flex; gap: 0.5rem; }
+.admin-order-note-input {
+    flex: 1; min-width: 0; height: 2.375rem; padding: 0 0.75rem; border-radius: 0.5rem; border: 1px solid var(--admin-line);
+    background: var(--admin-surface); font-size: 0.875rem; color: var(--admin-text);
+}
+.admin-order-note-input::placeholder { color: var(--admin-muted); }
+.admin-order-note-input:focus { outline: 2px solid var(--primary-500); outline-offset: -1px; border-color: transparent; }
+.admin-order-note-add {
+    flex: none; height: 2.375rem; padding: 0 0.875rem; border-radius: 0.5rem; border: 1px solid var(--admin-line);
+    background: var(--admin-surface); font-size: 0.875rem; font-weight: 600; color: var(--admin-text);
+}
+.admin-order-note-add:hover { background: var(--admin-hover, #f9fafb); }
+.admin-order-note-error { margin-top: 0.375rem; font-size: 0.8125rem; color: var(--danger-600); }
+.admin-order-events { margin-top: 1.125rem; }
+.admin-order-event { position: relative; display: flex; gap: 0.625rem; padding-bottom: 1.125rem; }
+.admin-order-event:last-child { padding-bottom: 0; }
+.admin-order-event:not(:last-child)::before {
+    content: ''; position: absolute; left: 0.5rem; top: 1.375rem; bottom: 0.125rem; width: 1px; background: var(--admin-line);
+}
+.admin-order-event-icon {
+    display: flex; flex: none; align-items: center; justify-content: center; width: 1.0625rem; height: 1.0625rem; margin-top: 0.125rem;
+    border-radius: 9999px; background: #f3f4f6; color: #6b7280;
+}
+.admin-order-event-icon svg { width: 0.625rem; height: 0.625rem; }
+.admin-order-event-icon.is-primary { background: #eef2ff; color: var(--primary-600); }
+.admin-order-event-icon.is-warning { background: #fef3c7; color: #d97706; }
+.admin-order-event-icon.is-success { background: #d1fae5; color: #059669; }
+.admin-order-event-body { flex: 1; min-width: 0; }
+.admin-order-event-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.admin-order-event-title { font-size: 0.84375rem; line-height: 1.25rem; color: var(--admin-text); }
+.admin-order-event-title strong { font-weight: 600; }
+.admin-order-event-title span { color: var(--admin-muted); }
+.admin-order-event-time { flex: none; font-size: 0.78125rem; color: var(--admin-muted); }
+.admin-order-event-sub { font-size: 0.78125rem; line-height: 1.125rem; color: var(--admin-muted); }
+.admin-order-event-note {
+    margin-top: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: #f5f6ff;
+    font-size: 0.84375rem; line-height: 1.25rem; color: var(--admin-text); white-space: pre-line;
+}
+.dark .admin-order-event-note { background: rgb(255 255 255 / 0.05); }
+/* Karta Platba: popis vľavo sivý, riadky tesne pod sebou (F-Objednavka). */
+.admin-order-facts .fi-section-content { gap: 0.5rem !important; }
+.admin-order-facts .fi-in-entry-label, .admin-order-facts .fi-in-entry-label-ctn * { font-size: 0.84375rem; font-weight: 400; color: var(--admin-muted); }
+.admin-order-facts .fi-in-text-item { font-size: 0.84375rem; }
+.admin-order-facts .admin-inline-icon { width: 0.875rem; height: 0.875rem; }
+.admin-order-facts .admin-tone-success, .admin-order-facts .admin-tone-warning { font-weight: 500; font-size: 0.78125rem; }
+.admin-muted-time { margin-left: 0.25rem; color: var(--admin-muted); font-size: 0.78125rem; }
+.admin-order-facts .fi-in-entry.fi-in-entry-has-inline-label { grid-template-columns: 7.75rem minmax(0, 1fr); column-gap: 0; }
+.admin-order-facts .fi-in-entry-has-inline-label > .fi-in-entry-content-col { grid-column: 2; }
+
+/* Mobil – detail objednávky (F-M-Objednavka). */
+.admin-mobile-back { display: none; }
+@media (max-width: 47.99rem) {
+    body:has(.admin-order-page) .admin-tabbar { display: none; }
+    .admin-order-page .fi-page-content { padding-bottom: 5.5rem; }
+    .admin-order-page .fi-header { position: relative; }
+    .admin-order-page .fi-header-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 1.625rem; line-height: 2.375rem; }
+    .admin-order-page .fi-header-heading .admin-heading-badge { font-size: 0.75rem; }
+    .admin-order-page .fi-header-subheading { font-size: 0.8125rem; }
+    /* Akcie: len „…“ vpravo hore, hlavný krok dole vedľa tlačidla späť. */
+    .admin-order-page .fi-header-actions-ctn { position: absolute; top: -0.375rem; right: 0; margin: 0; }
+    .admin-order-page .fi-header-actions-ctn .fi-ac { gap: 0; }
+    .admin-order-page .admin-order-more {
+        width: 2rem; height: 2rem; overflow: hidden; padding: 0; justify-content: center; border-radius: 9999px; font-size: 0;
+        color: transparent; background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line);
+    }
+    .admin-order-page .admin-order-more .fi-icon { display: none; }
+    .admin-order-page .admin-order-more::after {
+        content: ''; width: 1rem; height: 1rem; background: var(--admin-text);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='19' cy='12' r='1.8'/%3E%3C/svg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='19' cy='12' r='1.8'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .admin-order-page .admin-order-next {
+        position: fixed; left: 4.75rem; right: 1rem; bottom: 1.875rem; z-index: 20; height: 3.125rem; border-radius: 0.875rem;
+        font-size: 0.9375rem; box-shadow: 0 8px 20px rgb(79 70 229 / 0.25);
+    }
+    .admin-mobile-back {
+        position: fixed; left: 1rem; bottom: 1.875rem; z-index: 20; display: flex; align-items: center; justify-content: center;
+        width: 3.125rem; height: 3.125rem; border-radius: 9999px; background: var(--admin-surface); color: var(--admin-text);
+        box-shadow: 0 0 0 1px var(--admin-line), 0 4px 12px rgb(17 24 39 / 0.08);
+    }
+    .admin-mobile-back svg { width: 1.25rem; height: 1.25rem; }
+    /* Priebeh bez karty: pruhy a text pod nimi. */
+    .admin-order-page .admin-order-progress-card > .fi-section { background: none; box-shadow: none; border: 0; }
+    .admin-order-page .admin-order-progress-card .fi-section-content { padding: 0 !important; }
+    .admin-progress-compact-bars { display: flex; gap: 0.25rem; }
+    .admin-progress-compact-bars span { flex: 1; height: 0.25rem; border-radius: 9999px; background: #e5e7eb; }
+    .admin-progress-compact-bars span.is-done { background: #10b981; }
+    .admin-progress-compact-bars span.is-current { background: linear-gradient(90deg, #f59e0b 50%, #e5e7eb 50%); }
+    .admin-progress-compact-text { display: flex; justify-content: space-between; margin-top: 0.4375rem; font-size: 0.75rem; color: var(--admin-muted); }
+}
+@media (max-width: 47.99rem) {
+    /* Karty vpravo a priebeh: nadpis ako sivý štítok nad kartou (ZÁKAZNÍČKA, DOPRAVA, …). */
+    .admin-order-page .fi-sc-section:not(.admin-flush):not(.admin-callout):not(.admin-order-progress-card) > .fi-section {
+        background: none; box-shadow: none; border: 0; border-radius: 0;
+    }
+    .admin-order-page .fi-sc-section:not(.admin-flush):not(.admin-callout):not(.admin-order-progress-card) > .fi-section > .fi-section-header {
+        padding: 0 0 0.5rem; border: 0;
+    }
+    .admin-order-page .fi-sc-section:not(.admin-flush):not(.admin-callout):not(.admin-order-progress-card) > .fi-section .fi-section-header-heading {
+        font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--admin-muted);
+    }
+    .admin-order-page .fi-sc-section:not(.admin-flush):not(.admin-callout):not(.admin-order-progress-card) > .fi-section > .fi-section-content-ctn {
+        border-radius: 1.125rem; background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line);
+    }
+    .admin-order-page .fi-sc-section:not(.admin-flush):not(.admin-callout):not(.admin-order-progress-card) > .fi-section > .fi-section-content-ctn > .fi-section-content { padding: 1rem; }
+    /* Ďalšie akcie: riadky s ikonou a šípkou. */
+    .admin-order-actions-list.fi-sc-section > .fi-section > .fi-section-content-ctn > .fi-section-content { padding: 0 !important; }
+    .admin-order-actions-list .fi-ac { flex-direction: column; align-items: stretch; gap: 0; }
+    .admin-order-actions-list .admin-action-row {
+        justify-content: flex-start; gap: 0.75rem; width: 100%; height: 3.375rem; padding: 0 1rem; border-radius: 0; box-shadow: none !important;
+        background: none !important; font-size: 0.875rem; font-weight: 550; color: var(--admin-text);
+    }
+    .admin-order-actions-list .admin-action-row + .admin-action-row,
+    .admin-order-actions-list .fi-ac > * + * .admin-action-row { border-top: 1px solid var(--admin-line-soft); }
+    .admin-order-actions-list .admin-action-row > .fi-icon {
+        box-sizing: content-box; width: 1rem; height: 1rem; padding: 0.5rem; border-radius: 0.5625rem; background: #f3f4f6; color: #4b5563;
+    }
+    .admin-order-actions-list .admin-action-row::after {
+        content: ''; margin-left: auto; width: 1rem; height: 1rem; background: #c0c4cc;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+}
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    /* Tablet: vedľajšie tlačidlá detailu objednávky iba ako ikony, aby hlavička ostala v jednom riadku. */
+    .admin-order-page .fi-header-actions-ctn .fi-btn:not(.admin-order-next):has(> .fi-icon) {
+        width: 2.5rem; height: 2.5rem; overflow: hidden; justify-content: flex-start; padding-inline: 0.6875rem; white-space: nowrap; gap: 1rem;
+    }
+    .admin-order-page .fi-header-actions-ctn .fi-btn:not(.admin-order-next) > .fi-icon { display: inline-flex !important; flex-shrink: 0; color: var(--admin-text); }
+    .admin-order-page .fi-header-actions-ctn .admin-order-next > .fi-icon { display: none; }
+}
+
+/* ---------- Kupóny (F-Kupony) ---------- */
+.admin-coupon-preview {
+    position: relative; display: flex; align-items: center; gap: 0.875rem; padding: 0.875rem 1rem; border-radius: 0.875rem;
+    background: linear-gradient(135deg, #eef2ff, #f5f3ff); box-shadow: inset 0 0 0 1px #e0e7ff;
+}
+.admin-coupon-preview::before, .admin-coupon-preview::after {
+    content: ''; position: absolute; top: 50%; width: 0.875rem; height: 0.875rem; margin-top: -0.4375rem; border-radius: 50%; background: var(--admin-surface);
+}
+.admin-coupon-preview::before { left: -0.4375rem; }
+.admin-coupon-preview::after { right: -0.4375rem; }
+.admin-coupon-preview > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.admin-coupon-preview strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9375rem; font-weight: 650; letter-spacing: 0.02em; color: var(--admin-text); }
+.admin-coupon-preview strong.is-placeholder { color: #a5b4fc; }
+.admin-coupon-preview span { overflow: hidden; font-size: 0.78125rem; color: #4b5563; text-overflow: ellipsis; white-space: nowrap; }
+.admin-coupon-preview-icon { display: grid; flex: none; place-items: center; width: 2.375rem; height: 2.375rem; border-radius: 0.6875rem; background: #fff; color: var(--primary-600); }
+.admin-coupon-preview-icon svg { width: 1.125rem; height: 1.125rem; }
+.admin-code-input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; letter-spacing: 0.02em; }
+.admin-code-input::placeholder { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+/* Odkaz „Vygenerovať“ ako text vpravo v poli. */
+.fi-input-wrp-suffix:has(.admin-suffix-link) { border: 0; padding-inline-start: 0; }
+.admin-suffix-link.fi-link { gap: 0.25rem; font-size: 0.78125rem; font-weight: 600; color: var(--primary-600); }
+.admin-suffix-link.fi-link .fi-icon { width: 0.875rem; height: 0.875rem; }
+/* Segment a pole hodnoty bližšie pod sebou. */
+.admin-field-tight + .fi-grid-col, .fi-grid-col:has(> .admin-field-tight) + .fi-grid-col { margin-top: -0.375rem; }
+.admin-field-narrow .fi-input-wrp { max-width: 10rem; }
+/* Fieldset bez rámčeka: legenda ako bežný nadpis poľa. */
+.admin-plain-fieldset.fi-fieldset { padding: 0; border: 0; }
+.admin-plain-fieldset.fi-fieldset > legend { padding: 0; margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 500; color: var(--admin-text); }
+/* Dva zbalené riadky pod sebou bez dvojitej čiary. */
+.fi-grid-col:has(> .admin-acc) + .fi-grid-col > .admin-acc-next > .fi-section,
+.admin-acc + .admin-acc-next > .fi-section { border-top: 0; }
+.fi-fieldset.admin-plain-fieldset > legend { margin-inline-start: 0; }
+.admin-plain-fieldset .fi-input-wrp-prefix, .admin-field-narrow .fi-input-wrp-suffix { border: 0; padding-inline: 0.75rem 0; }
+.admin-field-narrow .fi-input-wrp-suffix { padding-inline: 0 0.75rem; }
+.admin-plain-fieldset .fi-input-wrp-prefix + .fi-input-wrp-content-ctn .fi-input { padding-inline-start: 0.5rem; }
+/* Prepínače oddelené čiarou ako riadky v návrhu. */
+.fi-fo-field.admin-toggle-sep, .admin-toggle-sep { padding-top: 0.875rem; border-top: 1px solid var(--admin-line-soft); }
+/* Tabuľka kupónov: kód 13,5 px, popis 12,5 px, riadok 64 px. */
+.admin-coupons-table tr.fi-ta-row > td.fi-ta-cell-code .fi-ta-text { padding-inline-start: 0.3125rem !important; gap: 0; }
+.admin-coupons-table .fi-ta-cell-code .fi-ta-text-item { font-size: 0.84375rem; font-weight: 650; line-height: 1.25rem; letter-spacing: 0.02em; }
+.admin-coupons-table .fi-ta-cell-code .fi-ta-text-description,
+.admin-coupons-table .fi-ta-cell-value .fi-ta-text-description { font-size: 0.78125rem; line-height: 1.125rem; }
+.admin-coupons-table .fi-ta-cell-value .fi-ta-text-description { font-size: 0.75rem; }
+.admin-coupons-table .fi-ta-cell-value .fi-ta-text-item { font-size: 0.84375rem; }
+.admin-coupons-table .fi-ta-cell-ends-at .fi-ta-text-item, .admin-coupons-table .fi-ta-cell-used-count { font-size: 0.8125rem; }
+.admin-coupons-table .fi-ta-cell-code .fi-ta-text-description { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 48rem) { .admin-coupons-table .fi-ta-row > td { height: 4rem; } }
+/* Prvý prepínač hneď pod zbalenými riadkami: čiaru tvorí spodok riadku. */
+.fi-fo-field.admin-toggle-sep.admin-toggle-after-acc { margin-top: -0.5rem; }
+.admin-mrow-mono .admin-mrow-title { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 650; letter-spacing: 0.02em; }
+.admin-mrow-mono .admin-mrow-warning { color: var(--warning-700); }
+.admin-coupons-table .admin-inline-warn { display: inline-flex; margin-inline-start: 0.375rem; vertical-align: -0.125rem; color: var(--warning-500); }
+
+@media (max-width: 47.99rem) {
+    /* Vyhľadávanie nad štítkami, filter ako ikona pred štítkami (F-M-Kupony – rovnako ako Zásoby). */
+    .fi-resource-coupons .admin-panel-main > .fi-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 0.5rem; }
+    .fi-resource-coupons .admin-panel-main > .fi-grid > .fi-grid-col:has(.fi-ta),
+    .fi-resource-coupons .admin-panel-main > .fi-grid > .fi-grid-col > .fi-sc-component:has(> .fi-ta),
+    .fi-resource-coupons .admin-panel-main .fi-ta,
+    .fi-resource-coupons .admin-panel-main .fi-ta > .fi-ta-ctn,
+    .fi-resource-coupons .admin-panel-main .fi-ta-ctn > .fi-ta-main,
+    .fi-resource-coupons .admin-panel-main .fi-ta-main > .fi-ta-header-ctn,
+    .fi-resource-coupons .admin-panel-main .fi-ta-header-toolbar,
+    .fi-resource-coupons .admin-panel-main .fi-ta-header-toolbar > div:has(> .fi-ta-search-field, > .fi-ta-filters-dropdown) { display: contents; }
+    .fi-resource-coupons .admin-panel-main .fi-ta-search-field { order: -2; flex: 1 1 100%; width: 100%; max-width: none; }
+    .fi-resource-coupons .admin-panel-main .fi-ta-filters-dropdown { order: -1; flex: none; }
+    .fi-resource-coupons .admin-panel-main > .fi-grid > .fi-grid-col:has(.fi-sc-tabs) { order: 0; flex: 1 1 0; width: auto; min-width: 0; }
+    .fi-resource-coupons .admin-panel-main .fi-ta-content-ctn,
+    .fi-resource-coupons .admin-panel-main .fi-ta-main > :not(.fi-ta-header-ctn),
+    .fi-resource-coupons .admin-panel-main .fi-ta-ctn > .fi-pagination { order: 3; width: 100%; }
+}
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    /* Tablet (F-T-Kupony): bez stĺpcov Použitie a Platnosť, triedenie iba ikonou. */
+    .admin-coupons-table :is(.fi-ta-cell-used-count, .fi-ta-header-cell-used-count, .fi-ta-cell-ends-at, .fi-ta-header-cell-ends-at) { display: none; }
+    .fi-resource-coupons .admin-list-sort-btn > span { display: none; }
+    .admin-coupons-table .fi-ta-cell-code .fi-ta-text-description { max-width: 13.5rem; }
+}
+/* Zbalený riadok iba na tablete a mobile; na PC je obsah rozbalený bez hlavičky a čiar. */
+@media (min-width: 80rem) {
+    .admin-acc-wide-open > .fi-section { border: 0 !important; }
+    .admin-acc-wide-open > .fi-section > .fi-section-header { display: none; }
+    .admin-acc-wide-open > .fi-section > .fi-section-content-ctn { display: block !important; padding: 0; }
+    .fi-grid-col:has(> .fi-sc-component > .admin-acc-wide-open) + .fi-grid-col:has(> .fi-sc-component > .admin-acc-wide-open) { margin-top: 0; }
+}
+@media (max-width: 79.99rem) {
+    .admin-acc-wide-open .admin-plain-fieldset > legend { display: none; }
+    .admin-acc-wide-open + .admin-acc-wide-open > .fi-section,
+    .fi-grid-col:has(> .admin-acc-wide-open) + .fi-grid-col > .admin-acc-wide-open > .fi-section { border-top: 0; }
+}
+/* Skupiny zákazníkov (F-SkupinyZakaznikov): na tablete bez stĺpca Ceny. */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-groups-table :is(td, th).fi-ta-cell-prices-without-vat, .admin-groups-table th.fi-ta-header-cell-prices-without-vat { display: none; }
+}
+.admin-groups-table tr.fi-ta-row > td.fi-ta-cell-name .fi-ta-text { gap: 0; }
+.admin-groups-table tr.fi-ta-row > td.fi-ta-cell-name .fi-ta-text-item { line-height: 1.25rem; }
+.admin-groups-table tr.fi-ta-row > td.fi-ta-cell-name .fi-ta-text-description { font-size: 0.78125rem; line-height: 1.125rem; }
+@media (min-width: 48rem) { .admin-groups-table .fi-ta-row > td { height: 4rem; } }
+.admin-groups-table tr.fi-ta-row > td.fi-ta-cell-name .fi-ta-text-description { font-size: 0.78125rem !important; line-height: 1.125rem !important; }
+@media (max-width: 47.99rem) {
+    /* F-M-SkupinyZakaznikov: bez hlavičky „Poradie v obchode“ a bez úchytu na presun. */
+    .fi-resource-customer-groups .admin-mrow-head,
+    .fi-resource-customer-groups .fi-ta-actions,
+    .fi-resource-customer-groups .fi-ta-ctn:has(.admin-drag-cell) .fi-ta-table > tbody > tr > td.admin-drag-cell { display: none !important; }
+    .fi-resource-customer-groups .fi-ta-content-ctn { margin-top: 0.75rem; }
 }

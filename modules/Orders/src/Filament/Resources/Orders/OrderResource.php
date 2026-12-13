@@ -4,16 +4,16 @@ namespace Modules\Orders\Filament\Resources\Orders;
 
 use App\Core\Support\Price;
 use App\Filament\AdminGroup;
-use App\Models\User;
+use App\Filament\Tables\AdminColumns;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
-use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View;
@@ -24,10 +24,11 @@ use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group as TableGroup;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\ComponentAttributeBag;
-use Modules\Orders\Actions\AddOrderNote;
 use Modules\Orders\Actions\IssueDownloads;
 use Modules\Orders\CheckoutFields;
 use Modules\Orders\Filament\Resources\Orders\Pages\ListOrders;
@@ -36,7 +37,6 @@ use Modules\Orders\Filament\ShipmentActions;
 use Modules\Orders\Filament\Widgets\OrdersToProcess;
 use Modules\Orders\Models\DownloadLink;
 use Modules\Orders\Models\Order;
-use Modules\Orders\Models\OrderHistoryEntry;
 use Modules\Orders\OrderStatus;
 use Modules\Orders\PaymentStatus;
 use Modules\Payments\PaymentType;
@@ -57,6 +57,12 @@ class OrderResource extends Resource
     protected static ?int $navigationSort = 10;
 
     protected static ?string $recordTitleAttribute = 'number';
+
+    /** Číslo objednávky s „#“ (breadcrumb a vyhľadávanie: „#202600214“). */
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        return $record instanceof Order ? '#'.$record->number : parent::getRecordTitle($record);
+    }
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {
@@ -252,36 +258,22 @@ class OrderResource extends Resource
                                 TextEntry::make('expires_at')->dateTime()->placeholder('—'),
                             ]),
                     ]),
+                // Pole na internú poznámku a časová os s ikonami (F-Objednavka); ukladá stránka (addInternalNote).
                 Section::make($t('section_history'))->key('history')
-                    ->headerActions([
-                        Action::make('addNoteInline')->label(__('orders::admin.actions.add_note'))->icon(Heroicon::OutlinedPencilSquare)->color('gray')->size('sm')
-                            ->schema([Textarea::make('note')->label(__('orders::admin.actions.note'))->helperText(__('orders::admin.actions.note_help'))->required()->maxLength(2000)->rows(4)])
-                            ->action(function (Order $record, array $data, AddOrderNote $addNote): void {
-                                $user = auth()->user();
-                                $addNote->handle($record, $data['note'], $user instanceof User ? $user : null);
-                                $record->load('history.user');
-                                Notification::make()->success()->title(__('orders::admin.actions.note_added'))->send();
-                            }),
-                    ])
-                    ->schema([
-                        RepeatableEntry::make('history')->hiddenLabel()->contained(false)->extraAttributes(['class' => 'admin-timeline'])->schema([
-                            TextEntry::make('description')->hiddenLabel()
-                                ->state(fn (OrderHistoryEntry $record) => $record->description())
-                                ->helperText(fn (OrderHistoryEntry $record) => $record->created_at->format(app()->getLocale() === 'en' ? 'j M Y H:i' : 'j. n. Y H:i')
-                                    .' · '.($record->user?->name ?? __('orders::admin.history.system'))),
-                        ]),
-                    ]),
+                    ->schema([View::make('orders::filament.order-timeline')]),
             ]),
             Group::make()->schema([
                 Section::make($t('section_customer'))->schema([
                     View::make('orders::filament.order-customer')->viewData(fn (Order $record) => ['customerUrl' => self::customerUrl($record)]),
                 ]),
                 Section::make($t('shipping'))->schema([View::make('orders::filament.order-shipping')]),
-                Section::make($t('section_payment'))->inlineLabel()->schema([
+                Section::make($t('section_payment'))->inlineLabel()->extraAttributes(['class' => 'admin-order-facts'])->schema([
                     TextEntry::make('payment_method_name')->label($t('payment_method_short')),
-                    TextEntry::make('payment_status')->label($t('payment_status'))->badge()
-                        ->helperText(fn (Order $record) => $record->paid_at?->format(app()->getLocale() === 'en' ? 'j M Y H:i' : 'j. n. Y H:i')),
-                    TextEntry::make('variable_symbol')->label($t('variable_symbol'))->state(fn (Order $record) => $record->variableSymbol())->copyable(),
+                    // Stav ako farebný text s ikonou a časom úhrady (F-Objednavka: „✓ Zaplatená dnes 14:21“).
+                    TextEntry::make('payment_status')->label($t('payment_status_short'))
+                        ->formatStateUsing(fn (Order $record) => new HtmlString(self::paymentNote($record)->toHtml()
+                            .($record->paid_at ? ' <span class="admin-muted-time">'.e(AdminColumns::relativeDay($record->paid_at).' '.$record->paid_at->format('H:i')).'</span>' : ''))),
+                    TextEntry::make('variable_symbol')->label($t('variable_symbol_short'))->state(fn (Order $record) => $record->variableSymbol())->copyable(),
                     TextEntry::make('legal_consents')->label($t('legal_consents'))
                         ->state(fn (Order $record) => collect($record->legal_consents ?? [])
                             ->map(fn (array $consent) => $consent['title'].' ('.__('orders::admin.version', ['version' => $consent['version']]).')')->all() ?: null)
@@ -292,6 +284,10 @@ class OrderResource extends Resource
                         ->visible(fn (Order $record) => CheckoutFields::display($record->id) !== []),
                 ]),
             ]),
+            // Mobil: akcie ako zoznam na konci stránky (F-M-Objednavka „Ďalšie akcie“).
+            Section::make(__('orders::admin.flow.more'))->columnSpanFull()
+                ->extraAttributes(['class' => 'admin-mobile-only admin-order-actions-list'])
+                ->schema([Actions::make(fn ($livewire) => method_exists($livewire, 'mobileMoreActions') ? $livewire->mobileMoreActions() : [])]),
         ]);
     }
 

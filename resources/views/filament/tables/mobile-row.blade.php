@@ -3,6 +3,8 @@
     /** @var array{tile: array<string, string>, title: string, meta: string, warning: ?string} $row */
     $row = $getState();
     $tile = $row['tile'];
+    // Štítok: text (sivý), alebo ['text' => …, 'tone' => info|warning|gray].
+    $badge = filled($row['badge'] ?? null) ? (is_array($row['badge']) ? $row['badge'] : ['text' => $row['badge'], 'tone' => 'gray']) : null;
 @endphp
 <span class="admin-mrow">
     <span class="admin-mrow-tile" style="background: {{ $tile['bg'] }}; color: {{ $tile['fg'] ?? '#ffffff' }}">
@@ -24,8 +26,8 @@
             @endif
         </span>
     </span>
-    @if (filled($row['badge'] ?? null))
-        <span class="admin-pill is-gray admin-mrow-badge"><i aria-hidden="true"></i>{{ $row['badge'] }}</span>
+    @if ($badge)
+        <span class="admin-pill is-{{ $badge['tone'] }} admin-mrow-badge"><i aria-hidden="true"></i>{{ $badge['text'] }}</span>
     @endif
     @if (filled($row['warning']))
         <span class="admin-mrow-alert" aria-hidden="true">

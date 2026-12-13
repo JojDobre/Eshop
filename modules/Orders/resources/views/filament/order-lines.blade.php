@@ -18,12 +18,13 @@
                 </span>
                 <span class="admin-order-line-name">
                     <strong>{{ $item->name }}</strong>
-                    <span>{{ collect([$item->variant_name, $item->sku])->filter()->implode(' · ') }}</span>
+                    <span class="admin-mobile-hidden">{{ collect([$item->variant_name, $item->sku])->filter()->implode(' · ') }}</span>
+                    <span class="admin-mobile-only">{{ collect([$item->variant_name, $item->quantity.' × '.$money($item->unit_price)])->filter()->implode(' · ') }}</span>
                     @if ($batches = $item->batchesLabel())
                         <span>{{ __('orders::admin.batches', ['batches' => $batches]) }}</span>
                     @endif
                 </span>
-                <span @class(['admin-order-line-qty', 'is-multiple' => $item->quantity > 1])>{{ $item->quantity }} × {{ $money($item->unit_price) }}</span>
+                <span @class(['admin-order-line-qty', 'admin-mobile-hidden', 'is-multiple' => $item->quantity > 1])>{{ $item->quantity }} × {{ $money($item->unit_price) }}</span>
                 <span class="admin-order-line-total">{{ $money($item->total) }}</span>
             </li>
         @endforeach

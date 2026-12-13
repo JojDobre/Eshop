@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Shop;
 
+use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 use Modules\Orders\CouponType;
 use Modules\Orders\Filament\Resources\Coupons\Pages\ManageCoupons;
@@ -139,6 +140,30 @@ class CouponsAndShippingTest extends ShopTestCase
         $this->assertSame('VIANOCE', $coupon->code);
         $this->assertSame(550, $coupon->value);
         $this->get('/admin/coupons')->assertOk()->assertSee('VIANOCE');
+    }
+
+    public function test_coupon_panel_follows_the_design(): void
+    {
+        $this->actingAs($this->superAdmin());
+        $percent = $this->coupon(['code' => 'INSTA20', 'value' => 20, 'usage_limit' => 100, 'used_count' => 97]);
+        $fixed = $this->coupon(['code' => 'VITAJ5', 'type' => CouponType::Fixed, 'value' => 500, 'min_order_amount' => 2500]);
+
+        // Úprava načíta hodnotu zľavy podľa typu (percentá bez prepočtu, suma v mene).
+        Livewire::test(ManageCoupons::class)
+            ->call('editInPanel', (string) $percent->getKey())
+            ->assertSchemaStateSet(['value' => 20], 'panelForm')
+            ->call('editInPanel', (string) $fixed->getKey())
+            ->assertSchemaStateSet(['value' => '5,00', 'min_order_amount' => '25,00'], 'panelForm');
+
+        // Vygenerovanie kódu a upozornenie, že dochádzajú použitia.
+        Livewire::test(ManageCoupons::class)
+            ->call('newInPanel')
+            ->callAction(TestAction::make('generateCode')->schemaComponent('code', 'panelForm'))
+            ->assertSchemaStateSet(fn (array $state) => ['code' => strlen((string) $state['code']) === 8 ? $state['code'] : 'x'], 'panelForm');
+
+        $this->get('/admin/coupons')->assertOk()
+            ->assertSee(trans_choice('orders::admin.coupons.uses_left', 3, ['count' => 3, 'limit' => 100]))
+            ->assertSee(__('orders::admin.coupons.plural_short'));
     }
 
     public function test_cart_counts_free_shipping_from_discounted_total(): void

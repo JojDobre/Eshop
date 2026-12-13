@@ -1478,6 +1478,7 @@ return [
             'delete' => 'Odstrániť štítok',
         ],
         'coupon' => [
+            'delete' => 'Odstrániť kupón',
             'add' => 'Pridať kupón',
             'edit' => 'Upraviť kupón',
         ],
@@ -1509,6 +1510,7 @@ return [
             'delete' => 'Odstrániť výrobcu',
         ],
         'customer_group' => [
+            'delete' => 'Odstrániť skupinu',
             'add' => 'Pridať skupinu',
             'edit' => 'Upraviť skupinu',
         ],

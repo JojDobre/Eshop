@@ -1437,6 +1437,7 @@ return [
             'delete' => 'Delete label',
         ],
         'coupon' => [
+            'delete' => 'Delete coupon',
             'add' => 'Add coupon',
             'edit' => 'Edit coupon',
         ],
@@ -1468,6 +1469,7 @@ return [
             'delete' => 'Delete manufacturer',
         ],
         'customer_group' => [
+            'delete' => 'Delete group',
             'add' => 'Add group',
             'edit' => 'Edit group',
         ],

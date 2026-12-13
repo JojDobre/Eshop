@@ -8,6 +8,7 @@ use App\Filament\Resources\Redirects\Pages\ManageRedirects;
 use App\Filament\Settings\InSettingsHub;
 use App\Filament\Settings\SettingsSection;
 use App\Filament\Settings\SettingsTile;
+use App\Filament\Tables\AdminColumns;
 use App\Models\Redirect;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -25,6 +26,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Number;
 use Illuminate\Validation\Rules\Unique;
 use UnitEnum;
 
@@ -90,14 +92,27 @@ class RedirectResource extends Resource implements SettingsTile
             ->columns([
                 // Stará a nová adresa pod sebou, automatické presmerovania so štítkom.
                 ViewColumn::make('from_path')->label($t('from_to'))->view('filament.tables.redirect-path')
-                    ->searchable(['from_path', 'to_url']),
+                    ->searchable(['from_path', 'to_url'])
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('status_code')->label($t('type'))
-                    ->formatStateUsing(fn (int $state) => new HtmlString('<span class="admin-pill admin-code is-'.($state === 301 ? 'primary' : 'warning').'">'.$state.'</span>')),
-                TextColumn::make('hits')->label($t('hits'))->sortable()->alignEnd()->weight('medium')->numeric(),
-                TextColumn::make('last_hit_at')->label($t('last_hit'))->since()->placeholder($t('never'))->sortable()->color('gray'),
+                    ->formatStateUsing(fn (int $state) => new HtmlString('<span class="admin-pill admin-code is-'.($state === 301 ? 'primary' : 'warning').'">'.$state.'</span>'))
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('hits')->label($t('hits'))->sortable()->alignEnd()->weight('medium')->numeric()
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                TextColumn::make('last_hit_at')->label($t('last_hit'))->since()->placeholder($t('never'))->sortable()->color('gray')
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                // Telefón: kód 301/302 v dlaždici, stará a nová adresa, počet použití vpravo (F-M-Presmerovania).
+                AdminColumns::mobileRow(
+                    tile: fn (Redirect $record) => [...($record->status_code === 301 ? ['bg' => '#eef2ff', 'fg' => '#4f46e5'] : ['bg' => '#fff7ed', 'fg' => '#c2410c']),
+                        'text' => (string) $record->status_code],
+                    title: fn (Redirect $record) => $record->from_path,
+                    meta: fn (Redirect $record) => '→ '.$record->to_url,
+                    amount: fn (Redirect $record) => Number::format((int) $record->hits).'×',
+                ),
             ])
             ->searchPlaceholder($t('search'))
             ->defaultSort('hits', 'desc')
+            ->extraAttributes(['class' => 'admin-redirects-table'])
             ->recordAction('edit')
             ->recordActions([
                 ActionGroup::make([

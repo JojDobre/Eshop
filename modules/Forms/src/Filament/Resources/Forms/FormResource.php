@@ -90,7 +90,8 @@ class FormResource extends Resource
                     ->columns(2)
                     ->reorderable()->collapsible()
                     ->collapsed(fn (string $operation) => $operation === 'edit')
-                    ->itemLabel(fn (array $state) => self::fieldLabel($state))
+                    ->itemLabel(fn (array $state) => self::fieldRow($state))
+                    ->extraAttributes(['class' => 'admin-form-fields'])
                     ->addActionLabel($t('add_field'))
                     ->minItems(1)
                     ->defaultItems(1),
@@ -130,6 +131,37 @@ class FormResource extends Resource
         ])->implode(' · ');
     }
 
+    /** Riadok poľa ako v návrhu F-WebFormular: ikona druhu, názov s hviezdičkou, druh a ukážka, šírka vpravo. */
+    public static function fieldRow(array $state): ?HtmlString
+    {
+        $label = trim((string) ($state['label'] ?? ''));
+
+        if ($label === '') {
+            return null;
+        }
+
+        $t = fn (string $key) => __('forms::admin.'.$key);
+        $type = in_array($state['type'] ?? null, Form::TYPES, true) ? $state['type'] : 'text';
+        $icon = match ($type) {
+            'email' => Heroicon::OutlinedEnvelope,
+            'tel' => Heroicon::OutlinedPhone,
+            'textarea' => Heroicon::OutlinedBars3BottomLeft,
+            'select' => Heroicon::OutlinedChevronDown,
+            'checkbox' => Heroicon::OutlinedCheck,
+            'date' => Heroicon::OutlinedCalendar,
+            'number' => Heroicon::OutlinedHashtag,
+            default => Heroicon::OutlinedPencilSquare,
+        };
+        $sub = collect([$t('types.'.$type), trim((string) ($state['placeholder'] ?? ''))])->filter()->implode(' · ');
+
+        return new HtmlString('<span class="admin-field-row">'
+            .'<span class="admin-field-row-icon">'.\Filament\Support\generate_icon_html($icon)?->toHtml().'</span>'
+            .'<span class="admin-field-row-text"><strong>'.e($label).(($state['required'] ?? false) ? ' <em>*</em>' : '').'</strong>'
+            .'<small>'.e($sub).'</small></span>'
+            .'<span class="admin-field-row-width">'.e(($state['width'] ?? 'full') === 'half' ? $t('width_half_short') : $t('width_full_short')).'</span>'
+            .'</span>');
+    }
+
     /** Počet polí formulára (v aktuálnom jazyku). */
     public static function fieldCount(Form $form): int
     {
@@ -150,12 +182,24 @@ class FormResource extends Resource
                 TextColumn::make('name')->label($t('form'))->weight('medium')->searchable()
                     ->description(fn (Form $record) => trans_choice('forms::admin.fields_count', self::fieldCount($record), ['count' => self::fieldCount($record)])
                         .' · '.($record->recipient ?: $t('shop_email'))),
-                TextColumn::make('submissions_count')->label($t('submissions_sent'))
+                TextColumn::make('submissions_count')->label($t('submissions_sent'))->extraCellAttributes(['data-mobile' => 'hidden'])
                     ->formatStateUsing(fn (Form $record) => new HtmlString(e((string) $record->submissions_count)
                         .($record->unread_count > 0 ? ' <span class="admin-pill is-info">'.e(trans_choice('forms::admin.new_count', $record->unread_count, ['count' => $record->unread_count])).'</span>' : ''))),
                 ToggleColumn::make('is_active')->label($t('status'))
                     // Popis stavu vedľa prepínača (Aktívny / Vypnutý) – text sa zobrazí cez CSS podľa stavu.
-                    ->extraAttributes(['class' => 'admin-toggle-state', 'data-on' => $t('active'), 'data-off' => $t('inactive')]),
+                    ->extraAttributes(['class' => 'admin-toggle-state', 'data-on' => $t('active'), 'data-off' => $t('inactive')])
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                // Telefón: zelená dlaždica (sivá pri vypnutom), počet správ a nové alebo „vypnutý“ (F-M-WebFormulare).
+                AdminColumns::mobileRow(
+                    tile: fn (Form $record) => [...($record->is_active ? ['bg' => '#ecfdf3', 'fg' => '#16a34a'] : ['bg' => '#f1f2f5', 'fg' => '#9ca3af']),
+                        'icon' => \Filament\Support\generate_icon_html(Heroicon::OutlinedDocumentText)?->toHtml()],
+                    title: fn (Form $record) => $record->name,
+                    meta: fn (Form $record) => collect([
+                        trans_choice('forms::admin.messages_count', (int) $record->submissions_count, ['count' => (int) $record->submissions_count]),
+                        ! $record->is_active ? mb_strtolower($t('inactive')) : null,
+                        $record->is_active && $record->unread_count > 0 ? trans_choice('forms::admin.new_count', $record->unread_count, ['count' => $record->unread_count]) : null,
+                    ])->filter()->implode(' · '),
+                ),
             ])
             ->searchPlaceholder($t('search'))
             ->recordUrl(fn (Form $record) => self::getUrl('edit', ['record' => $record]))

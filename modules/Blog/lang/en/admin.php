@@ -131,4 +131,6 @@ return [
         'approved' => 'Approved',
         'all' => 'All',
     ],
+    'sort_name' => 'By name', 'mobile' => ['heading' => 'Blog', 'scheduled' => 'Publishes :date', 'pending' => '{0} Nothing to approve|[1,*] :count to approve', 'categories' => 'Categories', 'categories_count' => '{1} :count category|[0,*] :count categories', 'newest' => 'Newest', 'scheduled_count' => '{1} :count scheduled|[0,*] :count scheduled', 'drafts_count' => '{1} :count draft|[0,*] :count drafts'],
+    'delete' => 'Delete post', 'view_in_shop' => 'View in shop',
 ];

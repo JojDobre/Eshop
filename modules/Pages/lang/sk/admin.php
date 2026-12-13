@@ -32,7 +32,7 @@ return [
     'show_in_footer_toggle' => 'Zobraziť odkaz v päte',
     'position' => 'Poradie',
     'updated_at' => 'Upravená',
-    'view' => 'Zobraziť na webe',
+    'view' => 'Zobraziť v obchode',
 
     'setup_step' => [
         'label' => 'Doplňte obchodné podmienky',
@@ -82,4 +82,6 @@ return [
         'meta_title' => 'Ak ho nevyplníte, použije sa názov stránky.',
         'meta_description' => 'Krátky popis vo výsledkoch vyhľadávania (do 170 znakov).',
     ],
+    'footer_order_hint' => 'Poradie v päte zmeníte v úprave stránky', 'footer_as' => 'V päte ako :position.', 'not_in_footer' => 'Nie je v päte', 'hidden_short' => 'Skrytá',
+    'delete' => 'Odstrániť stránku',
 ];

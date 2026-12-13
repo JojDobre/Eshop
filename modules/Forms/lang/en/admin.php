@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'width_half_short' => 'Half',
+    'width_full_short' => 'Full width',
+    'no_unread' => 'No unread messages',
+    'forms_label' => 'Forms',
     'label' => 'form',
     'plural' => 'Forms',
     'name' => 'Name',

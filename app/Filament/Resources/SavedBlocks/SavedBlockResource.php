@@ -113,8 +113,19 @@ class SavedBlockResource extends Resource
                 TextColumn::make('usages')->label($t('used'))
                     ->state(fn (SavedBlock $record) => self::usageCount($record))
                     ->formatStateUsing(fn (int $state) => trans_choice('admin.saved_blocks.used_short', $state, ['count' => $state]))
-                    ->color(fn (int $state) => $state === 0 ? 'gray' : null),
-                AdminColumns::warnings(fn (SavedBlock $record) => self::usageCount($record) === 0 ? [['text' => $t('unused_warning')]] : []),
+                    ->color(fn (int $state) => $state === 0 ? 'gray' : null)
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                AdminColumns::warnings(fn (SavedBlock $record) => self::usageCount($record) === 0 ? [['text' => $t('unused_warning')]] : [])
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
+                // Telefón: dlaždica, názov, počet blokov a kde je vložená (F-M-Sekcie).
+                AdminColumns::mobileRow(
+                    tile: fn () => ['bg' => '#eef2ff', 'fg' => '#4f46e5',
+                        'icon' => \Filament\Support\generate_icon_html(Heroicon::OutlinedSquare3Stack3d)?->toHtml()],
+                    title: fn (SavedBlock $record) => $record->name,
+                    meta: fn (SavedBlock $record) => trans_choice('admin.saved_blocks.blocks_count', count($record->blockList()), ['count' => count($record->blockList())])
+                        .' · '.trans_choice('admin.saved_blocks.used_heading', self::usageCount($record), ['count' => self::usageCount($record)]),
+                    warnings: fn (SavedBlock $record) => self::usageCount($record) === 0 ? [['text' => $t('unused_warning')]] : [],
+                ),
             ])
             ->searchPlaceholder($t('search'))
             ->defaultSort('name')

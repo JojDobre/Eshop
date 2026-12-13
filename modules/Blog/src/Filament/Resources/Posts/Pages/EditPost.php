@@ -6,8 +6,6 @@ use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Concerns\HasHeaderSave;
 use App\Filament\Pages\RecordHeading;
 use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
-use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -63,9 +61,12 @@ class EditPost extends EditRecord
         return [
             ...$this->localeSwitcherActions(),
             // Náhľad funguje aj pre koncept a naplánovaný článok (tajný odkaz, neindexuje sa).
-            Action::make('preview')->label($t('preview'))->icon(Heroicon::OutlinedEye)->color('gray')->link()
+            Action::make('preview')->label(fn () => $post->isPublished() ? $t('view_in_shop') : $t('preview'))
+                ->icon(fn () => $post->isPublished() ? Heroicon::OutlinedArrowTopRightOnSquare : Heroicon::OutlinedEye)->color('gray')->link()
+                ->extraAttributes(['class' => 'admin-view-link'])
                 ->url(fn () => $post->isPublished() ? $post->url() : $post->previewUrl(), shouldOpenInNewTab: true),
             Action::make('versions')->label($t('versions'))->icon(Heroicon::OutlinedClock)->color('gray')->link()
+                ->extraAttributes(['class' => 'admin-view-link'])
                 ->modalDescription($t('versions_help'))
                 ->schema([
                     Select::make('version')->label($t('version'))->required()
@@ -79,7 +80,6 @@ class EditPost extends EditRecord
                     Notification::make()->success()->title($t('restored'))->send();
                     $this->redirect(PostResource::getUrl('edit', ['record' => $post]));
                 }),
-            ActionGroup::make([DeleteAction::make()])->color('gray')->button()->hiddenLabel()->icon(Heroicon::OutlinedEllipsisHorizontal),
             $this->headerSaveAction(),
         ];
     }

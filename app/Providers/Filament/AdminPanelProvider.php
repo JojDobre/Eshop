@@ -149,6 +149,20 @@ class AdminPanelProvider extends PanelProvider
                         .'<span class="admin-mrow-head"><span>'.e(__('admin.list.order_in_shop')).'</span><span>'.e(__('admin.list.reorder_hint_mobile')).'</span></span>')
                     : '';
             })
+            // Obsah pod lištou tabuľky, ak ho stránka ponúka (F-M-Clanky: rozcestník na mobile).
+            ->renderHook(TablesRenderHook::TOOLBAR_AFTER, function () {
+                $page = Livewire::current();
+
+                return $page !== null && method_exists($page, 'tableToolbarAfter') ? $page->tableToolbarAfter() : '';
+            })
+            // Nápoveda vpravo v lište tabuľky (F-Stranky: „Poradie v päte zmeníte v úprave stránky“).
+            ->renderHook(TablesRenderHook::TOOLBAR_END, function () {
+                $page = Livewire::current();
+
+                return $page !== null && method_exists($page, 'toolbarHint')
+                    ? new HtmlString('<span class="admin-reorder-hint admin-toolbar-hint">'.e($page->toolbarHint()).'</span>')
+                    : '';
+            })
             // Mobil (F-M-Stitky, F-M-Stavy…): posledný riadok zoznamu „+ Nový …“ otvorí pridanie v paneli.
             ->renderHook(TablesRenderHook::CONTENT_AFTER, function () {
                 $page = Livewire::current();

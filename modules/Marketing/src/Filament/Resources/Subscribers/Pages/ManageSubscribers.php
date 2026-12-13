@@ -10,7 +10,9 @@ use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
 use Modules\Marketing\Filament\Pages\ManageMarketingSettings;
 use Modules\Marketing\Filament\Resources\Subscribers\SubscriberResource;
@@ -31,9 +33,10 @@ class ManageSubscribers extends ManageRecords
         $t = fn (string $key, array $replace = []) => __('marketing::admin.subscribers.'.$key, $replace);
 
         return [
-            SettingsLinkAction::make(ManageMarketingSettings::class),
+            SettingsLinkAction::make(ManageMarketingSettings::class)->extraAttributes(['class' => 'admin-icon-tablet']),
             // Export prihlásených odberateľov do CSV (UTF-8 s BOM pre Excel).
             Action::make('export')->label($t('export'))->icon(Heroicon::OutlinedArrowDownTray)->color('gray')
+                ->tooltip($t('export'))->extraAttributes(['class' => 'admin-icon-tablet'])
                 ->action(fn (): StreamedResponse => response()->streamDownload(function (): void {
                     $out = fopen('php://output', 'w');
                     fwrite($out, "\xEF\xBB\xBF");
@@ -63,6 +66,15 @@ class ManageSubscribers extends ManageRecords
                     }
                 }),
         ];
+    }
+
+    /** Kratší nadpis: tablet „Odberatelia“, telefón „Newsletter“ (F-T-Newsletter, F-M-Newsletter). */
+    public function getHeading(): string|Htmlable
+    {
+        $t = fn (string $key) => e(__('marketing::admin.subscribers.'.$key));
+
+        return new HtmlString('<span class="admin-mobile-hidden admin-tablet-hidden">'.e(parent::getHeading()).'</span>'
+            .'<span class="admin-tablet-only">'.$t('heading_tablet').'</span><span class="admin-mobile-only">'.$t('heading_mobile').'</span>');
     }
 
     /** Podnadpis: počet prihlásených a kedy sa naposledy odosielalo do služby. */

@@ -45,6 +45,9 @@ return [
         'ads_label' => 'Google Ads (štítek konverze nákupu)',
     ],
     'subscribers' => [
+        'no_name' => 'bez jména',
+        'heading_tablet' => 'Odběratelé',
+        'heading_mobile' => 'Newsletter',
         'label' => 'odběratel',
         'plural' => 'Odběratelé newsletteru',
         'email' => 'E-mail',

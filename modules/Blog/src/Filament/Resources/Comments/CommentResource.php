@@ -71,9 +71,12 @@ class CommentResource extends Resource
             ->columns([
                 ViewColumn::make('avatar')->label('')->view('filament.tables.initials')->width('1%'),
                 // Komentár ako v návrhu: autor, e-mail a čas, pod tým text a odkaz na článok.
-                ViewColumn::make('content')->label($t('comment'))->view('blog::filament.comment-row')
+                ViewColumn::make('content')->label('')->view('blog::filament.comment-row')
                     ->searchable(['name', 'email', 'content']),
             ])
+            // Riadok nevedie na článok – odkaz na článok je priamo v komentári.
+            ->recordUrl(null)
+            ->extraAttributes(['class' => 'admin-comments-table'])
             ->searchPlaceholder($t('search_comments'))
             ->defaultSort('created_at', 'desc')
             ->filters([
@@ -82,15 +85,23 @@ class CommentResource extends Resource
             ])
             ->recordActions([
                 Action::make('approve')->label($t('approve'))->icon(Heroicon::OutlinedCheck)->color('success')
-                    ->button()->outlined()->size('sm')
+                    ->button()->size('sm')->extraAttributes(['class' => 'admin-approve-btn'])
                     ->visible(fn (PostComment $record) => ! $record->is_approved)
                     ->action(fn (PostComment $record) => $record->update(['is_approved' => true])),
+                // Schválený komentár: štítok a tlačidlo na skrytie (návrh T-Komentare, záložka Všetky).
+                Action::make('approvedBadge')->label($t('approved'))->icon(Heroicon::OutlinedCheck)->color('success')
+                    ->badge()->disabled()->extraAttributes(['class' => 'admin-approved-badge'])
+                    ->visible(fn (PostComment $record) => $record->is_approved),
+                Action::make('hide')->label($t('hide'))->icon(Heroicon::OutlinedEyeSlash)->color('gray')
+                    ->button()->outlined()->size('sm')
+                    ->visible(fn (PostComment $record) => $record->is_approved)
+                    ->action(fn (PostComment $record) => $record->update(['is_approved' => false])),
+                // Telefón: kôš vedľa tlačidla Schváliť (F-M-Komentare).
+                DeleteAction::make('deleteMobile')->label('')->icon(Heroicon::OutlinedTrash)->iconButton()
+                    ->extraAttributes(['class' => 'admin-mobile-only admin-comment-delete']),
                 ActionGroup::make([
                     Action::make('view')->label($t('open_post'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                         ->url(fn (PostComment $record) => $record->post ? PostResource::getUrl('edit', ['record' => $record->post]) : null),
-                    Action::make('hide')->label($t('hide'))->icon(Heroicon::OutlinedEyeSlash)
-                        ->visible(fn (PostComment $record) => $record->is_approved)
-                        ->action(fn (PostComment $record) => $record->update(['is_approved' => false])),
                     DeleteAction::make(),
                 ])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
             ])

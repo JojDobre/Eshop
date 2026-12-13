@@ -143,6 +143,10 @@ class PageResource extends Resource
                     ]),
                 ]),
             ]),
+            // Odstránenie pod záložkami (F-Stranka), nie v hlavičke.
+            SideTabs::deleteLink(DeleteAction::make()->label($t('delete'))
+                ->successRedirectUrl(fn () => self::getUrl('index')))
+                ->visible(fn (?Page $record) => $record !== null),
         ]);
     }
 
@@ -199,8 +203,19 @@ class PageResource extends Resource
                     ->weight(fn (Page $record) => $record->show_in_footer ? 'semibold' : null)
                     ->alignCenter()
                     ->extraCellAttributes(['data-mobile' => 'hidden']),
-                AdminColumns::warnings(fn (Page $record) => self::warnings($record)),
-                ToggleColumn::make('is_visible')->label($t('is_visible_short')),
+                AdminColumns::warnings(fn (Page $record) => self::warnings($record))->extraCellAttributes(['data-mobile' => 'hidden']),
+                ToggleColumn::make('is_visible')->label($t('is_visible_short'))->extraCellAttributes(['data-mobile' => 'hidden']),
+                // Telefón: dlaždica (sivá pri skrytej stránke), názov, miesto v päte alebo upozornenie (F-M-Stranky).
+                AdminColumns::mobileRow(
+                    tile: fn (Page $record) => [...($record->is_visible ? ['bg' => '#eef2ff', 'fg' => '#4f46e5'] : ['bg' => '#f1f2f5', 'fg' => '#9ca3af']),
+                        'icon' => \Filament\Support\generate_icon_html(Heroicon::OutlinedDocumentText)?->toHtml()],
+                    title: fn (Page $record) => $record->name,
+                    meta: fn (Page $record) => collect([
+                        $record->is_visible ? null : $t('hidden_short'),
+                        $record->show_in_footer ? __('pages::admin.footer_as', ['position' => $record->position]) : $t('not_in_footer'),
+                    ])->filter()->implode(' · '),
+                    warnings: fn (Page $record) => self::warnings($record),
+                ),
             ])
             ->searchPlaceholder($t('search'))
             ->defaultSort(fn ($query) => $query->orderByDesc('show_in_footer')->orderBy('position')->orderBy('id'))

@@ -4741,7 +4741,8 @@ body:has(.fi-modal-open) .admin-tabbar {
 
 .admin-media-info {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
+    margin-bottom: 0.75rem;
     gap: 0.375rem 1rem;
     font-size: 0.8125rem;
 }
@@ -12504,3 +12505,367 @@ a.admin-record-heading-item.is-link {
     .fi-resource-returns .admin-callout .fi-section-header { padding: 0.75rem 1rem 0.25rem; }
     .fi-resource-returns .admin-callout .fi-section-content { padding: 0 1rem 0.875rem 2.75rem; font-size: 0.875rem; }
 }
+/* Stránky (F-Stranky): nápoveda vpravo v lište, na mobile skrytá. */
+.admin-toolbar-hint { margin-inline-start: auto; }
+@media (max-width: 79.99rem) { .admin-toolbar-hint { display: none; } }
+.fi-ta-header-toolbar:has(.admin-toolbar-hint) { justify-content: flex-start; }
+.fi-ta-header-toolbar:has(.admin-toolbar-hint) > .fi-ta-actions:empty { display: none; }
+.fi-ta-header-toolbar:has(.admin-toolbar-hint) > div:not(.fi-ta-actions) { margin-inline-start: 0; }
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    /* Tablet (F-T-Stranka): akcie hlavičky vpravo od názvu, Zobraziť v obchode iba ikonou. */
+    .fi-page:has(.admin-side-tabs) .fi-header:has(.admin-view-link) { flex-wrap: nowrap; }
+    .fi-page:has(.admin-side-tabs) .fi-header:has(.admin-view-link) .fi-header-actions-ctn { flex: none; }
+    .admin-view-link .fi-link-label, .admin-view-link > span:not(.fi-icon) { display: none; }
+}
+/* Články (F-Clanky, F-T-Clanky, F-M-Clanky). */
+.admin-blog-hub { display: none; }
+@media (max-width: 47.99rem) {
+    .fi-resource-list-records-page.fi-resource-blog-posts :is(.fi-sc-tabs, .fi-tabs) { display: none; }
+    .fi-resource-list-records-page.fi-resource-blog-posts :is(div:has(> .fi-modal-trigger + .fi-ta-col-manager-modal), .fi-ta-col-manager-dropdown, .fi-ta-filters-dropdown, .admin-list-sort-btn) { display: none; }
+    .admin-blog-hub { display: block; padding: 0.75rem 0 0; }
+    .admin-blog-hub-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+    .admin-blog-hub-card { display: flex; align-items: center; gap: 0.625rem; padding: 0.75rem; border-radius: 0.875rem; background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line); }
+    .admin-blog-hub-card strong { display: block; font-size: 0.875rem; font-weight: 650; color: var(--admin-text); }
+    .admin-blog-hub-card small { display: block; font-size: 0.75rem; color: var(--admin-muted); }
+    .admin-blog-hub-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; background: var(--primary-50); color: var(--primary-600); }
+    .admin-blog-hub-icon.is-warning { background: var(--warning-50); color: var(--warning-600); }
+    .admin-blog-hub-icon svg { width: 1.125rem; height: 1.125rem; }
+    .admin-blog-hub-label { display: flex; justify-content: space-between; margin: 1.125rem 0 0.25rem; font-size: 0.6875rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--admin-muted); }
+    .admin-blog-hub-label span:last-child { text-transform: none; letter-spacing: 0; font-weight: 400; }
+}
+.admin-post-row { align-items: flex-start; }
+.admin-post-thumb { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 0.75rem; overflow: hidden; background: var(--primary-50); color: var(--primary-500); }
+.admin-post-thumb.is-empty { background: var(--admin-chip); color: var(--admin-muted); }
+.admin-post-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.admin-post-thumb svg { width: 1.25rem; height: 1.25rem; }
+.admin-post-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.375rem; }
+.admin-post-chip { display: inline-flex; align-items: center; gap: 0.25rem; height: 1.375rem; padding: 0 0.5rem; border-radius: 0.375rem; background: var(--admin-chip); font-size: 0.71875rem; color: var(--admin-text); }
+.admin-post-chip svg { width: 0.75rem; height: 0.75rem; color: var(--admin-muted); }
+.admin-post-chip.is-warning { background: var(--warning-50); color: var(--warning-700); }
+.admin-post-chip.is-warning svg { color: var(--warning-600); }
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-posts-table :is(.fi-ta-cell-published-at, .fi-ta-header-cell-published-at) { display: none; }
+    .fi-resource-blog-posts .admin-list-sort-btn > span { display: none; }
+    .fi-resource-blog-posts .admin-posts-comments { font-size: 0; gap: 0.25rem; padding-inline: 0.625rem; }
+    .fi-resource-blog-posts :is(div:has(> .fi-modal-trigger + .fi-ta-col-manager-modal), .fi-ta-col-manager-dropdown) { display: none; }
+}
+
+/* Komentáre blogu (F-Komentare): svetlozelené Schváliť, štítok Schválený, mobilné karty. */
+.admin-comment-avatar {
+    display: none;
+}
+
+.admin-comments-table .admin-approve-btn {
+    background: #ecfdf3;
+    color: #15803d;
+    box-shadow: none;
+}
+
+.admin-comments-table .admin-approve-btn:hover {
+    background: #dcfce7;
+}
+
+.admin-comments-table .admin-approved-badge {
+    opacity: 1 !important;
+    cursor: default;
+}
+
+@media (min-width: 48rem) {
+    .admin-comments-table .fi-ta-cell-content {
+        width: 100%;
+        padding-block: 0.75rem !important;
+    }
+
+    .admin-comments-table .fi-ta-cell-avatar {
+        vertical-align: top;
+        padding-top: 0.875rem;
+    }
+}
+
+@media (max-width: 47.99rem) {
+    .admin-comments-table .fi-ta-row {
+        display: grid !important;
+        grid-template-columns: 1fr;
+        gap: 0.625rem;
+        padding: 0.875rem 1rem !important;
+    }
+
+    .admin-comments-table .fi-ta-row::after,
+    .admin-comments-table .fi-ta-row > .fi-ta-cell:first-child:has(.fi-checkbox-input),
+    .admin-comments-table .fi-ta-cell-avatar {
+        display: none !important;
+    }
+
+    .admin-comments-table .fi-ta-cell {
+        padding: 0 !important;
+    }
+
+    .admin-comments-table .admin-comment {
+        gap: 0.5rem;
+    }
+
+    .admin-comments-table .admin-comment-head {
+        display: grid;
+        grid-template-columns: 2rem 1fr;
+        column-gap: 0.625rem;
+        row-gap: 0;
+    }
+
+    .admin-comments-table .admin-comment-avatar {
+        display: grid;
+        grid-row: span 2;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-size: 0.6875rem;
+        font-weight: 700;
+    }
+
+    .admin-comments-table .admin-comment-head > span:not(.admin-comment-avatar, .admin-comment-date) {
+        display: none;
+    }
+
+    .admin-comments-table .admin-comment-date {
+        font-size: 0.75rem;
+    }
+
+    .admin-comments-table .fi-ta-actions-cell,
+    .admin-comments-table .fi-ta-cell:last-child {
+        position: static !important;
+    }
+
+    .admin-comments-table .admin-actions-cell {
+        width: 100%;
+    }
+
+    .admin-comments-table .fi-ta-actions {
+        display: flex;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        width: 100%;
+    }
+
+    .admin-comments-table .admin-approve-btn {
+        flex: 1;
+        justify-content: center;
+        min-height: 2.5rem;
+    }
+
+    .admin-comments-table .admin-comment-delete,
+    .admin-comments-table .fi-ta-actions .fi-dropdown-trigger > .fi-icon-btn {
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 1px solid var(--admin-border) !important;
+        border-radius: 0.625rem !important;
+    }
+
+    .admin-comments-table .admin-comment-delete {
+        color: #dc2626;
+    }
+}
+
+/* Odkaz v riadku s viditeľným textom (napr. „+ Podpoložka“ v ponukách). */
+@media (min-width: 80rem) {
+.fi-ta-row .fi-ta-actions .admin-link-labeled.fi-link .fi-link-label {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    clip: auto !important;
+}
+}
+
+.fi-ta-row .fi-ta-actions .admin-link-labeled.fi-link > .fi-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* Ponuky (F-Menu): prepínač Hlavná ponuka / Ponuka v päte ako segmentové tlačidlá. */
+.fi-resource-menus .fi-tabs {
+    display: flex;
+    gap: 0.25rem;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #eef0f3;
+    box-shadow: none;
+}
+
+.fi-resource-menus .fi-tabs-item {
+    flex: 1;
+    justify-content: center;
+    border: 0 !important;
+    border-radius: 0.5rem;
+    margin: 0 !important;
+}
+
+.fi-resource-menus .fi-tabs .fi-tabs-item.fi-active {
+    background: #fff !important;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.fi-resource-menus .fi-tabs .fi-tabs-item.fi-active :is(.fi-tabs-item-label, .fi-badge) {
+    color: var(--admin-text) !important;
+}
+
+.fi-resource-menus .fi-tabs .fi-tabs-item:not(.fi-active) {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+@media (max-width: 47.99rem) {
+    .fi-resource-menus .admin-menu-child .admin-mrow {
+        padding-inline-start: 1.5rem;
+    }
+}
+
+/* Fialový rámček s vysvetlením nad zoznamom na telefóne (F-M-Sekcie). */
+.admin-toolbar-notice {
+    margin: 0 0 0.75rem;
+    border: 1px solid #c4b5fd;
+    background: #f5f3ff;
+    color: #5b21b6;
+}
+
+/* Uložená sekcia (F-T-Sekcia, F-M-Sekcia). */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    /* Tablet: akcie vpravo od názvu, jazyk iba ikonou. */
+    .fi-resource-saved-blocks.fi-resource-edit-record-page .fi-header { flex-wrap: nowrap; }
+    .fi-resource-saved-blocks.fi-resource-edit-record-page .fi-header-actions-ctn { flex: none; }
+    .fi-resource-saved-blocks.fi-resource-edit-record-page .fi-header-actions-ctn .fi-dropdown:first-child .fi-btn { font-size: 0; gap: 0; }
+    .fi-resource-saved-blocks.fi-resource-edit-record-page .fi-header-actions-ctn .fi-dropdown:first-child .fi-btn > :not(.fi-icon) { display: none; }
+}
+@media (max-width: 47.99rem) {
+    /* Telefón: plávajúce Uložiť zmeny dole namiesto spodnej lišty. */
+    body:has(.fi-resource-saved-blocks.fi-resource-edit-record-page) .admin-tabbar { display: none; }
+    .fi-resource-saved-blocks.fi-resource-edit-record-page .admin-form-actions {
+        display: block !important; position: fixed !important; top: auto !important; height: auto !important; left: 1rem; right: 1rem; bottom: 1.875rem; z-index: 20; margin: 0; padding: 0;
+        background: none; box-shadow: none; border: 0;
+    }
+    .fi-resource-saved-blocks.fi-resource-edit-record-page .admin-form-actions .fi-ac { width: 100%; }
+    .fi-resource-saved-blocks.fi-resource-edit-record-page .admin-form-actions .fi-btn:not(:first-child) { display: none; }
+    .fi-resource-saved-blocks.fi-resource-edit-record-page .admin-form-actions .fi-btn:first-child {
+        width: 100%; height: 3.125rem; border-radius: 0.875rem; font-size: 0.9375rem; box-shadow: 0 8px 20px rgb(79 70 229 / 0.25);
+    }
+    .fi-resource-saved-blocks.fi-resource-edit-record-page .fi-page-content { padding-bottom: 5.5rem; }
+}
+
+/* Knižnica súborov (F-T-Subory, F-M-Subory). */
+/* Tlačidlo v hlavičke iba s ikonou na tablete a telefóne (Načítať obrázky, Nastavenia, Export). */
+@media (max-width: 79.99rem) {
+    .fi-header-actions-ctn .admin-icon-tablet { font-size: 0; gap: 0; }
+    .fi-header-actions-ctn .admin-icon-tablet > :not(.fi-icon) { display: none; }
+    .fi-header-actions-ctn .admin-icon-tablet > .fi-icon { color: var(--admin-text); }
+}
+@media (max-width: 47.99rem) {
+    .fi-resource-media .fi-ta-content-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.5rem !important; }
+    .fi-resource-media .fi-ta-content-grid :is(.admin-media-name, .admin-media-size, .fi-ta-record-checkbox) { display: none !important; }
+    .fi-resource-media .fi-ta-content-grid .admin-media-tile { gap: 0; }
+    .fi-resource-media .fi-ta-content-header { display: none; }
+    .fi-resource-media .fi-ta-content-grid .fi-ta-record { padding: 0 !important; overflow: hidden; }
+    .fi-resource-media .fi-ta-content-grid :is(.fi-ta-record-content-ctn, .fi-ta-record-content) { padding: 0 !important; gap: 0 !important; }
+    .fi-resource-media .fi-ta-content-grid .admin-media-preview { border-radius: 0; }
+    .fi-resource-media .fi-ta-content-grid .admin-media-unused { font-size: 0.625rem; padding: 0.0625rem 0.3125rem; }
+}
+
+/* Formuláre (F-T-WebFormulare, F-M-WebFormulare). */
+@media (max-width: 79.99rem) {
+    .fi-resource-list-records-page.fi-resource-forms .admin-list-info { display: none; }
+}
+@media (max-width: 47.99rem) {
+    .fi-resource-list-records-page.fi-resource-forms .fi-ta-header-ctn { display: none !important; }
+    .admin-forms-hub-card {
+        display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.875rem;
+        border-radius: 0.875rem; background: var(--admin-surface); box-shadow: 0 0 0 1px var(--admin-line);
+    }
+    .admin-forms-hub-icon {
+        display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem;
+        border-radius: 0.625rem; background: var(--primary-50); color: var(--primary-600);
+    }
+    .admin-forms-hub-icon svg { width: 1.125rem; height: 1.125rem; }
+    .admin-forms-hub-text { flex: 1; min-width: 0; }
+    .admin-forms-hub-text strong { display: block; font-size: 0.875rem; font-weight: 650; color: var(--admin-text); }
+    .admin-forms-hub-text small { display: block; font-size: 0.75rem; color: var(--admin-muted); }
+    .admin-forms-hub-badge {
+        min-width: 1.5rem; padding: 0.125rem 0.375rem; border-radius: 999px; background: var(--primary-600); color: #fff;
+        font-size: 0.75rem; font-weight: 700; text-align: center;
+    }
+    .admin-forms-hub-label {
+        margin: 1.25rem 0 0.5rem; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--admin-muted);
+    }
+}
+
+/* Zúžený zoznam: otvorený záznam zvýraznený celým riadkom, nie iba bunkami. */
+.fi-ta-table.admin-compact .fi-ta-row.admin-row-selected { background: #f5f7ff; }
+
+/* Odoslané formuláre (F-Odoslane): správa cez celú šírku riadku, otvorená správa s pruhom vľavo. */
+.fi-resource-form-submissions .fi-ta-table.admin-compact td.fi-ta-cell-message { flex: 1 1 100%; }
+.fi-resource-form-submissions .fi-ta-table.admin-compact td.fi-ta-cell-message > .fi-ta-col, .fi-resource-form-submissions .admin-mail-row { width: 100% !important; }
+@media (min-width: 48rem) {
+    .fi-resource-form-submissions .fi-ta-table.admin-compact .fi-ta-row.admin-row-selected { box-shadow: inset 3px 0 0 var(--primary-600); }
+}
+
+/* Odberatelia newslettera (F-T-Newsletter, F-M-Newsletter). */
+@media (min-width: 80rem) {
+    .fi-resource-newsletter-subscribers .admin-subscriber-email .fi-ta-text-description { display: none; }
+}
+@media (max-width: 79.99rem) {
+    .fi-resource-newsletter-subscribers .admin-kpis > .admin-kpi:nth-child(4) { display: none; }
+    .fi-resource-newsletter-subscribers .admin-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    .fi-resource-newsletter-subscribers :is(.fi-ta-cell-name, .fi-ta-header-cell-name, .fi-ta-cell-source, .fi-ta-header-cell-source, .fi-ta-cell-confirmed-at, .fi-ta-header-cell-confirmed-at, .fi-ta-cell-synced-at, .fi-ta-header-cell-synced-at) { display: none; }
+}
+@media (max-width: 47.99rem) {
+    .fi-resource-newsletter-subscribers .admin-kpis { display: grid; gap: 0.5rem; }
+    .fi-resource-newsletter-subscribers .admin-kpi { padding: 0.625rem 0.75rem; }
+    .fi-resource-newsletter-subscribers .admin-kpi .admin-kpi-note { display: none; }
+    .fi-resource-newsletter-subscribers .admin-kpi .admin-kpi-value { font-size: 1.25rem; }
+    .fi-resource-list-records-page.fi-resource-newsletter-subscribers :is(.fi-tabs, div:has(> .fi-modal-trigger + .fi-ta-col-manager-modal), .fi-ta-col-manager-dropdown, .fi-ta-filters-dropdown) { display: none; }
+    .fi-resource-newsletter-subscribers .admin-mrow-tile { border-radius: 999px; font-size: 0.6875rem; font-weight: 700; }
+}
+
+/* Presmerovania (F-T-Presmerovania, F-M-Presmerovania). */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+    .admin-redirects-table :is(.fi-ta-cell-hits, .fi-ta-header-cell-hits, .fi-ta-cell-last-hit-at, .fi-ta-header-cell-last-hit-at) { display: none; }
+}
+@media (max-width: 47.99rem) {
+    .admin-redirects-table :is(.admin-mrow-title, .admin-mrow-meta) { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; }
+    .admin-redirects-table .admin-mrow-meta { font-size: 0.75rem; }
+    .admin-redirects-table .admin-mrow-tile { font-size: 0.6875rem; font-weight: 700; }
+}
+@media (max-width: 47.99rem) {
+    .fi-resource-newsletter-subscribers .admin-kpi .admin-kpi-label { order: 0; }
+    .fi-resource-newsletter-subscribers .admin-kpi .admin-kpi-value { order: 1; }
+}
+
+/* Polia formulára ako kompaktné riadky (F-WebFormular): ikona druhu, názov, druh a ukážka, šírka vpravo. */
+.admin-form-fields > .fi-fo-repeater-actions { display: none; }
+.admin-form-fields .fi-fo-repeater-item-header { gap: 0.5rem; padding-block: 0.5rem; }
+.admin-form-fields .fi-fo-repeater-item-header-label { flex: 1; min-width: 0; overflow: visible; white-space: normal; }
+.admin-form-fields .fi-fo-repeater-item-header-end-actions .fi-color-danger { color: var(--gray-400); }
+.admin-form-fields .fi-fo-repeater-item-header-end-actions .fi-color-danger:hover { color: var(--danger-600); }
+.admin-field-row { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
+.admin-field-row-icon {
+    display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem;
+    border-radius: 0.5rem; background: #f1f2f5; color: #4b5563;
+}
+.admin-field-row-icon svg { width: 0.9375rem; height: 0.9375rem; }
+.admin-field-row-text { flex: 1; min-width: 0; }
+.admin-field-row-text strong { display: block; overflow: hidden; font-size: 0.875rem; font-weight: 600; color: var(--admin-text); text-overflow: ellipsis; white-space: nowrap; }
+.admin-field-row-text strong em { font-style: normal; color: var(--danger-600); }
+.admin-field-row-text small { display: block; overflow: hidden; font-size: 0.75rem; font-weight: 400; color: var(--admin-muted); text-overflow: ellipsis; white-space: nowrap; }
+.admin-field-row-width {
+    flex: none; padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: #f1f2f5; color: #4b5563; font-size: 0.6875rem; font-weight: 600;
+}
+@media (max-width: 47.99rem) {
+    .admin-field-row-width { display: none; }
+}
+.admin-form-fields > .fi-fo-repeater-add { width: 100%; }
+.admin-form-fields > .fi-fo-repeater-add .fi-btn { width: 100%; justify-content: center; border-style: dashed; color: var(--primary-600); }

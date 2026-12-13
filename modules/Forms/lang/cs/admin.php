@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'width_half_short' => 'Polovina',
+    'width_full_short' => 'Celá šířka',
+    'no_unread' => 'Žádné nepřečtené zprávy',
+    'forms_label' => 'Formuláře',
     'label' => 'formulář',
     'plural' => 'Formuláře',
     'name' => 'Název',

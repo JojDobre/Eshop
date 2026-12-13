@@ -144,3 +144,22 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Vrátenie (detail) | Priebeh s poznámkami | Zatiaľ nie je – interná poznámka je jedna (Upraviť poznámku), nie riadky priebehu s poľom „Pridať“. |
 | Vrátenie (detail) | Fotky od zákazníka | Zatiaľ nie je – formulár žiadosti neprijíma prílohy. |
 | Vrátenie (detail) | Ďalšie akcie | Začať riešiť, Zmeniť stav, Protokol, Dobropis; na mobile aj Zamietnuť. |
+| Stránky | Zoskupenie na mobile | Zatiaľ nie je – mobil zobrazuje jeden zoznam bez skupín „V päte“ a „Ostatné“. |
+| Stránky, Články | Prepínač jazyka | Tlačidlo jazyka v hlavičke detailu (návrh ho nemá na všetkých šírkach). |
+| Články | Nastavenia | Tlačidlo nastavení blogu v hlavičke (na tablete a mobile skryté). |
+| Články | Filter kategórie v lište | Zatiaľ nie je – kategória sa vyberá vo Filtroch. |
+| Článok (detail) | História verzií | Odkaz v hlavičke (na tablete iba ikona). |
+| Kategórie blogu | Preklady názvu priamo v paneli | Preklady sú v zbalenej sekcii „Preklady“; tlačidlo „Preložiť automaticky“ zatiaľ nie je. |
+| Kategórie blogu | Počet článkov v paneli | Štítok „N článkov“; odkaz „Zobraziť články“ zatiaľ nie je. |
+| Komentáre | Filter článku v lište | Zatiaľ nie je – článok sa vyberá vo Filtroch. |
+| Komentáre | „Schváliť všetky“ (mobil) | Zatiaľ nie je – hromadné schválenie je na PC a tablete cez výber riadkov. |
+| Ponuky | Nápoveda „Poradie a vnorenie zmeníte potiahnutím“ | Namiesto nej tlačidlo zoradenia v lište tabuľky; Náhľad v obchode je v hlavičke (na mobile skrytý). |
+| Ponuky | Riadok „Pridať položku“ (mobil) | Pridáva sa tlačidlom + v hlavičke. |
+| Uložené sekcie | Prepínač jazyka a Ďalšie akcie (mobil) | Ostávajú v hlavičke; Uložiť zmeny pláva dole. |
+| Súbory | Dlaždica „Nahrajte súbory“ a „Zmazať nepoužívané“ | Zatiaľ nie je – nahráva sa tlačidlom v hlavičke, maže sa po jednom alebo hromadne. |
+| Súbory | Triedenie | Zatiaľ nie je. |
+| Formuláre | Rada „Ako formulár zobraziť v obchode“ | Na PC pod zoznamom; na tablete a mobile skrytá. |
+| Formulár (detail) | Záložky Polia / Nastavenia / Náhľad (mobil) | Zatiaľ nie je – sekcie sú pod sebou. |
+| Odoslané formuláre | Filter formulára v lište a „Označiť všetky ako prečítané“ | Zatiaľ nie je – formulár sa vyberá vo Filtroch. |
+| Newsletter | Odoslať všetkých do služby | Tlačidlo sa ukáže až po prepojení služby. |
+| Presmerovania | Triedenie | Najpoužívanejšie, Najnovšie, Najstaršie. |

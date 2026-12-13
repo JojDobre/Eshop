@@ -99,8 +99,18 @@ class PostCategoryResource extends Resource
                 TextColumn::make('name')->label($t('category_column'))->weight('semibold')
                     ->searchable(query: fn ($query, string $search) => $query->where('name', 'like', '%'.$search.'%'))
                     ->description(fn (PostCategory $record) => '/'.trim((string) parse_url($record->url(), PHP_URL_PATH), '/')),
-                AdminColumns::usage('posts_count', $t('posts'), 'blog::admin.posts_count'),
-                AdminColumns::warnings(fn (PostCategory $record) => self::warnings($record)),
+                AdminColumns::usage('posts_count', $t('posts'), 'blog::admin.posts_count')
+                    ->formatStateUsing(fn ($state) => trans_choice('blog::admin.posts_count', (int) $state))
+                    ->extraCellAttributes(['data-mobile' => 'hidden'], merge: true),
+                AdminColumns::warnings(fn (PostCategory $record) => self::warnings($record))->extraCellAttributes(['data-mobile' => 'hidden']),
+                // Telefón: dlaždica, názov, počet článkov alebo upozornenie (F-M-BlogKategorie).
+                AdminColumns::mobileRow(
+                    tile: fn () => ['bg' => '#eef2ff', 'fg' => '#4f46e5',
+                        'icon' => \Filament\Support\generate_icon_html(Heroicon::OutlinedFolder)?->toHtml()],
+                    title: fn (PostCategory $record) => $record->name,
+                    meta: fn (PostCategory $record) => trans_choice('blog::admin.posts_count', (int) $record->posts_count),
+                    warnings: fn (PostCategory $record) => self::warnings($record),
+                ),
             ])
             ->searchPlaceholder($t('search_category'))
             ->defaultSort('position')

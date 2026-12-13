@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'width_half_short' => 'Polovica',
+    'width_full_short' => 'Celá šírka',
+    'no_unread' => 'Žiadne neprečítané správy',
+    'forms_label' => 'Formuláre',
     'label' => 'formulár',
     'plural' => 'Formuláre',
     'name' => 'Názov',

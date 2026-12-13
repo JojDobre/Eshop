@@ -566,6 +566,7 @@ return [
     ],
 
     'media' => [
+        'heading_short' => 'Files',
         'file' => 'File',
         'unused' => 'Unused',
         'dimensions' => 'Dimensions',
@@ -724,6 +725,8 @@ return [
         ],
     ],
     'menus' => [
+        'heading_short' => 'Menus',
+        'intro_short' => 'Main menu and footer menu',
         'add' => 'Add item',
         'add_child' => 'Sub-item',
         'preview' => 'Preview in shop',
@@ -893,6 +896,7 @@ return [
         'imported_body' => 'Products: :products · pages: :pages · posts: :posts. Adjust the sample texts and images in your shop.',
     ],
     'saved_blocks' => [
+        'mobile_hint' => 'Insert a section into a page, category or post with the “Saved section” block. Edits apply everywhere at once.',
         'section_help' => 'Blocks are saved separately for each language.',
         'blocks_help' => 'The same blocks as on pages and in posts.',
         'blocks_count' => '{0} no blocks|{1} :count block|[2,*] :count blocks',
@@ -1210,6 +1214,8 @@ return [
         'robots_extra_help' => 'E.g. “Disallow: /test-sale”. One per line.',
     ],
     'redirects' => [
+        'summary_automatic' => '{1} :count automatic|[2,*] :count automatic',
+        'sort_hits' => 'Most used',
         'label' => 'redirect',
         'plural' => 'Redirects',
         'from' => 'Old address',

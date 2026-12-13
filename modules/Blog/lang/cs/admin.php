@@ -131,4 +131,6 @@ return [
         'approved' => 'Schválené',
         'all' => 'Všechny',
     ],
+    'sort_name' => 'Podle názvu', 'mobile' => ['heading' => 'Blog', 'scheduled' => 'Vyjde :date', 'pending' => '{0} Nic ke schválení|[1,*] :count ke schválení', 'categories' => 'Kategorie', 'categories_count' => '{1} :count kategorie|[2,4] :count kategorie|[0,*] :count kategorií', 'newest' => 'Nejnovější', 'scheduled_count' => '{1} :count naplánovaný|[2,4] :count naplánované|[0,*] :count naplánovaných', 'drafts_count' => '{1} :count koncept|[2,4] :count koncepty|[0,*] :count konceptů'],
+    'delete' => 'Odstranit článek', 'view_in_shop' => 'Zobrazit v obchodě',
 ];

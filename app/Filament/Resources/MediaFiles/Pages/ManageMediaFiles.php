@@ -12,7 +12,9 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
 
 class ManageMediaFiles extends ManageRecords
@@ -46,16 +48,20 @@ class ManageMediaFiles extends ManageRecords
     }
 
     /** Podnadpis: počet súborov, celková veľkosť a koľko sa nikde nepoužíva. */
-    public function getSubheading(): ?string
+    /** Na telefóne kratší nadpis „Súbory“ (F-M-Subory). */
+    public function getHeading(): string|Htmlable
+    {
+        return new HtmlString('<span class="admin-mobile-hidden">'.e(parent::getHeading()).'</span><span class="admin-mobile-only">'.e(__('admin.media.heading_short')).'</span>');
+    }
+
+    public function getSubheading(): string|Htmlable|null
     {
         $files = MediaFile::query()->get(['id', 'path', 'size']);
         $unused = $files->count() <= 500 ? $files->filter(fn (MediaFile $file) => MediaFileResource::isUnused($file))->count() : 0;
 
-        return collect([
-            trans_choice('admin.media.summary', $files->count(), ['count' => $files->count()]),
-            Number::fileSize((int) $files->sum('size'), 0),
-            $unused > 0 ? trans_choice('admin.media.summary_unused', $unused, ['count' => $unused]) : null,
-        ])->filter()->implode(' · ');
+        // Počet nepoužitých iba na tablete a počítači.
+        return new HtmlString(e(trans_choice('admin.media.summary', $files->count(), ['count' => $files->count()]).' · '.Number::fileSize((int) $files->sum('size'), 0))
+            .($unused > 0 ? '<span class="admin-mobile-hidden"> · '.e(trans_choice('admin.media.summary_unused', $unused, ['count' => $unused])).'</span>' : ''));
     }
 
     public function getTabs(): array
@@ -80,6 +86,8 @@ class ManageMediaFiles extends ManageRecords
                 ->label($t('sync'))
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('gray')
+                ->tooltip($t('sync'))
+                ->extraAttributes(['class' => 'admin-icon-tablet'])
                 ->action(fn () => Notification::make()->success()->title($t('synced', ['count' => app(MediaLibrary::class)->sync()]))->send()),
             Action::make('upload')
                 ->label($t('upload'))

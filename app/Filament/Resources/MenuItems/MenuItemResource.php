@@ -10,6 +10,7 @@ use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Forms\TranslationFields;
 use App\Filament\Pages\Themes;
 use App\Filament\Resources\MenuItems\Pages\ManageMenuItems;
+use App\Filament\Tables\AdminColumns;
 use App\Models\MenuItem;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
@@ -162,7 +163,15 @@ class MenuItemResource extends Resource
                     ->state(fn (MenuItem $record) => self::title($record))
                     ->description(fn (MenuItem $record) => self::describe($record))
                     ->icon(fn (MenuItem $record) => $record->new_window ? Heroicon::OutlinedArrowTopRightOnSquare : null)->iconPosition('after')->iconColor('gray'),
+                // Telefón: dlaždica podľa druhu odkazu, názov a druh; podpoložky odsadené (F-M-Menu).
+                AdminColumns::mobileRow(
+                    tile: fn (MenuItem $record) => ['bg' => '#f1f2f5', 'fg' => '#4b5563',
+                        'icon' => \Filament\Support\generate_icon_html(self::typeIcon($record->type))?->toHtml()],
+                    title: fn (MenuItem $record) => self::title($record),
+                    meta: fn (MenuItem $record) => self::types()[$record->type] ?? $record->type,
+                ),
             ])
+            ->recordClasses(fn (MenuItem $record) => $record->parent_id ? 'admin-menu-child' : null)
             // Strom: hlavná položka a pod ňou jej podpoložky.
             ->defaultSort(fn ($query) => $query
                 ->orderByRaw('COALESCE((SELECT p.position FROM '.$query->getModel()->getTable().' p WHERE p.id = '.$query->getModel()->getTable().'.parent_id), position)')
@@ -172,6 +181,7 @@ class MenuItemResource extends Resource
             ->reorderable('position')
             ->recordActions([
                 CreateAction::make('addChild')->model(MenuItem::class)->label($t('add_child'))->icon(Heroicon::Plus)->link()->color('primary')
+                    ->extraAttributes(['class' => 'admin-link-labeled admin-mobile-hidden'])
                     ->visible(fn (MenuItem $record) => $record->parent_id === null)
                     ->fillForm(fn (MenuItem $record) => ['location' => $record->location, 'parent_id' => $record->id, 'type' => 'url'])
                     ->mutateDataUsing(fn (array $data) => [...$data, 'position' => (int) MenuItem::query()->where('location', $data['location'] ?? '')->max('position') + 1]),

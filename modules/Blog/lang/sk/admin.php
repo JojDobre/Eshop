@@ -51,7 +51,7 @@ return [
     'all_posts' => 'Všetky články',
     'statuses' => [
         'draft' => 'Koncept',
-        'published' => 'Zverejnený',
+        'published' => 'Publikovaný',
         'scheduled' => 'Naplánovaný',
     ],
     'block' => [
@@ -83,7 +83,7 @@ return [
     'tab_seo' => 'SEO a adresa',
     'tabs' => [
         'all' => 'Všetky',
-        'published' => 'Zverejnené',
+        'published' => 'Publikované',
         'scheduled' => 'Naplánované',
         'drafts' => 'Koncepty',
     ],
@@ -131,4 +131,6 @@ return [
         'approved' => 'Schválené',
         'all' => 'Všetky',
     ],
+    'sort_name' => 'Podľa názvu', 'mobile' => ['heading' => 'Blog', 'scheduled' => 'Vyjde :date', 'pending' => '{0} Nič na schválenie|[1,*] :count na schválenie', 'categories' => 'Kategórie', 'categories_count' => '{1} :count kategória|[2,4] :count kategórie|[0,*] :count kategórií', 'newest' => 'Najnovšie', 'scheduled_count' => '{1} :count naplánovaný|[2,4] :count naplánované|[0,*] :count naplánovaných', 'drafts_count' => '{1} :count koncept|[2,4] :count koncepty|[0,*] :count konceptov'],
+    'delete' => 'Odstrániť článok', 'view_in_shop' => 'Zobraziť v obchode',
 ];

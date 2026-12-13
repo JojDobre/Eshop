@@ -23,6 +23,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
@@ -127,6 +128,10 @@ class PostResource extends Resource
                     ]),
                 ]),
             ]),
+            // Odstránenie pod záložkami (F-Clanok), nie v hlavičke.
+            SideTabs::deleteLink(DeleteAction::make()->label(__('blog::admin.delete'))
+                ->successRedirectUrl(fn () => self::getUrl('index')))
+                ->visible(fn (?Post $record) => $record !== null),
         ]);
     }
 
@@ -167,10 +172,12 @@ class PostResource extends Resource
                 TextColumn::make('name')->label($t('post'))->weight('semibold')
                     ->searchable(query: fn ($query, string $search) => $query->where('name', 'like', '%'.$search.'%'))
                     ->description(fn (Post $record) => collect([$record->category?->name, $record->author?->name])->filter()->implode(' · ') ?: null)
-                    ->icon(fn (Post $record) => $record->is_pinned ? Heroicon::OutlinedMapPin : null)->iconPosition('after')->iconColor('primary'),
+                    ->icon(fn (Post $record) => $record->is_pinned ? Heroicon::OutlinedMapPin : null)->iconPosition('after')->iconColor('primary')
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('status')->label($t('status'))
                     ->state(fn (Post $record) => self::displayStatus($record))
-                    ->formatStateUsing(fn (string $state) => new HtmlString('<span class="admin-pill admin-pill-dot '.($tones[$state] ?? 'is-gray').'">'.e($t('statuses.'.$state)).'</span>')),
+                    ->formatStateUsing(fn (string $state) => new HtmlString('<span class="admin-pill admin-pill-dot '.($tones[$state] ?? 'is-gray').'">'.e($t('statuses.'.$state)).'</span>'))
+                    ->extraCellAttributes(['data-mobile' => 'hidden']),
                 TextColumn::make('published_at')->label($t('published_at'))->sortable()->placeholder('—')
                     ->formatStateUsing(fn (Post $record) => $record->published_at?->format(self::displayStatus($record) === 'scheduled' ? 'j. n. Y H:i' : 'j. n. Y'))
                     ->extraCellAttributes(['data-mobile' => 'hidden']),
@@ -180,8 +187,13 @@ class PostResource extends Resource
                         : ((int) $record->comments_count ?: '—'))
                     ->color('gray')
                     ->extraCellAttributes(['data-mobile' => 'hidden']),
-                AdminColumns::warnings(fn (Post $record) => self::warnings($record)),
+                AdminColumns::warnings(fn (Post $record) => self::warnings($record))->extraCellAttributes(['data-mobile' => 'hidden']),
+                // Telefón: obrázok, názov, dátum alebo upozornenie a čipy kategórie a komentárov (F-M-Clanky).
+                ViewColumn::make('admin_mobile')->label('')->view('blog::filament.tables.post-row')
+                    ->extraHeaderAttributes(['class' => 'admin-mrow-cell'])
+                    ->extraCellAttributes(['class' => 'admin-mrow-cell', 'data-mobile' => 'primary']),
             ])
+            ->extraAttributes(['class' => 'admin-posts-table'])
             ->searchPlaceholder($t('search'))
             ->defaultSort('published_at', 'desc')
             ->recordUrl(fn (Post $record) => self::getUrl('edit', ['record' => $record]))

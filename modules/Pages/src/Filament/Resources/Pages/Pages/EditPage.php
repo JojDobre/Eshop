@@ -6,8 +6,6 @@ use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Concerns\HasHeaderSave;
 use App\Filament\Pages\RecordHeading;
 use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
@@ -43,11 +41,10 @@ class EditPage extends EditRecord
 
         return [
             ...$this->localeSwitcherActions(),
-            Action::make('view')->label(__('pages::admin.view'))->link()
+            Action::make('view')->label(__('pages::admin.view'))->link()->extraAttributes(['class' => 'admin-view-link'])
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
                 ->url(fn () => $page->url(), shouldOpenInNewTab: true)
                 ->visible(fn () => $page->is_visible),
-            ActionGroup::make([DeleteAction::make()])->color('gray')->button()->hiddenLabel()->icon(Heroicon::OutlinedEllipsisHorizontal),
             $this->headerSaveAction(),
         ];
     }

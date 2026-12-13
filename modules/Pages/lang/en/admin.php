@@ -82,4 +82,6 @@ return [
         'meta_title' => 'If empty, the page name is used.',
         'meta_description' => 'Short description in search results (up to 170 characters).',
     ],
+    'footer_order_hint' => 'Change the footer order when editing a page', 'footer_as' => 'In footer as :position.', 'not_in_footer' => 'Not in footer', 'hidden_short' => 'Hidden',
+    'delete' => 'Delete page',
 ];

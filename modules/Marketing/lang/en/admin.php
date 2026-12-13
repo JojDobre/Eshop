@@ -45,6 +45,9 @@ return [
         'ads_label' => 'Google Ads (purchase conversion label)',
     ],
     'subscribers' => [
+        'no_name' => 'no name',
+        'heading_tablet' => 'Subscribers',
+        'heading_mobile' => 'Newsletter',
         'label' => 'subscriber',
         'plural' => 'Newsletter subscribers',
         'email' => 'E-mail',

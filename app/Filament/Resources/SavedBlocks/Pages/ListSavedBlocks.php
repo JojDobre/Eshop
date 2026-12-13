@@ -10,6 +10,8 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
 
 class ListSavedBlocks extends ListRecords
 {
@@ -58,11 +60,19 @@ class ListSavedBlocks extends ListRecords
         }
     }
 
-    public function getSubheading(): ?string
+    public function getSubheading(): string|Htmlable|null
     {
         $count = SavedBlock::query()->count();
 
-        return trans_choice('admin.saved_blocks.summary', $count, ['count' => $count]).' · '.__('admin.saved_blocks.summary_hint');
+        // Na telefóne iba počet, vysvetlenie je v rámčeku nad zoznamom (F-M-Sekcie).
+        return new HtmlString(e(trans_choice('admin.saved_blocks.summary', $count, ['count' => $count]))
+            .'<span class="admin-mobile-hidden"> · '.e(__('admin.saved_blocks.summary_hint')).'</span>');
+    }
+
+    /** Telefón: vysvetlenie v zvýraznenom rámčeku nad zoznamom. */
+    public function tableToolbarAfter(): HtmlString
+    {
+        return new HtmlString('<div class="admin-notice admin-mobile-only admin-toolbar-notice">'.e(__('admin.saved_blocks.mobile_hint')).'</div>');
     }
 
     protected function getHeaderActions(): array

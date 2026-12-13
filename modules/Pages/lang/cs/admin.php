@@ -82,4 +82,6 @@ return [
         'meta_title' => 'Pokud ho nevyplníte, použije se název stránky.',
         'meta_description' => 'Krátký popis ve výsledcích vyhledávání (do 170 znaků).',
     ],
+    'footer_order_hint' => 'Pořadí v patičce změníte v úpravě stránky', 'footer_as' => 'V patičce jako :position.', 'not_in_footer' => 'Není v patičce', 'hidden_short' => 'Skrytá',
+    'delete' => 'Odstranit stránku',
 ];

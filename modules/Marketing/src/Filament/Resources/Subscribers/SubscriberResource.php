@@ -67,14 +67,26 @@ class SubscriberResource extends Resource
 
         return $table
             ->columns([
-                TextColumn::make('email')->label($t('email'))->searchable()->copyable()->weight('medium'),
+                // Tablet: meno a zdroj pod e-mailom namiesto samostatných stĺpcov (F-T-Newsletter).
+                TextColumn::make('email')->label($t('email'))->searchable()->copyable()->weight('medium')
+                    ->description(fn (Subscriber $record) => collect([$record->name ?: $t('no_name'), self::sourceLabel($record->source)])->filter()->implode(' · '))
+                    ->extraCellAttributes(['class' => 'admin-subscriber-email']),
                 TextColumn::make('name')->label($t('name'))->searchable()->placeholder('—'),
                 TextColumn::make('status')->label($t('status'))
                     ->formatStateUsing(fn (string $state) => new HtmlString('<span class="admin-pill admin-pill-dot is-'.self::statusTone($state).'">'.e($statuses[$state] ?? $state).'</span>')),
-                TextColumn::make('source')->label($t('source'))->formatStateUsing(fn (?string $state) => $state ? (trans()->has('marketing::admin.subscribers.sources.'.$state) ? $t('sources.'.$state) : $state) : '—')->placeholder('—'),
+                TextColumn::make('source')->label($t('source'))->formatStateUsing(fn (?string $state) => self::sourceLabel($state) ?? '—')->placeholder('—'),
                 TextColumn::make('confirmed_at')->label($t('confirmed_at'))->placeholder('—')->sortable()
                     ->formatStateUsing(fn ($state) => $state ? AdminColumns::relativeDay($state).($state->isToday() || $state->isYesterday() ? ' '.$state->format('H:i') : '') : null),
                 TextColumn::make('synced_at')->label($t('synced_at'))->since()->placeholder('—')->color('gray'),
+                // Telefón: iniciály, e-mail, stav a zdroj (F-M-Newsletter).
+                AdminColumns::mobileRow(
+                    tile: fn (Subscriber $record) => ['bg' => '#eef2ff', 'fg' => '#4f46e5',
+                        'text' => filled($record->name)
+                            ? collect(preg_split('/\s+/', trim((string) $record->name)))->take(2)->map(fn (string $word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('')
+                            : mb_strtoupper(mb_substr($record->email, 0, 1))],
+                    title: fn (Subscriber $record) => $record->email,
+                    meta: fn (Subscriber $record) => collect([$statuses[$record->status] ?? $record->status, self::sourceLabel($record->source)])->filter()->implode(' · '),
+                ),
             ])
             ->searchPlaceholder($t('search'))
             ->filters([SelectFilter::make('status')->label($t('status'))->options($statuses)])
@@ -92,6 +104,16 @@ class SubscriberResource extends Resource
                     ->action(fn (Collection $records) => $records->each(fn (Subscriber $record) => app(Newsletter::class)->sync($record))),
                 DeleteBulkAction::make(),
             ]);
+    }
+
+    /** Názov zdroja prihlásenia (formulár, pokladňa, import) alebo pôvodná hodnota. */
+    public static function sourceLabel(?string $source): ?string
+    {
+        if (blank($source)) {
+            return null;
+        }
+
+        return trans()->has('marketing::admin.subscribers.sources.'.$source) ? __('marketing::admin.subscribers.sources.'.$source) : $source;
     }
 
     /** Farba štítka stavu odberateľa. */

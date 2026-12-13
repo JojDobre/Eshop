@@ -607,6 +607,7 @@ return [
     ],
 
     'media' => [
+        'heading_short' => 'Súbory',
         'file' => 'Súbor',
         'unused' => 'Nepoužitý',
         'dimensions' => 'Rozmery',
@@ -765,6 +766,8 @@ return [
         ],
     ],
     'menus' => [
+        'heading_short' => 'Ponuky',
+        'intro_short' => 'Hlavná ponuka a ponuka v päte',
         'add' => 'Pridať položku',
         'add_child' => 'Podpoložka',
         'preview' => 'Náhľad v obchode',
@@ -934,6 +937,7 @@ return [
         'imported_body' => 'Produkty: :products · stránky: :pages · články: :posts. Ukážkové texty a obrázky si upravte vo svojom obchode.',
     ],
     'saved_blocks' => [
+        'mobile_hint' => 'Sekciu vložíte na stránku, do kategórie alebo článku blokom „Uložená sekcia“. Úprava sa prejaví všade naraz.',
         'section_help' => 'Bloky sa ukladajú pre každý jazyk zvlášť.',
         'blocks_help' => 'Rovnaké bloky ako na stránkach a v článkoch.',
         'blocks_count' => '{0} bez blokov|{1} :count blok|[2,4] :count bloky|[5,*] :count blokov',
@@ -1251,6 +1255,8 @@ return [
         'robots_extra_help' => 'Napr. „Disallow: /akcia-test“. Každý riadok zvlášť.',
     ],
     'redirects' => [
+        'summary_automatic' => '{1} :count automatické|[2,4] :count automatické|[5,*] :count automatických',
+        'sort_hits' => 'Najpoužívanejšie',
         'label' => 'presmerovanie',
         'plural' => 'Presmerovania',
         'from' => 'Stará adresa',

@@ -6,7 +6,6 @@ use App\Filament\AdminGroup;
 use App\Settings\CatalogSettings;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
-use Filament\Actions\BulkActionGroup;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
@@ -75,9 +74,12 @@ class StockLotResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with(['warehouse', 'product', 'variant.values']))
             ->columns(StockLotTable::columns(withProduct: true))
             ->filters(StockLotTable::filters(withTabs: true))
-            ->recordActions([ActionGroup::make(StockLotTable::recordActions())])
+            // Klik na riadok otvorí detail šarže (na telefóne spodné okno, F-M-Zasoby-uprava).
+            ->recordActions([
+                ActionGroup::make([StockLotTable::lotAction(), ...StockLotTable::recordActions()])->icon(Heroicon::EllipsisHorizontal)->color('gray'),
+            ])
+            ->recordAction('lot')
             ->searchPlaceholder(__('catalog::admin.lots.search'))
-            ->toolbarActions([BulkActionGroup::make([StockLotTable::writeOffBulkAction()])])
             ->defaultSort('expires_at')
             ->paginated([25, 50, 100]);
     }

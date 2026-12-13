@@ -6,8 +6,6 @@ use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Concerns\HasHeaderSave;
 use App\Filament\Pages\RecordHeading;
 use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
@@ -38,6 +36,12 @@ class EditCategory extends EditRecord
         return $this->withoutCustomFields($data);
     }
 
+    /** Preklady sú v bočnej záložke (F-Kategoria). */
+    protected function translationsInTab(): bool
+    {
+        return true;
+    }
+
     protected function afterSave(): void
     {
         $this->saveCustomFields($this->getRecord());
@@ -56,7 +60,7 @@ class EditCategory extends EditRecord
             $category->parent ? ['text' => $category->parent->name, 'icon' => 'heroicon-o-folder'] : null,
             trans_choice('admin.list.products_count', $products, ['count' => $products]),
             $warnings > 0 ? ['text' => trans_choice('admin.list.warnings_count', $warnings, ['count' => $warnings]), 'tone' => 'warning', 'icon' => 'heroicon-o-exclamation-triangle'] : null,
-        ], $category->image ? Storage::disk('public')->url($category->image) : null);
+        ], $category->image ? Storage::disk('public')->url($category->image) : null, tone: 'amber');
     }
 
     protected function getHeaderActions(): array
@@ -70,7 +74,6 @@ class EditCategory extends EditRecord
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)->color('gray')
                 ->url(fn () => $category->url(), shouldOpenInNewTab: true)
                 ->visible(fn () => $category->is_visible),
-            ActionGroup::make([DeleteAction::make()])->color('gray')->button()->hiddenLabel()->icon(Heroicon::OutlinedEllipsisHorizontal),
             $this->headerSaveAction(),
         ];
     }

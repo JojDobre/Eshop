@@ -25,6 +25,12 @@ trait HasHeaderSave
             ->action(fn () => $creating ? $this->create() : $this->save());
     }
 
+    /** Spodné tlačidlo úpravy má rovnaký názov ako v hlavičke (na mobile je plávajúce – F-M-Kategoria). */
+    protected function getSaveFormAction(): Action
+    {
+        return parent::getSaveFormAction()->label(__('admin.save_changes'));
+    }
+
     /** Spodné tlačidlá formulára dostanú triedu, aby ich theme.css na počítači skryl (nahrádza ich hlavička). */
     public function getFormActionsContentComponent(): Component
     {

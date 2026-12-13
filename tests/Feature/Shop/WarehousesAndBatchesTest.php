@@ -163,6 +163,41 @@ class WarehousesAndBatchesTest extends ShopTestCase
         $this->assertDatabaseHas('stock_movements', ['type' => StockMovement::WRITE_OFF, 'quantity' => -4, 'note' => 'Expirované']);
     }
 
+    public function test_stock_list_and_lot_sheet_follow_the_design(): void
+    {
+        $this->settings(['feature_warehouses' => true, 'feature_batches' => true, 'feature_expiration' => true]);
+        $product = $this->product('Kvetový med', stock: 0);
+        $plain = $this->product('Utierka', stock: 0);
+        $this->actingAs($this->superAdmin());
+
+        Livewire::test(ListStockLots::class)
+            ->fillForm(['product_id' => $product->id, 'warehouse_id' => Warehouse::default()->id, 'batch_number' => 'M-2611-03', 'expires_at' => today()->addYear()->toDateString(), 'quantity' => 64], 'receiveForm')
+            ->call('receive');
+        Livewire::test(ListStockLots::class)
+            ->fillForm(['product_id' => $plain->id, 'warehouse_id' => Warehouse::default()->id, 'quantity' => 22], 'receiveForm')
+            ->call('receive');
+        $lot = StockLot::query()->where('batch_number', 'M-2611-03')->sole();
+
+        // Zoznam: prehľad, triedenie „Najnovšie“, šarža bez dátumu ako „bez šarže“.
+        $this->get('/admin/stock')->assertOk()
+            ->assertSee('86 ks v 2 šaržiach')
+            ->assertSee(__('admin.list.sort.newest'))
+            ->assertSee('bez šarže')
+            ->assertSee('M-2611-03');
+
+        // Detail šarže: údaje, pohyby a odpis celej zásoby z okna.
+        Livewire::test(ListStockLots::class)
+            ->mountTableAction('lot', $lot)
+            ->assertMountedActionModalSee(['Pohyby', 'Príjem tovaru', '+64', 'M-2611-03', 'Odpísať celú zásobu']);
+
+        Livewire::test(ListStockLots::class)
+            ->mountTableAction('lot', $lot)
+            ->mountAction('writeOffLot')
+            ->setActionData(['note' => 'Rozbité'])
+            ->callMountedAction();
+        $this->assertSame(0, $lot->fresh()->quantity);
+    }
+
     public function test_pages_follow_feature_switches_and_settings_are_editable(): void
     {
         $this->actingAs($this->superAdmin());

@@ -150,7 +150,7 @@ class ProductResource extends Resource
                     ->schema(self::parametersTab()),
                 'codes' => SideTabs::tab('codes', $t('tab_codes'), Heroicon::OutlinedQrCode, group: $g('data'))->schema(self::codesTab()),
                 'safety' => SideTabs::tab('safety', $t('tab_safety'), Heroicon::OutlinedShieldCheck)->schema(self::safetyTab()),
-                'seo' => SideTabs::tab('seo', $t('tab_seo'), Heroicon::OutlinedGlobeAlt, group: $g('web'))->schema(self::seoTab()),
+                'seo' => SideTabs::tab('seo', $t('tab_seo'), Heroicon::OutlinedGlobeAlt, group: $g('web'), short: $t('tab_seo_short'))->schema(self::seoTab()),
                 'more' => SideTabs::tab('more', $t('tab_more'), Heroicon::OutlinedEllipsisHorizontal, group: $g('more'))
                     ->schema(fn ($livewire) => self::moreTab($livewire)),
             ]),

@@ -47,6 +47,19 @@ final class RichText
             ->extraInputAttributes(['style' => 'min-height: 6rem']);
     }
 
+    /**
+     * Popis v riadkovom formulári detailu (F-Kategoria, F-Produkt): nadpis, tučné, kurzíva | zoznam, odkaz, obrázok.
+     */
+    public static function description(string $name, string $directory = 'content'): RichEditor
+    {
+        return self::base($name, $directory)
+            ->toolbarButtons([
+                ['h2', 'bold', 'italic'],
+                ['bulletList', 'link', 'attachFiles'],
+            ])
+            ->extraAttributes(['class' => 'admin-rich-description']);
+    }
+
     private static function base(string $name, string $directory): RichEditor
     {
         return RichEditor::make($name)

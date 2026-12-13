@@ -102,3 +102,12 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Doplnky | Náhľad v košíku | Náhľad pri úprave je na všetkých šírkach (návrh ho ukazuje na mobile). |
 | Doplnky | Ponuka riadku | Upraviť, Zobraziť produkty (filter Doplnky v zozname produktov), Odstrániť. |
 | Všetky formuláre | Ceny | Desatinná čiarka v poliach ceny podľa jazyka („2,00“). |
+| Zásoby a šarže | Filtre | Filter Sklad (pri viacerých skladoch); na mobile ikona pred štítkami ako v návrhu. |
+| Zásoby a šarže | Triedenie | Okrem „Najnovšie“ aj Najskôr expiruje a Najstaršie. |
+| Zásoby a šarže | Príjem tovaru – Poznámka | Pole Poznámka (zapíše sa do histórie skladu); návrh ho nemá. |
+| Zásoby a šarže | Ponuka riadku | Detail šarže, Inventúra, Údaje šarže (oprava čísla a dátumov), Presunúť, Odpísať. |
+| Zásoby a šarže | Detail šarže na PC a tablete | Klik na riadok otvorí detail z F-M-Zasoby-uprava aj na PC (prekryje panel príjmu) a na tablete (panel vpravo). |
+| Zásoby a šarže | Hromadný odpis | Odstránený (návrh nemá výber riadkov); odpis je v ponuke riadku a v detaile šarže. |
+| Kategória (detail) | Poradie | Pole Poradie v Základných (dá sa meniť aj ťahaním v zozname); návrh ho nemá. |
+| Kategória (detail) | Obrázok | Nahratie súboru a „Z knižnice“ namiesto náhľadu so Zmeniť/Odstrániť (po nahratí sa zobrazí náhľad s odstránením). |
+| Kategória (detail) | Preklady | Obsah záložky: jazyky so stavom a tlačidlom Upraviť; prepínač jazyka v hlavičke sa ukáže len počas úpravy iného jazyka. |

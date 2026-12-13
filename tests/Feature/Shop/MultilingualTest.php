@@ -6,7 +6,9 @@ use App\Core\Content\ShopLocales;
 use App\Filament\Pages\Settings\ManageGeneralSettings;
 use App\Settings\GeneralSettings;
 use Livewire\Livewire;
+use Modules\Catalog\Filament\Resources\Categories\Pages\EditCategory;
 use Modules\Catalog\Filament\Resources\Products\Pages\EditProduct;
+use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
 use Modules\Orders\Mail\OrderConfirmation;
 use Modules\Orders\Models\Order;
@@ -123,6 +125,26 @@ class MultilingualTest extends ShopTestCase
         $this->assertSame('Hand grinder', $product->getTranslation('name', 'en'));
         $this->assertSame('hand-grinder', $product->getTranslation('slug', 'en'));
         $this->assertStringContainsString('Great grinder', (string) $product->getTranslation('description', 'en'));
+    }
+
+    public function test_category_translations_tab_switches_language_and_delete_link_works(): void
+    {
+        $this->enableLocales('en');
+        $category = Category::query()->create(['name' => 'Káva', 'slug' => 'kava']);
+        $this->actingAs($this->superAdmin());
+
+        // F-Kategoria: prepínač jazyka nie je v hlavičke, preklady sú v bočnej záložke.
+        Livewire::test(EditCategory::class, ['record' => $category->id])
+            ->assertActionHidden('editLocale_en')
+            ->assertSee(__('admin.translations.missing_short'))
+            ->assertSee(__('catalog::admin.category.delete'))
+            ->call('switchEditingLocale', 'en')
+            ->assertActionVisible('editLocale_sk')
+            ->fillForm(['name' => 'Coffee'])
+            ->call('switchEditingLocale', 'sk')
+            ->assertFormSet(['name' => 'Káva']);
+
+        $this->assertSame('Coffee', $category->fresh()->getTranslation('name', 'en'));
     }
 
     public function test_admin_can_enable_languages(): void

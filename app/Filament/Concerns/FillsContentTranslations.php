@@ -101,11 +101,39 @@ trait FillsContentTranslations
         return [
             ...$this->machineTranslationActions(),
             ActionGroup::make($actions)
+                // So záložkou „Preklady“ je prepínač v hlavičke iba počas úpravy iného jazyka (návrat späť).
+                ->visible(fn () => ! $this->translationsInTab() || $this->currentEditingLocale() !== $locales->default())
                 ->label(fn () => __('admin.translations.language', ['language' => $locales->label($this->currentEditingLocale())]))
                 ->icon(Heroicon::OutlinedLanguage)
                 ->color('gray')
                 ->button(),
         ];
+    }
+
+    /** Stránka má záložku „Preklady“ (SideTabs::translationsTab) namiesto stáleho prepínača v hlavičke. */
+    protected function translationsInTab(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Stav prekladov pre záložku „Preklady“: jazyk, názov, chýba preklad, čaká na kontrolu, upravuje sa.
+     *
+     * @return list<array{locale: string, label: string, default: bool, missing: bool, review: bool, current: bool}>
+     */
+    public function translationTabState(): array
+    {
+        $locales = app(ShopLocales::class);
+        $translator = $this->machineTranslator();
+
+        return array_map(fn (string $locale) => [
+            'locale' => $locale,
+            'label' => $locales->label($locale),
+            'default' => $locale === $locales->default(),
+            'missing' => $locale !== $locales->default() && $this->translationMissing($locale),
+            'review' => $locale !== $locales->default() && (bool) $translator?->needsReview($this->getRecord(), $locale),
+            'current' => $locale === $this->currentEditingLocale(),
+        ], $locales->enabled());
     }
 
     public function switchEditingLocale(string $locale): void

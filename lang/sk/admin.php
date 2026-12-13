@@ -666,6 +666,12 @@ return [
     ],
 
     'translations' => [
+        'tab_help' => 'Názov, popis a SEO v ďalších jazykoch. Po prepnutí jazyka upravíte texty v tom istom formulári.',
+        'default_language' => 'Predvolený jazyk',
+        'missing_short' => 'Chýba preklad',
+        'done' => 'Preložené',
+        'edit' => 'Upraviť',
+        'editing' => 'Práve upravujete',
         'auto' => 'Preložiť automaticky',
         'collapsed_auto' => 'Preloží sa po uložení',
         'auto_placeholder' => 'Preloží sa po zadaní názvu',

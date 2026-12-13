@@ -1,6 +1,6 @@
 {{-- Hlavička detailu: obrázok, názov a údaje pod ním. --}}
 <span class="admin-record-heading">
-    <span @class(['admin-record-heading-media', 'is-initials' => $initials && ! $image])>
+    <span @class(['admin-record-heading-media', 'is-'.$tone, 'is-initials' => $initials && ! $image])>
         @if ($image)
             <img src="{{ $image }}" alt="">
         @elseif ($initials)

@@ -2,6 +2,7 @@
 
 namespace Modules\Catalog\Filament\Resources\Categories;
 
+use App\Core\Content\ShopLocales;
 use App\Filament\AdminGroup;
 use App\Filament\Forms\BlockBuilder;
 use App\Filament\Forms\DisplayOptions;
@@ -95,11 +96,12 @@ class CategoryResource extends Resource
                             ->disk('public')->directory('categories')->visibility('public')
                             ->image()->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
                             ->maxSize(4096)->imageResizeTargetWidth('1600')->imageResizeMode('contain'),
-                        RichText::make('description', 'categories')->label($t('description'))->belowLabel($h('description')),
+                        RichText::description('description', 'categories')->label($t('description'))->belowLabel($h('description')),
                         Toggle::make('is_visible')->label($t('is_visible'))->belowLabel($h('is_visible'))->default(true),
                         // Spoločné minimum pre všetky produkty kategórie a jej podkategórií (druhy sa dajú kombinovať).
-                        TextInput::make('min_quantity')->label(__('catalog::admin.min_quantity.label'))
-                            ->belowLabel(__('catalog::admin.min_quantity.category_help'))
+                        TextInput::make('min_quantity')->label($t('min_quantity'))
+                            ->belowLabel($h('min_quantity'))
+                            ->extraAttributes(['class' => 'admin-field-short'])
                             ->placeholder($h('no_limit'))
                             ->integer()->minValue(1)->maxValue(9999)->suffix(__('catalog::admin.min_quantity.suffix')),
                         TextInput::make('position')->label($t('position'))->belowLabel($h('position'))->numeric()->default(0)->minValue(0),
@@ -110,7 +112,7 @@ class CategoryResource extends Resource
                     DisplayOptions::section(category: true)->collapsed(false),
                     BlockBuilder::section(__('admin.blocks.category_help'))->collapsed(false),
                 ]),
-                'seo' => SideTabs::tab('seo', $t('tab_seo'), Heroicon::OutlinedGlobeAlt, $h('tab_seo'))->schema([
+                'seo' => SideTabs::tab('seo', $t('tab_seo'), Heroicon::OutlinedGlobeAlt, $h('tab_seo'), short: $t('tab_seo_short'))->schema([
                     Section::make($t('tab_seo'))->description($h('tab_seo'))->inlineLabel()->extraAttributes(['class' => 'admin-rows'])->schema([
                         TextInput::make('slug')->label($t('slug'))->belowLabel(__('catalog::admin.slug_help'))->maxLength(180)
                             ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
@@ -118,6 +120,7 @@ class CategoryResource extends Resource
                         Textarea::make('meta_description')->label(__('catalog::admin.meta_description'))->belowLabel($h('meta_description'))->rows(3)->maxLength(170),
                     ]),
                 ]),
+                'translations' => SideTabs::translationsTab()->visible(fn (?Category $record, $livewire) => $record !== null && method_exists($livewire, 'translationTabState') && app(ShopLocales::class)->isMultilingual()),
                 'products' => SideTabs::tab('products', $t('products'), Heroicon::OutlinedCube, $h('tab_products'))
                     ->badge(fn (?Category $record) => $record?->products()->count() ?: null)->badgeColor('gray')
                     ->visible(fn (?Category $record) => $record !== null)
@@ -128,6 +131,9 @@ class CategoryResource extends Resource
                         ]),
                     ]),
             ]),
+            SideTabs::deleteLink(DeleteAction::make()->label($t('delete'))
+                ->successRedirectUrl(fn () => self::getUrl('index')))
+                ->visible(fn (?Category $record) => $record !== null),
         ]);
     }
 

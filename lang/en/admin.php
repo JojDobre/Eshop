@@ -625,6 +625,12 @@ return [
     ],
 
     'translations' => [
+        'tab_help' => 'Name, description and SEO in other languages. After switching the language you edit the texts in the same form.',
+        'default_language' => 'Default language',
+        'missing_short' => 'Translation missing',
+        'done' => 'Translated',
+        'edit' => 'Edit',
+        'editing' => 'Editing now',
         'auto' => 'Translate automatically',
         'collapsed_auto' => 'Translated after saving',
         'auto_placeholder' => 'Translated once you enter the name',

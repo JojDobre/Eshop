@@ -625,6 +625,12 @@ return [
     ],
 
     'translations' => [
+        'tab_help' => 'Název, popis a SEO v dalších jazycích. Po přepnutí jazyka upravíte texty ve stejném formuláři.',
+        'default_language' => 'Výchozí jazyk',
+        'missing_short' => 'Chybí překlad',
+        'done' => 'Přeloženo',
+        'edit' => 'Upravit',
+        'editing' => 'Právě upravujete',
         'auto' => 'Přeložit automaticky',
         'collapsed_auto' => 'Přeloží se po uložení',
         'auto_placeholder' => 'Přeloží se po zadání názvu',

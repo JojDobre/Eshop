@@ -126,12 +126,14 @@ test.describe('Nový produkt – validácia', () => {
     await expect(page).toHaveURL(new RegExp(NOVY_PRODUKT + '([?].*)?$'));
   });
 
+  // Detail produktu podľa návrhu nemá hviezdičku pri povinných poliach; povinnosť nesie atribút required.
   test('povinné polia sú označené a vyžadované', async ({ page }) => {
     await page.goto(NOVY_PRODUKT);
     await expect(pole(page, 'Názov')).toHaveAttribute('required');
     await otvorSekciu(page, 'Predajná cena');
     await expect(pole(page, 'Predajná cena')).toHaveAttribute('required');
     await otvorSekciu(page, 'Názov');
-    await expect(page.getByRole('textbox', { name: 'Názov*' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Názov', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Názov', exact: true })).toHaveAttribute('required');
   });
 });

@@ -21,6 +21,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Modules\Reservations\Bookings;
 use Modules\Reservations\Filament\ReservationsNav;
 use Modules\Reservations\Filament\Resources\Bookings\Pages\ListBookings;
@@ -142,7 +143,7 @@ class BookingResource extends Resource
             ->recordAction('view')
             ->recordActions([
                 ViewAction::make()->hiddenLabel()->icon(Heroicon::ChevronRight)->color('gray')
-                    ->modalHeading(fn (Booking $record) => ucfirst(__('reservations::admin.label')).' '.$record->number)
+                    ->modalHeading(fn (Booking $record) => Str::ucfirst(__('reservations::admin.label')).' '.$record->number)
                     ->extraModalFooterActions(fn () => self::statusActions()),
                 ActionGroup::make(self::statusActions())->extraAttributes(['class' => 'hidden']),
             ]);

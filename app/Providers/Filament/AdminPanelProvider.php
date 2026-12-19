@@ -72,7 +72,8 @@ class AdminPanelProvider extends PanelProvider
         BulkAction::configureUsing(fn (BulkAction $action) => $action->extraAttributes(['data-admin-bulk' => true], merge: true));
 
         // Výber zobrazených stĺpcov sa otvára v okne (aj z ponuky „Nastavenia ⌄“ v hlavičke zoznamu).
-        Table::configureUsing(fn (Table $table) => $table->columnManagerLayout(ColumnManagerLayout::Modal));
+        Table::configureUsing(fn (Table $table) => $table->columnManagerLayout(ColumnManagerLayout::Modal)
+            ->emptyStateIcon(Heroicon::OutlinedInbox));
 
         return $panel
             ->path('admin')
@@ -155,6 +156,7 @@ class AdminPanelProvider extends PanelProvider
                 $table = Livewire::current();
 
                 return $table instanceof HasTable && $table->getTable()->getColumn('admin_drag') !== null && ! $table->isTableReordering()
+                    && $table->getTableRecords()->isNotEmpty()
                     ? new HtmlString('<span class="admin-reorder-hint">'.e(method_exists($table, 'reorderHint') ? $table->reorderHint() : __('admin.list.reorder_hint')).'</span>'
                         .'<span class="admin-mrow-head"><span>'.e(__('admin.list.order_in_shop')).'</span><span>'.e(__('admin.list.reorder_hint_mobile')).'</span></span>')
                     : '';
@@ -178,7 +180,10 @@ class AdminPanelProvider extends PanelProvider
                 $page = Livewire::current();
                 $label = $page !== null && method_exists($page, 'panelMobileNewLabel') ? $page->panelMobileNewLabel() : null;
 
-                return $label === null ? '' : view('filament.tables.mobile-new-row', ['label' => $label]);
+                return $label === null ? '' : view('filament.tables.mobile-new-row', [
+                    'label' => $label,
+                    'empty' => $page instanceof HasTable && $page->getTableRecords()->isEmpty(),
+                ]);
             })
             ->userMenu(position: UserMenuPosition::Sidebar)
             ->globalSearchKeyBindings(['mod+k'])

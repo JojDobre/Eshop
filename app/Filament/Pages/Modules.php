@@ -21,6 +21,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
 use Livewire\Attributes\Url;
 use UnitEnum;
@@ -39,6 +40,12 @@ class Modules extends Page implements HasTable
     protected static ?string $slug = 'system/modules';
 
     protected string $view = 'filament.pages.modules';
+
+    /** Hlavička ako na zoznamoch (na telefóne nadpis vľavo, akcie ako okrúhle ikony vpravo). */
+    public function getPageClasses(): array
+    {
+        return ['admin-list-page'];
+    }
 
     public static function getNavigationLabel(): string
     {
@@ -67,7 +74,7 @@ class Modules extends Page implements HasTable
                 // Na tablete kratší popis „Funkcie obchodu“ (F-T-Moduly), na telefóne iba ikona.
                 ->label(new HtmlString('<span class="admin-tablet-hidden">'.e(__('admin.modules.manage_in_features')).'</span>'
                     .'<span class="admin-tablet-only">'.e(__('admin.features.title')).'</span>'))
-                ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
+                ->icon(Heroicon::OutlinedAdjustmentsHorizontal)->color('gray')
                 ->extraAttributes(['class' => 'admin-icon-mobile'])->tooltip(__('admin.modules.manage_in_features'))
                 ->visible(fn (): bool => ManageFeatures::canAccess())
                 ->url(fn (): string => ManageFeatures::getUrl()),
@@ -115,6 +122,12 @@ class Modules extends Page implements HasTable
             'problem' => $record['problem'] !== null,
             default => true,
         };
+    }
+
+    /** Na telefóne záložky pod vyhľadávaním (F-M-Moduly). */
+    public function tableToolbarAfter(): View
+    {
+        return view('filament.pages.partials.modules-tabs', ['class' => 'admin-mobile-only admin-modules-tabs-mobile']);
     }
 
     public function isSafeMode(): bool

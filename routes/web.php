@@ -48,3 +48,7 @@ Route::get('/theme-screenshot/{theme}', [ThemeAssetController::class, 'screensho
 Route::get('/uploads/_v/{width}/{path}', ImageVariantController::class)
     ->where(['width' => '[0-9]{3,4}', 'path' => '[A-Za-z0-9_\-./ ]+\.webp'])
     ->name('image.variant');
+
+// Neznáma adresa prejde cez webový middleware (relácia, prihlásenie zákazníka), aby stránka 404
+// ukazovala správny košík a účet. Presmerovania 301 rieši obsluha výnimky NotFoundHttpException.
+Route::fallback(fn () => abort(404));

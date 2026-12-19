@@ -14,6 +14,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
+use Illuminate\Support\Str;
 use Modules\Marketing\Filament\Pages\ManageMarketingSettings;
 use Modules\Marketing\Filament\Resources\Subscribers\SubscriberResource;
 use Modules\Marketing\MarketingSettings;
@@ -116,7 +117,7 @@ class ManageSubscribers extends ManageRecords
                 'note' => $t('pending_note'), 'tone' => 'warning'],
             ['label' => $t('statuses_plural.unsubscribed'), 'value' => Number::format(Subscriber::query()->where('status', Subscriber::UNSUBSCRIBED)->count()),
                 'note' => $t('last_30', ['count' => $left]), 'tone' => null],
-            ['label' => $provider && $provider !== 'none' ? $t('service', ['name' => ucfirst((string) $provider)]) : $t('service_none'),
+            ['label' => $provider && $provider !== 'none' ? $t('service', ['name' => Str::ucfirst((string) $provider)]) : $t('service_none'),
                 'value' => $t($newsletter->provider() !== null ? 'connected' : 'not_connected'),
                 'note' => $synced ? $t('last_sync', ['time' => Carbon::parse($synced)->diffForHumans()]) : null, 'tone' => null],
         ];

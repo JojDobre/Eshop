@@ -146,7 +146,7 @@ class MarketResource extends Resource implements SettingsTile
                     ->wrap(),
                 TextColumn::make('price_adjustment')->label($t('price_adjustment'))
                     ->formatStateUsing(fn ($state) => (float) $state === 0.0 ? '—' : sprintf('%+g %%', (float) $state)),
-                IconColumn::make('is_active')->label($t('is_active'))->boolean(),
+                IconColumn::make('is_active')->label($t('is_active'))->boolean()->falseColor('gray'),
             ])
             ->recordActions([
                 EditAction::make(),

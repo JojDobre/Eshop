@@ -16,7 +16,7 @@
         </div>
         <div class="admin-agenda-week">
             <div class="admin-agenda-week-head">
-                <strong>{{ ucfirst($agenda['day']->translatedFormat('F Y')) }}</strong>
+                <strong>{{ \Illuminate\Support\Str::ucfirst($agenda['day']->translatedFormat('F Y')) }}</strong>
                 <x-filament::icon-button color="gray" :icon="\Filament\Support\Icons\Heroicon::ChevronLeft" wire:click="moveWeek(-1)" :label="$t('previous')" />
                 <x-filament::icon-button color="gray" :icon="\Filament\Support\Icons\Heroicon::ChevronRight" wire:click="moveWeek(1)" :label="$t('next')" />
             </div>

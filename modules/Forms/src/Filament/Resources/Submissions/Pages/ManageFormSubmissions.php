@@ -53,7 +53,8 @@ class ManageFormSubmissions extends ManageRecords
         $unread = FormSubmission::query()->unread()->count();
 
         return collect([
-            trans_choice('forms::admin.submissions_summary', $total, ['count' => $total, 'forms' => $forms]),
+            trim(trans_choice('forms::admin.submissions_summary', $total, ['count' => $total]).' '
+                .($total > 0 && $forms > 0 ? trans_choice('forms::admin.submissions_from_forms', $forms, ['count' => $forms]) : '')),
             $unread > 0 ? trans_choice('forms::admin.summary_unread_short', $unread, ['count' => $unread]) : null,
         ])->filter()->implode(' · ');
     }

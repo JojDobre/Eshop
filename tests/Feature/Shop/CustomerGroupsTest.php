@@ -152,9 +152,11 @@ class CustomerGroupsTest extends ShopTestCase
         $this->get('/admin/customer-groups')->assertOk()
             ->assertSee(__('customers::admin.groups.plural'))
             ->assertSee(__('customers::admin.groups.plural_short'))
-            ->assertSee(__('admin.list.reorder_hint'));
+            // Prázdny zoznam nemá nápovedu k poradiu (nie je čo presúvať).
+            ->assertDontSee(__('admin.list.reorder_hint'));
         $vip = $this->group('vip', ['is_default' => true]);
         $other = $this->group('firmy', ['is_default' => true]);
+        $this->get('/admin/customer-groups')->assertOk()->assertSee(__('admin.list.reorder_hint'));
         $this->assertFalse($vip->fresh()->is_default);
         $this->assertTrue($other->fresh()->is_default);
 

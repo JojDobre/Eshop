@@ -103,4 +103,17 @@ class ContactFormTest extends ShopTestCase
 
         $this->assertNotNull($submission->fresh()->read_at);
     }
+
+    public function test_submissions_subheading_declines_form_count(): void
+    {
+        $this->actingAs($this->superAdmin());
+        FormSubmission::query()->delete();
+        Form::query()->delete();
+
+        $form = Form::query()->create(['name' => 'Kontakt', 'fields' => [['label' => 'Meno', 'type' => 'text']]]);
+        $form->submissions()->create(['data' => [['label' => 'Meno', 'value' => 'Jana']]]);
+
+        // „z 1 formulára“, nie „z 1 formulárov“.
+        $this->get('/admin/form-submissions')->assertOk()->assertSee('1 správa z 1 formulára');
+    }
 }

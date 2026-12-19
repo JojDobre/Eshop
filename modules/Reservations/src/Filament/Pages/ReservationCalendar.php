@@ -34,6 +34,12 @@ class ReservationCalendar extends Page
 
     protected string $view = 'reservations::admin.calendar';
 
+    /** Hlavička ako na zoznamoch (na telefóne nadpis vľavo, akcie ako okrúhle ikony vpravo). */
+    public function getPageClasses(): array
+    {
+        return ['admin-list-page'];
+    }
+
     #[Url]
     public string $mode = 'week';
 

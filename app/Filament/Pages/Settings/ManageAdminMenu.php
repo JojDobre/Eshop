@@ -32,6 +32,12 @@ class ManageAdminMenu extends Page implements SettingsTile
 
     protected string $view = 'filament.pages.settings.admin-menu';
 
+    /** Hlavička ako na zoznamoch (na telefóne nadpis vľavo, akcie ako okrúhle ikony vpravo). */
+    public function getPageClasses(): array
+    {
+        return ['admin-list-page'];
+    }
+
     /** @var array<string, mixed> */
     public array $data = [];
 

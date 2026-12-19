@@ -147,7 +147,10 @@ class EmailTemplateResource extends Resource implements SettingsTile
                     ->label($t('customized'))
                     ->state(fn (EmailTemplate $record) => filled($record->getTranslation('body', $record->getLocale(), false))
                         || filled($record->getTranslation('subject', $record->getLocale(), false)))
-                    ->boolean(),
+                    // Iba upravené šablóny majú ikonu; predvolený text nie je chyba (žiadny červený krížik).
+                    ->icon(fn (bool $state) => $state ? Heroicon::OutlinedPencilSquare : null)
+                    ->color('primary')
+                    ->tooltip(fn (bool $state) => $state ? $t('customized') : null),
                 ToggleColumn::make('is_active')
                     ->label($t('is_active'))
                     ->disabled(fn (EmailTemplate $record) => ! self::templates()->definition($record->key)?->canBeDisabled),

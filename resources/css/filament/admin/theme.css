@@ -6300,6 +6300,7 @@ a.admin-record-heading-item.is-link {
 .fi-page-sub-navigation-sidebar .fi-sidebar-group-collapse-btn { display: none; }
 
 /* Ďalšie jazyky obchodu – karty s kódom v adrese */
+.admin-locale-checks.fi-grid { margin-top: 0 !important; }
 .admin-locale-checks .fi-fo-checkbox-list-options { display: grid !important; columns: auto !important; gap: 0.5rem !important; }
 .admin-locale-checks .fi-fo-checkbox-list-option-ctn { padding: 0 !important; }
 .admin-locale-checks .fi-fo-checkbox-list-option {
@@ -7889,41 +7890,41 @@ a.admin-record-heading-item.is-link {
    pod tým vyhľadávanie na celú šírku, potom ikona filtrov a štítky, nakoniec riadky.
    ========================================================================== */
 @media (max-width: 39.99rem) {
-    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page, .admin-list-page) .fi-header {
         flex-direction: row;
         flex-wrap: nowrap;
         align-items: flex-start;
         justify-content: space-between;
     }
 
-    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header > :first-child {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page, .admin-list-page) .fi-header > :first-child {
         min-width: 0;
     }
 
-    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-heading {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page, .admin-list-page) .fi-header-heading {
         font-size: 1.625rem;
         line-height: 2rem;
         font-weight: 700;
     }
 
-    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-subheading {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page, .admin-list-page) .fi-header-subheading {
         margin-top: 0.125rem;
         font-size: 0.8125rem;
         line-height: 1.25rem;
     }
 
-    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page, .admin-list-page) .fi-header-actions-ctn {
         flex: none;
         margin: 0;
     }
 
-    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn .fi-ac {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page, .admin-list-page) .fi-header-actions-ctn .fi-ac {
         flex-wrap: nowrap;
         gap: 0.5rem;
     }
 
     /* Tlačidlo s ikonou: okrúhla ikona bez textu (text ostáva pre čítačky v názve tlačidla). */
-    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn .fi-btn:has(> .fi-icon) {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page, .admin-list-page) .fi-header-actions-ctn .fi-btn:has(> .fi-icon) {
         width: 2.5rem;
         height: 2.5rem;
         padding: 0;
@@ -7933,14 +7934,14 @@ a.admin-record-heading-item.is-link {
         font-size: 0;
     }
 
-    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn .fi-btn:has(> .fi-icon) > .fi-icon {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page, .admin-list-page) .fi-header-actions-ctn .fi-btn:has(> .fi-icon) > .fi-icon {
         width: 1.25rem;
         height: 1.25rem;
         margin: 0;
     }
 
-    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn .fi-btn.fi-color-gray:has(> .fi-icon),
-    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .fi-header-actions-ctn .fi-btn.fi-outlined:has(> .fi-icon) {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page, .admin-list-page) .fi-header-actions-ctn .fi-btn.fi-color-gray:has(> .fi-icon),
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page, .admin-list-page) .fi-header-actions-ctn .fi-btn.fi-outlined:has(> .fi-icon) {
         background: var(--admin-surface);
         box-shadow: 0 0 0 1px var(--admin-line), 0 1px 2px rgb(15 23 42 / 0.05);
     }
@@ -13290,3 +13291,49 @@ a.admin-record-heading-item.is-link {
 .admin-upload-tile strong { font-size: 0.8125rem; font-weight: 600; color: var(--primary-600); }
 .admin-upload-tile small { font-size: 0.6875rem; line-height: 1.4; }
 .fi-ta > .admin-upload-tile, .fi-ta-ctn > .admin-upload-tile { display: none; }
+
+/* Mobil: bez stáleho bočného panela sa otvorený záznam nezvýrazňuje (vyzeral by ako označený). */
+@media (max-width: 47.99rem) {
+    .fi-ta-row.admin-row-selected, .fi-ta-row.admin-row-selected > td,
+    .fi-ta-table.admin-compact .fi-ta-row.admin-row-selected,
+    .fi-ta-table.admin-compact .fi-ta-row.admin-row-selected > td,
+    .fi-ta-content-grid:has(.admin-media-tile) .fi-ta-record.admin-row-selected { background: transparent; box-shadow: none; }
+}
+
+/* Štítok formulára v riadku správy zarovnaný s textom (bez odsadenia vedľajšieho štítka). */
+.admin-mail-body > .admin-chip { margin-inline-start: 0; }
+
+/* Systémové zoznamy na telefóne (Moduly, Logy, Zálohy): menšie medzery medzi záložkami a zoznamom. */
+@media (max-width: 47.99rem) {
+    .admin-list-page .fi-page-content { row-gap: 1rem; }
+    .admin-modules-tabs-mobile { margin: 0.75rem 0; }
+}
+
+/* Prázdny zoznam: „+ Nový …“ v strede pod prázdnym stavom, bez medzery pre úchyt. */
+.fi-ta-ctn .admin-mrow-new.is-empty { justify-content: center !important; border-top: 0 !important; }
+.admin-mrow-new.is-empty .admin-mrow-new-spacer { display: none; }
+
+/* Telefón, zoznam s bočným panelom (Používatelia…): vnorená mriežka sa tiež „rozpustí“,
+   aby ikona filtrov ostala vedľa vyhľadávania. */
+@media (max-width: 39.99rem) {
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .admin-panel-main > .fi-grid:has(.fi-ta) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 0.5rem;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .admin-panel-main > .fi-grid:has(.fi-ta) > .fi-grid-col {
+        width: 100%;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .admin-panel-main > .fi-grid > .fi-grid-col:has(> .fi-sc-component > .fi-ta),
+    :is(.fi-resource-list-records-page, .fi-resource-manage-records-page) .admin-panel-main > .fi-grid > .fi-grid-col > .fi-sc-component:has(> .fi-ta) {
+        display: contents;
+    }
+}
+
+/* Úzky bočný panel (tablet): tlačidlá v päte sa zalomia namiesto pretečenia,
+   prepínač „Odkaz na“ v ponukách sa zalomí do ďalšieho riadku. */
+.admin-side-panel-foot { flex-wrap: wrap; }
+.admin-side-panel .fi-fo-toggle-buttons.fi-btn-group { flex-wrap: wrap; max-width: 100%; }

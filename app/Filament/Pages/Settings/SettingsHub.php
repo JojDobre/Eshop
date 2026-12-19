@@ -30,6 +30,12 @@ class SettingsHub extends Page
 
     protected string $view = 'filament.pages.settings.hub';
 
+    /** Hlavička ako na zoznamoch (na telefóne nadpis vľavo, akcie ako okrúhle ikony vpravo). */
+    public function getPageClasses(): array
+    {
+        return ['admin-list-page'];
+    }
+
     public static function getNavigationGroup(): string|UnitEnum|null
     {
         return AdminGroup::Settings;

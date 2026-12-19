@@ -39,6 +39,12 @@ class BulkTranslation extends Page implements HasSchemas
 
     protected string $view = 'translator::filament.bulk-translation';
 
+    /** Hlavička ako na zoznamoch (na telefóne nadpis vľavo, akcie ako okrúhle ikony vpravo). */
+    public function getPageClasses(): array
+    {
+        return ['admin-list-page'];
+    }
+
     /** @var array<string, mixed> */
     public ?array $data = [];
 

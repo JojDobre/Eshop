@@ -54,6 +54,12 @@ class Backups extends Page implements HasTable
 
     protected string $view = 'filament.pages.system.backups';
 
+    /** Hlavička ako na zoznamoch (na telefóne nadpis vľavo, akcie ako okrúhle ikony vpravo). */
+    public function getPageClasses(): array
+    {
+        return ['admin-list-page'];
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('admin.backups.title');
@@ -191,7 +197,7 @@ class Backups extends Page implements HasTable
                 AdminColumns::mobileRow(
                     tile: fn () => ['bg' => '#f3f4f6', 'fg' => '#4b5563', 'icon' => \Filament\Support\generate_icon_html(Heroicon::OutlinedDocument)?->toHtml()],
                     title: fn (array $record) => $record['created_at']->isToday() || $record['created_at']->isYesterday()
-                        ? ucfirst($record['created_at']->calendar()) : $record['created_at']->format('j. n. Y H:i'),
+                        ? Str::ucfirst($record['created_at']->calendar()) : $record['created_at']->format('j. n. Y H:i'),
                     meta: fn (array $record) => Number::fileSize($record['size'], 1)
                         .($this->overview()['checked_name'] === $record['name'] ? ' · '.__((app(SystemSettings::class)->backups_last_check['ok'] ?? false) ? 'admin.backups.checked' : 'admin.backups.check_failed') : ''),
                 ),

@@ -257,7 +257,7 @@ class CustomizeTheme extends Page implements HasSchemas
     {
         $label = __('admin.themes.groups.'.$group);
 
-        return $label === 'admin.themes.groups.'.$group ? ucfirst($group) : $label;
+        return $label === 'admin.themes.groups.'.$group ? Str::ucfirst($group) : $label;
     }
 
     public function form(Schema $schema): Schema

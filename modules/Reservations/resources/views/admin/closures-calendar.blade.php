@@ -6,7 +6,7 @@
 @endphp
 <section class="admin-closure-cal">
     <header class="admin-closure-cal-head">
-        <h3>{{ ucfirst($month->locale(app()->getLocale())->isoFormat('MMMM YYYY')) }}</h3>
+        <h3>{{ \Illuminate\Support\Str::ucfirst($month->locale(app()->getLocale())->isoFormat('MMMM YYYY')) }}</h3>
         <div class="admin-closure-cal-nav">
             <button type="button" wire:click="shiftCalendar(-1)" aria-label="{{ __('filament::components/pagination.actions.previous.label') }}">
                 {{ \Filament\Support\generate_icon_html(\Filament\Support\Icons\Heroicon::ChevronLeft) }}
@@ -18,7 +18,7 @@
     </header>
     <div class="admin-closure-cal-grid">
         @foreach (range(0, 6) as $i)
-            <div class="admin-closure-cal-dow">{{ ucfirst(now()->locale(app()->getLocale())->startOfWeek(\Illuminate\Support\Carbon::MONDAY)->addDays($i)->isoFormat('dd')) }}</div>
+            <div class="admin-closure-cal-dow">{{ \Illuminate\Support\Str::ucfirst(now()->locale(app()->getLocale())->startOfWeek(\Illuminate\Support\Carbon::MONDAY)->addDays($i)->isoFormat('dd')) }}</div>
         @endforeach
         @foreach ($page->calendarWeeks() as $week)
             @foreach ($week as $day)

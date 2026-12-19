@@ -32,6 +32,14 @@ class CatalogTest extends ShopTestCase
         $this->get('/produkt/'.$product->slug)->assertNotFound()->assertSee('Stránka sa nenašla');
     }
 
+    public function test_unknown_address_renders_404_with_session(): void
+    {
+        // Neznáma adresa ide cez webový middleware: stránka 404 vidí reláciu (košík, prihlásenie).
+        $this->get('/neexistujuca-adresa-xyz')->assertNotFound()
+            ->assertSee('Stránka sa nenašla')
+            ->assertCookie(config('session.cookie'));
+    }
+
     public function test_slugs_are_generated_and_unique(): void
     {
         $first = $this->product('Káva Espresso');

@@ -39,6 +39,12 @@ class Logs extends Page implements HasTable
 
     protected string $view = 'filament.pages.system.logs';
 
+    /** Hlavička ako na zoznamoch (na telefóne nadpis vľavo, akcie ako okrúhle ikony vpravo). */
+    public function getPageClasses(): array
+    {
+        return ['admin-list-page'];
+    }
+
     /** Skupiny záložiek podľa úrovne. */
     private const TABS = [
         'errors' => ['emergency', 'alert', 'critical', 'error'],

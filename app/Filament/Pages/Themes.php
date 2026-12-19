@@ -46,6 +46,12 @@ class Themes extends Page
 
     protected string $view = 'filament.pages.themes';
 
+    /** Hlavička ako na zoznamoch (na telefóne nadpis vľavo, akcie ako okrúhle ikony vpravo). */
+    public function getPageClasses(): array
+    {
+        return ['admin-list-page'];
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('admin.themes.title');

@@ -103,7 +103,7 @@ class TaxRateResource extends Resource implements SettingsTile
             ->columns([
                 TextColumn::make('name')->label($t('name')),
                 TextColumn::make('rate')->label($t('rate'))->suffix(' %'),
-                IconColumn::make('is_default')->label($t('is_default'))->boolean(),
+                IconColumn::make('is_default')->label($t('is_default'))->boolean()->falseIcon(false), // iba predvolená sadzba má ikonu
             ])
             ->defaultSort('position')
             ->reorderable('position')

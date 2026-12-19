@@ -31,6 +31,8 @@ return [
     'approve' => 'Approve',
     'reject' => 'Reject',
     'enabled' => 'Product reviews enabled',
+    'section_moderation' => 'Approval and who can review',
+    'section_request' => 'Review request',
     'require_approval' => 'Approve before publishing',
     'require_approval_help' => 'New reviews appear only after approval in Catalog → Reviews.',
     'verified_only' => 'Verified purchases only',

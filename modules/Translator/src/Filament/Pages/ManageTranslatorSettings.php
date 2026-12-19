@@ -11,8 +11,8 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
@@ -49,10 +49,11 @@ class ManageTranslatorSettings extends BaseSettingsPage
         $hasProvider = fn (Get $get) => in_array($get('provider'), ['deepl', 'google'], true);
 
         return $schema->components([
-            Section::make()->description($t('intro'))->schema([
-                Select::make('provider')->label($t('provider'))
+            static::infoNotice($t('intro')),
+            Section::make($t('provider'))->columns(['default' => 1, 'sm' => 2])->schema([
+                ToggleButtons::make('provider')->label($t('provider'))->hiddenLabel()->inline()->grouped()
                     ->options(['none' => $t('provider_none'), 'deepl' => 'DeepL', 'google' => 'Google Cloud Translation'])
-                    ->required()->live()->native(false),
+                    ->required()->live()->columnSpanFull(),
                 TextInput::make('api_key')->label($t('api_key'))->helperText($t('api_key_help'))
                     ->password()->revealable()->autocomplete('off')->maxLength(255)
                     ->visible($hasProvider)->required($hasProvider),
@@ -60,7 +61,7 @@ class ManageTranslatorSettings extends BaseSettingsPage
                     ->integer()->minValue(0)->suffix($t('characters'))->visible($hasProvider),
                 Text::make(fn () => $t('usage', [
                     'used' => number_format(app(TranslatorSettings::class)->usage_month === now()->format('Y-m') ? app(TranslatorSettings::class)->used_characters : 0, 0, ',', ' '),
-                ]))->visible($hasProvider),
+                ]))->visible($hasProvider)->columnSpanFull(),
             ]),
             Section::make($t('glossary'))->description($t('glossary_help'))->collapsible()->schema([
                 Repeater::make('glossary')->hiddenLabel()

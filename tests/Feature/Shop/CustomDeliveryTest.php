@@ -87,8 +87,9 @@ class CustomDeliveryTest extends ShopTestCase
         $this->get('/admin/settings/own-pickup-points')->assertOk();
 
         Livewire::test(ManageOwnPickupPoints::class)
-            ->callAction('create', data: ['name' => 'Predajňa Žilina', 'street' => 'Mariánske nám. 1', 'city' => 'Žilina', 'zip' => '01001', 'country' => 'SK', 'opening_hours' => 'Po–Pi 9–18', 'is_active' => true])
-            ->assertHasNoActionErrors();
+            ->fillForm(['name' => 'Predajňa Žilina', 'street' => 'Mariánske nám. 1', 'city' => 'Žilina', 'zip' => '01001', 'country' => 'SK', 'opening_hours' => 'Po–Pi 9–18', 'is_active' => true], 'panelForm')
+            ->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
 
         $point = PickupPoint::query()->sole();
         $this->assertSame(OwnPointsCarrier::KEY, $point->carrier);

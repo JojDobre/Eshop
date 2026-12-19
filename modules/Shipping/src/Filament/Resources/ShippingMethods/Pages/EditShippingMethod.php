@@ -4,6 +4,7 @@ namespace Modules\Shipping\Filament\Resources\ShippingMethods\Pages;
 
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Settings\SettingsLinkAction;
+use App\Filament\Settings\SettingsSubNavigation;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Modules\Shipping\Filament\Pages\CarrierSettingsPage;
@@ -12,6 +13,7 @@ use Modules\Shipping\Filament\Resources\ShippingMethods\ShippingMethodResource;
 class EditShippingMethod extends EditRecord
 {
     use FillsContentTranslations;
+    use SettingsSubNavigation;
 
     protected static string $resource = ShippingMethodResource::class;
 

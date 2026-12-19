@@ -320,6 +320,7 @@ return [
 
     'settings' => [
         'title' => 'Katalóg',
+        'stock' => 'Sklad',
         'low_stock_threshold' => 'Upozorniť na dochádzajúci tovar pri počte',
         'low_stock_threshold_help' => 'Keď stav skladu klesne na túto hodnotu, príde vám e-mail a produkt sa zobrazí na nástenke.',
         'expiration' => 'Expirácia',

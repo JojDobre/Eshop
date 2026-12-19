@@ -49,9 +49,10 @@ class ShopTranslationsTest extends ShopTestCase
         $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageOwnPickupPoints::class)
-            ->callAction('create', data: ['name' => 'Predajňa Žilina', 'street' => 'Mariánske nám. 1', 'city' => 'Žilina', 'zip' => '01001', 'country' => 'SK',
-                'opening_hours' => 'Po–Pi 9–18', 'is_active' => true, 'translation_name_en' => 'Žilina store', 'translation_opening_hours_en' => 'Mon–Fri 9–18'])
-            ->assertHasNoFormErrors();
+            ->fillForm(['name' => 'Predajňa Žilina', 'street' => 'Mariánske nám. 1', 'city' => 'Žilina', 'zip' => '01001', 'country' => 'SK',
+                'opening_hours' => 'Po–Pi 9–18', 'is_active' => true, 'translation_name_en' => 'Žilina store', 'translation_opening_hours_en' => 'Mon–Fri 9–18'], 'panelForm')
+            ->call('savePanel')
+            ->assertHasNoFormErrors([], 'panelForm');
 
         $point = PickupPoint::query()->sole();
         $this->assertSame('Predajňa Žilina', $point->name);

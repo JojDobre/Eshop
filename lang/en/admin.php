@@ -190,6 +190,8 @@ return [
 
     'email_templates' => [
         'title' => 'E-mail texts',
+        'summary' => '{1} :count email to customers and the shop|[0,*] :count emails to customers and the shop',
+        'summary_customized' => '{1} :count customised|[2,*] :count customised',
         'label' => 'e-mail',
         'email' => 'E-mail',
         'customized' => 'Customized',
@@ -236,6 +238,9 @@ return [
             'admin_url' => 'link to the administration',
             'document_number' => 'document number',
             'shop_name' => 'shop name',
+            'product_name' => 'product name',
+            'product_url' => 'product link',
+            'unsubscribe_url' => 'unsubscribe link',
         ],
     ],
 
@@ -1507,6 +1512,18 @@ return [
         'menu_item' => [
             'add' => 'Add item',
             'edit' => 'Edit item',
+        ],
+        'payment_method' => [
+            'add' => 'Add payment method',
+            'edit' => 'Edit payment method',
+            'new' => 'New payment method',
+            'delete' => 'Delete payment method',
+        ],
+        'own_pickup_point' => [
+            'add' => 'Add location',
+            'edit' => 'Edit location',
+            'new' => 'New pickup point',
+            'delete' => 'Delete location',
         ],
         'redirect' => [
             'add' => 'Add redirect',

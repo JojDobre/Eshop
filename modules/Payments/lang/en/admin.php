@@ -34,4 +34,7 @@ return [
         'label' => 'Enable at least one payment method',
         'help' => 'Bank transfer, cash on delivery or card payment.',
     ],
+    'summary' => '{0} No payment methods|{1} :count method · drag to reorder|[2,*] :count methods · drag to reorder',
+    'name_and_shipping' => 'Payment method and allowed shipping',
+    'free' => 'free',
 ];

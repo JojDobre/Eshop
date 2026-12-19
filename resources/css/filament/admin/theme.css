@@ -13406,7 +13406,7 @@ a.admin-record-heading-item.is-link {
 }
 
 /* Stránky nastavení: prepínač vpravo, názov a popis vľavo (ako na stránke Funkcie a v návrhu nastavení). */
-.admin-settings-page .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label {
+.admin-settings-page .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label:not(.fi-sr-only) {
     display: flex;
     flex-direction: row-reverse;
     justify-content: space-between;

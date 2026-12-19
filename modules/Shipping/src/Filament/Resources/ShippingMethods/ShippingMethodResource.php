@@ -85,8 +85,9 @@ class ShippingMethodResource extends Resource implements SettingsTile
     {
         $t = fn (string $key) => __('shipping::admin.'.$key);
 
-        return $schema->components([
-            Section::make()->columns(2)->schema([
+        // Hlavné údaje a ceny vľavo, kuriér a obmedzenia v bočnom stĺpci vpravo (ako detail v návrhu).
+        return $schema->columns(['default' => 1, 'lg' => 3])->components([
+            Section::make()->columns(2)->columnSpan(['default' => 1, 'lg' => 2])->schema([
                 TextInput::make('name')->label($t('name'))->required()->maxLength(120),
                 Select::make('type')->label($t('type'))->options(ShippingType::class)->required()->live()->native(false),
                 Textarea::make('description')->label($t('description'))->helperText($t('description_help'))
@@ -135,30 +136,32 @@ class ShippingMethodResource extends Resource implements SettingsTile
                 TextInput::make('position')->label($t('position'))->integer()->default(0)->minValue(0),
                 Toggle::make('is_active')->label($t('is_active'))->default(true)->inline(false),
             ]),
-            // Kuriér: vytváranie zásielok, štítky, sledovanie a výdajné miesta.
-            Section::make($t('carriers.section'))->description($t('carriers.section_help'))->columns(2)->schema([
-                Select::make('carrier')->label($t('carriers.carrier'))->placeholder($t('carriers.none'))
-                    ->options(fn (Get $get) => collect(app(CarrierRegistry::class)->all())
-                        ->filter(fn (ShippingCarrier $carrier) => ($type = self::type($get)) === null || $carrier->supports($type))
-                        ->map(fn (ShippingCarrier $carrier) => $carrier->label())->all())
-                    ->live()->native(false)
-                    ->required(fn (Get $get) => self::type($get) === ShippingType::PickupPoint),
-                Group::make(fn (Get $get) => app(CarrierRegistry::class)->find($get('carrier'))?->methodFields() ?? [])
-                    ->statePath('carrier_options')->columns(2)->columnSpanFull(),
-            ])->visible(fn (Get $get) => self::type($get) !== ShippingType::None),
-            Section::make($t('restrictions.section'))->collapsed()->columns(2)->schema([
-                MoneyInput::make('cost')->label($t('restrictions.cost'))->helperText($t('restrictions.cost_help')),
-                MoneyInput::make('min_order')->label($t('restrictions.min_order'))->helperText($t('restrictions.min_order_help')),
-                MoneyInput::make('max_order')->label($t('restrictions.max_order')),
-                TagsInput::make('zip_prefixes')->label($t('restrictions.zip_prefixes'))->helperText($t('restrictions.zip_prefixes_help'))
-                    ->visible(fn (Get $get) => self::type($get) === ShippingType::Delivery),
-                Select::make('excluded_product_type_ids')->label($t('restrictions.excluded_types'))->helperText($t('restrictions.excluded_types_help'))
-                    ->multiple()->options(fn () => class_exists(ProductType::class)
-                        ? ProductType::query()->orderBy('position')->get()->mapWithKeys(fn ($type) => [$type->id => $type->name])->all() : []),
-                Select::make('excluded_category_ids')->label($t('restrictions.excluded_categories'))->helperText($t('restrictions.excluded_categories_help'))
-                    ->multiple()->searchable()->options(fn () => class_exists(Category::class)
-                        ? Category::query()->with('parent.parent')->get()->mapWithKeys(fn ($category) => [$category->id => $category->pathName()])->sort()->all() : []),
-            ]),
+            Group::make([
+                // Kuriér: vytváranie zásielok, štítky, sledovanie a výdajné miesta.
+                Section::make($t('carriers.section'))->description($t('carriers.section_help'))->columns(1)->schema([
+                    Select::make('carrier')->label($t('carriers.carrier'))->placeholder($t('carriers.none'))
+                        ->options(fn (Get $get) => collect(app(CarrierRegistry::class)->all())
+                            ->filter(fn (ShippingCarrier $carrier) => ($type = self::type($get)) === null || $carrier->supports($type))
+                            ->map(fn (ShippingCarrier $carrier) => $carrier->label())->all())
+                        ->live()->native(false)
+                        ->required(fn (Get $get) => self::type($get) === ShippingType::PickupPoint),
+                    Group::make(fn (Get $get) => app(CarrierRegistry::class)->find($get('carrier'))?->methodFields() ?? [])
+                        ->statePath('carrier_options')->columns(1)->columnSpanFull(),
+                ])->visible(fn (Get $get) => self::type($get) !== ShippingType::None),
+                Section::make($t('restrictions.section'))->columns(1)->schema([
+                    MoneyInput::make('cost')->label($t('restrictions.cost'))->helperText($t('restrictions.cost_help'))->columnSpanFull(),
+                    MoneyInput::make('min_order')->label($t('restrictions.min_order'))->helperText($t('restrictions.min_order_help')),
+                    MoneyInput::make('max_order')->label($t('restrictions.max_order')),
+                    TagsInput::make('zip_prefixes')->label($t('restrictions.zip_prefixes'))->helperText($t('restrictions.zip_prefixes_help'))
+                        ->visible(fn (Get $get) => self::type($get) === ShippingType::Delivery)->columnSpanFull(),
+                    Select::make('excluded_product_type_ids')->label($t('restrictions.excluded_types'))->helperText($t('restrictions.excluded_types_help'))->columnSpanFull()
+                        ->multiple()->options(fn () => class_exists(ProductType::class)
+                            ? ProductType::query()->orderBy('position')->get()->mapWithKeys(fn ($type) => [$type->id => $type->name])->all() : []),
+                    Select::make('excluded_category_ids')->label($t('restrictions.excluded_categories'))->helperText($t('restrictions.excluded_categories_help'))->columnSpanFull()
+                        ->multiple()->searchable()->options(fn () => class_exists(Category::class)
+                            ? Category::query()->with('parent.parent')->get()->mapWithKeys(fn ($category) => [$category->id => $category->pathName()])->sort()->all() : []),
+                ]),
+            ])->columnSpan(1),
         ]);
     }
 
@@ -207,7 +210,7 @@ class ShippingMethodResource extends Resource implements SettingsTile
                     ->formatStateUsing(fn (?string $state) => app(CarrierRegistry::class)->find($state)?->label() ?? $state),
                 TextColumn::make('price')->label($t('price'))
                     ->formatStateUsing(fn (ShippingMethod $record) => Price::format($record->price, $record->currency)),
-                TextColumn::make('free_from')->label($t('free_from'))->placeholder('—')
+                TextColumn::make('free_from')->label($t('free_from_short'))->placeholder('—')
                     ->formatStateUsing(fn (ShippingMethod $record) => $record->free_from === null ? null : Price::format($record->free_from, $record->currency)),
                 ToggleColumn::make('is_active')->label($t('is_active')),
             ])

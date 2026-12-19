@@ -111,14 +111,13 @@ class PaymentMethodResource extends Resource implements SettingsTile
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('shippingMethods'))
             ->columns([
-                TextColumn::make('name')->label($t('name'))->description(fn (PaymentMethod $record) => $record->description),
-                TextColumn::make('type')->label($t('type'))->badge()->color('gray'),
-                TextColumn::make('fee')->label($t('fee'))
-                    ->formatStateUsing(fn (PaymentMethod $record) => Price::format($record->fee, $record->currency)),
-                TextColumn::make('shipping')->label($t('shipping_methods'))
-                    ->state(fn (PaymentMethod $record) => $record->shippingMethods->isEmpty()
+                // Názov a pod ním povolená doprava (návrh „Spôsob platby a povolená doprava“).
+                TextColumn::make('name')->label($t('name_and_shipping'))
+                    ->description(fn (PaymentMethod $record) => $record->shippingMethods->isEmpty()
                         ? $t('all_shipping')
                         : $record->shippingMethods->map->name->implode(', ')),
+                TextColumn::make('fee')->label($t('fee'))->alignEnd()
+                    ->formatStateUsing(fn (PaymentMethod $record) => (float) $record->fee > 0 ? Price::format($record->fee, $record->currency) : $t('free')),
                 ToggleColumn::make('is_active')->label($t('is_active')),
             ])
             ->defaultSort('position')

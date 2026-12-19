@@ -290,6 +290,7 @@ return [
         'no_usage' => 'Poukaz zatím nebyl použit.',
         'enabled' => 'Prodávat a přijímat dárkové poukazy',
         'enabled_help' => 'Zákazník zadá kód v košíku, poukaz sníží částku k úhradě (je to platba, ne sleva).',
+        'section' => 'Dárkové poukazy',
         'validity_months' => 'Platnost poukazu',
         'validity_months_help' => 'Od vydání. 0 = bez omezení.',
         'months' => 'měsíců',

@@ -38,8 +38,10 @@ class ManageCookieSettings extends BaseSettingsPage
         $t = fn (string $key) => __('storefront::admin.cookies.'.$key);
 
         return $schema->components([
-            Section::make()
-                ->description($t('intro'))
+            static::infoNotice($t('intro')),
+            Section::make($t('codes'))
+                ->description($t('codes_help'))
+                ->columns(['default' => 1, 'md' => 2])
                 ->schema([
                     FeatureNotice::make('storefront.cookies', 'enabled'),
                     Textarea::make('analytics_code')->label($t('analytics_code'))->helperText($t('analytics_code_help'))

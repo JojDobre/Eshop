@@ -113,4 +113,6 @@ return [
         'label' => 'Add at least one shipping method',
         'help' => 'For example a courier, pickup point or in-store pickup, priced for your countries.',
     ],
+    'free_from_short' => 'Free from',
+    'summary' => '{0} No shipping methods|{1} :count method · drag to reorder|[2,*] :count methods · drag to reorder',
 ];

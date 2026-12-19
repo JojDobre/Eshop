@@ -113,4 +113,6 @@ return [
         'label' => 'Pridajte aspoň jednu dopravu',
         'help' => 'Napríklad kuriéra, výdajné miesto alebo osobný odber, s cenou pre vaše krajiny.',
     ],
+    'free_from_short' => 'Zadarmo od',
+    'summary' => '{0} Žiadny spôsob dopravy|{1} :count spôsob · poradie zmeníte potiahnutím|[2,4] :count spôsoby · poradie zmeníte potiahnutím|[5,*] :count spôsobov · poradie zmeníte potiahnutím',
 ];

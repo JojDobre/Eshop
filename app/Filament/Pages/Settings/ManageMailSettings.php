@@ -10,6 +10,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -48,8 +49,10 @@ class ManageMailSettings extends BaseSettingsPage
                 ->description($t('section_sending_help'))
                 ->columns(2)
                 ->schema([
-                    Select::make('mailer')
+                    ToggleButtons::make('mailer')
                         ->label($t('mailer'))
+                        ->inline()
+                        ->grouped()
                         ->options([
                             'smtp' => $t('mailer_smtp'),
                             'sendmail' => $t('mailer_sendmail'),
@@ -57,7 +60,6 @@ class ManageMailSettings extends BaseSettingsPage
                         ])
                         ->required()
                         ->live()
-                        ->native(false)
                         ->columnSpanFull(),
                     TextInput::make('host')->label($t('host'))->visible($isSmtp)->required($isSmtp)->maxLength(255),
                     TextInput::make('port')->label($t('port'))->visible($isSmtp)->numeric()->minValue(1)->maxValue(65535),

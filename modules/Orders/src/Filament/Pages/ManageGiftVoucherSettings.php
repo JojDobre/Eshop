@@ -9,7 +9,6 @@ use App\Filament\Settings\SettingsSection;
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Modules\Orders\GiftVoucherSettings;
@@ -39,12 +38,12 @@ class ManageGiftVoucherSettings extends BaseSettingsPage
         $t = fn (string $key) => __('orders::admin.vouchers.'.$key);
 
         return $schema->components([
-            Section::make()->columns(2)->schema([
+            Section::make(__('orders::admin.vouchers.section'))->columns(['default' => 1, 'sm' => 2])->schema([
                 FeatureNotice::make('orders.gift_vouchers', 'enabled'),
                 TextInput::make('validity_months')->label($t('validity_months'))->helperText($t('validity_months_help'))
                     ->required()->integer()->minValue(0)->maxValue(120)->suffix($t('months')),
-                Text::make($t('how_to'))->columnSpanFull(),
             ]),
+            static::infoNotice($t('how_to')),
         ]);
     }
 

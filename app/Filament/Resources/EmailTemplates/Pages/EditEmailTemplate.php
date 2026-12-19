@@ -6,6 +6,7 @@ use App\Core\Mail\EmailTemplateDefinition;
 use App\Core\Mail\EmailTemplates;
 use App\Filament\Concerns\FillsContentTranslations;
 use App\Filament\Resources\EmailTemplates\EmailTemplateResource;
+use App\Filament\Settings\SettingsSubNavigation;
 use App\Models\EmailTemplate;
 use App\Settings\GeneralSettings;
 use App\Settings\MailSettings;
@@ -26,6 +27,7 @@ class EditEmailTemplate extends EditRecord
 {
     // Prepínač jazyka a ukladanie do zvoleného jazyka (vlastné načítanie formulára je nižšie).
     use FillsContentTranslations;
+    use SettingsSubNavigation;
 
     protected static string $resource = EmailTemplateResource::class;
 

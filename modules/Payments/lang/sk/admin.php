@@ -34,4 +34,7 @@ return [
         'label' => 'Zapnite aspoň jednu platbu',
         'help' => 'Prevod na účet, dobierku alebo platbu kartou.',
     ],
+    'summary' => '{0} Žiadny spôsob platby|{1} :count spôsob · poradie zmeníte potiahnutím|[2,4] :count spôsoby · poradie zmeníte potiahnutím|[5,*] :count spôsobov · poradie zmeníte potiahnutím',
+    'name_and_shipping' => 'Spôsob platby a povolená doprava',
+    'free' => 'zadarmo',
 ];

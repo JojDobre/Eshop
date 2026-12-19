@@ -1,5 +1,21 @@
 # Prehľad zmien
 
+## 1.19.13 – Všetky nastavenia v novom štýle
+
+- **Jednotný vzhľad nastavení** na PC, tablete aj mobile: podmenu nastavení vľavo (na tablete a
+  mobile výber nad nadpisom) aj na zoznamoch (Platby, Doprava, Sadzby DPH, Trhy, Texty e-mailov,
+  Presmerovania, Vlastné výdajné miesta), podnadpis s popisom, sekcie s nadpisom a popisom,
+  prepínače vpravo vedľa názvu, informačné poznámky v modrom rámčeku.
+- **Firemné údaje, Značka, Meny:** polia v troch stĺpcoch, výber farby zo vzoriek s náhľadom
+  tlačidla a odkazu, kurzy mien v riadkoch so zaokrúhľovaním, ďalšie meny ako štítky.
+- **Platby a Vlastné výdajné miesta:** pridanie a úprava v bočnom paneli, zoznam platieb s
+  povolenou dopravou, poplatkom a prepínačom aktivity; súhrn v podnadpise.
+- **Doprava:** úprava spôsobu dopravy v dvoch stĺpcoch (dopravca a obmedzenia vpravo).
+- **Súkromie:** lehoty uchovávania ako prehľadné riadky s dňami a prepínačom.
+- **E-maily, Prekladač, Marketing:** voľby služby ako prepínacie tlačidlá.
+- **Hodnotenia, Poukážky, Nezaplatené objednávky, Blog, Katalóg, Cookies:** rozdelené do sekcií.
+- **Opravy:** v nápovede premenných textov e-mailov chýbali preklady troch premenných.
+
 ## 1.19.12 – Opravy chýb na mobile, tablete a v obchode
 
 - **Odoslané formuláre:** podnadpis správne skloňuje („1 správa z 1 formulára“), štítok formulára

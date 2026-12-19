@@ -40,18 +40,18 @@ class ManageCatalogSettings extends BaseSettingsPage
         $d = fn (string $key) => __('catalog::admin.display.'.$key);
 
         return $schema->components([
-            Section::make($d('section'))->columns(2)->schema([
-                Toggle::make('show_vat_note')->label($d('show_vat_note')),
-                Toggle::make('show_sku')->label($d('show_sku')),
-                Toggle::make('show_stock_status')->label($d('show_stock_status'))->live(),
+            Section::make($d('section'))->columns(['default' => 1, 'sm' => 2])->schema([
+                Toggle::make('show_vat_note')->label($d('show_vat_note'))->columnSpanFull(),
+                Toggle::make('show_sku')->label($d('show_sku'))->columnSpanFull(),
+                Toggle::make('show_stock_status')->label($d('show_stock_status'))->live()->columnSpanFull(),
                 Toggle::make('show_stock_quantity')->label($d('show_stock_quantity'))->helperText($d('show_stock_quantity_help'))
-                    ->visible(fn ($get) => (bool) $get('show_stock_status')),
+                    ->visible(fn ($get) => (bool) $get('show_stock_status'))->columnSpanFull(),
                 Select::make('description_position')->label($d('description_position'))->selectablePlaceholder(false)
                     ->options(['below' => $d('description_below'), 'side' => $d('description_side')]),
                 TextInput::make('new_label_days')->label($d('new_label_days'))->helperText($d('new_label_days_help'))
                     ->integer()->minValue(0)->maxValue(365)->required(),
             ]),
-            Section::make()->schema([
+            Section::make(__('catalog::admin.settings.stock'))->schema([
                 TextInput::make('low_stock_threshold')
                     ->label(__('catalog::admin.settings.low_stock_threshold'))
                     ->helperText(__('catalog::admin.settings.low_stock_threshold_help'))

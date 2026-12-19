@@ -37,9 +37,9 @@ class ManageBlogSettings extends BaseSettingsPage
         $t = fn (string $key) => __('blog::admin.'.$key);
 
         return $schema->components([
-            Section::make()->columns(2)->schema([
-                Toggle::make('comments_enabled')->label($t('comments_on'))->helperText($t('comments_on_help')),
-                Toggle::make('comments_require_approval')->label($t('comments_approval'))->helperText($t('comments_approval_help')),
+            Section::make(__('blog::admin.nav'))->columns(['default' => 1, 'sm' => 2])->schema([
+                Toggle::make('comments_enabled')->label($t('comments_on'))->helperText($t('comments_on_help'))->columnSpanFull(),
+                Toggle::make('comments_require_approval')->label($t('comments_approval'))->helperText($t('comments_approval_help'))->columnSpanFull(),
                 TextInput::make('posts_per_page')->label($t('posts_per_page'))->integer()->minValue(1)->maxValue(60)->required(),
             ]),
         ]);

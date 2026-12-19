@@ -290,6 +290,7 @@ return [
         'no_usage' => 'Poukážka zatiaľ nebola použitá.',
         'enabled' => 'Predávať a prijímať darčekové poukážky',
         'enabled_help' => 'Zákazník zadá kód v košíku, poukážka zníži sumu na úhradu (je to platba, nie zľava).',
+        'section' => 'Darčekové poukážky',
         'validity_months' => 'Platnosť poukážky',
         'validity_months_help' => 'Od vydania. 0 = bez obmedzenia.',
         'months' => 'mesiacov',

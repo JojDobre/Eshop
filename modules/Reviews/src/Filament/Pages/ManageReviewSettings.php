@@ -41,15 +41,19 @@ class ManageReviewSettings extends BaseSettingsPage
         $t = fn (string $key) => __('reviews::admin.'.$key);
 
         return $schema->components([
-            Section::make()->columns(2)->schema([
+            Section::make($t('section_moderation'))->schema([
                 FeatureNotice::make('reviews', 'enabled'),
                 Toggle::make('require_approval')->label($t('require_approval'))->helperText($t('require_approval_help')),
                 Toggle::make('verified_only')->label($t('verified_only'))->helperText($t('verified_only_help')),
-                Toggle::make('request_enabled')->label($t('request_enabled'))->helperText($t('request_enabled_help'))->live(),
+            ]),
+            Section::make($t('section_request'))->columns(['default' => 1, 'sm' => 2])->schema([
+                Toggle::make('request_enabled')->label($t('request_enabled'))->helperText($t('request_enabled_help'))->live()->columnSpanFull(),
                 TextInput::make('request_delay_days')->label($t('request_delay_days'))->required()->integer()->minValue(0)->maxValue(90)->suffix($t('days'))
                     ->visible(fn ($get) => (bool) $get('request_enabled')),
-                Textarea::make('verification_info')->label($t('verification_info'))->helperText($t('verification_info_help'))
-                    ->rows(3)->maxLength(1000)->columnSpanFull(),
+            ]),
+            Section::make($t('verification_info'))->description($t('verification_info_help'))->schema([
+                Textarea::make('verification_info')->label($t('verification_info'))->hiddenLabel()
+                    ->rows(3)->maxLength(1000),
                 TranslationFields::settings([
                     'verification_info' => fn (string $name) => Textarea::make($name)->label($t('verification_info'))->rows(3)->maxLength(1000),
                 ]),

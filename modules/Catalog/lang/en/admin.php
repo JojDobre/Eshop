@@ -320,6 +320,7 @@ return [
 
     'settings' => [
         'title' => 'Catalogue',
+        'stock' => 'Stock',
         'low_stock_threshold' => 'Low stock notification at quantity',
         'low_stock_threshold_help' => 'When stock drops to this value, you receive an e-mail and the product appears on the dashboard.',
         'expiration' => 'Expiration',

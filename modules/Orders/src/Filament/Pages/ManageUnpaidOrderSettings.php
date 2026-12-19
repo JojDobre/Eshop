@@ -7,7 +7,6 @@ use App\Filament\Settings\SettingsSection;
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -41,7 +40,8 @@ class ManageUnpaidOrderSettings extends BaseSettingsPage
         $t = fn (string $key) => __('orders::admin.unpaid.'.$key);
 
         return $schema->components([
-            Section::make()->columns(2)->schema([
+            static::infoNotice($t('info')),
+            Section::make(static::getNavigationLabel())->columns(['default' => 1, 'sm' => 2])->schema([
                 TextInput::make('reminder_after_days')->label($t('reminder'))->helperText($t('reminder_help'))
                     ->required()->integer()->minValue(0)->maxValue(60)->suffix($t('days')),
                 TextInput::make('cancel_after_days')->label($t('cancel'))->helperText($t('cancel_help'))
@@ -53,7 +53,6 @@ class ManageUnpaidOrderSettings extends BaseSettingsPage
                             $fail($t('cancel_after_reminder'));
                         }
                     }),
-                Text::make($t('info'))->columnSpanFull(),
             ]),
         ]);
     }

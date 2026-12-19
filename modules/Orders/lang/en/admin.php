@@ -290,6 +290,7 @@ return [
         'no_usage' => 'The voucher has not been used yet.',
         'enabled' => 'Sell and accept gift vouchers',
         'enabled_help' => 'The customer enters the code in the cart and the voucher reduces the amount due (it is a payment, not a discount).',
+        'section' => 'Gift vouchers',
         'validity_months' => 'Voucher validity',
         'validity_months_help' => 'From issue. 0 = no expiry.',
         'months' => 'months',

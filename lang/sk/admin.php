@@ -231,6 +231,8 @@ return [
 
     'email_templates' => [
         'title' => 'Texty e-mailov',
+        'summary' => '{1} :count e-mail zákazníkom a obchodu|[2,4] :count e-maily zákazníkom a obchodu|[0,*] :count e-mailov zákazníkom a obchodu',
+        'summary_customized' => '{1} :count upravený|[2,4] :count upravené|[5,*] :count upravených',
         'label' => 'e-mail',
         'email' => 'E-mail',
         'customized' => 'Upravený',
@@ -277,6 +279,9 @@ return [
             'admin_url' => 'odkaz do administrácie',
             'document_number' => 'číslo dokladu',
             'shop_name' => 'názov obchodu',
+            'product_name' => 'názov produktu',
+            'product_url' => 'odkaz na produkt',
+            'unsubscribe_url' => 'odkaz na odhlásenie',
         ],
     ],
 
@@ -1548,6 +1553,18 @@ return [
         'menu_item' => [
             'add' => 'Pridať položku',
             'edit' => 'Upraviť položku',
+        ],
+        'payment_method' => [
+            'add' => 'Pridať spôsob platby',
+            'edit' => 'Upraviť spôsob platby',
+            'new' => 'Nový spôsob platby',
+            'delete' => 'Odstrániť spôsob platby',
+        ],
+        'own_pickup_point' => [
+            'add' => 'Pridať miesto',
+            'edit' => 'Upraviť miesto',
+            'new' => 'Nové výdajné miesto',
+            'delete' => 'Odstrániť miesto',
         ],
         'redirect' => [
             'add' => 'Pridať presmerovanie',

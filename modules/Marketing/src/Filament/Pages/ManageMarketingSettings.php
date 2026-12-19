@@ -12,6 +12,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
@@ -56,10 +57,10 @@ class ManageMarketingSettings extends BaseSettingsPage
         return $schema->components([
             Section::make($t('newsletter.section'))->columns(2)->schema([
                 FeatureNotice::make('marketing.newsletter', 'newsletter_enabled'),
-                Toggle::make('newsletter_checkout')->label($t('newsletter.checkout'))->visible(fn ($get) => (bool) $get('newsletter_enabled')),
-                Select::make('newsletter_provider')->label($t('newsletter.provider'))->selectablePlaceholder(false)->live()
+                Toggle::make('newsletter_checkout')->label($t('newsletter.checkout'))->visible(fn ($get) => (bool) $get('newsletter_enabled'))->columnSpanFull(),
+                ToggleButtons::make('newsletter_provider')->label($t('newsletter.provider'))->inline()->grouped()->live()
                     ->options(['none' => $t('newsletter.provider_none'), 'mailchimp' => 'Mailchimp', 'ecomail' => 'Ecomail'])
-                    ->visible(fn ($get) => (bool) $get('newsletter_enabled')),
+                    ->visible(fn ($get) => (bool) $get('newsletter_enabled'))->columnSpanFull(),
                 TextInput::make('mailchimp_api_key')->label($t('newsletter.api_key'))->password()->revealable()->maxLength(100)
                     ->visible(fn ($get) => $get('newsletter_enabled') && $get('newsletter_provider') === 'mailchimp'),
                 TextInput::make('mailchimp_list_id')->label($t('newsletter.mailchimp_list'))->maxLength(40)
@@ -76,7 +77,7 @@ class ManageMarketingSettings extends BaseSettingsPage
             ]),
             Section::make($t('feeds.section'))->columns(2)->schema([
                 FeatureNotice::make('marketing.feeds', 'feeds_enabled'),
-                Toggle::make('feeds_out_of_stock')->label($t('feeds.out_of_stock'))->visible(fn ($get) => (bool) $get('feeds_enabled')),
+                Toggle::make('feeds_out_of_stock')->label($t('feeds.out_of_stock'))->visible(fn ($get) => (bool) $get('feeds_enabled'))->columnSpanFull(),
                 Text::make(fn () => $t('feeds.urls', ['heureka' => route('marketing.feed', 'heureka'), 'google' => route('marketing.feed', 'google'), 'facebook' => route('marketing.feed', 'facebook')]))
                     ->columnSpanFull()->visible(fn ($get) => (bool) $get('feeds_enabled')),
             ]),

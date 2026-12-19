@@ -31,6 +31,8 @@ return [
     'approve' => 'Schválit',
     'reject' => 'Zamítnout',
     'enabled' => 'Hodnocení produktů zapnuto',
+    'section_moderation' => 'Schvalování a kdo může hodnotit',
+    'section_request' => 'Žádost o hodnocení',
     'require_approval' => 'Schvalovat před zveřejněním',
     'require_approval_help' => 'Nové hodnocení se zobrazí až po schválení v Katalog → Hodnocení.',
     'verified_only' => 'Jen ověřené nákupy',

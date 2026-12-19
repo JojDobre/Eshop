@@ -31,6 +31,8 @@ return [
     'approve' => 'Schváliť',
     'reject' => 'Zamietnuť',
     'enabled' => 'Hodnotenia produktov zapnuté',
+    'section_moderation' => 'Schvaľovanie a kto môže hodnotiť',
+    'section_request' => 'Žiadosť o hodnotenie',
     'require_approval' => 'Schvaľovať pred zverejnením',
     'require_approval_help' => 'Nové hodnotenie sa zobrazí až po schválení v Katalóg → Hodnotenia.',
     'verified_only' => 'Iba overené nákupy',

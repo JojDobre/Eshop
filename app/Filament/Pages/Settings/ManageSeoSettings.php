@@ -50,7 +50,7 @@ class ManageSeoSettings extends BaseSettingsPage
                     'category_description' => fn (string $name) => TextInput::make($name)->label($t('category_description'))->maxLength(300),
                 ]),
             ]),
-            Section::make($t('indexing'))->columns(2)->schema([
+            Section::make($t('indexing'))->columns(1)->schema([
                 Toggle::make('auto_redirects')->label($t('auto_redirects'))->helperText($t('auto_redirects_help')),
                 Toggle::make('noindex_filtered')->label($t('noindex_filtered'))->helperText($t('noindex_filtered_help')),
                 Textarea::make('robots_extra')->label($t('robots_extra'))->helperText($t('robots_extra_help'))->rows(3)->maxLength(2000)->columnSpanFull(),

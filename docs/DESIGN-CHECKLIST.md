@@ -185,3 +185,9 @@ Každá stránka sa porovnáva na PC (1440), tablete (1024) a mobile (390) a hot
 | Voľno | Mesačný kalendár pod zoznamom | Ponechaný navyše aj na mobile. |
 | Nastavenia (tablet) | Záložky namiesto podmenu | Podmenu je na tablete výber nad formulárom (ako na mobile). |
 | Nastavenia | Funkcie obchodu v hlavičke rozcestníka | Na mobile ikona. |
+| DPH, Sadzby DPH | Jedna stránka „Dane“ v návrhu | Ponechané dve stránky (nastavenia DPH a zoznam sadzieb), obe s podmenu nastavení. |
+| Dopravcovia | Prehľad dopravcov | Bez samostatného prehľadu – každý dopravca je priamo v podmenu (Prepojenia). |
+| Dopravcovia (detail) | Hlavičková karta dopravcu | Stránky dopravcov ostávajú ako formulár so sekciami (prihlasovacie údaje, zásielky), bez karty. |
+| Nastavenia (mobil) | Podmenu ako zoznam | Na mobile výber nad nadpisom, rovnako ako na tablete. |
+| Platby, Vlastné výdajné miesta | Pridanie v okne | Pridanie a úprava v bočnom paneli vpravo ako v ostatných zoznamoch. |
+| Súkromie | Lehoty uchovávania | Riadky: popis vľavo, dni a prepínač vpravo; na mobile pod sebou. |

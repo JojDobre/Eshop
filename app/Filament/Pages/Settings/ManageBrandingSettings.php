@@ -2,13 +2,15 @@
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Forms\ColorSwatches;
 use App\Filament\Settings\SettingsSection;
 use App\Filament\Settings\SettingsStatus;
 use App\Settings\BrandingSettings;
+use App\Settings\GeneralSettings;
 use BackedEnum;
-use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
@@ -39,7 +41,7 @@ class ManageBrandingSettings extends BaseSettingsPage
     {
         return $schema->components([
             Section::make(__('admin.settings.branding.section_logo'))
-                ->columns(['default' => 1, 'sm' => 3])
+                ->columns(1)
                 ->columnSpanFull()
                 ->schema([
                     $this->image('logo')
@@ -54,13 +56,18 @@ class ManageBrandingSettings extends BaseSettingsPage
                         ->maxSize(512),
                 ]),
             Section::make(__('admin.settings.branding.section_colors'))
+                ->columns(['default' => 1, 'md' => 2])
                 ->schema([
-                    ColorPicker::make('primary_color')
+                    // Vzorky farieb ako v návrhu, vlastná farba cez „+“; vedľa náhľad tlačidla a odkazu.
+                    ColorSwatches::make('primary_color')
                         ->label(__('admin.settings.branding.primary_color'))
                         ->helperText(__('admin.settings.branding.primary_color_help'))
-                        ->hex()
+                        ->swatches(['#44702F', '#4F46E5', '#0F766E', '#B45309', '#BE185D', '#111827'])
+                        ->allowsCustom()
                         ->regex('/^#[0-9a-fA-F]{6}$/')
                         ->required(),
+                    View::make('filament.pages.partials.brand-preview')
+                        ->viewData(['initial' => mb_strtoupper(mb_substr((string) app(GeneralSettings::class)->shop_name, 0, 1))]),
                 ]),
         ]);
     }

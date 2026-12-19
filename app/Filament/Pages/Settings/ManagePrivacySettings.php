@@ -10,8 +10,13 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Flex;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -55,17 +60,26 @@ class ManagePrivacySettings extends BaseSettingsPage
 
     public function form(Schema $schema): Schema
     {
-        $sections = [];
+        $rows = [];
 
+        // Každá lehota je riadok: názov a popis vľavo, počet dní a prepínač vpravo.
         foreach (app(DataRetention::class)->all() as $key => $policy) {
-            $sections[] = Section::make(($policy->label)())->description(($policy->description)())->columns(2)->compact()->schema([
-                Toggle::make("retention.{$key}.enabled")->label(__('admin.privacy.enabled'))->inline(false),
-                TextInput::make("retention.{$key}.days")->label(__('admin.privacy.days'))->integer()->required()
-                    ->minValue($policy->minDays)->maxValue(36500)->suffix(__('admin.privacy.days_suffix')),
-            ]);
+            $rows[] = Flex::make([
+                Group::make([
+                    Text::make(($policy->label)())->weight(FontWeight::SemiBold),
+                    Text::make(($policy->description)())->color('gray')->size(TextSize::Small),
+                ])->extraAttributes(['class' => 'admin-retention-text']),
+                TextInput::make("retention.{$key}.days")->label(__('admin.privacy.days'))->hiddenLabel()->integer()->required()
+                    ->minValue($policy->minDays)->maxValue(36500)->suffix(__('admin.privacy.days_suffix'))
+                    ->extraFieldWrapperAttributes(['class' => 'admin-retention-days'])->grow(false),
+                Toggle::make("retention.{$key}.enabled")->label(__('admin.privacy.enabled'))->hiddenLabel()->grow(false),
+            ])->verticallyAlignCenter()->from('sm')->extraAttributes(['class' => 'admin-retention-row']);
         }
 
-        return $schema->components($sections);
+        return $schema->components([
+            Section::make(__('admin.privacy.section'))->description(__('admin.privacy.section_help'))
+                ->extraAttributes(['class' => 'admin-retention'])->schema($rows),
+        ]);
     }
 
     protected function getHeaderActions(): array

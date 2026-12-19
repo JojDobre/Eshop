@@ -6,10 +6,13 @@ use App\Core\Mail\EmailTemplates;
 use App\Filament\Pages\Settings\ManageMailSettings;
 use App\Filament\Resources\EmailTemplates\EmailTemplateResource;
 use App\Filament\Settings\SettingsLinkAction;
+use App\Filament\Settings\SettingsSubNavigation;
 use Filament\Resources\Pages\ListRecords;
 
 class ListEmailTemplates extends ListRecords
 {
+    use SettingsSubNavigation;
+
     protected static string $resource = EmailTemplateResource::class;
 
     public function mount(): void

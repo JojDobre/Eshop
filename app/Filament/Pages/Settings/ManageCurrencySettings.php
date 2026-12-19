@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
 use Throwable;
@@ -50,45 +51,51 @@ class ManageCurrencySettings extends BaseSettingsPage
         $default = app(GeneralSettings::class)->default_currency;
         $others = collect(config('eshop.currencies'))->except($default);
 
-        $rows = $others->map(fn (string $symbol, string $code) => Grid::make(3)
+        // Riadok meny: kód, kurz (v jednotkách meny za 1 predvolenú) a spôsob zaokrúhlenia.
+        $rows = $others->map(fn (string $symbol, string $code) => Grid::make(['default' => 1, 'sm' => 12])
             ->visible(fn (Get $get) => in_array($code, $get('enabled') ?? [], true))
+            ->extraAttributes(['class' => 'admin-rate-row'])
             ->schema([
+                Text::make($code)->weight(FontWeight::SemiBold)->columnSpan(['default' => 1, 'sm' => 2]),
                 TextInput::make("rates.{$code}")
                     ->label($t('rate', ['currency' => $code, 'default' => $default]))
-                    ->helperText($t('rate_help', ['default' => $default, 'currency' => $code]))
+                    ->hiddenLabel()
+                    ->suffix($t('rate', ['currency' => $code, 'default' => $default]))
                     ->numeric()->minValue(0.000001)
                     ->required(fn (Get $get) => in_array($code, $get('enabled') ?? [], true))
-                    ->columnSpan(2),
+                    ->columnSpan(['default' => 1, 'sm' => 5]),
                 Select::make("rounding.{$code}")
                     ->label($t('rounding'))
+                    ->hiddenLabel()
                     ->options([
                         Currencies::ROUND_MATH => $t('rounding_math'),
                         Currencies::ROUND_WHOLE => $t('rounding_whole'),
                         Currencies::ROUND_NINETY_NINE => $t('rounding_ninety_nine'),
                     ])
                     ->default(Currencies::ROUND_MATH)
-                    ->native(false),
+                    ->native(false)
+                    ->columnSpan(['default' => 1, 'sm' => 5]),
             ]))->values()->all();
 
         return $schema->components([
-            Section::make()
-                ->description($t('intro', ['default' => $default]))
+            static::infoNotice($t('intro', ['default' => $default])),
+            Section::make($t('enabled'))
                 ->schema([
                     FeatureNotice::make('core.currencies', 'multicurrency_enabled'),
                     CheckboxList::make('enabled')
                         ->label($t('enabled'))
+                        ->hiddenLabel()
                         ->options($others->mapWithKeys(fn (string $symbol, string $code) => [$code => "{$code} ({$symbol})"])->all())
                         // Meny sa vyberajú vždy (bez nich sa viac mien nedá zapnúť vo Funkciách obchodu).
-                        ->columns(['default' => 2, 'sm' => 4])
+                        ->extraAttributes(['class' => 'admin-chip-checks'])
                         ->live(),
                     // Automatické kurzy sa zapínajú vo Funkciách obchodu, tu je iba čas poslednej aktualizácie.
                     Hidden::make('auto_update'),
-                    Text::make(fn () => app(CurrencySettings::class)->rates_updated_at
-                        ? $t('updated_at', ['time' => Carbon::parse(app(CurrencySettings::class)->rates_updated_at)->diffForHumans()])
-                        : $t('auto_update_help'))
-                        ->visible(fn (Get $get) => (bool) $get('multicurrency_enabled')),
                 ]),
             Section::make($t('rates'))
+                ->description(fn (Get $get) => ! $get('multicurrency_enabled') ? null : (app(CurrencySettings::class)->rates_updated_at
+                    ? $t('updated_at', ['time' => Carbon::parse(app(CurrencySettings::class)->rates_updated_at)->diffForHumans()])
+                    : $t('auto_update_help')))
                 ->visible(fn (Get $get) => ($get('enabled') ?? []) !== [])
                 ->schema($rows),
         ]);

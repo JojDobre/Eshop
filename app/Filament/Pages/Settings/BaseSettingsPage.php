@@ -6,6 +6,10 @@ use App\Filament\AdminGroup;
 use App\Filament\Settings\InSettingsHub;
 use App\Filament\Settings\SettingsTile;
 use Filament\Pages\SettingsPage;
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use UnitEnum;
 
 /**
@@ -23,6 +27,31 @@ abstract class BaseSettingsPage extends SettingsPage implements SettingsTile
     public static function canAccess(): bool
     {
         return auth()->user()?->can('settings.manage') ?? false;
+    }
+
+    /** Sekcie nastavení sú pod sebou na celú šírku (ako Všeobecné), nie v dvoch stĺpcoch vedľa seba. */
+    public function defaultForm(Schema $schema): Schema
+    {
+        return parent::defaultForm($schema)->columns(1);
+    }
+
+    /** Spoločná trieda stránok nastavení (prepínače vpravo ako v návrhu). */
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'admin-settings-page'];
+    }
+
+    /** Modrý informačný pruh nad sekciami (vysvetlenie, ako nastavenie funguje). */
+    protected static function infoNotice(string $text): View
+    {
+        return View::make('filament.notice')->columnSpanFull()
+            ->viewData(['tone' => 'info', 'icon' => Heroicon::OutlinedInformationCircle, 'text' => $text]);
+    }
+
+    /** Pod nadpisom je popis z dlaždice rozcestníka. */
+    public function getSubheading(): string|Htmlable|null
+    {
+        return static::settingsDescription();
     }
 
     /**

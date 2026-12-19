@@ -41,7 +41,8 @@ class ManageCompanySettings extends BaseSettingsPage
 
         return $schema->components([
             Section::make($t('section_company'))
-                ->columns(2)
+                ->description($t('section_company_help'))
+                ->columns(['default' => 1, 'sm' => 3])
                 ->schema([
                     TextInput::make('company_name')->label($t('company_name'))->maxLength(200)->columnSpanFull(),
                     TextInput::make('company_id')->label($t('company_id'))->maxLength(20),
@@ -50,7 +51,7 @@ class ManageCompanySettings extends BaseSettingsPage
                     Textarea::make('registration')->label($t('registration'))->helperText($t('registration_help'))->rows(2)->maxLength(500)->columnSpanFull(),
                 ]),
             Section::make($t('section_address'))
-                ->columns(2)
+                ->columns(['default' => 1, 'sm' => 3])
                 ->schema([
                     TextInput::make('street')->label($t('street'))->maxLength(200)->columnSpanFull(),
                     TextInput::make('zip')->label($t('zip'))->maxLength(20),
@@ -61,7 +62,8 @@ class ManageCompanySettings extends BaseSettingsPage
                         ->native(false),
                 ]),
             Section::make($t('section_bank'))
-                ->columns(2)
+                ->description($t('section_bank_help'))
+                ->columns(['default' => 1, 'sm' => 2])
                 ->schema([
                     // Účet sa overí (kontrolné číslice IBAN); domáci tvar číslo/kód banky sa uloží ako IBAN.
                     TextInput::make('iban')->label($t('iban'))->helperText($t('iban_help'))->maxLength(42)

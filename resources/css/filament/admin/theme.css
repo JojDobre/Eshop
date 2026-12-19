@@ -13404,3 +13404,44 @@ a.admin-record-heading-item.is-link {
 .fi-ta-table.admin-compact tr.fi-ta-row > td.admin-actions-cell .fi-ta-actions:has(> :nth-child(2)) {
     flex-direction: row;
 }
+
+/* Stránky nastavení: prepínač vpravo, názov a popis vľavo (ako na stránke Funkcie a v návrhu nastavení). */
+.admin-settings-page .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    width: 100%;
+}
+.admin-settings-page .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-label-content { font-weight: 600; }
+.admin-settings-page .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-wrp-helper-text {
+    margin-top: -0.25rem;
+    padding-right: 3.5rem;
+    font-size: 0.8125rem;
+}
+
+/* Súkromie – lehoty uchovávania ako riadky: text vľavo, dni a prepínač vpravo */
+.admin-retention .fi-section-content { gap: 0 !important; padding-block: 0.25rem; }
+.admin-retention-row { padding-block: 0.75rem; }
+.admin-retention .fi-section-content > .fi-sc-component + .fi-sc-component { border-top: 1px solid var(--admin-line-soft); }
+.admin-retention-text > .fi-sc { row-gap: 0.125rem !important; }
+.admin-retention-text .fi-sc-text { font-size: 0.8125rem; }
+.admin-retention-days { width: 8rem; }
+@media (max-width: 39.99rem) {
+    .admin-retention-row { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+    .admin-retention-row > :first-child { flex-basis: 100%; }
+    .admin-retention-row > :last-child { margin-left: auto; }
+}
+
+/* Značka – náhľad hlavnej farby vedľa vzoriek */
+.admin-brand-preview { display: grid; gap: 0.75rem; padding: 1rem; border-radius: 0.75rem; background: var(--admin-surface-soft, var(--gray-50)); box-shadow: inset 0 0 0 1px var(--admin-line); }
+.admin-brand-preview-head { display: flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; }
+.admin-brand-preview-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.5rem; background: var(--brand); color: #fff; font-size: 0.75rem; font-weight: 700; }
+.admin-brand-preview-body { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.admin-brand-preview-button { padding: 0.5rem 0.875rem; border-radius: 0.5rem; background: var(--brand); color: #fff; font-size: 0.875rem; font-weight: 600; }
+.admin-brand-preview-link { color: var(--brand); font-size: 0.875rem; font-weight: 600; }
+.dark .admin-brand-preview { background: var(--gray-900); box-shadow: inset 0 0 0 1px var(--gray-800); }
+.admin-settings-page .admin-swatch { width: 2.25rem; height: 2.25rem; }
+
+/* Meny – riadok kurzu: kód, kurz a zaokrúhlenie */
+.admin-rate-row > .fi-grid { align-items: center; }
+.admin-rate-row + .admin-rate-row, .fi-sc-component:has(> .admin-rate-row) + .fi-sc-component:has(> .admin-rate-row) { margin-top: -0.5rem; }

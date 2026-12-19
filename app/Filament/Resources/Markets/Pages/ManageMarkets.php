@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Markets\Pages;
 use App\Core\Markets\Markets;
 use App\Core\Markets\MarketSetup;
 use App\Filament\Resources\Markets\MarketResource;
+use App\Filament\Settings\SettingsSubNavigation;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Notifications\Notification;
@@ -13,6 +14,8 @@ use Filament\Support\Icons\Heroicon;
 
 class ManageMarkets extends ManageRecords
 {
+    use SettingsSubNavigation;
+
     protected static string $resource = MarketResource::class;
 
     public function getSubheading(): ?string

@@ -69,6 +69,9 @@ return [
             'favicon_help' => 'Čtvercový obrázek PNG nebo ICO, ideálně 512 × 512 px.',
             'primary_color' => 'Hlavní barva',
             'primary_color_help' => 'Barva tlačítek a zvýraznění v obchodě i v administraci.',
+            'preview' => 'Náhled',
+            'preview_button' => 'Do košíku',
+            'preview_link' => 'Odkaz v textu',
         ],
         'mail' => [
             'title' => 'E-maily',
@@ -100,6 +103,8 @@ return [
         'company' => [
             'title' => 'Firemní údaje',
             'section_company' => 'Prodávající',
+            'section_company_help' => 'Údaje se zobrazí na fakturách, v obchodních podmínkách a jako odesílatel zásilek.',
+            'section_bank_help' => 'Použije se na fakturách a pro QR platbu.',
             'section_address' => 'Sídlo',
             'section_bank' => 'Bankovní spojení',
             'company_name' => 'Obchodní firma',
@@ -358,6 +363,8 @@ return [
     ],
     'privacy' => [
         'title' => 'Ochrana údajů',
+        'section' => 'Uchovávání údajů',
+        'section_help' => 'Zapněte, co se má po lhůtě smazat nebo anonymizovat.',
         'intro' => 'Osobní údaje se po uplynutí lhůty automaticky smažou nebo anonymizují (každou noc přes cron). Lhůty nastavte podle zákona a svých zásad ochrany osobních údajů.',
         'enabled' => 'Zapnuto',
         'days' => 'Uchovávat',

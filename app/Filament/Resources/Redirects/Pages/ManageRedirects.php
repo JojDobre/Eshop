@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Redirects\Pages;
 
 use App\Filament\Concerns\HasSidePanel;
 use App\Filament\Resources\Redirects\RedirectResource;
+use App\Filament\Settings\SettingsSubNavigation;
 use App\Filament\Tables\HasListSort;
 use App\Models\Redirect;
 use Filament\Resources\Pages\ManageRecords;
@@ -17,6 +18,7 @@ class ManageRedirects extends ManageRecords
 {
     use HasListSort;
     use HasSidePanel;
+    use SettingsSubNavigation;
 
     protected static string $resource = RedirectResource::class;
 

@@ -110,6 +110,9 @@ return [
             'favicon_help' => 'Štvorcový obrázok PNG alebo ICO, ideálne 512 × 512 px.',
             'primary_color' => 'Hlavná farba',
             'primary_color_help' => 'Farba tlačidiel a zvýraznení v obchode aj v administrácii.',
+            'preview' => 'Náhľad',
+            'preview_button' => 'Do košíka',
+            'preview_link' => 'Odkaz v texte',
         ],
         'mail' => [
             'title' => 'E-maily',
@@ -141,6 +144,8 @@ return [
         'company' => [
             'title' => 'Firemné údaje',
             'section_company' => 'Predávajúci',
+            'section_company_help' => 'Údaje sa zobrazia na faktúrach, v obchodných podmienkach a ako odosielateľ zásielok.',
+            'section_bank_help' => 'Použije sa na faktúrach a pre QR platbu.',
             'section_address' => 'Sídlo',
             'section_bank' => 'Bankové spojenie',
             'company_name' => 'Obchodné meno',
@@ -399,6 +404,8 @@ return [
     ],
     'privacy' => [
         'title' => 'Ochrana údajov',
+        'section' => 'Uchovávanie údajov',
+        'section_help' => 'Zapnite, čo sa má po lehote zmazať alebo anonymizovať.',
         'intro' => 'Osobné údaje sa po uplynutí lehoty automaticky zmažú alebo anonymizujú (každú noc cez cron). Lehoty nastavte podľa zákona a svojich zásad ochrany osobných údajov.',
         'enabled' => 'Zapnuté',
         'days' => 'Uchovávať',

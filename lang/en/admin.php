@@ -69,6 +69,9 @@ return [
             'favicon_help' => 'A square PNG or ICO image, ideally 512 × 512 px.',
             'primary_color' => 'Primary colour',
             'primary_color_help' => 'Colour of buttons and highlights in the shop and administration.',
+            'preview' => 'Preview',
+            'preview_button' => 'Add to cart',
+            'preview_link' => 'Link in text',
         ],
         'mail' => [
             'title' => 'E-mails',
@@ -100,6 +103,8 @@ return [
         'company' => [
             'title' => 'Company details',
             'section_company' => 'Seller',
+            'section_company_help' => 'Shown on invoices, in the terms and conditions and as the parcel sender.',
+            'section_bank_help' => 'Used on invoices and for QR payments.',
             'section_address' => 'Registered address',
             'section_bank' => 'Bank details',
             'company_name' => 'Company name',
@@ -358,6 +363,8 @@ return [
     ],
     'privacy' => [
         'title' => 'Data protection',
+        'section' => 'Data retention',
+        'section_help' => 'Turn on what should be deleted or anonymised after the period.',
         'intro' => 'Personal data is automatically deleted or anonymised after the retention period (every night via cron). Set the periods according to the law and your privacy policy.',
         'enabled' => 'Enabled',
         'days' => 'Keep for',

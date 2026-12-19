@@ -1,5 +1,22 @@
 # Prehľad zmien
 
+## 1.19.12 – Opravy chýb na mobile, tablete a v obchode
+
+- **Odoslané formuláre:** podnadpis správne skloňuje („1 správa z 1 formulára“), štítok formulára
+  je zarovnaný s textom správy.
+- **Telefón:** bez trvalého bočného panela sa otvorený záznam nezvýrazňuje (zoznamy aj Súbory).
+- **Hlavičky stránok na telefóne:** Moduly, Logy, Zálohy, Kalendár, Nastavenia, Menu administrácie,
+  Vzhľad a Hromadný preklad majú akcie ako okrúhle ikony vedľa nadpisu. Záložky modulov sú pod
+  vyhľadávaním.
+- **Prázdny zoznam:** bez nápovedy „podržte a potiahnite“, s ikonou schránky a „+ Nový …“ v strede.
+- **Používatelia:** ikona filtrov ostáva vedľa vyhľadávania.
+- **Texty e-mailov, Sadzby DPH, Trhy:** bez červených krížikov pri neupravených, nepredvolených
+  alebo neaktívnych záznamoch.
+- **Kalendár voľna:** skratky dní s veľkým písmenom aj pri diakritike („Št“).
+- **Nastavenia obchodu:** zoznam jazykov už neprekrýva popis poľa.
+- **Tablet:** tlačidlá v päte bočného panela a prepínač „Odkaz na“ v ponukách sa zalomia.
+- **Obchod:** stránka 404 ukazuje správny košík a prihláseného zákazníka.
+
 ## 1.19.11 – Zvyšné funkcie z finálneho návrhu
 
 - **Rýchle filtre v lište:** Články majú „Kategória“, Komentáre „Článok“ a Odoslané formuláre
